@@ -3,6 +3,7 @@
 (() => {
   'use strict';
   let ac = null, master, bgmBus, sfxBus, echoIn, NB;
+  const lv = v => Math.max(0, Math.min(1, +v || 0)); // 볼륨 0~1 (예전 저장값 1/0 호환)
   const opt = (() => { try { return Object.assign({ b: 1, s: 1 }, JSON.parse(localStorage.getItem('sbx_snd'))) } catch (e) { return { b: 1, s: 1 } } })();
   const SONGS = {};
 
@@ -11,8 +12,8 @@
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
     ac = new C();
     master = ac.createGain(); master.gain.value = .8; const cp = ac.createDynamicsCompressor(); cp.threshold.value = -6; cp.ratio.value = 3; cp.attack.value = .003; cp.release.value = .25; master.connect(cp); cp.connect(ac.destination); // 클리핑 방지
-    bgmBus = ac.createGain(); bgmBus.gain.value = opt.b ? .7 : 0; bgmBus.connect(master);
-    sfxBus = ac.createGain(); sfxBus.gain.value = opt.s ? .9 : 0; sfxBus.connect(master);
+    bgmBus = ac.createGain(); bgmBus.gain.value = .7 * lv(opt.b); bgmBus.connect(master);
+    sfxBus = ac.createGain(); sfxBus.gain.value = .9 * lv(opt.s); sfxBus.connect(master);
     // SNES 에코: 딜레이 + 피드백 + 저역 통과
     echoIn = ac.createGain(); const dl = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter(), wet = ac.createGain();
     dl.delayTime.value = .27; fb.gain.value = .32; lp.type = 'lowpass'; lp.frequency.value = 2200; wet.gain.value = .35;
@@ -186,7 +187,7 @@
     rain(on) { try { rain(!!on && !!opt.s) } catch (e) { } },
     get: () => Object.assign({}, opt), playing: () => cur ? cur.name : null,
     set(o) { Object.assign(opt, o); try { localStorage.setItem('sbx_snd', JSON.stringify(opt)) } catch (e) { } if (!ac) return; const t = ac.currentTime;
-      bgmBus.gain.setTargetAtTime(opt.b ? .7 : 0, t, .05); sfxBus.gain.setTargetAtTime(opt.s ? .9 : 0, t, .05) },
+      bgmBus.gain.setTargetAtTime(.7 * lv(opt.b), t, .05); sfxBus.gain.setTargetAtTime(.9 * lv(opt.s), t, .05) },
     tone(f, d, type = 'square', v = .05, sl = 0, dl = 0) { if (!init() || !opt.s) return; tn(f, d, { type, v, dl, to: sl ? Math.max(30, f + sl) : 0 }) },
     noise(d, v = .08) { if (!init() || !opt.s) return; nz(d, { v: v * 2.5, ff: 6000 }) },
   };

@@ -74,7 +74,7 @@ function create(host,opt={}){
  // 사선 배치: 아군은 오른쪽 위(뒤)→오른쪽 아래(앞), 적은 거울 대칭. 둘 다 화면 중앙 깊숙이 모이는 V자 원근
  S.layout=()=>{const{W,H}=S;if(!W)return;const P=S.units.filter(u=>u.side==='P'),E=S.units.filter(u=>u.side==='E');
   const sl=W<170?.07:.15,lineP=y=>W*(.73+.15*(y/H-.52)/.38),lineE=y=>W*(.29-sl*(y/H-.52)/.38);
-  const np=P.length,sp=Math.min(.36,.12*(np-1));P.forEach((u,i)=>{const y=H*(.71-sp/2+sp*(np<2?.5:i/(np-1)));u.hx=Math.round(lineP(y));u.hy=Math.round(y)});
+  const np=P.length,sp=Math.min(.42,.14*(np-1)),px=W<170?.78:.80,dx=W<170?.08:.06;P.forEach((u,i)=>{const t=np<2?.5:i/(np-1),y=H*(.71-sp/2+sp*t);u.hx=Math.round(W*(px-dx*t));u.hy=Math.round(y)});
   E.filter(u=>u.big>1).forEach(u=>{u.hx=Math.round(W*.27);u.hy=Math.round(H*.88)});
   const nb=E.filter(u=>u.big===1),ne=nb.length,two=ne>=4;
   nb.forEach((u,i)=>{const c=two?i%2:0,j=two?i>>1:i,cnt=two?(c?ne>>1:Math.ceil(ne/2)):ne,sp2=Math.min(.36,.13*(cnt-1)),y=H*(.71-sp2/2+sp2*(cnt<2?.5:j/(cnt-1))+(c?.07:0));
