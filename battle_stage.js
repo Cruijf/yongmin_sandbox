@@ -32,9 +32,10 @@ function create(host,opt={}){
   G:H,EZ,R,rr,ri,cl,lerp,cv,sil};
  let alive=true,last=performance.now(),vig=null;
  // ---- 크기 ----
- S.resize=()=>{const r=host.getBoundingClientRect();if(r.width<20||r.height<20)return;const s=Math.max(2,Math.round(Math.min(r.height/(opt.lh||96),r.width/128)));
-  const W=Math.floor(r.width/s),Hh=Math.floor(r.height/s);if(W===S.W&&Hh===S.H&&s===S.s)return;
-  Object.assign(S,{s,W,H:Hh,hy:Math.round(Hh*.4)});D.width=W*s;D.height=Hh*s;D.style.width=W*s+'px';D.style.height=Hh*s+'px';
+ S.resize=()=>{const r=host.getBoundingClientRect();if(r.width<20||r.height<20)return;// 기기 픽셀 기준 정수 배율(고해상도 화면에서 흐려지지 않게), 논리 높이 128 = 캐릭터 약 20% 축소
+  const dp=Math.min(3,Math.max(1,window.devicePixelRatio||1)),rw=r.width*dp,rh=r.height*dp,s=Math.max(2,Math.round(Math.min(rh/(opt.lh||128),rw/140)));
+  const W=Math.floor(rw/s),Hh=Math.floor(rh/s);if(W===S.W&&Hh===S.H&&s===S.s)return;
+  Object.assign(S,{s,W,H:Hh,hy:Math.round(Hh*.4)});D.width=W*s;D.height=Hh*s;D.style.width=W*s/dp+'px';D.style.height=Hh*s/dp+'px';D.style.imageRendering='pixelated';
   [S.L,S.lg]=cv(W,Hh);[S.FA,S.fa]=cv(W,Hh);[S.FN,S.fn]=cv(W,Hh);[S.B,S.bb]=cv(W/4,Hh/4);S.bb.imageSmoothingEnabled=true;
   [vig]=cv(D.width,D.height);const vg=vig.getContext('2d'),gr=vg.createRadialGradient(D.width/2,D.height*.55,D.height*.35,D.width/2,D.height*.55,D.width*.72);
   gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.5)');vg.fillStyle=gr;vg.fillRect(0,0,D.width,D.height);
