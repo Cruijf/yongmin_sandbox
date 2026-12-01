@@ -4977,13 +4977,59 @@ const repA=()=>{QS.rep=QS.rep||[];while(QS.rep.length<10)QS.rep.push(0);QS.repg=
 const repLv=k=>{if(k==null||k<0)return 0;const n=repA()[k]||0;let l=0;REPT.forEach((t,i)=>{if(n>=t)l=i});return l};
 const qG=q=>Math.round(q.g*REPM[repLv(q.k)]);
 const qCap=k=>3+((k<0?Math.max(...[...Array(10).keys()].map(repLv)):repLv(k))>=3?1:0);
-function repGain(q){const R_=repA(),k=q.k;R_[k]+=(q.kind==='dgc'||q.kind==='boss')?2:1;const l=repLv(k);
+function repGain(q){const R_=repA(),k=q.k;R_[k]+=q.kind==='ss'?3:(q.kind==='dgc'||q.kind==='boss')?2:1;const l=repLv(k);
  if(l>QS.repg[k]){QS.repg[k]=l;const G=[null,[['potion',2]],[['hipotion',3],['ether',2]],[['wing',2],['ether',3],['hipotion',3]]][l],nm=towns[k]&&towns[k].nm||islands[k].name;if(G){G.forEach(([id,n])=>add(id,n));
   setTimeout(()=>msg(`${nm}에서 「${REPN[l]}」이(가) 되었다! 감사의 선물: ${G.map(([id,n])=>ITEMS[id].name+' '+n).join(', ')}`+(l>=3?' · 동시 의뢰 +1':'')),900)}}}
 const QINTRO={farmer:['올해는 일손이 모자라서 말이야.','밭일이 끝이 없네.'],fisher:['오늘은 어망이 텅 비었어.','물때를 놓쳤지 뭔가.'],miner:['갱도에서 막 올라왔는데…','곡괭이 손질할 틈도 없어.'],old:['이 늙은이 부탁 좀 들어주겠나?','옛날 같았으면 직접 갔을 텐데.'],woman:['부엌일이 밀렸어요.','손님이 오는데 재료가 모자라요.'],kid:['엄마한테 혼나기 전에 부탁할게!','나 혼자서는 무서워서…'],guard:['순찰 중에 곤란한 일이 생겼소.','경비대 일손이 부족하오.'],dancer:['오늘 밤 무대에 필요한 게 있어요.','손님들이 기다리고 있어서…'],sailor:['출항 전에 챙길 게 있어서.','바다 사나이한테도 일손이 필요하지.']};
 const QAFTER=['요즘은 항구에 다시 배가 드나드니 다행이야.','늪에 해가 들기 시작했어.','등대 불빛이 한결 환해졌지.','숲에서 새소리가 다시 들려.','수도원 종소리가 한결 부드러워졌네.','샘 이야기는 이제 그만하고, 일이나 하세.','광맥에서 이제 망치 소리가 제대로 울려.','이그니에도 아침이 와서 일손이 필요하네.','요새 위로 눈이 그쳤어.'];
 {const _qa=qAsk;qAsk=function(q){let t=_qa(q);try{const I=QINTRO[q.t];if(I)t=I[(q.k*7+q.n)%I.length]+' '+t;const o=sto();if(q.k<9&&o.s[q.k]>=ST_END[q.k])t+=' '+QAFTER[q.k];}catch(e){}return t}}
 {const _rq=renderQuest;renderQuest=function(el){_rq.apply(this,arguments);try{const R_=repA(),L=R_.map((n,k)=>n>0?`${towns[k]&&towns[k].nm||islands[k].name} ${REPN[repLv(k)]}(${n})`:null).filter(Boolean);if(L.length)el.insertAdjacentHTML('afterbegin',`<div class="note">마을 평판: ${L.join(' · ')}</div>`)}catch(e){}}}
+
+// ---- 섬별 곁이야기 (섬당 1편, 주민에게 말을 걸어 시작 · 1회성 · 평판 +3) ----
+const SS=[
+ {id:'mina',nm:'빵집 미나',k:0,look:{hair:'#7a4a2a',cap:'#e8e0d0',body:'#c8a878',dark:'#6a4a2a'},kind:'get',item:'turnip',n:5,rw:[['hipotion',3],['stew',2]],
+  a:['흉년에 이웃 열둘이 배급을 받으러 묘지로 갔어요. 돌아온 사람은 없고요.','그분들 몫으로 빵 한 판을 굽고 싶어요. 밀가루가 없으니 순무를 갈아 반죽할게요. 순무 5개만 구해 주실래요?'],
+  w:'순무 5개를 구해 오자 (미나)',c:['…향이 나요. 빵 냄새. 열두 개를 구워서 항구 끝에 놓아 둘게요.','바다 쪽으로 놓아 두면 그분들이 먹으러 올 것 같아서요. 고마워요, 이건 비상용이에요.'],d:'항구 끝에 빵 열두 개가 놓여 있다. 아침이면 늘 하나쯤 비어 있다고 한다.'},
+ {id:'rosa',nm:'뱃사공 로사',k:1,look:{hair:'#c8c8c0',cap:'#3a5a3a',body:'#5a6a4a',dark:'#2a3a22'},kind:'get',item:'scale',n:4,rw:[['mosstea',3],['pstone',1]],
+  a:['혼례의 밤마다 내가 배를 저어 이방인을 제단까지 데려다줬다네. 스무 해 동안.','이제 와서 속죄랄 것도 없지만, 그 배들에 등을 달아 흘려보내고 싶어. 늪 비늘 4개면 등갓이 되네.'],
+  w:'늪 비늘 4개를 구해 오자 (로사)',c:['…좋은 빛이군. 푸른 불이 늪 위로 흩어지는 걸 보니 조금은 숨이 쉬어지네.','자네는 제단에서 살아 돌아온 첫 이방인이야. 이거 받게. 늪의 기운이 든 돌일세.'],d:'밤마다 늪 위로 푸른 등불이 떠간다. 로사는 이제 배를 젓지 않고 바라만 본다.'},
+ {id:'tim',nm:'소년 팀',k:2,look:{hair:'#3a2a1a',cap:'#8ac0d8',body:'#6a8aa8',dark:'#2a3a50'},kind:'get',item:'shell',n:5,rw:[['necklace',1],['ether',2]],
+  a:['아빠는 불을 켜러 갔다가 파도에 휩쓸렸어요. 오웬 아저씨는 아빠 얘기를 안 해 줘요.','조개를 모아 아빠 이름을 모래에 쓰고 싶은데, 혼자 가면 사하긴이 나온대요. 조개 5개만 주워 주세요!'],
+  w:'조개 5개를 구해 오자 (팀)',c:['우와, 예쁜 조개! 이걸로 아빠 이름을… 이렇게… 쓰면 되죠?','파도가 지워도 괜찮아요. 내일 또 쓰면 되니까. 이건 아빠가 엄마한테 준 목걸이인데, 형이 가져가요.'],d:'모래 위에 조개로 쓴 이름이 있다. 밀물이 오기 전까지는 읽을 수 있다.'},
+ {id:'iza',nm:'어머니 이자',k:3,look:{hair:'#5a3a2a',scarf:'#8aa868',body:'#7a8a5a',dark:'#3a4a2a'},kind:'get',item:'berry',n:5,rw:[['incense',3],['bstone',1]],
+  a:['딸 이름이 기억나지 않아요. 얼굴도 목소리도 있는데 이름만 없어요. 그래도 그 아이가 좋아한 건 알아요.','숲 열매요. 이름은 못 불러도 열매는 놓아 줄 수 있잖아요. 나무열매 5개를 구해 주세요.'],
+  w:'나무열매 5개를 구해 오자 (이자)',c:['이 맛이에요. 신 걸 먹고 얼굴을 찡그리면서도 또 달라고 했죠.','이름은 여전히 모르겠지만, 이제 이 열매를 볼 때마다 그 아이를 부를 수 있어요. 받아 주세요, 감사의 표시예요.'],d:'이자는 매일 열매 하나를 문 앞에 놓는다. 누구에게 주는지는 말하지 않는다.'},
+ {id:'agnes',nm:'수녀 아그네스',k:4,look:{hair:'#e0e0e0',cap:'#2a2a3a',body:'#3a3a4a',dark:'#14141c',robe:1},kind:'get',item:'herb',n:5,rw:[['bstone',2],['hipotion',4]],
+  a:['세베린 님을 따르던 때, 저는 순례자들의 이름을 지우는 붓을 들었습니다. 그 붓은 이제 못 들겠군요.','묘비를 닦는 일이라면 할 수 있어요. 향이 나는 약초 5포기를 구해 주시겠어요? 이름 없는 묘비에 올릴 거예요.'],
+  w:'약초풀 5개를 구해 오자 (아그네스)',c:['…향이 곱군요. 묘비마다 한 포기씩 올리면 이름이 없어도 누군가 다녀갔다는 건 남겠죠.','당신이 구해 온 약초라 마음이 놓입니다. 수도원의 축복을 조금 나눕니다.'],d:'납골당 앞 이름 없는 묘비마다 약초가 한 포기씩 놓여 있다.'},
+ {id:'hamil',nm:'낙타상인 하밀',k:5,look:{hair:'#2a1a10',scarf:'#d8c8a8',body:'#b88a4a',dark:'#5a3a1a'},kind:'hunt',n:8,rw:[['ether',4],['ruby',1]],
+  a:['샘물 앞에서 돌아오지 않는 대상이 열 팀이 넘소. 아내도 거기서 행복한 날만 보다가 사막으로 걸어 나갔지.','길이 열리면 누군가 아내를 찾으러 갈 수 있소. 사막의 몬스터 8마리만 쓰러뜨려 대상로를 터 주시오.'],
+  w:'사막의 몬스터 8마리를 쓰러뜨리자 (하밀)',c:['…길이 보이오. 아내가 갔을 모래 언덕까지 낙타를 끌고 갈 수 있겠소.','못 찾더라도 행복한 날만 보는 것보단 낫지. 이건 길값이오, 사양 말고 받으시오.'],d:'하밀의 낙타가 사막 쪽을 향해 서 있다. 짐은 이미 꾸려져 있다.'},
+ {id:'elsa',nm:'광부의 아내 엘사',k:6,look:{hair:'#4a2a1a',cap:'#c8a888',body:'#7a5a4a',dark:'#3a2418'},kind:'get',item:'ore',n:5,rw:[['ruby',2],['hipotion',3]],
+  a:['남편은 눈을 바치고 흑광석을 보게 됐어요. 이제 저를 못 봐요. 제 목소리로만 알아요.','손으로 만져 알 수 있는 걸 선물하고 싶어요. 철광석 5개만 구해 주세요. 눈 없이도 알아볼 반지를 만들어 줄게요.'],
+  w:'철광석 5개를 구해 오자 (엘사)',c:['묵직하네요. 이 무게를 손가락에 끼고 있으면, 제가 곁에 없어도 곁에 있다고 알 거예요.','남편이 그러더군요. 당신 발소리는 알겠다고. 이건 고마워서요, 광산에서 나온 거예요.'],d:'엘사의 남편이 손가락의 투박한 반지를 계속 만진다. 웃고 있다.'},
+ {id:'sora',nm:'소녀 소라',k:7,look:{hair:'#a83a2a',scarf:'#e8c8a8',body:'#a85a3a',dark:'#4a1a10'},kind:'hunt',n:8,rw:[['ether',5],['dia',1]],
+  a:['붉은 달 밤마다 같은 하루가 돌아왔어요. 저는 오늘이 몇 번째인지 몰랐는데, 어느 날 엄마가 먼저 알아챘어요.','엄마는 사라졌고 저는 이제 내일을 맞아요. 화산 기슭의 몬스터가 아직 많아서 무서워요. 8마리만 쓰러뜨려 주세요.'],
+  w:'화산의 몬스터 8마리를 쓰러뜨리자 (소라)',c:['…고마워요. 이제 내일 아침에 밖에서 놀아도 되겠죠?','엄마가 오늘이 마지막이라는 걸 알았다면 뭐라고 했을까요. 저는 열 살까지 매번 같은 생일이었는데, 이건 새 생일 선물이에요.'],d:'소라가 처음으로 내일 약속을 한다. 이그니에도 아침이 온다.'},
+ {id:'nor',nm:'병사의 잔영 노르',k:8,look:{hair:'#b8c8d8',cap:'#a8b8c8',body:'#8aa0b8',dark:'#5a6a80'},kind:'get',item:'wood',n:8,rw:[['orih',2],['ether',3]],
+  a:['백 년 동안 불을 피운 적이 없다. 명령이 없었으니까. 이제 와서 따뜻해지고 싶다니, 우스운 일이지.','장작 8개만 가져다주게. 군단의 이름을 부르며 불을 피워 보고 싶네. 타는 동안만이라도 병사로 있고 싶어.'],
+  w:'목재 8개를 구해 오자 (노르)',c:['…탄다. 백 년 만에 따뜻하군. 이 불꽃이 꺼지면 나는 흩어질지도 모르지.','그래도 좋네. 병사의 마지막 보답일세. 가져가게, 군단의 창끝에서 나온 것이야.'],d:'병사의 잔영 노르가 모닥불을 지킨다. 불꽃 속에 잠시 병사들의 얼굴이 비친다.'}];
+{Object.assign(FOLKT,Object.fromEntries(SS.map(q=>[q.id,q.look])));
+SS.forEach(q=>{const t=q.id,s=[0,1,2].map(d=>[0,1].map(f=>{const c=folkSprite(t,d,f);return mk(16,16,h=>{h.fillStyle='rgba(0,0,0,.25)';h.fillRect(4,14,8,2);h.drawImage(c,0,0)})}));s[3]=s[2].map(flip);FOLKS[t]=s;SPK[t]=q.nm});
+STNPC.push(...SS.map(q=>[q.id,q.k]))}
+const ssById=id=>SS.find(q=>q.id===id);
+const ssO=()=>{const o=sdo();o.ss=o.ss||{};o.ssb=o.ssb||{};return o};
+const ssSt=q=>ssO().ss[q.k]||0;
+const ssProg=q=>{const o=ssO();return q.kind==='hunt'?Math.min(q.n,QS.kc[q.k]-(o.ssb[q.k]||0)):Math.min(q.n,countInv(q.item))};
+function ssTalk(q){const o=ssO(),st=ssSt(q),k=q.k;
+ if(st===2){stDlg([stSp(q.id,q.d)]);return}
+ if(st===0){stDlg([stSp(q.id,q.a[0]),{t:stSp(q.id,q.a[1]),c:[['도와주겠다',()=>{o.ss[k]=1;if(q.kind==='hunt')o.ssb[k]=QS.kc[k];save();msg(`곁이야기 시작: ${q.w}`)}],['나중에',()=>{}]]}]);return}
+ if(ssProg(q)<q.n){stDlg([stSp(q.id,q.kind==='hunt'?`아직이에요… (${ssProg(q)}/${q.n})`:`아직 모자라요. (${ssProg(q)}/${q.n})`)]);return}
+ stDlg([stSp(q.id,q.c[0]),stSp(q.id,q.c[1]),stNar(`보상: ${q.rw.map(([i,n])=>`${ITEMS[i].name} ${n}`).join(' · ')} · 마을 평판 +3`)],()=>{if(q.kind==='get')removeItem(q.item,q.n);q.rw.forEach(([i,n])=>add(i,n));o.ss[k]=2;SFX.win();repGain({k,kind:'ss'});renderBar();save()})}
+{const _tk=stTalk;stTalk=function(id){const q=ssById(id);if(q)return ssTalk(q);return _tk.apply(this,arguments)}}
+{const _sw=stWant;stWant=function(id){const q=ssById(id);if(q)return ssSt(q)===0||(ssSt(q)===1&&ssProg(q)>=q.n);return _sw.apply(this,arguments)}}
+{const _sl=sdLines;sdLines=function(){const L=_sl.apply(this,arguments);try{SS.forEach(q=>{if(ssSt(q)===1)L.push(`${q.w}${ssProg(q)<q.n?` (${ssProg(q)}/${q.n})`:' — 돌아가 말을 걸자'}`)})}catch(e){}return L}}
+
 // 보스 변신 컷신: 던전 보스(흑막) 전투 직전, 보스마다 한 번
 {const _sb=startBattle;startBattle=function(zn,cu){if(cu&&cu.o&&cu.o.dgm&&typeof dg!=='undefined'&&dg&&dg.fm&&dg.fm.boss&&!dg.fm.guard&&dg.k>=0&&dg.k<9){const o=sto(),k=dg.k;if(!((o.cb||0)&1<<k)){o.cb=(o.cb||0)|1<<k;const a=arguments,me=this;csPlay('boss'+k,()=>_sb.apply(me,a));return}}
  return _sb.apply(this,arguments)}}
