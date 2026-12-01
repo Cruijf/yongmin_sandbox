@@ -191,7 +191,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 <script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script><script src="field_gfx.js"></script><script src="mon_data.js"></script><script src="mon_art.js"></script><script src="dex.js"></script>
 <script>
 (()=>{
-const W=496,H=496,T=16,KEY='sbx_mvp_v1';let NSLOT=20;
+const W=560,H=560,T=16,KEY='sbx_mvp_v1';let NSLOT=20;
 const G={WATER:0,SAND:1,GRASS:2,SOIL:3,PATH:4,FLOOR:5};
 const O={NONE:0,TREE:1,ROCK:2,TALL:3,BENCH:4,BED:5,TORCH:6,CROP:7,CHEST:8,OPEN:9,BOAT:10,DRIFT:11,WALL:12,DOOR:13};
 const ITEMS={hoe:{name:'괭이',tool:1},can:{name:'물뿌리개',tool:1},axe:{name:'도끼',tool:1},pick:{name:'곡괭이',tool:1},
@@ -319,7 +319,7 @@ if(g===G.GRASS){if(vnoise(x,y,6,seed+99)>.6&&r<.55)obj[i]=O.TREE;else if(r<.02)o
 else if(g===G.SAND&&r<.03)obj[i]=O.ROCK}
 computeIsles();
 for(let k=1;k<islands.length;k++){const p=findLand(islands[k].x,islands[k].y,10);if(p)obj[idx(p[0],p[1])]=O.CHEST}
-const[sx,sy]=findLand(96,96,40)||[96,96];
+const[sx,sy]=findLand(islands[0].x,islands[0].y,40)||[islands[0].x,islands[0].y];
 for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(inb(sx+dx,sy+dy))obj[idx(sx+dx,sy+dy)]=0;
 spawn={x:sx,y:sy};
 inv=Array(NSLOT).fill(null);[['seed',5],['wood',10],['potion',5],['berry',3],['wing',1]].forEach(([id,n],k)=>inv[k]={id,n});
@@ -661,7 +661,7 @@ else if(id==='hipotion'){heal(.6);use1();msg('상급 약초를 썼다. HP가 크
 else if(id==='stew'){heal(.45);use1();msg('따끈한 순무 스튜를 먹었다. HP가 회복되었다.')}
 else if(id==='ether'){const h=heroU();hero.mp=Math.min(h.maxmp,hero.mp+Math.ceil(h.maxmp*.5));ptyPets().forEach(p=>{const u=petU(p);p.mp=Math.min(u.maxmp,(p.mp||0)+Math.ceil(u.maxmp*.5))});use1();msg('이슬 물약을 마셨다. MP가 회복되었다.')}
 else if(id==='incense'){repelUntil=performance.now()+90000;use1();msg('퇴치향을 피웠다. 90초 동안 약한 몬스터가 다가오지 않는다.')}
-else if(id==='pack'){if(NSLOT>=32){msg('가방을 더 늘릴 수 없다.')}else{use1();NSLOT+=6;while(inv.length<NSLOT)inv.push(null);msg(`가방이 커졌다! (${NSLOT}칸)`)}}
+else if(id==='pack'){if(NSLOT>=packCap()){msg(NSLOT>=44?'가방을 더 늘릴 수 없다.':`지금은 여기까지다. 폭풍 너머 바다를 열면 더 늘릴 수 있다. (지금 한도 ${packCap()}칸)`)}else{use1();NSLOT+=6;while(inv.length<NSLOT)inv.push(null);msg(`가방이 커졌다! (${NSLOT}칸)`)}}
 else if(id==='reset'){const j=JOBS[hero.job],sp=hero.st.reduce((x,y)=>x+y,0)-j.st.reduce((x,y)=>x+y,0);hero.st=j.st.slice();hero.pts+=sp;const u=heroU();hero.hp=Math.min(hero.hp,u.maxhp);hero.mp=Math.min(hero.mp,u.maxmp);use1();msg(`능력치가 처음으로 돌아갔다! 포인트 ${hero.pts} → 메뉴(K)에서 다시 분배`)}
 else if(id==='turnip'){food=2;use1();msg('순무를 먹이로 챙겼다! 다음 전투에서 동료가 될 확률 2배.')}
 else if(id==='wing'){use1();transition(()=>{toSpawn();grace=10;save();msg('귀환 날개가 마지막으로 묵은 곳으로 데려다주었다!')})}
@@ -810,7 +810,7 @@ Object.assign(ITEMS,{axe2:{name:'돌 도끼',tool:1},pick2:{name:'돌 곡괭이'
 pack:{name:'가죽 배낭'},hipotion:{name:'상급 약초'},stew:{name:'순무 스튜'},ether:{name:'이슬 물약'},incense:{name:'퇴치향'},
 csword:{name:'산호 검',gear:'w',v:26},cmail:{name:'산호 갑옷',gear:'a',v:19},charm:{name:'산호 부적',gear:'r',v:15},necklace:{name:'진주 목걸이',gear:'r',v:40}});
 Object.assign(DESC,{axe2:'나무를 2번 덜 쳐도 벤다.',pick2:'바위를 한 번에 캐고 돌을 1개 더.',box:'설치 후 사용하면 20칸 보관.',fence:'지나갈 수 없는 울타리.',swall:'튼튼한 돌 벽. 지나갈 수 없다.',
-pack:'사용하면 가방 +6칸 (최대 32칸).',hipotion:'HP 60% 회복 (주인공+동료).',stew:'HP 45% 회복 (주인공+동료).',ether:'MP 50% 회복 (주인공+동료).',incense:'90초 동안 몬스터가 나오지 않는다.',
+pack:'사용하면 가방 +6칸. 해역을 열수록 한도 증가 (26→32→38→44칸).',hipotion:'HP 60% 회복 (주인공+동료).',stew:'HP 45% 회복 (주인공+동료).',ether:'MP 50% 회복 (주인공+동료).',incense:'90초 동안 몬스터가 나오지 않는다.',
 csword:'산호 섬 재료로 만든 검.',cmail:'산호 섬 재료로 만든 갑옷.',charm:'장신구. 회피·드롭·동료 확률 상승.',necklace:'장신구. 행운 크게 상승.',pearl:'진주 목걸이의 재료.',coral:'산호 섬 몬스터 재료. 산호 검·갑옷·부적·이슬 물약.'});
 USABLE.push('hipotion','stew','ether','incense','pack');
 Object.assign(BITEM,{hipotion:['상급 약초',.6],stew:['순무 스튜',.45],ether:['이슬 물약',.5,'mp']});
@@ -3529,7 +3529,7 @@ addEventListener('keydown',e=>{if(!NVtw||!qd||qd.style.display!=='block')return;
 addEventListener('pointerdown',e=>{if(NVtw&&(e.target.closest('#msg')||e.target.closest('#qd .qt')))NVtw.fin()},true);
 // ---------- 섬 확장(1차): 해역 4단계(3→6→9→10) · 폭풍 장벽 · 섬 7개(테마 지형) · 밤의 보스(도감) · 192 세이브 변환 ----------
 // 최종 보스 원초의 용(고대 섬 던전)과 새 섬 던전은 2차 작업.
-// 월드 496×496. 시작 해역(0~191)은 예전 맵 그대로 왼쪽 위에 두고, 바깥쪽 L자 띠 해역이 단계별로 열린다.
+// 월드 560×560(world2 참고). v1 세이브: 시작 해역(0~191)은 예전 맵 그대로 왼쪽 위에 두고, 바깥쪽 L자 띠 해역이 단계별로 열린다.
 const IS_R=[192,288,384,496],IS_OLD=192;
 const isTierXY=(x,y)=>{const m=Math.max(x,y);return m<IS_R[0]?1:m<IS_R[1]?2:m<IS_R[2]?3:4};
 const isTierK=k=>k<3?1:k<6?2:k<9?3:4;
@@ -3664,6 +3664,248 @@ function isMigrate(s){const N=W,O1=IS_OLD,rm=k=>(k%O1)+((k/O1)|0)*N;seed=s.seed;
 {const _ld=load;load=function(){try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.g&&s.g.length===IS_OLD*IS_OLD){try{localStorage.setItem(KEY+'_v192',raw)}catch(e){}isMigrate(s);localStorage.setItem(KEY,JSON.stringify(s))}}}catch(e){console.error('migrate',e)}
  const r=_ld.apply(this,arguments);if(r){isQS();isMapSize()}return r}}
 document.head.insertAdjacentHTML('beforeend','<style>#qdlg .qt b{color:#ffd84a}</style>');
+// ---------- 1막 시나리오: 섬1 하젤 항 「붉은 통행증」 · 섬2 모레나 「녹색 혼례」 · 섬3 벨라 등대 「꺼져 가는 생명불」 ----------
+// 상태는 QS.sto에 저장: s=섬별 단계, f=선택(A/B/C), pro=프롤로그(0 대기·1 완료·2 기존 세이브), pu=상점 가격 상승 만료일
+const STTN=['하젤 항','모레나','벨라 등대'];
+const sto=()=>{const o=QS.sto||(QS.sto={pro:2});o.s=o.s||[0,0,0];o.f=o.f||{};o.pu=o.pu||{};return o};
+// 밤의 보스가 나타나는 단계(던전 보스 처치 후) · 완료 단계
+const ST_NIGHT=[6,4,3],ST_END=[7,5,5];
+const stNight=k=>k>2||QS.bf[k]||sto().s[k]>=ST_NIGHT[k];
+
+// ---- 이야기 NPC 도트 (공용 몸체 + 팔레트) ----
+Object.assign(FOLKT,{
+ marta:{hair:'#c8c8d0',scarf:'#5a6a4a',body:'#4a5a6a',dark:'#2a3a4a',robe:1,cane:1},
+ rine:{hair:'#c8702a',body:'#c87a8a',dark:'#8a4a5a',small:1},
+ volk:{hair:'#3a2a1a',cap:'#6a1a1a',body:'#3a3040',dark:'#1a1420',robe:1},
+ kael:{hair:'#5a3a1a',body:'#5a7a3a',dark:'#3a5a2a'},
+ isolde:{hair:'#1a3a2a',scarf:'#4a9a4a',body:'#2a6a3a',dark:'#143020',robe:1},
+ owen:{hair:'#e8e8f0',cap:'#2a3a6a',body:'#3a4a7a',dark:'#22284a',robe:1,beard:1,cane:1},
+ elena:{hair:'#f0d890',scarf:'#f4f4ff',body:'#e0e0ee',dark:'#9a9ab0',robe:1}});
+['marta','rine','volk','kael','isolde','owen','elena'].forEach(t=>{const s=[0,1,2].map(d=>[0,1].map(f=>{const c=folkSprite(t,d,f);return mk(16,16,h=>{h.fillStyle='rgba(0,0,0,.25)';h.fillRect(4,14,8,2);h.drawImage(c,0,0)})}));s[3]=s[2].map(flip);FOLKS[t]=s});
+// 전투용 사람 도트(흑막의 인간 모습) — 이름으로 그림을 찾으므로 캐시에 미리 넣어 둠
+const stHuman=t=>mk(20,20,g=>{g.drawImage(folkSprite(t,2,0),2,3)});
+ACACHE['항만장 볼크']=ACACHE['물에 불은 볼크']=stHuman('volk');ACACHE['제사장 이졸데']=stHuman('isolde');
+ACACHE['창백한 구울']=artGet('구울');ACACHE['반지를 낀 사하긴']=artGet('사하긴');
+
+// ---- 이야기 물건 ----
+[['pendant','낡은 펜던트','리네의 오빠가 지니고 있던 펜던트. 바닷물에 녹이 슬었다.',g=>{P(g,'#a08a5a',5,2,1,6);P(g,'#a08a5a',10,2,1,6);P(g,'#a08a5a',6,1,4,1);D(g,8,10,3,'#5a6a7a');D(g,8,10,2,'#6ab0e0');P(g,'#fff',7,9,1,1)}],
+ ['ering','은반지','안쪽에 「엘레나에게」라고 새겨진 은반지.',g=>{D(g,8,9,4,'#c8ccd8');D(g,8,9,2,'#2a2a3a');P(g,'#fff',6,6,2,1);P(g,'#8ae0ff',7,4,2,2)}]
+].forEach(([id,nm,d,f])=>{ITEMS[id]={name:nm};ICON[id]=outline(mk(16,16,f),'#101018');ICONURL[id]=ICON[id].toDataURL();DESC[id]=d});
+{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);if(hero&&hero.smp){u.maxmp+=hero.smp}return u}}
+
+// ---- 대화 도우미: 글자 출력 + 대화음, 여러 쪽 / 마지막 쪽 선택지 ----
+const stQ=(h,b)=>{NVtalk=1;try{qDialog(h,b)}finally{NVtalk=0}};
+function stDlg(pages,end){let i=0;const nx=()=>{const p=pages[i++];if(p===undefined){end&&end();return}if(typeof p==='function'){p(nx);return}
+ if(p.c)stQ(p.t,p.c);else stQ(p,[[i<pages.length?'▶':'닫기',nx]])};nx()}
+const SPK={marta:'마르타',rine:'리네',volk:'볼크',kael:'카엘',kael2:'카엘',isolde:'이졸데',owen:'오웬',elena:'엘레나'};
+const stSp=(id,t)=>`<b>${SPK[id]}</b>「${t}」`,stNar=t=>`<span class="stn">${t}</span>`;
+
+// ---- 이야기 NPC 배치 ----
+const STNPC=[['marta',0],['rine',0],['volk',0],['kael',1],['isolde',1],['owen',2],['elena',2],['kael2',2]];
+function stAlive(id){const o=sto(),f=o.f,s=o.s;switch(id){
+ case'rine':return f.h1!=='B';case'volk':return s[0]<5||(f.h1==='B'&&s[0]<6);
+ case'kael':return f.h2!=='C'&&!(f.h2==='B');case'isolde':return f.h2==='C'||s[1]<4;
+ case'kael2':return f.h2==='B'&&s[1]>=4;case'owen':return f.h3!=='A';case'elena':return f.h3!=='B';default:return true}}
+function stFixTowns(){if(!towns)return false;let ch=false;for(let k=1;k<3;k++){const t=towns[k];if(!t||t.kind!=='none')continue;
+ const B_=THEMES.fish.blds,n={kind:'town',th:'fish',b:[B_[0]],nm:STTN[k]};B_.slice(1).forEach(x=>{if(Math.random()<.65)n.b.push(x)});if(!n.b.includes(0))n.b.push(0);
+ const[w,h]=DIM(n),p=placeTown(k,w,h);if(!p)continue;Object.assign(n,p);n.port=t.port||null;n.lair=t.lair;n.cave=t.cave;if(!n.port){n.port=placePort(k,{x:n.x+(w>>1),y:n.y+(h>>1)});if(n.port)buildPort(n.port)}towns[k]=n;ch=true}
+ towns.slice(0,3).forEach((t,k)=>{if(t&&t.kind==='town'&&t.nm!==STTN[k]){t.nm=STTN[k];ch=true}});return ch}
+function stSpot(t,k,j){const[w,h]=DIM(t),c=[];for(let y=t.y-2;y<t.y+h+2;y++)for(let x=t.x-2;x<t.x+w+2;x++){if(!inb(x,y)||imap[idx(x,y)]!==k||ground[idx(x,y)]===G.WATER||solid(x,y))continue;
+ const inn=x>t.x&&x<t.x+w-1&&y>t.y&&y<t.y+h-1;c.push([x,y,(inn?0:1e6)+hash2(x,y,j*97+11)*1e5])}
+ c.sort((a,b)=>a[2]-b[2]);return c.find(([x,y])=>!folk.some(f=>f.tx===x&&f.ty===y)&&!(Math.abs(x-spawn.x)<2&&Math.abs(y-spawn.y)<2))}
+function stSpawn(){folk=folk.filter(f=>!f.sid);if(!towns)return;STNPC.forEach(([id,k],j)=>{const t=towns[k];if(!t||t.kind==='none'||!stAlive(id))return;let p=stSpot(t,k,j);if(!p)return;
+ if(id==='owen'&&sto().lh){const[lx,ly]=sto().lh,q=[[lx,ly+1],[lx-1,ly+1],[lx+1,ly+1],[lx-1,ly],[lx+1,ly]].find(([x,y])=>inb(x,y)&&!solid(x,y)&&ground[idx(x,y)]!==G.WATER);if(q)p=q}
+ const f=mkFolk(id==='kael2'?'kael':id,k,p[0],p[1],1,{x:p[0],y:p[1],w:1,h:1});f.fi='s';f.sid=id;folk.push(f)})}
+{const _ev=ensureVillages;ensureVillages=function(){const r=_ev.apply(this,arguments);try{if(stFixTowns())_ev.apply(this,arguments);stDecor();stSpawn()}catch(e){console.error(e)}return r}}
+const stGone=id=>{folk=folk.filter(f=>f.sid!==id)};
+
+// ---- 머리 위 표시 ----
+function stWant(id){const o=sto(),s=o.s,dc=k=>disc.includes(k);switch(id){
+ case'marta':return s[0]===0;case'rine':return s[0]===1||s[0]===3;case'volk':return s[0]===4;
+ case'kael':return dc(1)&&s[1]===0;case'isolde':return s[1]===1||s[1]===3;
+ case'owen':return s[2]===0||s[2]===3;case'elena':return s[2]===3;default:return false}}
+// 이야기 NPC 표시: 붉은 느낌표(일반 의뢰의 노란 느낌표와 구분)
+{const _dm=drawMark;drawMark=function(f,sx,sy){if(!f||!f.sid)return _dm.apply(this,arguments);if(!stWant(f.sid))return;const b=(performance.now()/300|0)%2,y=sy-11-b;
+ ctx.fillStyle='#08082a';ctx.fillRect(sx+4,y,8,10);ctx.fillStyle='#ff5a6a';ctx.fillRect(sx+5,y+1,6,8);ctx.fillStyle='#fff';ctx.fillRect(sx+7,y+2,2,4);ctx.fillRect(sx+7,y+7,2,1)}}
+{const _qm=qMark;qMark=function(f){if(f&&f.sid)return stWant(f.sid)?'!':null;return _qm.apply(this,arguments)}}
+
+// ---- 말 걸기 ----
+{const _tk=talk;talk=function(f){if(!f||!f.sid)return _tk.apply(this,arguments);const[px,py]=ptile();f.dir=px<f.tx?2:px>f.tx?3:py<f.ty?1:0;f.wait=3;stTalk(f.sid)}}
+function stTalk(id){const o=sto(),s=o.s,F=o.f;
+ if(id==='marta'){if(s[0]===0){stDlg([
+  stNar('그물을 손질하던 노파가 당신의 목덜미를 보더니, 손을 멈추고 얼굴이 하얗게 질렸다.'),
+  stSp('marta','…그 목덜미. 그 각인을 어디서 얻었나?'),
+  stSp('marta','백 년 전 엘데라의 왕이 백성을 모두 바친 <b>흑일(黑日)</b>의 밤… 그때 바쳐지지 못한 제물에게 남는 표식이라더군. 옛 노래에나 나오는 줄 알았는데.'),
+  stSp('marta','그 각인은 밤마다 괴물을 끌어당길 걸세. 조심하게, 젊은이.'),
+  stSp('marta','요즘 하젤 항은 흉년이야. 항만장 <b>볼크</b>가 굶은 사람들에게 붉은 통행증을 주며 묘지에서 \'배급\'을 받으라 하는데… 돌아온 사람이 없어. 저기 리네라는 아이의 오빠도 그랬지.')],()=>{s[0]=1})}
+  else if(s[0]>=ST_END[0])stDlg([stSp('marta',F.h1==='B'?'리네는 그날 이후로 보이지 않아. 배에 실려 갔다는 소문도 있고… 묻지 말게.':F.h1==='A'?'볼크가 바다에 던져진 날, 항구 사람들은 아무도 울지 않았지. 다들 배가 고팠으니까.':'묘지에서 비명이 들렸다는 사람이 있었네. …자네가 한 일은 묻지 않겠네.'),stSp('marta','각인은 아직 그대로지? 계약이 하나 끊어져도 제물의 표식은 남는 법이야. 바다 너머에도 자네를 부르는 것들이 있을 걸세.')]);
+  else stDlg([stSp('marta','각인을 숨기게. 밤에는 특히.')]);return}
+ if(id==='rine'){if(s[0]===0)stDlg([stSp('rine','…오빠가 안 와. 마르타 할머니가 낯선 사람을 찾고 있었어.')]);
+  else if(s[0]===1)stDlg([stSp('rine','오빠가 볼크 아저씨한테 빨간 통행증을 받았어. 묘지에 가면 빵을 준대서… 사흘 전에 갔는데 안 와.'),
+   {t:stSp('rine','묘지 아래는 무서운 데라서 난 못 가. …오빠 좀 찾아 줄 수 있어?'),c:[['찾아 주겠다',()=>{s[0]=2;msg('잊힌 지하 묘지(지하 2층 이하)에서 리네의 오빠를 찾자.')}],['나중에',()=>{}]]}]);
+  else if(s[0]===2)stDlg([stSp('rine','오빠는 키가 크고, 파란 돌이 박힌 펜던트를 하고 있어.')]);
+  else if(s[0]===3){stDlg([stNar('펜던트를 건네자, 리네는 한참 동안 아무 말도 하지 않았다.'),stSp('rine','…오빠 거 맞아.'),stSp('rine','오빠는 배급 받으러 간 거잖아. 볼크 아저씨가 그랬잖아. 묘지에 가면… 배고프지 않을 거라고.'),stNar('리네의 작은 손이 펜던트를 꽉 쥐었다.')],()=>{removeItem('pendant',1);s[0]=4;msg('항만장 볼크를 만나자.')})}
+  else if(s[0]>=ST_END[0])stDlg([stSp('rine','오빠 펜던트, 바다에 띄워 보냈어. 오빠는 바다를 좋아했거든.')]);
+  else stDlg([stSp('rine','…')]);return}
+ if(id==='volk'){if(s[0]===4){stDlg([stSp('volk','흠, 묘지 아래까지 다녀왔다고? 그럼 다 봤겠군.'),
+   stSp('volk','굶어 죽는 것보다는 나은 거래였네. 묘지의 \'그분\'께 사람을 보내면 항구에 고기가 돌아오지. 백 년 전 왕께서 가르쳐 주신 방식이야.'),
+   {t:stSp('volk','자네도 조용히만 있어 준다면 섭섭지 않게 해 주지. 어떤가?'),c:[
+    ['광장에서 볼크를 고발한다',()=>stDlg([stNar('당신의 외침에 주민들이 몰려들었다. 굶주린 사람들의 눈에 불이 붙었다.'),stNar('성난 사람들이 볼크를 부두 끝으로 끌고 가 바다에 던졌다.'),stSp('volk','…바보들! 계약은 바다로도 끝나지 않아!'),stNar('배급이 끊기자 항구의 물가가 올랐다. (3일간 하젤 항 상점 가격 +20%)')],()=>{F.h1='A';s[0]=5;o.pu[0]=day+3;stGone('volk');stPrice();msg('잊힌 지하 묘지 최심부로 가자.')})],
+    ['입을 다물고 거래한다',()=>stDlg([stSp('volk','현명하군. 자, 수고비와… 덤으로 이걸 주지. 늪지와 산호 해안 쪽 해도 조각이야.'),stNar('금화 600개와 해도 조각을 받았다. 리네의 모습은 그날 이후 보이지 않았다.'),stSp('volk','그분께서 오늘 밤 자네를 보고 싶어 하시는군. 묘지 깊은 곳에서 기다리지.')],()=>{F.h1='B';s[0]=5;add('gold',600);stChart();stGone('rine');msg('잊힌 지하 묘지 최심부로 가자.')})],
+    ['볼크를 묘지로 끌고 가 바친다',()=>stDlg([stNar('볼크를 묶어 잊힌 지하 묘지의 가장 깊은 곳에 밀어 넣었다.'),stSp('volk','그, 그만둬! 나는 계약자다! 그분께서…'),stNar('비명이 어둠 속에서 뚝 끊겼다. 그 아래에서 무언가가 배불리 숨을 내쉬었다.')],()=>{F.h1='C';s[0]=5;stGone('volk');msg('잊힌 지하 묘지 최심부로 가자. (볼크는 이미 바쳐졌다)')})]]}])}
+  else if(s[0]===5)stDlg([stSp('volk','묘지의 그분께서 기다리신다네.')]);
+  else stDlg([stSp('volk','항구 일로 바쁘네. 용건 없으면 가 보게.')]);return}
+ if(id==='kael'){if(s[1]===0)stDlg([stSp('kael','이방인이지? 당장 이 마을을 떠나.'),stSp('kael','오늘 밤은 <b>녹색 혼례</b>야. 제사장 이졸데가 이방인에게 잔을 권하면… 다음 날 그 사람은 늪의 신의 신부가 돼.'),stSp('kael','작년엔 내 동생이었어. 이방인이 없던 해라서.')],()=>{s[1]=1});
+  else if(s[1]>=4)stDlg([stSp('kael','그 동굴 제단, 이젠 덩굴만 남았어. …동생 몫까지 살아 볼게.')]);
+  else stDlg([stSp('kael','이졸데의 잔은 받지 마. 아니면… 받고 나서 정신을 차리든가.')]);return}
+ if(id==='kael2'){stDlg([stSp('kael2','여어, 빚진 사람! 그날 이후로 이 등대 마을에서 소식을 사고팔고 있어.'),stSp('kael2',['남쪽 바다 신전에서 익사자들이 기어 나온대. 등대 불이 약해질수록 더 많이.','폭풍 장벽 너머에도 섬이 있다는 거, 알아? 이 해역의 밤의 괴물을 모두 쓰러뜨리면 길이 열린다더군.','늪의 이졸데 같은 자들을 \'계약자\'라고 부른대. 섬마다 하나씩 있다나.'][day%3])]);return}
+ if(id==='isolde'){if(s[1]<=1)stDlg([stSp('isolde','어머, 이방인이군요. 오늘 밤은 녹색 혼례. 늪의 신께 감사를 올리는 잔치랍니다.'),
+   {t:stSp('isolde','손님으로 이 잔을 받아 주시겠어요?'),c:[['잔을 받는다',stWed],['나중에',()=>{}]]}]);
+  else if(s[1]===3)stDlg([{t:stNar('이졸데가 다시 웃는다. 그 웃음 뒤로 늪 냄새가 짙어진다.'),c:[['다시 맞선다',stIsoFight],['물러난다',()=>{}]]}]);
+  else if(F.h2==='C')stDlg([stSp('isolde','신께서 무척 기뻐하셨어요. 당신은 이제 우리 손님이에요… 언제까지나.')]);return}
+ if(id==='owen'){if(s[2]===0)stDlg([stNar('등대 꼭대기의 불은 이상하게 창백하다. 노인은 불을 바라보며 기침을 했다.'),
+   stSp('owen','이 불은 기름으로 켜는 게 아니라네. 내 남은 날들을 태워서 켜는 거지.'),
+   stSp('owen','불이 약해지면 바다에 빠져 죽은 자들이 남쪽 <b>가라앉은 신전</b>에서 사하긴이 되어 기어 나와. 그 신전의 사제를 쓰러뜨려 주게. 그러면 내 불도 조금은 더 버티겠지.')],()=>{s[2]=1;msg('가라앉은 신전(지하 2층 이하)을 조사하자.')});
+  else if(s[2]===3)stChoose3();else if(s[2]>=4)stDlg([stSp('owen','바다가 조용하군. 자네 덕분이야.')]);else stDlg([stSp('owen','신전은 남쪽 바닷가 동굴 아래에 있네.')]);return}
+ if(id==='elena'){if(s[2]===3)stChoose3();
+  else if(s[2]>=4)stDlg([stSp('elena',F.h3==='C'?'반지를 찾아 주셔서 고마워요. 그이는… 언젠가 꼭 돌아올 거예요.':'오늘도 바다가 잔잔하네요.')]);
+  else stDlg([stSp('elena','약혼자 로안이 탄 배가 이 앞바다에서 가라앉았어요. 하지만 전 기다릴 거예요.'),stSp('elena','그이는 은반지를 끼고 있었어요. 안쪽에 제 이름을 새겨서요.')]);return}}
+function stChoose3(){const o=sto(),F=o.f;stDlg([stNar('신전의 사제가 쓰러지자 바닷바람이 조금 가벼워졌다. 손에는 아직 은반지가 남아 있다.'),
+ stSp('owen','사제는 쓰러졌지만, 익사자들은 계속 생길 걸세. 내 불이 남아 있는 한은 막을 수 있지만…'),
+ {t:stNar('오웬은 꺼져 가는 불을, 엘레나는 바다를 바라보고 있다. 어떻게 할까?'),c:[
+  ['오웬에게 마지막 불을 부탁한다',()=>stDlg([stSp('owen','…알겠네. 남은 날들을 한꺼번에 태우면 십 년쯤은 바다가 조용하겠지.'),stNar('그날 밤 등대가 대낮처럼 타올랐다. 아침이 되자 오웬은 등대 꼭대기에서 잠든 듯 숨을 거두어 있었다.'),stNar('등대의 가호: 바다의 해적·유령선이 당신을 잘 알아채지 못한다.')],()=>{F.h3='A';o.s[2]=4;stGone('owen')})],
+  ['엘레나에게 진실을 알린다',()=>stDlg([stNar('은반지를 건네며, 신전에서 본 것을 모두 이야기했다.'),stSp('elena','…그랬군요. 그이는 바다 밑에서 저를 기다리고 있었던 거네요.'),stNar('그날 저녁, 엘레나는 하얀 옷을 입고 바다로 걸어 들어갔다. 아무도 그녀를 막지 못했다.')],()=>{F.h3='B';o.s[2]=4;removeItem('ering',1);stGone('elena')})],
+  ['반지만 건네고 진실은 묻어 둔다',()=>stDlg([stSp('elena','이 반지…! 그이 거예요. 어디서 찾으셨어요? 아니, 말하지 마세요. 그이는 살아 있을 거예요.'),stNar('엘레나는 반지를 목걸이에 꿰어 걸었다. 진실은 바다 밑에 그대로 남았다.')],()=>{F.h3='C';o.s[2]=4;removeItem('ering',1)})]]}])}
+// 녹색 혼례: 잔 → 늪 동굴 제단에서 깨어남 → 선택
+function stWed(){const o=sto(),F=o.f;stDlg([stNar('초록빛 잔에서 달콤한 향이 난다. 잔을 비우자 웃음소리가 멀어지고, 눈앞이 물결처럼 일렁였다…'),
+ n=>transition(()=>{time=Math.max(time,1260);n()}),
+ stNar('…눈을 뜨니 축축한 동굴 안, 덩굴로 엮은 제단 위다. 손목이 묶여 있다. 옆 제단에는 카엘이 묶인 채 이를 악물고 있다.'),
+ stSp('isolde','깨어났군요. 늪의 신께서는 해마다 신부를 원하시죠. 그 목덜미의 각인이라면… 신께서 무척 기뻐하실 거예요.'),
+ {t:stNar('덩굴이 느슨하다. 지금이라면 움직일 수 있다.'),c:[
+  ['제단을 부순다',()=>stDlg([stNar('덩굴을 끊고 제단을 내리쳤다! 돌이 갈라지며 늪 냄새가 터져 나온다.'),stSp('kael','…살았다! 고마워!'),stSp('isolde','감히… 신의 잔칫상을!')],()=>{F.h2='A';o.s[1]=3;stIsoFight()})],
+  ['카엘을 먼저 풀어 준다',()=>stDlg([stNar('몰래 카엘의 덩굴을 끊었다.'),stSp('kael','…이 빚은 꼭 갚을게!'),stNar('카엘이 어둠 속으로 달아났다. 이졸데의 비명이 동굴을 울린다.')],()=>{F.h2='B';o.s[1]=3;stIsoFight()})],
+  ['이졸데와 거래한다',()=>stDlg([stSp('isolde','영리하군요. 좋아요, 당신 대신 저 아이를 바치죠. 신께서는 신부가 하나여도 만족하실 테니.'),stSp('isolde','대가로 이걸 드릴게요. 마녀의 비약이랍니다.'),stNar('비약을 마시자 머릿속이 차갑게 맑아졌다. (최대 MP +10)'),stNar('카엘의 목소리가 늪 속으로 가라앉았다. 그날 밤, 늪 깊은 곳에서 무언가가 깨어났다.')],
+   ()=>{F.h2='C';o.s[1]=ST_NIGHT[1];hero.smp=(hero.smp||0)+10;fullHeal();stGone('kael');msg('밤에 모레나 근처의 제단으로 가자.')})]]}])}
+function stIsoFight(){const b=DGB[1],e={base:'제사장 이졸데',type:'주술',lv:24,hp:1,maxhp:1,atk:Math.round(b.atk*.8),df:Math.round(b.df*.8),agi:b.agi,xp:Math.round(b.xp*.4),g:Math.round(b.g*.3),sp:b.sp,luk:MLUK['주술'],k:1,i:0,spr:ACACHE['제사장 이졸데'],boss:1,dgb:1,notame:1,_hf:1};
+ e.hp=e.maxhp=Math.round(refHP(24)*2.5);
+ const ph2=()=>({base:b.n,type:b.type,lv:b.lv,hp:b.hp,maxhp:b.hp,atk:b.atk,df:b.df,agi:b.agi,xp:b.xp,g:b.g,sp:b.sp,luk:MLUK[b.type],k:1,i:0,spr:dgBossSpr(1),boss:1,dgb:1,notame:1,
+  _intro:'이졸데의 몸이 덩굴처럼 비틀리며 부풀어 오른다… 늪의 마녀가 본모습을 드러냈다!'});
+ startBattle({k:1,z:3},{en:[e],o:{noflee:1,cave:1,ph2,sty:'h2'}})}
+// 해도 조각: 섬 2·3 주변 해도를 밝힘
+function stChart(){for(const k of[1,2]){const l=islands[k];reveal(l.x|0,l.y|0,l.r+14)}}
+// 하젤 항 물가 상승(3일)
+function stPrice(){const o=sto();for(const k in o.pu){const on=day<o.pu[k],S=SHOPS[k];if(!S)continue;if(on&&!S._inf){SHOPS[k]=S.map(([id,p])=>[id,Math.round(p*1.2)]);SHOPS[k]._inf=1}
+ else if(!on){if(S._inf)SHOPS[k]=shopList(+k);delete o.pu[k]}}}
+
+// ---- 던전 속 이야기 전투 ----
+let STB=null;
+{const _df=dgFight;dgFight=function(m){const k=dg.k,s=sto().s;STB=null;
+ if(m.boss&&k===0&&s[0]===5)STB={b:0};else if(m.boss&&k===2&&s[2]===2)STB={b:2};
+ else if(!m.boss&&dg.f>=2&&k===0&&s[0]===2)STB={sp:'toby'};else if(!m.boss&&dg.f>=2&&k===2&&s[2]===1)STB={sp:'roan'};
+ try{return _df.apply(this,arguments)}finally{STB=null}}}
+{const _sb=startBattle;startBattle=function(zn,custom){const T_=STB;STB=null;if(T_&&custom&&custom.o&&custom.o.dgm){const en=custom.en,F=sto().f;
+ if(T_.sp){const e=dgEnemy(dg.k,dg.f,T_.sp==='toby'?1:0,true);e.base=T_.sp==='toby'?'창백한 구울':'반지를 낀 사하긴';e.maxhp=e.hp;en[0]=e;custom.o.sty=T_.sp}
+ else if(T_.b===0){custom.o.sty='h1';if(F.h1!=='C'){const lord=en[0];lord._intro='볼크의 몸이 바스러지고, 그 뒤의 어둠에서 녹슨 갑옷의 기사가 일어선다!';
+   const nm=F.h1==='A'?'물에 불은 볼크':'항만장 볼크',v={base:nm,type:'일반',lv:13,hp:1,maxhp:1,atk:30,df:20,agi:14,xp:500,g:300,sp:null,luk:MLUK['일반'],k:0,i:0,spr:ACACHE[nm],boss:1,dgb:1,notame:1,_hf:1};
+   v.hp=v.maxhp=Math.round(refHP(13)*2.5);en[0]=v;custom.o.ph2=()=>lord}}
+ else if(T_.b===2)custom.o.sty='h3'}
+ const r=_sb.apply(this,arguments);if(T_&&T_.b===0&&sto().f.h1!=='C')blog(sto().f.h1==='A'?'바다에 던져졌던 볼크가 묘지 깊은 곳에 서 있다. 젖은 옷에서 물이 뚝뚝 떨어진다…':'볼크가 제단 앞에서 기다리고 있었다.');return r}}
+// 2페이즈: 1페이즈 적이 모두 쓰러지면 승리 대신 다음 적 등장
+{const _vic=victory;victory=async function(){const f=B&&B.ph2;if(!f)return _vic.apply(this,arguments);B.ph2=null;const e=f();await say(e._intro||'적이 모습을 바꾼다!');
+ hpFix(e);e.name=e.base;dexSee(e.base);B.en.push(e);if(BS){const img=artSpr(e)||e.spr,big=img.width<=40?2:1;e.el=document.createElement('div');e.el._e=e;e._u=BS.add({side:'E',img,big,name:e.name})}
+ try{SFX.enc()}catch(x){}afterTurn()}}
+{const _bt=bTheme;bTheme=function(){if(B&&B.cave)return'cave';return _bt.apply(this,arguments)}}
+{const _ow=onWin;onWin=async function(){await _ow.apply(this,arguments);const o=sto(),s=o.s,F=o.f,ty=B.sty;
+ if(ty==='toby'){add('pendant',1);s[0]=3;await say('쓰러진 구울의 목에 파란 돌이 박힌 펜던트가 걸려 있다… 리네가 말한 펜던트다.')}
+ else if(ty==='roan'){add('ering',1);s[2]=2;await say('쓰러진 사하긴의 손가락에 은반지가 끼워져 있다. 안쪽에 「엘레나에게」라고 새겨져 있다.')}
+ else if(ty==='h1'||ty==='h3'||ty==='h2'){const k=ty==='h1'?0:ty==='h2'?1:2;s[k]=ST_NIGHT[k];
+  await say(k===0?'계약의 기사가 무너지자, 목덜미의 각인이 불에 덴 듯 타오른다…':k===1?'이졸데가 덩굴 더미로 무너졌다. 목덜미의 각인이 늪 깊은 곳과 공명한다…':'사제가 물거품이 되어 흩어졌다. 목덜미의 각인이 바다 밑의 무언가와 공명한다…');
+  await say(`오늘 밤, ${STTN[k]} 근처의 제단에 무언가가 찾아올 것이다.`);stSpawn()}
+ for(const e of B.en)if(e.boss&&!e.dgb&&e.k<3&&s[e.k]===ST_NIGHT[e.k]){s[e.k]=ST_END[e.k];await say('목덜미의 열기가 가라앉았다. 하지만 각인은 사라지지 않았다… 바다 너머의 안개가 조금 옅어진 것 같다.')}}}
+// 밤의 보스: 이야기가 있는 섬은 흑막(던전 보스)을 쓰러뜨린 뒤에만 나타남
+{const _la=lairAct;lairAct=function(tx,ty,i){const k=lairK(i);if(k>=0&&!stNight(k)){msg('불길한 제단이다. 각인이 희미하게 욱신거릴 뿐, 아직 아무 기척도 없다… (이 섬의 이야기를 진행하자)');return}return _la.apply(this,arguments)}}
+{const _gq=genQuest;genQuest=function(f){const q=_gq.apply(this,arguments);return q&&q.kind==='boss'&&!stNight(q.k)?null:q}}
+// 등대의 가호(섬3 A): 해적·유령선 탐지 거리 감소
+{const _se=shEq;shEq=function(k){const v=_se.apply(this,arguments);return k==='det'&&QS&&QS.sto&&QS.sto.f&&QS.sto.f.h3==='A'?v+.3:v}}
+
+// ---- 진행 표시 ----
+const stTr=document.createElement('div');stTr.id='sttrack';document.body.appendChild(stTr);
+const ST_TXT=[['하젤 항의 늙은 어부 마르타를 찾아가자','하젤 항의 소녀 리네에게 말을 걸자','잊힌 지하 묘지(지하 2층 이하)에서 리네의 오빠를 찾자','펜던트를 리네에게 돌려주자','항만장 볼크를 만나자','잊힌 지하 묘지 최심부로','밤에 하젤 항 근처의 제단으로 (각인이 공명한다)'],
+ ['모레나의 청년 카엘에게 말을 걸자','제사장 이졸데를 만나자',null,'이졸데를 쓰러뜨리자 (이졸데에게 다시 말을 걸기)','밤에 모레나 근처의 제단으로'],
+ ['벨라 등대의 등대지기 오웬을 만나자','가라앉은 신전(지하 2층 이하)을 조사하자','가라앉은 신전 최심부의 사제를 쓰러뜨리자','오웬·엘레나에게 돌아가자 · 밤의 제단이 열렸다','밤에 벨라 등대 근처의 제단으로']];
+function stNote(){const h=$('hud');if(!h||!hero||!QS||uiOpen){stTr.style.display='none';qtr.style.transform='';return}const o=sto(),L=[];
+ for(let k=0;k<3;k++){if(k>0&&!disc.includes(k))continue;const t=ST_TXT[k][o.s[k]];if(t&&o.s[k]<ST_END[k])L.push(`<div>· <b>${['1','2','3'][k]}</b> ${t}</div>`)}
+ if(!L.length){stTr.style.display='none';qtr.style.transform='';return}
+ const r=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기 · 1막</div>${L.join('')}`;stTr.style.display='block';stTr.style.top=(r.bottom+6)+'px';stTr.style.left=r.left+'px';
+ qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}
+setInterval(()=>{try{stNote();stPrice();stPro()}catch(e){console.error(e)}},500);
+
+// ---- 프롤로그 (새 게임) ----
+function stPro(){const o=QS&&QS.sto;if(!o||o.pro!==0||!hero||uiOpen||busy||$('battle').style.display==='flex')return;o.pro=1;
+ stDlg([stNar('…파도 소리. 입안 가득 짠물 맛이 난다.'),stNar('눈을 뜨니 낯선 해안이다. 이름도, 여기까지 온 이유도 떠오르지 않는다.<br>다만 목덜미가 불에 덴 것처럼 욱신거린다.'),stNar('멀리 항구의 불빛이 보인다. <b>하젤 항</b>… 누군가에게 이곳이 어디인지 물어봐야겠다.')])}
+{const _gn=gen;gen=function(){const r=_gn.apply(this,arguments);sto().pro=0;return r}}
+document.head.insertAdjacentHTML('beforeend',`<style>.stn{color:#c8d0e8;font-style:italic}#sttrack{position:fixed;z-index:6;display:none;font-size:12px;line-height:1.5;padding:6px 10px;max-width:300px;background:rgba(8,8,42,.82);border:2px solid #fff;border-radius:4px;color:#fff;pointer-events:none}#sttrack .qh{color:#ffd84a;font-weight:bold}#sttrack b{color:#ffd84a}</style>`);
+// ---- 1막 무대 정비: 벨라 등대 건물 · 하젤 항 묘지 · 늪지 섬 늪 바닥 ----
+const O_LH=98;
+const LHI=outline(mk(16,48,g=>{P(g,'rgba(0,0,0,.25)',2,45,12,3);P(g,'#7a7a84',3,40,10,7);P(g,'#9a9aa4',3,40,10,1);P(g,'#5a5a64',11,41,2,6);
+ for(let y=12;y<40;y++){const w=8-Math.floor((y-12)/9),x=8-w/2|0;P(g,(y>>2)%3===0?'#c83a3a':'#f0ece0',x,y,w+1,1);P(g,'rgba(0,0,0,.18)',x+w-1,y,2,1)}
+ P(g,'#3a3a44',4,10,9,2);P(g,'#2a2a34',5,3,7,7);P(g,'#ffe890',6,4,5,5);P(g,'#fff8d0',7,5,2,2);P(g,'#3a3a44',5,2,7,1);P(g,'#c83a3a',6,0,5,2);P(g,'#2a2a34',8,6,1,3)}),'#141018');
+DOBJ[O_LH]=[LHI,32];
+{const _dd=drawDeco;drawDeco=function(o,sx,sy){if(o!==O_LH)return _dd.apply(this,arguments);ctx.drawImage(LHI,sx,sy-32);if(nightA()>0){XL.push([sx+8,sy-24]);XL.push([sx+8,sy-24])}return true}}
+{const _la2=lifeAct;lifeAct=function(tx,ty,i,o){if(o===O_LH){msg(sto().f.h3==='A'?'벨라 등대. 오웬이 남긴 불이 대낮처럼 바다를 비춘다.':'벨라 등대. 창백한 불빛이 가물가물 바다를 비춘다.');return true}return _la2.apply(this,arguments)}}
+{const _tc2=tileCol;tileCol=function(i){if(obj[i]===O_LH)return MC.lh||(MC.lh=hexC('#ffffff'));const g=ground[i];if(g===G.GRASS&&imap[i]===1)return MC.swp||(MC.swp=hexC('#4a6a3a'));return _tc2.apply(this,arguments)}}
+// 늪지 섬 바닥: 탁한 이끼 + 웅덩이
+const SWMT=[0,1,2,3].map(v=>mk(16,16,g=>{const r=mulberry(v*23+9);P(g,'#4e6a3c',0,0,16,16);for(let k=0;k<16;k++)P(g,k%3?'#405a32':'#5e7a46',r()*16|0,r()*16|0,1+(r()*2|0),1);
+ if(v===2){P(g,'#2e4a3a',4,6,7,3);P(g,'#3a5a4a',5,6,4,1)}if(v===3)P(g,'#6a8a3a',r()*13|0,r()*13|0,1,3)}));
+{const _fg2=FGX.grass;FGX.grass=function(tx,ty){if(imap[idx(tx,ty)]===1)return SWMT[(tx*7+ty*13)&3];return _fg2.apply(this,arguments)}}
+function stIsNat(i){const g=ground[i],o=obj[i];return(g===G.GRASS||g===G.SAND)&&(o===0||o===O.TREE||o===O.TALL)}
+function stDecor(){const o=sto();if(!towns)return;
+ // 벨라 등대: 마을에서 가까운 바닷가
+ const t2=towns[2];if(t2&&t2.kind!=='none'&&!(o.lh&&obj[idx(o.lh[0],o.lh[1])]===O_LH)){const[w,h]=DIM(t2),cx=t2.x+w/2,cy=t2.y+h/2;let best=null,bd=1e9;
+  for(let y=cy-18|0;y<cy+18;y++)for(let x=cx-18|0;x<cx+18;x++){if(!inb(x,y+1)||imap[idx(x,y)]!==2||!stIsNat(idx(x,y))||!stIsNat(idx(x,y+1)))continue;if(x>=t2.x-1&&x<=t2.x+w&&y>=t2.y-1&&y<=t2.y+h)continue;
+   let wet=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(inb(x+dx,y+dy)&&ground[idx(x+dx,y+dy)]===G.WATER)wet++;if(wet<3)continue;const d=Math.hypot(x-cx,y-cy);if(d>4&&d<bd){bd=d;best=[x,y]}}
+  if(best){obj[idx(best[0],best[1])]=O_LH;obj[idx(best[0],best[1]+1)]=0;o.lh=best;reveal(best[0],best[1],0)}}
+ // 하젤 항 묘지: 잊힌 지하 묘지 입구 둘레에 묘비
+ const t0=towns[0];if(t0&&t0.cave&&!o.gy){o.gy=1;const{x:cx,y:cy}=t0.cave;for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy,d=Math.hypot(dx,dy);if(!inb(x,y)||d<2||d>4.3||Math.abs(dx)<=1&&dy>0)continue;const i=idx(x,y);
+  if(imap[i]===0&&ground[i]===G.GRASS&&stIsNat(i)&&hash2(x,y,seed+5)<.4)obj[i]=IO.GRAVE}}
+ // 늪지 섬: 마른 나무·갈대
+ if(!o.sw){o.sw=1;const l=islands[1];for(let y=l.y-l.r*1.5|0;y<l.y+l.r*1.5;y++)for(let x=l.x-l.r*1.5|0;x<l.x+l.r*1.5;x++){if(!inb(x,y))continue;const i=idx(x,y);if(imap[i]!==1||ground[i]!==G.GRASS||obj[i]!==0&&obj[i]!==O.TREE)continue;
+  if(towns[1]&&towns[1].kind!=='none'){const[w,h]=DIM(towns[1]);if(x>=towns[1].x-2&&x<towns[1].x+w+2&&y>=towns[1].y-2&&y<towns[1].y+h+2)continue}const r=hash2(x,y,seed+41);
+  if(obj[i]===O.TREE){if(r<.45)obj[i]=IO.DEAD}else if(r<.025)obj[i]=IO.DEAD;else if(r<.09)obj[i]=O.TALL}}}
+// ---------- 월드 v2: 560×560 · 섬 간격 확대 · 작은 섬 확대 · 나무 감소 · 마을 진입로 정리 ----------
+// v1(기존 세이브): 섬 배치 그대로, 496 세이브는 바깥을 바다로 채워 560으로 확장. v2(새 게임): 아래 배치.
+let WV=1;
+// 가방 한도: 해역 단계마다 +6 (1단계 26 · 2단계 32 · 3단계 38 · 4단계 44)
+function packCap(){return 20+6*Math.min(4,isTier())}
+const IS_R1=[192,288,384,496],IS_R2=[232,344,456,560];
+function wvSet(v){WV=v;IS_R.splice(0,4,...(v===2?IS_R2:IS_R1))}
+// k: x, y, r, 흔들림
+const ISL2=[[76,76,36,0],[186,54,28,4],[54,186,28,4],[292,60,30,4],[288,288,30,4],[60,292,30,4],[400,80,34,4],[398,398,36,4],[80,400,35,4],[507,507,42,0]];
+{const _mi=makeIslands;makeIslands=function(){_mi.apply(this,arguments);if(WV!==2)return;const r=mulberry(seed^0x2c1b3a);
+ ISL2.forEach(([x,y,rr,j],k)=>{const l=islands[k];if(!l)return;l.x=x+((r()*(2*j+1))|0)-j;l.y=y+((r()*(2*j+1))|0)-j;l.r=rr})}}
+// 마을 둘레 4칸 + 사방 진입로(폭 3, 길이 10) + 항구까지의 길에서 막는 지형 제거 (묘비·등대·용암은 유지)
+const WCLR=new Set([O.TREE,O.ROCK,IO.DEAD,IO.CRAG,IO.CACTUS,IO.BASALT,IO.ICE,IO.RUIN]);
+function wvClr(x,y){if(!inb(x,y))return;const i=idx(x,y);if(ground[i]!==G.WATER&&WCLR.has(obj[i])){obj[i]=0;if(stumps)stumps.delete(i)}}
+function wvLine(x0,y0,x1,y1,w){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0;for(let s=0;s<=n;s++){const x=Math.round(x0+(x1-x0)*s/(n||1)),y=Math.round(y0+(y1-y0)*s/(n||1));for(let a=-w;a<=w;a++)for(let b=-w;b<=w;b++)wvClr(x+a,y+b)}}
+function wvClearTowns(){if(!towns||!ground)return;for(const k in towns){const t=towns[k];if(!t||t.kind==='none'||t.x==null)continue;const[w,h]=DIM(t);
+ for(let y=t.y-4;y<t.y+h+4;y++)for(let x=t.x-4;x<t.x+w+4;x++)wvClr(x,y);
+ const cx=t.x+(w>>1),cy=t.y+(h>>1);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const sx=cx+dx*((w>>1)+4),sy=cy+dy*((h>>1)+4);wvLine(sx,sy,sx+dx*10,sy+dy*10,1)}
+ if(t.port)wvLine(cx,cy,t.port.x,t.port.y,1)}}
+// 새 게임 나무 약 40% 감소 (이야기 늪 섬의 마른 나무는 유지)
+function wvThin(){for(let i=0;i<obj.length;i++){const o=obj[i];if(o!==O.TREE&&!(o===IO.DEAD&&imap[i]!==1))continue;if(hash2(i%W,(i/W)|0,seed+77)<.4)obj[i]=0}}
+{const _gn=gen;gen=function(){wvSet(2);_gn.apply(this,arguments);QS.wv=2;wvThin();wvClearTowns();paintAll()}}
+{const _ev=ensureVillages;ensureVillages=function(){const r=_ev.apply(this,arguments);try{wvClearTowns()}catch(e){console.error(e)}return r}}
+{const _nd=newDay;newDay=function(){const r=_nd.apply(this,arguments);try{wvClearTowns()}catch(e){console.error(e)}return r}}
+// 496 세이브 → 560 (좌표 유지, 바깥은 바다)
+function wvPad(s){const O1=496,N=W,rm=k=>(k%O1)+((k/O1)|0)*N,g=new Array(N*N).fill(0),o=new Array(N*N).fill(0),w=new Array(N*N).fill(0);
+ for(let y=0;y<O1;y++)for(let x=0;x<O1;x++){const a=y*O1+x,b=y*N+x;g[b]=s.g[a];o[b]=s.o[a];w[b]=s.w[a]}s.g=g;s.o=o;s.w=w;
+ ['c','sp','st'].forEach(a=>{s[a]=(s[a]||[]).map(([k,v])=>[rm(k),v])});
+ const f=new Uint8Array(N*N);if(s.fog)try{const t=atob(s.fog);for(let j=0;j<t.length;j++){const b=t.charCodeAt(j);for(let q=0;q<8;q++)if(b>>q&1){const a=j*8+q;if(a<O1*O1)f[rm(a)]=1}}}catch(e){}
+ let fs='';for(let i=0;i<N*N;i+=8){let b=0;for(let q=0;q<8;q++)if(f[i+q])b|=1<<q;fs+=String.fromCharCode(b)}s.fog=btoa(fs);s.qs=s.qs||{};s.qs.wv=1}
+{const _ld=load;load=function(){try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);wvSet((s&&s.qs&&s.qs.wv)||1);
+ if(s&&s.g&&s.g.length===496*496){wvPad(s);localStorage.setItem(KEY,JSON.stringify(s))}}}catch(e){console.error('wv',e)}
+ return _ld.apply(this,arguments)}}
+
 // ---------- start ----------
 resize();
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
