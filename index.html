@@ -3812,7 +3812,7 @@ function stTalk(id){const o=sto(),s=o.s,F=o.f;
   stSp('marta','…그 목덜미. 그 각인을 어디서 얻었나?'),
   stSp('marta','백 년 전 엘데라의 왕이 백성을 모두 바친 <b>흑일(黑日)</b>의 밤… 그때 바쳐지지 못한 제물에게 남는 표식이라더군. 옛 노래에나 나오는 줄 알았는데.'),
   stSp('marta','그 각인은 밤마다 괴물을 끌어당길 걸세. 조심하게, 자네.'),
-  stSp('marta','요즘 하젤 항은 흉년이야. 항만장 <b>볼크</b>가 굶은 사람들에게 붉은 통행증을 주며 묘지에서 \'배급\'을 받으라 하는데… 돌아온 사람이 없어. 저기 리네라는 아이의 오빠도 그랬지.')],()=>{s[0]=1})}
+  stSp('marta','요즘 하젤 항은 흉년이야. 항만장 <b>볼크</b>가 굶은 사람들에게 붉은 통행증을 주며 묘지에서 \'배급\'을 받으라 하는데… 돌아온 사람이 없어. 저기 리네라는 아이의 오빠도 그랬지.')],()=>{s[0]=1;if(sto().tu===0)setTimeout(tuOffer,300)})}
   else if(s[0]>=ST_END[0])stDlg([stSp('marta',F.h1==='B'?'리네는 그날 이후로 보이지 않아. 배에 실려 갔다는 소문도 있고… 묻지 말게.':F.h1==='A'?'볼크가 바다에 던져진 날, 항구 사람들은 아무도 울지 않았지. 다들 배가 고팠으니까.':'묘지에서 비명이 들렸다는 사람이 있었네. …자네가 한 일은 묻지 않겠네.'),stSp('marta','각인은 아직 그대로지? 계약이 하나 끊어져도 제물의 표식은 남는 법이야. 바다 너머에도 자네를 부르는 것들이 있을 걸세.')]);
   else stDlg([stSp('marta','각인을 숨기게. 밤에는 특히.')]);return}
  if(id==='rine'){if(s[0]===0)stDlg([stSp('rine','…오빠가 안 와. 마르타 할머니가 낯선 사람을 찾고 있었어.')]);
@@ -4009,7 +4009,7 @@ STNPC.push(['garde',0],['sera',0],['eve',0],['nix',0],['whg',0]);
  for(const j in JQG)if(JQG[j]===id)return!!hero&&(hero.job==='wan'||hero.job===j)&&sto().tu===9;return _al.apply(this,arguments)}}
 // 전직 관문: 전직 전에는 리네가 의뢰를 꺼내지 않음
 const jobOK=()=>!!hero&&(hero.cls||0)>=1;
-{const _sw=stWant;stWant=function(id){const o=sto();if(id==='marta'&&o.tf)return true;if(id==='marta'&&o.s[0]>=1&&o.tu===0)return true;if(id==='rine'&&o.s[0]===1&&!jobOK())return false;
+{const _sw=stWant;stWant=function(id){const o=sto();if(id==='marta'&&o.tf)return true;if(id==='marta'&&o.s[0]>=1&&(o.tu===0||(o.td&&o.tu>=1&&o.tu<=5)))return true;if(id==='rine'&&o.s[0]===1&&!jobOK())return false;
  const J=Object.keys(JQG).find(k=>JQG[k]===id);if(J&&hero&&!jobOK())return o.jq===0?hero.lv>=10:o.jt===J&&(o.jq>=2||(J==='war'&&o.jq===1));return _sw.apply(this,arguments)}}
 
 // ---- 튜토리얼 ----
@@ -4026,17 +4026,18 @@ function tuDone(o){switch(o.tu){case 1:for(const[i]of crops)if(wet[i])return tru
  case 3:return FISHID.some(id=>ITEMS[id]&&countInv(id)>0);case 4:return(QS.kc||[]).reduce((a,b)=>a+b,0)>o.tb;case 5:return!!o.tsl&&!busy}return false}
 function tuGive(L){L.forEach(([id,n])=>{if(ITEMS[id])add(id,n)})}
 function tuStart(n){const o=sto();o.tu=n;if(n>=1&&n<=5){tuBase(o);msg(`튜토리얼 ${n}/5 · ${TU[n][0]}: ${TU[n][1].replace(/<[^>]+>/g,'')}`)}}
-function tuFinish(defer){const o=sto();o.tu=9;o.tf=0;stSpawn();if(defer){o.tf=1;return}tuFinishTalk()}
+function tuFinish(defer){const o=sto();o.tu=9;o.tf=0;o.td=0;stSpawn();if(defer){o.tf=1;return}tuFinishTalk()}
 // 잠으로 5단계를 마친 경우 마르타는 멀리 있으므로, 직접 찾아가 말을 걸었을 때 마무리 대화를 함
 function tuFinishTalk(){sto().tf=0;stDlg([stSp('marta','이제 이 섬에서 살아갈 방법은 알겠군.'),
  stSp('marta',`하지만 그 각인을 달고 묘지에 얽힌 일을 캐려면 지금 솜씨로는 모자라네. 몸을 단련해 <b>Lv10</b>이 되면 항구 사람들을 찾아가 길을 정하게. 검은 경비대장 가르드, 주문은 점술사 세라, 치유는 의원 이브, 그림자 속 일은 밀수꾼 닉스일세.`)])}
+const TUP=['','밭은 잘 일궜군. 이 씨앗은 자네가 가지게.','작업대가 서 있으니 이제 쓸 만한 물건을 만들 수 있겠군. 이건 수고비일세.','물고기를 낚았군. 이 섬에서는 물가가 곧 식량 창고지. 약초를 받게.','싸움도 겪어 봤군. 이건 자네 몫의 금화일세.','잠자리까지 정했다니 이제 하루를 버틸 수 있겠군. 이건 귀환 날개일세.'];
+const tuIntro=n=>TUN[n]?TUN[n].map(([w,t])=>stSp(w,t)):[stSp('marta',TU[n][1].replace(/<br>/g,' ')+(n===4?' 하젤 항 성문 앞에 슬라임이 한 마리 있네.':''))];
+function tuReward(){const o=sto(),n=o.tu;stDlg([stSp('marta',TUP[n]),stNar(`보상: ${TU[n][2].map(([id,c])=>(ITEMS[id]?ITEMS[id].name:id)+' '+c).join(', ')}`)],()=>{tuGive(TU[n][2]);try{SFX.heal()}catch(e){}o.td=0;if(n<5)stDlg([stSp('marta','다음은 「'+TU[n+1][0]+'」일세.'),...tuIntro(n+1)],()=>tuStart(n+1));else tuFinish()})}
 function tuOffer(){stDlg([stSp('marta','표류해 온 몸으로는 하루도 버티기 어려울 걸세. 이 섬에서 먹고사는 법부터 알려 주지.'),
- {t:stSp('marta','밭일, 제작, 낚시, 싸움, 잠자리까지. 차근차근 배워 보겠나?'),c:[['배워 보겠다',()=>{stDlg([stSp('marta','좋아. 먼저 밭부터 일궈 보게.')],()=>tuStart(1))}],
+ {t:stSp('marta','밭일, 제작, 낚시, 싸움, 잠자리까지. 차근차근 배워 보겠나?'),c:[['배워 보겠다',()=>{stDlg([stSp('marta','좋아. 먼저 밭부터 일궈 보게.'),...tuIntro(1)],()=>tuStart(1))}],
   ['이미 알고 있다',()=>{for(let k=1;k<=5;k++)tuGive(TU[k][2]);msg('튜토리얼 보상을 한꺼번에 받았다.');tuFinish()}]]}])}
 function tuCheck(){const o=sto();if(!hero||o.tu==null)return;
- if(o.tu===0&&o.s[0]>=1&&!uiOpen&&!busy&&$('qdlg').style.display!=='block'&&$('battle').style.display!=='flex'){tuOffer();o.tu=0.5;return}
- if(o.tu>=1&&o.tu<=5&&tuDone(o)){const n=o.tu;tuGive(TU[n][2]);try{SFX.heal()}catch(e){}msg(`✔ 튜토리얼 「${TU[n][0]}」 완료!${n===5?' 마르타에게 말을 걸자.':''} 보상: ${TU[n][2].map(([id,c])=>(ITEMS[id]?ITEMS[id].name:id)+' '+c).join(', ')}`);
-  if(n<5)tuStart(n+1);else tuFinish(1)}}
+ if(o.tu>=1&&o.tu<=5&&!o.td&&tuDone(o)){o.td=1;try{SFX.heal()}catch(e){}msg(`✔ 튜토리얼 「${TU[o.tu][0]}」 완료! 마르타에게 돌아가 보상을 받자.`)}}
 
 // ---- 1차 전직 퀘스트 ----
 const JQT={war:'경비대장 가르드와 1:1 대련 (가르드에게 말을 걸기)',mag:['밤(20시 이후)에 몬스터를 쓰러뜨려 원념을 모으자','세라에게 돌아가 저주받은 화물을 정화하자','세라에게 보고하자'],
@@ -4076,7 +4077,7 @@ function whgTalk(){const o=sto();if(o.jq!==1){stDlg([stSp('whg','볼크 나리�
  stDlg([stNar('경비병이 창에 기댄 채 꾸벅꾸벅 졸고 있다.'),{t:stNar('뒤쪽 문으로 숨어들까?'),c:[['숨어든다',()=>{const ok=Math.random()<Math.min(.85,.45+heroU().luk/200);
   if(ok){add('ledger',1);o.jq=2;stGone('whg');stDlg([stNar('소리 없이 창고에 들어가 두꺼운 장부를 품에 넣었다. 경비병은 끝내 깨지 않았다.')])}
   else stDlg([stSp('whg','누구냐!'),stNar('발소리에 경비병이 깨어났다! 동료를 부른다!')],()=>jqFight([mkFoe('볼크의 경비병',10,.95,{hm:1}),mkFoe('볼크의 경비병',10,.95,{hm:1})],'jthf'))}],['그만둔다',()=>{}]]}])}
-{const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&o.tf){tuFinishTalk();return}if(id==='marta'&&o.s[0]>=1&&o.tu<9&&o.tu!=null){if(o.tu<1){tuOffer();return}
+{const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&o.tf){tuFinishTalk();return}if(id==='marta'&&o.s[0]>=1&&o.tu<9&&o.tu!=null){if(o.tu<1){tuOffer();return}if(o.td){tuReward();return}
   stDlg([stSp('marta',`지금은 「${TU[o.tu][0]}」 차례일세. ${TU[o.tu][1]}`),{t:stSp('marta','아니면 이미 다 아는 건가?'),c:[['계속 배운다',()=>{}],['이미 알고 있다 (건너뛰기)',()=>{for(let k=o.tu;k<=5;k++)tuGive(TU[k][2]);tuFinish()}]]}]);return}
  if(id==='whg'){whgTalk();return}for(const j in JQG)if(JQG[j]===id){jqTalk(id);return}
  if(id==='rine'&&o.s[0]===1&&!jobOK()){stDlg([stSp('rine','…오빠는 누구야? 우리 오빠를 찾는 걸 도와줄 수 있을 만큼 강해?'),stNar('아직은 이 아이의 부탁을 들어줄 힘이 없다. (1차 전직 후 진행)')]);return}
@@ -4091,7 +4092,7 @@ function whgTalk(){const o=sto();if(o.jq!==1){stDlg([stSp('whg','볼크 나리�
 ITEMS.ledger={name:'볼크의 장부'};ICON.ledger=outline(mk(16,16,g=>{P(g,'#5a2a1a',3,2,10,12);P(g,'#7a3a2a',4,3,8,10);P(g,'#e8dcc0',5,4,6,8);P(g,'#c83030',6,9,2,2);P(g,'#8a7a5a',6,5,4,1);P(g,'#8a7a5a',6,7,3,1)}),'#101018');ICONURL.ledger=ICON.ledger.toDataURL();DESC.ledger='볼크의 창고에서 훔친 두꺼운 장부.';
 // 진행 표시 (섬1 1단계 문구를 상황에 맞게)
 const ST1=ST_TXT[0][1];
-{const _sn=stNote;stNote=function(){try{const o=sto();if(hero&&o.s[0]===1){ST_TXT[0][1]=o.tf?'마르타에게 말을 걸자':o.tu>=1&&o.tu<=5?`튜토리얼 ${o.tu}/5 · ${TU[o.tu][1].replace(/<[^>]+>/g,'')}`:o.tu<1?'마르타에게 말을 걸자':!jobOK()?jqLine():ST1}else ST_TXT[0][1]=ST1}catch(e){}return _sn.apply(this,arguments)}}
+{const _sn=stNote;stNote=function(){try{const o=sto();if(hero&&o.s[0]===1){ST_TXT[0][1]=o.tf?'마르타에게 말을 걸자':o.td&&o.tu>=1&&o.tu<=5?`튜토리얼 ${o.tu}/5 완료 · 마르타에게 보상을 받자`:o.tu>=1&&o.tu<=5?`튜토리얼 ${o.tu}/5 · ${TU[o.tu][1].replace(/<[^>]+>/g,'')}`:o.tu<1?'마르타에게 말을 걸자':!jobOK()?jqLine():ST1}else ST_TXT[0][1]=ST1}catch(e){}return _sn.apply(this,arguments)}}
 // 새 게임 / 불러오기
 {const _gn=gen;gen=function(){const r=_gn.apply(this,arguments);const o=sto();o.tu=0;o.jq=0;o.jt=null;return r}}
 {const _ld=load;load=function(){const r=_ld.apply(this,arguments);if(r&&QS){const o=sto();if(o.tu==null)o.tu=9;if(o.jq==null)o.jq=0;if(o.tu===.5)o.tu=0;clsApply();stSpawn()}return r}}
@@ -4169,8 +4170,7 @@ const TUN={1:[['marta','밭은 세 번 손이 가네. 먼저 <b>괭이</b>를 �
  5:[['marta','마지막은 잠자리일세. 이 섬에 자네 집은 없으니 <b>여관</b>이나 <b>텐트</b>를 쓰게.'],
   ['marta','하젤 항 여관은 하룻밤 <b>10G</b>. 텐트는 섬유와 목재로 만들어 아무 데나 칠 수 있지만, 한 번 자면 낡아 버려야 하네.'],
   ['marta','잠든 곳에 기록이 남고, 쓰러지면 그 자리에서 깨어나네. 밤새 돌아다니다 쓰러지면 기록이 남지 않으니 조심하게.']]};
-setInterval(()=>{try{const o=sto();if(!hero||!TUN[o.tu]||o.tn===o.tu||uiOpen||busy||$('qdlg').style.display==='block'||$('battle').style.display==='flex')return;
- o.tn=o.tu;stDlg(TUN[o.tu].map(([w,t])=>stSp(w,t)))}catch(e){console.error(e)}},700);
+
 // ---------- town v3: 섬별 고정 마을(작은 건물 여러 채) · 상점/여관/민가 실내 · DQ5풍 건물 (배치도 town_data.js · 도트 town_gfx.js) ----------
 const T3S={I:[5,4,'inn'],A:[4,3,'shop',0],B:[4,3,'shop',7],C:[4,3,'shop',1],D:[4,3,'shop',8],E:[4,2,'ware'],R:[4,2,'ware'],F:[5,4,'chapel'],T:[2,3,'tower'],O:[2,3,'tower'],W:[3,2,'tent'],S:[3,2,'tent'],Z:[3,2,'mine']};
 'HJKNPQUVXY'.split('').forEach(c=>T3S[c]=[3,2,'house']);
