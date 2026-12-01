@@ -3677,7 +3677,7 @@ function portToGate(k,t){delete PGK[k];if(!t||t.kind==='none'||(t.port&&t.port.r
  const g=gateCoast(k,t.x,t.y,w,h);if(!g){if(un)un.forEach(([i,gr,o])=>{ground[i]=gr;obj[i]=o});return}
  t.port={x:g.x,y:g.y,d:g.d,road:[g.gx,g.gy]};buildPort(t.port)}
 {const _gt2=genTowns;genTowns=function(){_gt2.apply(this,arguments);towns.forEach((t,k)=>portToGate(k,t))}}
-{const _pc=placeCave;placeCave=function(k){if(k>=9)return null;return _pc.apply(this,arguments)}} // 섬4~6 던전은 2막, 섬7~9 던전은 3막(아래), 섬10은 4막
+{const _pc=placeCave;placeCave=function(k){if(k>9)return null;return _pc.apply(this,arguments)}} // 섬4~6 던전은 2막, 섬7~9 던전은 3막, 섬10(흑일의 제단)은 4막
 
 // ---- 몬스터 · 보스 · 바다 ----
 HUE.push(230,275,35,320,15,200,55); // 섬 3~9 기본 스프라이트 색
@@ -4946,6 +4946,99 @@ function sdFix(){if(!QS||!QS.sto||!hero)return;const o=sdo();let n=0;for(let k=0
 // 보스 변신 컷신: 던전 보스(흑막) 전투 직전, 보스마다 한 번
 {const _sb=startBattle;startBattle=function(zn,cu){if(cu&&cu.o&&cu.o.dgm&&typeof dg!=='undefined'&&dg&&dg.fm&&dg.fm.boss&&!dg.fm.guard&&dg.k>=0&&dg.k<9){const o=sto(),k=dg.k;if(!((o.cb||0)&1<<k)){o.cb=(o.cb||0)|1<<k;const a=arguments,me=this;csPlay('boss'+k,()=>_sb.apply(me,a));return}}
  return _sb.apply(this,arguments)}}
+
+// ---------- 4막 · 섬10 「흑일의 끝」: 흑일의 제단(한 줄기 맵) · 제물의 잔영 · 3페이즈 최종전 · 엔딩 ----------
+// 상태: QS.sto.fin(엔딩을 본 적 있음) · 제단은 dg(k=9) 재사용(지하 층 없이 길 하나), 잔영 = 선택으로 떠난 사람들
+DGN.push('흑일의 제단');DGM.push(['고대 수호자','발키리','심연의 마도사']);
+{const r=a2Row('원초의 용');DGB.push({n:'원초의 용',type:r[1],lv:r[2],hp:Math.round(r[3]*6.5),atk:Math.round(r[4]*1.12),df:Math.round(r[5]*1.1),agi:Math.round(r[6]*.7),xp:Math.round(r[7]*3.2),g:Math.round(r[8]*10),sp:r[9]?r[9].map(v=>Math.round(v*1.15)):null,c:['#e8d8c0','#2a0a10','#ff3020','#c82030']})}
+DGT.push({f:'#2a1418',f2:'#1c0c10',wt:'#08040a',wf:'#3a1a24',wm:'#180a10',ac:'#c82030'});
+{const k=9,c=DGT[k];DGI[k]={fl:[0,1,2,3].map(v=>mk(16,16,g=>{P(g,c.f,0,0,16,16);P(g,c.f2,0,7,16,1);P(g,c.f2,7,0,1,7);P(g,c.f2,3,8,1,8);P(g,c.f2,12,8,1,8);P(g,c.f2,0,15,16,1);
+ if(v===1){P(g,c.f2,9,3,3,1);P(g,c.f2,11,4,1,2);P(g,c.f2,2,11,1,2)}if(v===2){P(g,c.ac,5,10,3,3);P(g,c.ac,6,9,1,1);P(g,c.ac,10,11,2,2)}if(v===3){P(g,'#c8c0b0',3,4,6,1);P(g,'#c8c0b0',2,3,1,3);P(g,'#c8c0b0',9,3,1,3);P(g,'#a8a090',10,11,3,3);P(g,'#2a2020',11,12,1,1)}})),
+ wf:mk(16,16,g=>{P(g,c.wm,0,0,16,16);for(let r=0;r<4;r++)for(let x=(r%2)*4-4;x<16;x+=8)P(g,c.wf,x+1,r*4+1,6,3);P(g,'rgba(0,0,0,.4)',0,12,16,4);P(g,'rgba(255,255,255,.06)',0,0,16,1)}),
+ wt:mk(16,16,g=>{P(g,c.wt,0,0,16,16);P(g,'rgba(255,255,255,.04)',4,5,3,2);P(g,'rgba(255,255,255,.04)',10,10,2,2)})}}
+Object.assign(FOLKT,{king:{hair:'#d8d8d0',cap:'#d8b040',body:'#5a1a2a',dark:'#2a0a14',beard:1,robe:1}});
+{const sp=[0,1,2].map(d=>[0,1].map(f=>{const c=folkSprite('king',d,f);return mk(16,16,h=>{h.fillStyle='rgba(0,0,0,.25)';h.fillRect(4,14,8,2);h.drawImage(c,0,0)})}));sp[3]=sp[2].map(flip);FOLKS.king=sp}
+SPK.king='엘데라 3세';ACACHE['엘데라 3세']=stHuman('king');
+{const a=artGet('원초의 용');if(a){ACACHE['원초의 용']=a;ACACHE['흑일의 불꽃']=a}DBOSSI[9]=mk(40,40,g=>{g.imageSmoothingEnabled=false;if(a)g.drawImage(a,4,8);else g.drawImage(dgBossSpr(9),0,0,40,40)})}
+DSP.gh=mk(16,16,g=>{P(g,'rgba(170,210,255,.5)',5,2,6,6);P(g,'rgba(150,195,255,.42)',4,8,8,6);P(g,'rgba(150,195,255,.3)',3,10,1,4);P(g,'rgba(150,195,255,.3)',12,10,1,4);P(g,'rgba(150,195,255,.3)',5,14,2,1);P(g,'rgba(150,195,255,.3)',9,14,2,1);P(g,'rgba(10,20,50,.85)',6,4,1,2);P(g,'rgba(10,20,50,.85)',9,4,1,2)});
+// 제단 맵: 아래에서 위로 이어지는 방 5개(시작·잔영 방 3·왕의 방), 잔영 6명까지
+function altGhosts(){const F=sto().f||{},L=[],add_=(nm,ln)=>L.push({nm,ln});
+ if(F.h1==='A')add_('항만장 볼크',['…바다는 차갑더군. 배급이라는 말이 이렇게 돌아올 줄이야.','그래도 한 가지는 다행이다. 마지막에 아무도 날 위해 울지 않아서, 미련이 없구나.']);
+ if(F.h1==='C')add_('항만장 볼크',['계약자가 계약자에게 바쳐지다니. 제물의 자리에서 올려다본 그분은 참 어리석어 보이더군.','…너는 그 자리에 눕지 마라.']);
+ if(F.h1==='B')add_('리네',['…오빠는 찾았어? 빵 냄새가 나서 따라왔는데, 여기 사람들은 아무도 배고프지 않대.','그런데 왜 이렇게 춥지. 오빠 펜던트, 아직 따뜻해?']);
+ if(F.h2==='C')add_('카엘',['동생 대신 낯선 사람을 바쳤다는 말을 들었어. 그 사람이 너였다면 용서를 빌어야겠지.','…하지만 나는 동생이 보고 싶었을 뿐이야.']);
+ if(F.h3==='A')add_('등대지기 오웬',['내 불은 끝까지 탔네. 후회는 없어.','다만 엘레나가 약혼자를 기다리는 일은 이제 그만두었으면 좋겠군.']);
+ if(F.h3==='B')add_('엘레나',['바다 밑에서 그이가 기다리고 있었어. 알려 줘서… 고마워.','이제 같은 곳에서 같은 노래를 듣고 있어.']);
+ if(F.h4==='A')add_('할',['이름을 돌려받았어요. 사냥꾼도, 그림자도 아닌 그냥 할로요.','숲의 아이들이 모두 잠들었어요. 이제 무섭지 않아요.']);
+ add_('모래시계의 가렌',['모래시계 용병단은 맹세를 지켰어. 개미귀신 둥지까지 갔으니 후회는 없지.','내 맹세검은… 아직 쓸 만한가?']);
+ if(F.h7==='A'||F.h7==='C')add_('수석 장인 바르토',['눈을 바친 대가로 흑강철을 얻었지만, 망치질 소리는 끝내 들리지 않더군.','내 눈이 있던 자리에 아직 검은 광석이 자라고 있다.']);
+ if(F.h8==='B')add_('레온',['아침이 오는 걸 처음 봤어. 가족들 곁으로 간다. 그 순서대로는 아니지만.','복수는… 생각보다 허전하더군.']);
+ if(F.h9==='A'||F.h9==='C')add_('왕비 에일린',['…아이야. 칼 앞에서 너를 감싼 서리가 백 년을 버텼구나.','네 아버지는 제단 위에서 기다린다. 부디 미워하지 말고, 잊지도 말아라.']);
+ if(F.h9==='A')add_('군단의 에릭',['군단은 편히 쉬고 있습니다. 폐하께서 오시면, 이번엔 우리가 먼저 문을 열 겁니다.']);
+ L.push({nm:'이름 없는 제물',ln:['십만 일천… 그 숫자 안에 이름이 있었다는 것만 기억해 줘.']});
+ L.push({nm:'이름 없는 제물',ln:['제단 위는 따뜻했어. 따뜻해서… 무서웠어.']});
+ const sp=L.filter(x=>!/이름 없는/.test(x.nm)),gn=L.filter(x=>/이름 없는/.test(x.nm));
+ return [...sp.sort(()=>Math.random()-.5).slice(0,6),...gn].slice(0,Math.max(3,Math.min(6,sp.length+1)))}
+function altGen(){const w=44,h=34,m=new Uint8Array(w*h),R_=Math.random,ob=new Map(),mobs=[],tor=[];
+ const rooms=[{x:17,y:28,w:10,h:5},{x:4,y:21,w:10,h:5},{x:30,y:14,w:10,h:5},{x:4,y:8,w:10,h:4},{x:14,y:1,w:16,h:5}],cx=r=>r.x+(r.w>>1),cy=r=>r.y+(r.h>>1);
+ rooms.forEach(r=>{for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)m[x+y*w]=1});
+ const carve=(x0,y0,x1,y1)=>{let x=x0,y=y0;const st=()=>{m[x+y*w]=1};while(y!==y1){y+=Math.sign(y1-y);st()}while(x!==x1){x+=Math.sign(x1-x);st()}};
+ for(let j=1;j<rooms.length;j++)carve(cx(rooms[j-1]),cy(rooms[j-1]),cx(rooms[j]),cy(rooms[j]));
+ const G=altGhosts(),slots=[[rooms[0].x+1,rooms[0].y+1],[rooms[1].x+1,rooms[1].y+1],[rooms[1].x+8,rooms[1].y+3],[rooms[2].x+1,rooms[2].y+3],[rooms[2].x+8,rooms[2].y+1],[rooms[3].x+8,rooms[3].y+2]];
+ G.forEach((g,i)=>{const[x,y]=slots[i];ob.set(x+y*w,{t:'gh',h:0,g})});
+ const r0=rooms[0],sx=cx(r0),sy=cy(r0);ob.set(sx+(sy-1)*w,{t:'up'});
+ [[1,cx(rooms[1])+1,cy(rooms[1])],[2,cx(rooms[2]),cy(rooms[2])+1],[2,cx(rooms[2])-2,cy(rooms[2])],[3,cx(rooms[3]),cy(rooms[3])],[3,cx(rooms[3])+2,cy(rooms[3])+1]].forEach(([f,x,y])=>mobs.push(mkMob(9,3,x,y,R_()<.6)));
+ const br=rooms[4];mobs.push(Object.assign(mkMob(9,3,cx(br),br.y+2,false),{boss:1}));
+ rooms.forEach(r=>{[r.x+1,r.x+r.w-2].filter((x,j,a)=>a.indexOf(x)===j).forEach(x=>{if(m[x+(r.y-1)*w]===0)tor.push([x,r.y-1])})});
+ return{w,h,m,ob,mobs,tor,f:1,px:sx*T+8,py:sy*T+12}}
+{const _g=dgGen;dgGen=function(k,f){return k===9?altGen():_g.apply(this,arguments)}}
+{const _de=dgEnter;dgEnter=function(k){if(k!==9)return _de.apply(this,arguments);qsd();transition(()=>{dg={k,ret:{x:player.x,y:player.y}};dgSet(k,1);$('mini').style.display='none';SFX.enc();msg('흑일의 제단으로 이어지는 길… 제물들의 잔영이 어둠 속에서 속삭인다.')})}}
+{const _ca=caveAct;caveAct=function(i){const k=caveK(i);if(k!==9||!hero)return _ca.apply(this,arguments);const fin=sto().fin;
+ qDialog(`<b>${DGN[9]}</b><br>백 년 전 의식이 치러진 제단으로 이어지는 길. 목덜미의 각인이 뜨겁게 맥박친다.<br><small>권장 Lv 99 · 길 끝에 무언가 기다리고 있다.${fin?'<br>왕은 이미 쓰러졌다. 제단의 잔영만 남아 있다.':''}</small>`,[['들어간다',()=>dgEnter(9)],['그만둔다',()=>{}]])}}
+// 잔영과 대화: 한마디씩 듣고 나면 기운이 조금 돌아온다
+{const _da=dgAct;dgAct=function(tg){if(dg&&dg.k===9){const[tx,ty]=tg||target();if(tx>=0&&ty>=0&&tx<dg.w&&ty<dg.h){const i=tx+ty*dg.w,o=dg.ob.get(i);if(o&&o.t==='gh'){const g=o.g;
+   stDlg([stNar(`<b>${g.nm}</b>의 잔영이 희미하게 돌아본다.`),...g.ln.map(t=>stNar(`「${t}」`)),stNar('잔영이 손을 흔들며 흩어진다. 따뜻한 기운이 번진다. (HP·MP 일부 회복)')],()=>{dg.ob.delete(i);const u=heroU();hero.hp=Math.min(u.maxhp,hero.hp+Math.round(u.maxhp*.25));hero.mp=Math.min(u.maxmp,hero.mp+Math.round(u.maxmp*.25));SFX.heal()});return}}}
+ return _da.apply(this,arguments)}}
+// 최종전: 엘데라 3세 → 원초의 용 → 흑일의 불꽃 (3페이즈). 도망 불가. 선택에 따른 약화는 전투 시작 때 로그로 알림
+function altPre(){const F=sto().f||{},n=a3Nm(),P=[stNar('제단 위에 왕관을 쓴 사내가 서 있다. 눈동자에 백 년 치 밤이 고여 있다.'),
+ stSp('king',n?`「…${n}. 내 아이. 이름을 되찾았구나.」`:'「…돌아왔구나, 내 아이.」'),
+ stSp('king','「의식은 아직 끝나지 않았다. 마지막 하나가 모자라서. 네가 순순히 제단에 눕는다면 모든 계약이 완성되고, 우리는 영원히 함께 있을 수 있다.」')];
+ if(F.h9==='B'&&hasQueen()){P.push(stNar('곁에서 아이스 퀸이 낮게 으르렁거린다. 백 년 만에 마주한 남편 앞에서 그녀의 눈이 흔들린다.'),stSp('king','「…에일린. 너도 이 아이를 내게서 빼앗으려는 것이냐.」'))}
+ if(F.h9==='A')P.push(stNar('어디선가 얼어붙은 군단의 진혼가가 들려온다. 제단의 어둠이 한순간 물러선다.'));
+ if(F.h8==='C')P.push(stNar('가방 속 흑일의 깃펜이 떨린다. 제단에 새겨진 마지막 줄 끝에, 누군가 「아직」이라고 적어 두었다.'));
+ P.push(stSp('king','「영원은 가장 귀한 것을 바쳐야 얻는 법. 아이야, 아버지를 용서하지 마라.」'),stNar('왕의 몸이 갈라지며 거대한 용의 그림자가 일어선다…'));return P}
+function altFight(m){const F=sto().f||{},r=a2Row('원초의 용'),B0=DGB[9],lv1=96,rep=!!sto().fin;
+ const base=(n,lv,hp,atk,df,x)=>Object.assign({base:n,type:'일반',lv,hp,maxhp:hp,atk,df,agi:r[6],xp:Math.round(r[7]*.5),g:Math.round(r[8]*3),sp:null,luk:MLUK['일반'],k:9,i:0,spr:ACACHE[n],boss:1,dgb:1,notame:1,_hf:1},x||{});
+ const k1=base('엘데라 3세',lv1,Math.round(refHP(lv1)*(F.h8==='C'?3:4.3)),Math.round(r[4]*.9*(F.h9==='A'?.9:1)),Math.round(r[5]*.85));
+ const p2=()=>{B.ph2=p3;const e={...B0,base:'원초의 용',spr:ACACHE['원초의 용'],k:9,i:0,boss:1,dgb:1,notame:1,luk:MLUK[B0.type]};e.maxhp=e.hp;if(F.h9==='B')e.df=Math.round(e.df*.8);if(F.h9==='A')e.atk=Math.round(e.atk*.9);e._intro='왕의 몸이 갈라지고, 영원의 대가로 얻은 원초의 용이 제단을 찢고 일어섰다!'+(F.h9==='B'?' 용의 가슴에 각인과 같은 문양이 드러난다 — 약점이다!':'');return e};
+ const p3=()=>{const e={...B0,base:'흑일의 불꽃',spr:ACACHE['흑일의 불꽃']||ACACHE['원초의 용'],k:9,i:0,boss:1,dgb:1,notame:1,luk:MLUK[B0.type],_hf:1};e.hp=e.maxhp=Math.round(B0.hp*.7);e.atk=Math.round(B0.atk*(F.h9==='A'?1.1:1.25));e.df=Math.round(B0.df*.9);e.xp=Math.round(B0.xp*.5);e.g=Math.round(B0.g*.5);e._intro='「끝나지 않는다… 끝나게 두지 않는다!」 용의 몸이 흑일의 불꽃으로 타오른다!';return e};
+ dg.inv=Infinity;dg.fm=m;const go=()=>{startBattle({k:9,z:3},{en:[k1],o:{bg:dgBg(9),noflee:1,dgm:0,sty:'fin',ph2:p2}});
+  try{blog((F.h8==='C'?'기록이 고쳐 쓰여 왕의 힘이 약해졌다. ':'')+(F.h9==='A'?'얼음의 군단이 용의 발톱을 막아 준다. ':''))}catch(e){}};
+ if(rep)go();else stDlg(altPre(),go)}
+{const _df=dgFight;dgFight=function(m){if(dg&&dg.k===9&&m.boss)return altFight(m);return _df.apply(this,arguments)}}
+// 엔딩 · 에필로그 · 크레딧
+function altEpilogue(){const F=sto().f||{},L=[];
+ L.push(stNar('엘데라 3세가 쓰러지자 제단의 어둠이 걷히고, 백 년 묵은 안개가 바다로 흩어졌다. 흩어져 있던 군도의 항로가 하나로 이어진다.'));
+ L.push(stSp('marta','「각인이 아직 있군. 계약은 끝나도 표식은 남는 법이지. 하지만 이제 밤이 조금은 짧을 걸세.」'));
+ if(F.h1==='B')L.push(stNar('하젤 항, 리네의 빈집에는 오래된 펜던트가 놓여 있다. 부두 사람들은 그 아이 이야기를 하지 않는다.'));else L.push(stNar('하젤 항 부두에서 리네가 오빠의 펜던트를 목에 걸고 먼바다를 바라본다.'));
+ L.push(F.h2==='C'?stNar('모레나의 제단 옆에 카엘의 이름이 새겨진 작은 돌이 놓였다.'):stNar('모레나의 늪 위로 처음 해가 비친다. 카엘이 동생 몫까지 살겠다던 약속대로 새 다리를 놓고 있다.'));
+ L.push(F.h3==='A'?stNar('벨라 등대는 꺼졌지만 엘레나가 오웬의 불씨를 이어 작은 등을 밝힌다.'):F.h3==='B'?stNar('벨라 등대의 불은 오웬이 마지막까지 지켰다. 엘레나는 돌아오지 않았다.'):stNar('벨라 등대에서 엘레나가 약혼자가 돌아올 거라 믿으며 불을 지킨다.'));
+ if(F.h4==='B')L.push(stNar('네블 숲 입구를 사냥꾼 할이 지킨다. 이제 그의 이름을 불러 주는 사람이 있다.'));else if(F.h4==='A')L.push(stNar('네블의 서른두 개 무덤 위로 꽃이 피었다.'));
+ if(F.h5==='A')L.push(stNar('성 아우렐의 제단은 비어 있다. 클라라가 그 빈 제단을 오래도록 쓰다듬는다.'));else if(F.h5==='C')L.push(stNar('오드릭은 순례길에 올랐다. 이름 하나 잊지 않으려 가슴에 새기며.'));
+ L.push(F.h6==='A'?stNar('사이라의 샘은 봉인되었다. 남은 사람들이 오아시스 둘레에 다시 밭을 일군다.'):stNar('사이라의 샘은 여전히 행복한 날을 보여 준다. 하지만 사람들은 이제 그 환영에 오래 머물지 않는다.'));
+ L.push(F.h7==='B'?stNar('크롬발의 바르토는 눈 없는 광부들 곁에서 금화를 세고 있다.'):stNar('크롬발의 광부들이 새 광맥에 첫 곡괭이를 꽂았다.'));
+ L.push(F.h8==='B'?stNar('이그니의 용암 위에 레온의 칼이 꽂혀 있다.'):stNar('이그니에 처음으로 아침 해가 떴다. 레온이 가족의 이름을 하나하나 불러 본다.'));
+ if(F.h9==='B')L.push(stNar('발하임의 눈보라 속에서 아이스 퀸이 오랫동안 먼 곳을 바라본다.'));else if(F.h9==='A')L.push(stNar('발하임 요새에 눈이 그쳤다. 병사들의 이름이 새겨진 비석이 서 있다.'));
+ L.push(stNar('목덜미의 각인은 사라지지 않았다. 밤의 괴물들은 앞으로도 찾아올 것이다. 하지만 이제 당신은 그 이유를 안다.'));return L}
+function altCredits(cb){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:320;background:#05050a;color:#e8e8f0;overflow:hidden;cursor:pointer;font-family:"Galmuri11","DungGeunMo",monospace,sans-serif;text-align:center';
+ const rows=['흑일의 끝','','— 이 이야기를 끝까지 함께한 당신에게 —','','엘데라의 마지막 제물 · 주인공 '+(a3Nm()||'아이'),'','하젤 항 · 모레나 · 벨라 등대 · 네블 · 성 아우렐 · 사이라 · 크롬발 · 이그니 · 발하임 · 흑일의 제단','','당신의 선택이 만든 섬들의 아침','','THE END','','(화면을 누르면 닫힙니다)'];
+ d.innerHTML=`<style>@keyframes csr{from{transform:translateY(100vh)}to{transform:translateY(-110%)}}</style><div style="position:absolute;left:0;right:0;animation:csr 26s linear forwards;font-size:clamp(14px,3vw,24px);line-height:2.2">${rows.map((r,i)=>`<div style="${i===0||r==='THE END'?'color:#ffd84a;font-size:1.6em;margin:.6em 0':''}">${r||'&nbsp;'}</div>`).join('')}</div>`;
+ document.body.appendChild(d);let done=0;const fin=()=>{if(done)return;done=1;d.remove();removeEventListener('keydown',kd,true);cb&&cb()};const kd=e=>{if(e.code==='Escape'||e.code==='Enter'||e.code==='Space'){e.stopImmediatePropagation();fin()}};addEventListener('keydown',kd,true);d.onclick=fin;setTimeout(fin,27500)}
+{const _ow=onWin;onWin=async function(){const fin=B&&B.sty==='fin';await _ow.apply(this,arguments);if(!fin)return;const o=sto(),first=!o.fin;o.fin=1;
+ if(!first){await say('원초의 용이 다시 어둠으로 돌아갔다… 제단에는 고요만 남았다.');SDQ.push(nx=>{transition(()=>{dgLeave(1);fullHeal();save()});setTimeout(nx,1200)});return}
+ await say('원초의 용이 쓰러졌다. 제단의 불꽃이 하나씩 꺼진다…');
+ SDQ.push(nx=>stDlg([stNar('용의 몸이 재가 되어 흩어지자, 그 속에서 왕관을 쓴 사내가 무릎을 꿇은 채 남았다.'),stSp('king','「…아이야. 영원이란 이렇게 외로운 것이었구나.」'),stSp('king','「백 년 동안 한 번도 네 이름을 부르지 못했다. 이제야… 부를 수 있겠구나.」'),stNar(`왕은 마지막으로 당신의 이름을 불렀다. 목덜미의 각인이 뜨겁게 맥박치다가 잠잠해진다.`)],()=>{
+  transition(()=>{dgLeave(1);fullHeal();save()});setTimeout(()=>stDlg(altEpilogue(),()=>altCredits(()=>{save();msg('엔딩을 보았다. 이야기는 끝났지만, 바다는 아직 열려 있다. 자유롭게 항해하자.');nx()})),1500)}))}}
 // ---------- start ----------
 resize();
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
