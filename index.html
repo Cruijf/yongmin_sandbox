@@ -4088,6 +4088,28 @@ resize();
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
 if(!hero)chooseJob();
 toSpawn();renderBar();if(location.search.includes('debug'))window.__t={get towns(){return towns},get QS(){return QS},get wx(){return wx},get folk2(){return folk},startSea,lairAct,openCasino,startFish,spawnForage,openCook,mayorTalk,boatSpd,get dg(){return dg},dgEnter,ev(s){return eval(s)},save,get folk(){return folk},get hero(){return hero},get pets(){return pets},startBattle,add,get sel(){return sel},get st(){return {busy,uiOpen,craftOpen,hoverT,pt:ptile(),tg:target(),S,camX,camY,px:player.x,py:player.y}},set food(v){food=v},TAME,get time(){return time},set time(v){time=v},get day(){return day},nightA,get B(){return B},get disc(){return disc},get villages(){return villages},tp(x,y,d){player.x=x*T+8;player.y=y*T+12;player.dir=d||0},get mkt(){return mkt}};if(!hero)chooseJob();else msg(touch?'다시 돌아왔다. (?: 도움말)':'다시 돌아왔다. (H: 도움말 · M: 메뉴)');
+// ---- NPC 이름표: 흰 타겟 칸에 NPC가 있으면 머리 위에 이름·소속·행동·의뢰 상태 표시 ----
+{const ROLE={old:'노인',kid:'아이',woman:'주민',farmer:'농부',fisher:'어부',miner:'광부',dancer:'무희',guard:'경비병',sailor:'선원',inn:'여관 주인',mayor:'촌장'};
+ const ACT={inn:'숙박',mayor:'마을 투자'},SACT=['거래','거래','이용',,,,,'거래','입장'];
+ const QM={'!':['의뢰 있음','q'],'?':['의뢰 완료 가능','ok'],'…':['의뢰 진행 중','ing']};
+ const el=document.createElement('div');el.id='npctag';document.body.appendChild(el);let last='';
+ const key=()=>document.body.classList.contains('touch')?'A':(KB.use||'Space').replace(/^Key|^Digit/,'');
+ const town=k=>{const t=towns&&towns[k];if(!t)return'';if(t.nm)return t.nm;return t.kind==='camp'&&islands[k]?islands[k].name+' 야영지':''};
+ function info(){const[tx,ty]=target(),f=folkAt(tx,ty);
+  if(f){const nm=f.sid?SPK[f.sid]:f.t==='mayor'&&towns[f.k]&&towns[f.k].kind==='camp'?'야영지 대표':(ROLE[f.t]||'주민');let st=null;
+   if(f.sid){if(stWant(f.sid))st=['새 이야기','st']}else{const m=qMark(f);if(m)st=QM[m]}
+   return{nm,tw:town(f.k),act:ACT[f.t]||'대화',st,x:f.x,y:f.y-27}}
+  if(tx<0||ty<0||tx>=W||ty>=H)return null;const i=idx(tx,ty),o=obj[i];if(!isNpc(o))return null;
+  const t=o===O.SMITH?7:o===37?8:o-17,k=imap[i]<255?imap[i]:-1;
+  return{nm:NPCN[t]+(t===8?'':' 주인'),tw:k>=0?town(k):'',act:SACT[t]||'이용',st:null,x:tx*T+8,y:ty*T-4}}
+ function tag(){const show=hero&&!uiOpen&&!busy&&!craftOpen&&!room&&!dg;const d=show&&info();
+  if(!d){if(last){el.style.display='none';last=''}return}
+  const h=`<div class="n">${d.nm}${d.tw?`<small>${d.tw}</small>`:''}</div><div class="a"><b>${key()}</b> ${d.act}${d.st?`<i class="${d.st[1]}">${d.st[0]}</i>`:''}</div>`;
+  if(h!==last){el.innerHTML=h;el.style.display='block';last=h}
+  const w=el.offsetWidth,hh=el.offsetHeight,cx=(d.x-camX)*S,top=(d.y-camY)*S-hh-4;
+  const x=Math.max(4,Math.min(innerWidth-w-4,cx-w/2)),y=top<4?(d.y+30-camY)*S:top;
+  el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`}
+ const _d=draw;draw=function(){const r=_d.apply(this,arguments);tag();return r}}
 requestAnimationFrame(loop);
 })();
 </script>
@@ -4137,6 +4159,11 @@ body.touch #qdlg{bottom:calc(228px + env(safe-area-inset-bottom))!important;font
 body{word-break:keep-all;overflow-wrap:anywhere}
 /* 모바일: 창이 열리면 HUD·미니맵·?를 숨겨 겹침 제거 */
 body.touch:has(#menu[style*="block"],#craft[style*="block"],#shop[style*="block"],#box[style*="block"],#cook[style*="block"],#help[style*="block"],#fmap[style*="block"]) :is(#hud,#mini,#qbtn,#qtrack){visibility:hidden}
+/* NPC 이름표 */
+#npctag{position:absolute;left:0;top:0;display:none;z-index:2;pointer-events:none;background:#000;border:2px solid #fff;border-radius:6px;box-shadow:0 0 0 2px #000;padding:3px 8px;font-size:var(--fs-s);font-weight:bold;line-height:1.5;white-space:nowrap;letter-spacing:.5px}
+#npctag small{color:var(--sub)!important;font-size:var(--fs-s);margin-left:6px}
+#npctag .a{color:#ddd;display:flex;align-items:center;gap:6px}#npctag .a b{color:#000;background:var(--accent);border-radius:3px;padding:0 4px;line-height:1.4}
+#npctag i{font-style:normal;padding:0 5px;border-radius:3px;line-height:1.4}#npctag i.q{color:#000;background:var(--accent)}#npctag i.ok{color:#000;background:#7dff8a}#npctag i.ing{color:#ddd;background:#3a3a4a}#npctag i.st{color:#fff;background:#d03a4a}
 </style>
 </body>
 </html>
