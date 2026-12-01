@@ -1277,8 +1277,8 @@ function genQuest(f){const P_=QPOOL[f.t];if(!P_)return null;const[kind,id,a,b]=P
 const g=kind==='dgm'?45*n*(k+1)+60:kind==='dgc'?700*(k+1):kind==='hunt'?25*n*(k+1)+40:kind==='boss'?400*(k+1):Math.round((VAL[id]||5)*n*2.2+30);return{k,fi:f.fi,t:f.t,kind,id,n,g,bonus:Math.random()<.3?['potion','hipotion','ether','incense','wing'][Math.random()*5|0]:null}}
 function qProg(q){if(q.kind==='dgm'||q.kind==='dgc'){qsd();return q.kind==='dgm'?Math.min(q.n,QS.dk[q.k]-q.base):Math.min(1,QS.dc[q.k]-q.base)}return q.kind==='hunt'?Math.min(q.n,QS.kc[q.k]-q.base):q.kind==='boss'?Math.min(1,QS.bk[q.k]-q.base):Math.min(q.n,countInv(q.id))}
 const qDone=q=>qProg(q)>=q.n;
-function qText(q){const nm=q.id?ITEMS[q.id].name:'';if(q.kind==='dgm')return`${DGN[q.k]}에서 몬스터 ${q.n}마리 쓰러뜨리기`;if(q.kind==='dgc')return`${DGN[q.k]}의 ${DGB[q.k].n} 쓰러뜨리기`;return q.kind==='hunt'?`${islands[q.k].name}의 몬스터 ${q.n}마리 쓰러뜨리기`:q.kind==='boss'?`밤의 보스 ${BOSS[q.k].n} 물리치기`:`${nm} ${q.n}개 가져오기`+(q.kind==='cook'?' (요리)':'')}
-function qAsk(q){if(q.kind==='dgm')return`섬의 동굴, ${DGN[q.k]}에서 몬스터가 기어 나오고 있어… 안에서 ${q.n}마리만 처치해 주겠나?`;if(q.kind==='dgc')return`${DGN[q.k]} 가장 깊은 곳에 ${DGB[q.k].n}${josa(DGB[q.k].n,'이','가')} 도사리고 있다네. 부디 쓰러뜨려 주게!`;return q.kind==='hunt'?`요즘 몬스터가 너무 많아… ${islands[q.k].name}의 몬스터를 ${q.n}마리만 쓰러뜨려 주겠나?`:q.kind==='boss'?`밤마다 제단에 ${BOSS[q.k].n}${josa(BOSS[q.k].n,'이','가')} 나타난다네. 놈을 물리쳐 주게!`:
+function qText(q){const nm=q.id?ITEMS[q.id].name:'';if(q.kind==='dgm')return`${DGN[q.k]}에서 몬스터 ${q.n}마리 쓰러뜨리기`;if(q.kind==='dgc')return`${DGN[q.k]}의 ${(QS.dc&&QS.dc[q.k]||0)>=2?DGB[q.k].n:'최심부 주인'} 쓰러뜨리기`;return q.kind==='hunt'?`${islands[q.k].name}의 몬스터 ${q.n}마리 쓰러뜨리기`:q.kind==='boss'?`밤의 보스 ${BOSS[q.k].n} 물리치기`:`${nm} ${q.n}개 가져오기`+(q.kind==='cook'?' (요리)':'')}
+function qAsk(q){if(q.kind==='dgm')return`섬의 동굴, ${DGN[q.k]}에서 몬스터가 기어 나오고 있어… 안에서 ${q.n}마리만 처치해 주겠나?`;if(q.kind==='dgc')return`${DGN[q.k]} 가장 깊은 곳에 ${(QS.dc&&QS.dc[q.k]||0)>=2?DGB[q.k].n+josa(DGB[q.k].n,'이','가'):'무언가가'} 도사리고 있다네. 부디 쓰러뜨려 주게!`;return q.kind==='hunt'?`요즘 몬스터가 너무 많아… ${islands[q.k].name}의 몬스터를 ${q.n}마리만 쓰러뜨려 주겠나?`:q.kind==='boss'?`밤마다 제단에 ${BOSS[q.k].n}${josa(BOSS[q.k].n,'이','가')} 나타난다네. 놈을 물리쳐 주게!`:
 q.kind==='cook'?`${ITEMS[q.id].name}${josa(ITEMS[q.id].name,'이','가')} 먹고 싶은데… ${q.n}개만 만들어 줄 수 있어요?`:`${ITEMS[q.id].name}${josa(ITEMS[q.id].name,'이','가')} ${q.n}개 필요한데, 구해 줄 수 있을까?`}
 function questDay(){folk.forEach(f=>{const key=qKey(f);if(QS.of[key]||QS.ac.some(q=>qKey(q)===key))return;if(Math.random()<.35){const q=genQuest(f);if(q)QS.of[key]=q}})}
 function questInit(){if(QS.init)return;QS.init=1;folk.forEach(f=>{if(Math.random()<.5){const q=genQuest(f);if(q)QS.of[qKey(f)]=q}})}
@@ -1547,8 +1547,11 @@ if(!best)return{x:-1,y:-1};for(let dy=-1;dy<=2;dy++)for(let dx=-1;dx<=1;dx++)obj
 for(let dy=1;dy<=2;dy++)ground[idx(best.x,best.y+dy)]=G.PATH;return best}
 const caveK=i=>towns.findIndex(t=>t.cave&&idx(t.cave.x,t.cave.y)===i);
 const qsd=()=>{QS.dc=QS.dc||[0,0,0];QS.dk=QS.dk||[0,0,0]};
+// 던전 정보는 클리어할 때마다 늘어난다: 0회 권장 Lv만 → 1회 구조 → 2회 보스 이름 → 3회 이상 보스 Lv·클리어 횟수
+function dgInfo(k,rec){const c=(QS.dc&&QS.dc[k])||0,L=[`권장 Lv ${rec} 이상`];if(c>=1)L.push('지하 3층 + 최심부');if(c>=2)L.push(`보스 ${DGB[k].n}`);if(c>=3)L.push(`보스 Lv ${DGB[k].lv} · 클리어 ${c}회`);
+ return L.join(' · ')+(c>=1?'<br>들어갈 때마다 구조가 바뀐다.':'')}
 function caveAct(i){const k=caveK(i);if(k<0||!hero)return;qsd();const rec=MONS[k][2][2]+4;
-qDialog(`<b>${DGN[k]}</b><br>어둠 속에서 서늘한 기운이 흘러나온다…<br><small>권장 Lv ${rec} 이상 · 지하 3층 + 최심부 (${DGB[k].n})<br>클리어 ${QS.dc[k]}회 · 들어갈 때마다 구조가 바뀐다.</small>`,[['들어간다',()=>dgEnter(k)],['그만둔다',()=>{}]])}
+qDialog(`<b>${DGN[k]}</b><br>어둠 속에서 서늘한 기운이 흘러나온다…<br><small>${dgInfo(k,rec)}</small>`,[['들어간다',()=>dgEnter(k)],['그만둔다',()=>{}]])}
 // generation
 let dg=null;
 function dgGen(k,f){const w=44,h=34,m=new Uint8Array(w*h),rooms=[],R_=Math.random,boss=f===4;
@@ -2986,7 +2989,7 @@ function qTips(q){const L=[],k=q.k,isl=islands[k]?islands[k].name:'';
   if(q.kind==='get')L.push(`가방에 ${q.n}개를 넣고 의뢰인에게 말을 걸면 건네준다.`)}
  else if(q.kind==='hunt'){const M=MONS[k]||[];L.push(`${isl}의 풀숲에서 싸우면 된다. 출현 몬스터 Lv ${M[0][2]}~${M[M.length-1][2]}.`,'섬 안쪽 깊은 곳일수록 강한 몬스터가 나온다. 수락한 뒤 쓰러뜨린 수만 센다.')}
  else if(q.kind==='boss'){const b=BOSS[k];L.push(`${isl}의 보스 소굴에 밤에만 나타난다. 보스 Lv ${b.lv}.`,'도망칠 수 없는 전투다. 동료를 데려가고 회복약을 챙기자.')}
- else if(q.kind==='dgm'||q.kind==='dgc'){L.push(`${isl}의 동굴 「${DGN[k]}」에 들어가야 한다.`);if(q.kind==='dgc')L.push(`최심부(지하 3층 아래)의 ${DGB[k].n} · Lv ${DGB[k].lv}. 보스방에서는 도망칠 수 없다.`);else L.push('동굴 안 몬스터만 센다. 층이 깊을수록 강하다.')}
+ else if(q.kind==='dgm'||q.kind==='dgc'){L.push(`${isl}의 동굴 「${DGN[k]}」에 들어가야 한다.`);if(q.kind==='dgc')L.push(((QS.dc&&QS.dc[k])||0)>=2?`최심부의 ${DGB[k].n}${((QS.dc[k])>=3?` · Lv ${DGB[k].lv}`:'')}. 보스방에서는 도망칠 수 없다.`:'동굴 최심부에 무언가 도사리고 있다. 보스방에서는 도망칠 수 없다.');else L.push('동굴 안 몬스터만 센다. 층이 깊을수록 강하다.')}
  return L}
 function renderQuest(el){const A=QS.ac;let h=`<div class="t2">📜 받은 의뢰 <small class="note">${A.length}/3 · 의뢰인에게 말을 걸어 받는다 · 완료 ${QS.done||0}건</small></div>`;
  if(!A.length)h+='<div class="note">받은 의뢰가 없다. 마을 사람 머리 위의 <b style="color:#ffd84a">!</b> 표시를 찾아 말을 걸어 보자.</div>';
@@ -4309,7 +4312,7 @@ for(let k=3;k<6;k++){const c=DGT[k];DGI[k]={fl:[0,1,2,3].map(v=>mk(16,16,g=>{P(g
  return{base:(el?'정예 ':'')+DGM[k][i],type:d[1],lv:d[2]+2*f+(el?2:0),hp:Math.round(d[3]*(1.2+.25*f)*e),maxhp:0,atk:Math.round(d[4]*(1.15+.12*f)*(el?1.25:1)),df:Math.round(d[5]*(1.1+.1*f)),agi:d[6]+f,
   xp:Math.round(d[7]*(1.6+.4*f)*(el?2:1)),g:Math.round(d[8]*(1.5+.3*f)*(el?1.5:1)),sp:d[9],luk:MLUK[d[1]],k,i,spr:dgSpr(d[1],k,i,el),dg:1,notame:1}}}
 {const _ca=caveAct;caveAct=function(i){a2qs();const k=caveK(i);if(k<3||!hero)return _ca.apply(this,arguments);const rec=a2Row(DGM[k][2])[2]+4;
- qDialog(`<b>${DGN[k]}</b><br>어둠 속에서 서늘한 기운이 흘러나온다…<br><small>권장 Lv ${rec} 이상 · 지하 3층 + 최심부 (${DGB[k].n})<br>클리어 ${QS.dc[k]}회 · 들어갈 때마다 구조가 바뀐다.</small>`,[['들어간다',()=>dgEnter(k)],['그만둔다',()=>{}]])}}
+ qDialog(`<b>${DGN[k]}</b><br>어둠 속에서 서늘한 기운이 흘러나온다…<br><small>${dgInfo(k,rec)}</small>`,[['들어간다',()=>dgEnter(k)],['그만둔다',()=>{}]])}}
 
 // ---- 이야기 NPC 도트 ----
 Object.assign(FOLKT,{
