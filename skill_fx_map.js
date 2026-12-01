@@ -61,7 +61,7 @@ Object.assign(SKFX.MAP,{
 '대지 분쇄':'quake big k=spike|explode own','폭풍 발톱':'claw big','죽음의 선고':'curse k=skull|sigil dark','망자 소생':'sigil dark',
 '황금 역병':'spore k=gold','사구 붕괴':'quake big k=sand','분노의 도끼':'smash big|explode','암반 브레스':'breath k=rock big',
 '염옥':'erupt k=flame h=1.4','용염':'breath big','얼음 궁전':'shield','빙하기':'rain sh=ice n=7 z=2',
-'창세의 빛':'nova big','불사조 강림':'dive k=sky aura big|nova','망자의 닻':'smash big','심해 소용돌이':'vortex k=water r=1.3'});
+'창세의 빛':'nova big','검은 해의 입맞춤':'dive k=sky aura big|sigil dark','검은 해의 속삭임':'sigil dark|curse k=skull','망자의 닻':'smash big','심해 소용돌이':'vortex k=water r=1.3'});
 // ---- 주인공 직업 기술 (id 기준) ----
 Object.assign(SKFX.HREC,{bash:'smash pal=노말',stab:'thrust long pal=강철',whirl:'slash spin pal=강철',shadow:'dive k=shadow pal=악|slash x pal=악',
  umbra:'dive k=shadow pal=악|slash x big pal=악',hblade:'pillar pal=성|slash cres pal=성',thund:'bolt n=2 pal=전기',mbolt:'proj n=3 gap=60 pal=마',
