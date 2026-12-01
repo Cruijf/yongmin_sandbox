@@ -56,6 +56,13 @@
       const ng = amp(t, .002, v * .5, .01, .1, out), lp = filt('lowpass', 350); nsrc(t, .12).connect(lp).connect(ng) },
     snare(t, m, d, v, out) { const g = amp(t, .002, v, .01, .14, out), bp = filt('bandpass', 2000, .8); nsrc(t, .16).connect(bp).connect(g);
       const g2 = amp(t, .002, v * .6, .01, .06, out); osc('triangle', 190, t, t + .08).connect(g2) },
+    choir(t, m, d, v, out) { const f = mf(m), g = amp(t, .22, v, d, .4, out), l = osc('sine', 4.8, t, t + d + .4), lg = ac.createGain(); lg.gain.value = f * .008; l.connect(lg);
+      const mix = ac.createGain(); [[800, 1], [1150, .6], [2900, .25]].forEach(([ff, gv]) => { const b = filt('bandpass', ff, 6), gg = ac.createGain(); gg.gain.value = gv * 3; mix.connect(b).connect(gg).connect(g) }); // '아' 포먼트
+      [-9, 9].forEach(dt => { const o = osc('sawtooth', f, t, t + d + .4, dt); lg.connect(o.frequency); o.connect(mix) }) },
+    bell(t, m, d, v, out) { const f = mf(m); [[1, 1, 2.4], [2.76, .4, 1.1], [5.4, .2, .5]].forEach(([r, a, dc]) => { const g = amp(t, .002, v * a, .01, dc, out); osc('sine', f * r, t, t + dc).connect(g) }) },
+    kick(t, m, d, v, out) { const g = amp(t, .002, v * 1.6, .01, .28, out), o = osc('sine', 120, t, t + .3); o.frequency.exponentialRampToValueAtTime(42, t + .2); o.connect(g) },
+    tom(t, m, d, v, out) { const g = amp(t, .003, v * 1.4, .01, .4, out), o = osc('sine', 115, t, t + .45); o.frequency.exponentialRampToValueAtTime(68, t + .3); o.connect(g);
+      const ng = amp(t, .002, v * .4, .01, .08, out); nsrc(t, .1).connect(filt('lowpass', 600)).connect(ng) },
     hat(t, m, d, v, out) { const g = amp(t, .001, v, .005, .04, out), hp = filt('highpass', 7000); nsrc(t, .05).connect(hp).connect(g) },
   };
 
@@ -68,6 +75,7 @@
   function chords(str) { let t = 0; return expand(str).map(tk => { const [c, l] = tk.split(':'), r = /^([A-G][#b]?)(.*)$/.exec(c), o = { t, len: +l, pc: note(r[1] + '0') - 12, iv: QUAL[r[2]] }; t += o.len; return o }) }
   const BASS = { // [길이, 도수] 1=근음 5=5도 8=옥타브 0=쉼
     march: [[4, 1], [4, 5], [4, 1], [4, 5]], half: [[8, 1], [8, 5]], pedal: [[16, 1]], ost: [[2, 1], [2, 8], [2, 1], [2, 8], [2, 1], [2, 8], [2, 5], [2, 8]],
+    heart: [[2, 1], [2, 1], [12, 0]], gallop: [[2, 1], [1, 1], [1, 1]],
     calypso: [[3, 1], [3, 1], [2, 5], [4, 1], [4, 5]], swamp: [[4, 1], [4, 0], [4, 5], [4, 0]], waltz: [[6, 1], [6, 5]],
   };
   function gen(sg) { // 코드 진행에서 반주(패드·베이스·아르페지오·타악) 자동 생성
@@ -76,8 +84,8 @@
     if (sg.pad) ch.push({ i: sg.pad[0], v: sg.pad[1], len: tot, ev: C.map(c => [c.t, c.len, c.iv.slice(0, 3).map(x => { let n = 48 + c.pc + x; return n < 52 ? n + 12 : n })]) });
     if (sg.bass) { const P = BASS[sg.bass[0]], ev = []; for (const c of C) { let t = c.t; while (t < c.t + c.len) for (const [l, dg] of P) { if (t >= c.t + c.len) break; if (dg) ev.push([t, Math.min(l, c.t + c.len - t), [36 + c.pc + (dg === 5 ? c.iv[2] : dg === 8 ? 12 : 0)]]); t += l } }
       ch.push({ i: sg.bass[1] || 'bass', v: sg.bass[2] || .35, len: tot, ev }) }
-    if (sg.arp) { const [st, ins, v] = sg.arp, ev = [], seq = [0, 1, 2, 3, 4, 3, 2, 1]; let k = 0;
-      for (let t = 0; t < tot; t += st) { const c = at(t), tn = [0, 1, 2].map(j => c.iv[j]).concat([12, 12 + c.iv[1]]); ev.push([t, st, [60 + c.pc + tn[seq[k++ % 8]] - (c.pc > 4 ? 12 : 0)]]) }
+    if (sg.arp) { const [st, ins, v, oc = 0] = sg.arp, ev = [], seq = [0, 1, 2, 3, 4, 3, 2, 1]; let k = 0;
+      for (let t = 0; t < tot; t += st) { const c = at(t), tn = [0, 1, 2].map(j => c.iv[j]).concat([12, 12 + c.iv[1]]); ev.push([t, st, [60 + oc * 12 + c.pc + tn[seq[k++ % 8]] - (c.pc > 4 ? 12 : 0)]]) }
       ch.push({ i: ins, v, len: tot, ev }) }
     if (sg.drum) { const p = parse(sg.drum), ev = []; for (let o = 0; o < tot; o += p.len) for (const [t, l, n] of p.ev) if (o + t < tot) ev.push([o + t, l, n.map(x => x === 't' ? ['timp', 36 + at(o + t).pc] : x)]);
       ch.push({ i: 'drum', v: sg.dv || .3, len: tot, ev }) }
@@ -86,7 +94,7 @@
 
   // ---------- 시퀀서 ----------
   let cur = null, want = null, jEnd = 0, pv = null; // pv = 설정 메뉴 미리듣기 곡
-  const DR = { s: 'snare', h: 'hat' };
+  const DR = { s: 'snare', h: 'hat', k: 'kick', o: 'tom' };
   function start(name, isJ) {
     const sg = SONGS[name]; if (!sg) return null; sg._g = sg._g || gen(sg);
     const g = ac.createGain(); g.gain.setValueAtTime(.0001, ac.currentTime); g.gain.linearRampToValueAtTime(1, ac.currentTime + (isJ ? .02 : .4)); g.connect(bgmBus);
