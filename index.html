@@ -4009,7 +4009,7 @@ STNPC.push(['garde',0],['sera',0],['eve',0],['nix',0],['whg',0]);
  for(const j in JQG)if(JQG[j]===id)return!!hero&&(hero.job==='wan'||hero.job===j)&&sto().tu===9;return _al.apply(this,arguments)}}
 // 전직 관문: 전직 전에는 리네가 의뢰를 꺼내지 않음
 const jobOK=()=>!!hero&&(hero.cls||0)>=1;
-{const _sw=stWant;stWant=function(id){const o=sto();if(id==='marta'&&o.s[0]>=1&&o.tu===0)return true;if(id==='rine'&&o.s[0]===1&&!jobOK())return false;
+{const _sw=stWant;stWant=function(id){const o=sto();if(id==='marta'&&o.tf)return true;if(id==='marta'&&o.s[0]>=1&&o.tu===0)return true;if(id==='rine'&&o.s[0]===1&&!jobOK())return false;
  const J=Object.keys(JQG).find(k=>JQG[k]===id);if(J&&hero&&!jobOK())return o.jq===0?hero.lv>=10:o.jt===J&&(o.jq>=2||(J==='war'&&o.jq===1));return _sw.apply(this,arguments)}}
 
 // ---- 튜토리얼 ----
@@ -4026,15 +4026,17 @@ function tuDone(o){switch(o.tu){case 1:for(const[i]of crops)if(wet[i])return tru
  case 3:return FISHID.some(id=>ITEMS[id]&&countInv(id)>0);case 4:return(QS.kc||[]).reduce((a,b)=>a+b,0)>o.tb;case 5:return!!o.tsl&&!busy}return false}
 function tuGive(L){L.forEach(([id,n])=>{if(ITEMS[id])add(id,n)})}
 function tuStart(n){const o=sto();o.tu=n;if(n>=1&&n<=5){tuBase(o);msg(`튜토리얼 ${n}/5 · ${TU[n][0]}: ${TU[n][1].replace(/<[^>]+>/g,'')}`)}}
-function tuFinish(){const o=sto();o.tu=9;stSpawn();stDlg([stSp('marta','이제 이 섬에서 살아갈 방법은 알겠군.'),
+function tuFinish(defer){const o=sto();o.tu=9;o.tf=0;stSpawn();if(defer){o.tf=1;return}tuFinishTalk()}
+// 잠으로 5단계를 마친 경우 마르타는 멀리 있으므로, 직접 찾아가 말을 걸었을 때 마무리 대화를 함
+function tuFinishTalk(){sto().tf=0;stDlg([stSp('marta','이제 이 섬에서 살아갈 방법은 알겠군.'),
  stSp('marta',`하지만 그 각인을 달고 묘지에 얽힌 일을 캐려면 지금 솜씨로는 모자라네. 몸을 단련해 <b>Lv10</b>이 되면 항구 사람들을 찾아가 길을 정하게. 검은 경비대장 가르드, 주문은 점술사 세라, 치유는 의원 이브, 그림자 속 일은 밀수꾼 닉스일세.`)])}
 function tuOffer(){stDlg([stSp('marta','표류해 온 몸으로는 하루도 버티기 어려울 걸세. 이 섬에서 먹고사는 법부터 알려 주지.'),
  {t:stSp('marta','밭일, 제작, 낚시, 싸움, 잠자리까지. 차근차근 배워 보겠나?'),c:[['배워 보겠다',()=>{stDlg([stSp('marta','좋아. 먼저 밭부터 일궈 보게.')],()=>tuStart(1))}],
   ['이미 알고 있다',()=>{for(let k=1;k<=5;k++)tuGive(TU[k][2]);msg('튜토리얼 보상을 한꺼번에 받았다.');tuFinish()}]]}])}
 function tuCheck(){const o=sto();if(!hero||o.tu==null)return;
  if(o.tu===0&&o.s[0]>=1&&!uiOpen&&!busy&&$('qdlg').style.display!=='block'&&$('battle').style.display!=='flex'){tuOffer();o.tu=0.5;return}
- if(o.tu>=1&&o.tu<=5&&tuDone(o)){const n=o.tu;tuGive(TU[n][2]);try{SFX.heal()}catch(e){}msg(`✔ 튜토리얼 「${TU[n][0]}」 완료! 보상: ${TU[n][2].map(([id,c])=>(ITEMS[id]?ITEMS[id].name:id)+' '+c).join(', ')}`);
-  if(n<5)tuStart(n+1);else tuFinish()}}
+ if(o.tu>=1&&o.tu<=5&&tuDone(o)){const n=o.tu;tuGive(TU[n][2]);try{SFX.heal()}catch(e){}msg(`✔ 튜토리얼 「${TU[n][0]}」 완료!${n===5?' 마르타에게 말을 걸자.':''} 보상: ${TU[n][2].map(([id,c])=>(ITEMS[id]?ITEMS[id].name:id)+' '+c).join(', ')}`);
+  if(n<5)tuStart(n+1);else tuFinish(1)}}
 
 // ---- 1차 전직 퀘스트 ----
 const JQT={war:'경비대장 가르드와 1:1 대련 (가르드에게 말을 걸기)',mag:['밤(20시 이후)에 몬스터를 쓰러뜨려 원념을 모으자','세라에게 돌아가 저주받은 화물을 정화하자','세라에게 보고하자'],
@@ -4074,7 +4076,7 @@ function whgTalk(){const o=sto();if(o.jq!==1){stDlg([stSp('whg','볼크 나리�
  stDlg([stNar('경비병이 창에 기댄 채 꾸벅꾸벅 졸고 있다.'),{t:stNar('뒤쪽 문으로 숨어들까?'),c:[['숨어든다',()=>{const ok=Math.random()<Math.min(.85,.45+heroU().luk/200);
   if(ok){add('ledger',1);o.jq=2;stGone('whg');stDlg([stNar('소리 없이 창고에 들어가 두꺼운 장부를 품에 넣었다. 경비병은 끝내 깨지 않았다.')])}
   else stDlg([stSp('whg','누구냐!'),stNar('발소리에 경비병이 깨어났다! 동료를 부른다!')],()=>jqFight([mkFoe('볼크의 경비병',10,.95,{hm:1}),mkFoe('볼크의 경비병',10,.95,{hm:1})],'jthf'))}],['그만둔다',()=>{}]]}])}
-{const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&o.s[0]>=1&&o.tu<9&&o.tu!=null){if(o.tu<1){tuOffer();return}
+{const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&o.tf){tuFinishTalk();return}if(id==='marta'&&o.s[0]>=1&&o.tu<9&&o.tu!=null){if(o.tu<1){tuOffer();return}
   stDlg([stSp('marta',`지금은 「${TU[o.tu][0]}」 차례일세. ${TU[o.tu][1]}`),{t:stSp('marta','아니면 이미 다 아는 건가?'),c:[['계속 배운다',()=>{}],['이미 알고 있다 (건너뛰기)',()=>{for(let k=o.tu;k<=5;k++)tuGive(TU[k][2]);tuFinish()}]]}]);return}
  if(id==='whg'){whgTalk();return}for(const j in JQG)if(JQG[j]===id){jqTalk(id);return}
  if(id==='rine'&&o.s[0]===1&&!jobOK()){stDlg([stSp('rine','…오빠는 누구야? 우리 오빠를 찾는 걸 도와줄 수 있을 만큼 강해?'),stNar('아직은 이 아이의 부탁을 들어줄 힘이 없다. (1차 전직 후 진행)')]);return}
@@ -4089,7 +4091,7 @@ function whgTalk(){const o=sto();if(o.jq!==1){stDlg([stSp('whg','볼크 나리�
 ITEMS.ledger={name:'볼크의 장부'};ICON.ledger=outline(mk(16,16,g=>{P(g,'#5a2a1a',3,2,10,12);P(g,'#7a3a2a',4,3,8,10);P(g,'#e8dcc0',5,4,6,8);P(g,'#c83030',6,9,2,2);P(g,'#8a7a5a',6,5,4,1);P(g,'#8a7a5a',6,7,3,1)}),'#101018');ICONURL.ledger=ICON.ledger.toDataURL();DESC.ledger='볼크의 창고에서 훔친 두꺼운 장부.';
 // 진행 표시 (섬1 1단계 문구를 상황에 맞게)
 const ST1=ST_TXT[0][1];
-{const _sn=stNote;stNote=function(){try{const o=sto();if(hero&&o.s[0]===1){ST_TXT[0][1]=o.tu>=1&&o.tu<=5?`튜토리얼 ${o.tu}/5 · ${TU[o.tu][1].replace(/<[^>]+>/g,'')}`:o.tu<1?'마르타에게 말을 걸자':!jobOK()?jqLine():ST1}else ST_TXT[0][1]=ST1}catch(e){}return _sn.apply(this,arguments)}}
+{const _sn=stNote;stNote=function(){try{const o=sto();if(hero&&o.s[0]===1){ST_TXT[0][1]=o.tf?'마르타에게 말을 걸자':o.tu>=1&&o.tu<=5?`튜토리얼 ${o.tu}/5 · ${TU[o.tu][1].replace(/<[^>]+>/g,'')}`:o.tu<1?'마르타에게 말을 걸자':!jobOK()?jqLine():ST1}else ST_TXT[0][1]=ST1}catch(e){}return _sn.apply(this,arguments)}}
 // 새 게임 / 불러오기
 {const _gn=gen;gen=function(){const r=_gn.apply(this,arguments);const o=sto();o.tu=0;o.jq=0;o.jt=null;return r}}
 {const _ld=load;load=function(){const r=_ld.apply(this,arguments);if(r&&QS){const o=sto();if(o.tu==null)o.tu=9;if(o.jq==null)o.jq=0;if(o.tu===.5)o.tu=0;clsApply();stSpawn()}return r}}
@@ -4949,6 +4951,8 @@ resize();
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
 const freshG=!hero;if(!hero)chooseJob();
 toSpawn();renderBar();if(freshG)setTimeout(()=>csPlay('pro'),500);if(location.search.includes('debug'))window.__t={get towns(){return towns},get QS(){return QS},get wx(){return wx},get folk2(){return folk},startSea,lairAct,openCasino,startFish,spawnForage,openCook,mayorTalk,boatSpd,get dg(){return dg},dgEnter,ev(s){return eval(s)},save,get folk(){return folk},get hero(){return hero},get pets(){return pets},startBattle,add,get sel(){return sel},get st(){return {busy,uiOpen,craftOpen,hoverT,pt:ptile(),tg:target(),S,camX,camY,px:player.x,py:player.y}},set food(v){food=v},TAME,get time(){return time},set time(v){time=v},get day(){return day},nightA,get B(){return B},get disc(){return disc},get villages(){return villages},tp(x,y,d){player.x=x*T+8;player.y=y*T+12;player.dir=d||0},get mkt(){return mkt}};if(!hero)chooseJob();else msg(touch?'다시 돌아왔다. (?: 도움말)':'다시 돌아왔다. (H: 도움말 · M: 메뉴)');
+// 대화·의뢰 창이 열리면 남아 있던 안내 문구(msg)를 즉시 닫아 겹침 방지
+{const _q=qDialog;qDialog=function(){const m=$('msg');if(m&&m.style.display!=='none'){nvStop();clearTimeout(msgT);m.style.display='none'}return _q.apply(this,arguments)}}
 // ---- NPC 이름표: 흰 타겟 칸에 NPC가 있으면 머리 위에 이름·소속·행동·의뢰 상태 표시 ----
 {const ROLE={old:'노인',kid:'아이',woman:'주민',farmer:'농부',fisher:'어부',miner:'광부',dancer:'무희',guard:'경비병',sailor:'선원',inn:'여관 주인',mayor:'촌장'};
  const ACT={inn:'숙박',mayor:'마을 투자'},SACT=['거래','거래','이용',,,,,'거래','입장'];
@@ -5028,6 +5032,8 @@ body.touch:has(#menu[style*="block"],#craft[style*="block"],#shop[style*="block"
 #npctag small{color:var(--sub)!important;font-size:var(--fs-s);margin-left:6px}
 #npctag .a{color:#ddd;display:flex;align-items:center;gap:6px}#npctag .a b{color:#000;background:var(--accent);border-radius:3px;padding:0 4px;line-height:1.4}
 #npctag i{font-style:normal;padding:0 5px;border-radius:3px;line-height:1.4}#npctag i.q{color:#000;background:var(--accent)}#npctag i.ok{color:#000;background:#7dff8a}#npctag i.ing{color:#ddd;background:#3a3a4a}#npctag i.st{color:#fff;background:#d03a4a}
+/* PC: 대화·의뢰 창이 하단 아이템 이름(#iname)에 닿지 않도록 간격 확보 */
+body:not(.touch) #qdlg{bottom:122px}
 </style>
 </body>
 </html>
