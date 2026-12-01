@@ -35,7 +35,7 @@ function css(){if(document.getElementById('dxcss'))return;const t=document.creat
  background:linear-gradient(transparent,rgba(30,18,8,.75));text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;word-break:keep-all}
 .dxc.big{width:150px;flex:none;cursor:default}.dxc.big .dxn{font-size:var(--fs-m)}.dxc.big .dxi{width:28px;height:28px}.dxc.big .dxi img{width:18px}.dxc.big .dxi.t{top:34px}
 .dxd{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}.dxd .inf{flex:1;min-width:150px;line-height:1.7}.dxd .inf small{color:#aab}.dxst{color:#ffd84a;letter-spacing:1px}
-.dxd .ds{margin-top:4px;padding:6px;border:2px solid #fff4;border-radius:4px}`;document.head.appendChild(t)}
+.dxty{display:inline-block;padding:0 6px;border-radius:3px;color:#fff;font-size:12px;text-shadow:0 1px 0 #000a}.dxd .ds{margin-top:4px;padding:6px;border:2px solid #fff4;border-radius:4px}`;document.head.appendChild(t)}
 function list(el){const L=DEX.filter(e=>flt==='all'||(flt==='x'?e.area==='X':e.area!=='X'&&e.k===+flt));
  const nc=DX.c.length,ns=DX.s.length;
  el.innerHTML=`<div class="dxh"><div class="sum">카드 <b>${nc}</b>/${DEX.length} · 발견 ${ns} · 달성 ${Math.floor(nc/DEX.length*100)}%</div>`+
@@ -46,8 +46,8 @@ function list(el){const L=DEX.filter(e=>flt==='all'||(flt==='x'?e.area==='X':e.a
 function detail(el){const e=DEX[sel-1],s=st(e),own=s==='c';
  el.innerHTML=`<div class="dxh"><button data-b="1">← 목록</button><button data-m="-1">◀</button><button data-m="1">▶</button></div><div class="dxd">${card(e,1)}<div class="inf">
  <div><small>No.</small>${no3(e.no)} <b>${e.n}</b></div><div class="dxst">${'★'.repeat(e.rank)}<span style="color:#555">${'★'.repeat(5-e.rank)}</span></div>
- <div><small>계열</small> ${DEX_FAM[e.fam]} · <small>타입</small> ${e.type}</div><div><small>서식지</small> ${where(e)}</div><div><small>Lv</small> ${e.lv}</div>
- <div class="ds">${own?e.d:'동료로 삼으면 자세한 기록이 남는다.'}</div></div></div>`;
+ <div><small>계열</small> ${DEX_FAM[e.fam]} · <small>타입</small> ${e.type}</div>${window.MSK?`<div><small>속성</small> ${MSK.types(e.n).map(t=>`<span class="dxty" style="background:${MSK.TC[t]}">${t}</span>`).join(' ')}</div>`:''}<div><small>서식지</small> ${where(e)}</div><div><small>Lv</small> ${e.lv}</div>
+ <div class="ds">${own?e.d:'동료로 삼으면 자세한 기록이 남는다.'}</div>${own&&window.MSK&&MSK.MON[e.n]?`<div class="ds"><small>고유기</small> <b>${MSK.MON[e.n][2][0]}</b><br><small>${MSK.desc({t:MSK.MON[e.n][2][1],c:MSK.MON[e.n][2][2],pw:MSK.MON[e.n][2][3],tg:MSK.MON[e.n][2][4],ef:MSK.MON[e.n][2][5]})}</small>${MSK.BOS[e.n]?`<br><small>보스 전용기</small> <b>${MSK.BOS[e.n][0]}</b>`:''}</div>`:''}</div></div>`;
  el.querySelector('[data-b]').onclick=()=>list(el);
  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{let n=sel;do{n=(n-1+ +b.dataset.m+DEX.length)%DEX.length+1}while(st(DEX[n-1])==='u'&&n!==sel);sel=n;detail(el)})}
 window.dexRender=(el,a)=>{api=a;css();list(el)};

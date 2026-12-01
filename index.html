@@ -190,7 +190,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 <div id="jobs" class="win"><div class="t">시작의 섬에서 나아갈 길을 고르자</div><div id="joblist"></div></div>
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script><script src="field_gfx.js"></script><script src="mon_data.js"></script><script src="mon_art.js"></script><script src="dex.js"></script>
+<script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script><script src="field_gfx.js"></script><script src="mon_data.js"></script><script src="mon_art.js"></script><script src="mon_skill.js"></script><script src="dex.js"></script>
 <script>
 (()=>{
 const W=560,H=560,T=16,KEY='sbx_mvp_v1';let NSLOT=20;
@@ -992,17 +992,26 @@ const CL=[".......",".TTT.b.",".TTT...","...t...","......."];
 const DIM=t=>t.kind==='camp'?[7,5]:[17,13];
 function fits(k,x0,y0,w,h,strict){let wt=0;for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){if(!inb(x,y))return false;const i=idx(x,y);if(BUILT.has(obj[i])||obj[i]===O.CHEST||obj[i]===O.OPEN||ground[i]===G.FLOOR||ground[i]===G.SOIL||ground[i]===G.TOWN||ground[i]===G.DOCK)return false;if(Math.abs(x-spawn.x)<3&&Math.abs(y-spawn.y)<3)return false;
 if(ground[i]===G.WATER||imap[i]!==k){if(strict)return false;wt++}}return strict||wt<w*h*.35}
-function placeTown(k,w,h){const l=islands[k],t=islands[k===0?1:0],a=Math.atan2(t.y-l.y,t.x-l.x);
+// 마을은 해안에 붙여 배치: 성문 앞 1~9칸 안에 부두를 놓을 수 있는 자리 중 가장 가까운 곳
+const PGK={};
+function portOK(x,y,d){const[dx,dy]=DIRS[d];for(let s=1;s<=6;s++){const qx=x+dx*s,qy=y+dy*s;if(!inb(qx,qy)||ground[idx(qx,qy)]!==G.WATER||(obj[idx(qx,qy)]&&obj[idx(qx,qy)]!==O.DRIFT))return false}const sx=x+dx*4-dy,sy=y+dy*4+dx;return inb(sx,sy)&&ground[idx(sx,sy)]===G.WATER}
+function gateCoast(k,x0,y0,w,h){let best=null;for(const[gx,gy,d]of[[x0+(w>>1),y0-1,1],[x0+(w>>1),y0+h,0],[x0-1,y0+(h>>1),2],[x0+w,y0+(h>>1),3]]){const[dx,dy]=DIRS[d];let s=0,bad=false;
+for(;s<10;s++){const x=gx+dx*s,y=gy+dy*s;if(!inb(x,y)){bad=true;break}const i=idx(x,y);if(ground[i]===G.WATER)break;if(imap[i]!==k||ground[i]===G.TOWN||ground[i]===G.DOCK||BUILT.has(obj[i])||obj[i]===O.CHEST){bad=true;break}}
+if(bad||s<1||s>=10)continue;const rx=gx+dx*(s-1),ry=gy+dy*(s-1);if(!portOK(rx,ry,d))continue;if(!best||s<best.s)best={s,x:rx,y:ry,d,gx,gy}}return best}
+function placeTown(k,w,h){const l=islands[k],t=islands[k===0?1:0],a=Math.atan2(t.y-l.y,t.x-l.x),R=Math.ceil(l.r*1.3);let best=null,bs=1e9;
+for(let y0=Math.round(l.y)-R;y0<=l.y+R-h;y0++)for(let x0=Math.round(l.x)-R;x0<=l.x+R-w;x0++){if(!fits(k,x0,y0,w,h,true))continue;const g=gateCoast(k,x0,y0,w,h);if(!g)continue;
+const sc=g.s+(1-Math.cos(Math.atan2(y0+h/2-l.y,x0+w/2-l.x)-a))*4;if(sc<bs){bs=sc;best={x:x0,y:y0,g}}}
+if(best){PGK[k]=best.g;return{x:best.x,y:best.y}}delete PGK[k];
 for(const strict of[true,false])for(const da of[0,.4,-.4,.8,-.8,1.3,-1.3,2,-2,3])for(const f of[.45,.38,.3,.22,.14,.06,0]){const x0=Math.round(l.x+Math.cos(a+da)*l.r*f)-(w>>1),y0=Math.round(l.y+Math.sin(a+da)*l.r*f)-(h>>1);if(fits(k,x0,y0,w,h,strict))return{x:x0,y:y0}}
 return{x:Math.round(l.x)-(w>>1),y:Math.round(l.y)-(h>>1)}}
 function stampTown(t){const camp=t.kind==='camp',L_=camp?CL:TL,th=THEMES[t.th||'farm'];for(let y=0;y<L_.length;y++)for(let x=0;x<L_[0].length;x++){const ch=L_[y][x],i=idx(t.x+x,t.y+y);ground[i]=G.TOWN;wet[i]=0;crops.delete(i);
 let o=0;if(ch==='W')o=th.wall;else if(ch==='t')o=O.TORCH;else if(ch==='f')o=th.deco[1];else if(ch==='o')o=t.lv>=2?O.D_fountain:th.mid;else if(ch==='b')o=O.BARREL;else if(ch==='T'||ch==='4')o=O.BLD;else if('123'.includes(ch)){const j=+ch-1;if(t.b[j]!==undefined)o=O.BLD;else{const rx=x-SLOT[j][0],ry=y-SLOT[j][1];o=(rx+ry*2)%3===0?th.deco[(rx+ry)%2]:0}}obj[i]=o}
 if(!camp)obj[idx(t.x+4,t.y+10)]=O.INNDOOR;if(!camp&&t.lv>=2)[[1,5],[15,5],[7,5],[9,5]].forEach(([x,y])=>obj[idx(t.x+x,t.y+y)]=O.D_lamppost);if(camp)obj[idx(t.x+2,t.y+2)]=tob(t.b[0]);else t.b.forEach((b,j)=>obj[idx(t.x+SCNT[j][0],t.y+SCNT[j][1])]=tob(b));
 const[w,h]=DIM(t);for(let y=-1;y<=h;y++)for(let x=-1;x<=w;x++){if(y>=0&&y<h&&x>=0&&x<w)continue;if(inb(t.x+x,t.y+y)&&ground[idx(t.x+x,t.y+y)]===G.WATER)ground[idx(t.x+x,t.y+y)]=G.SAND}}
-function placePort(k,near){let best=null,bd=1e9;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=idx(x,y);if(ground[i]===G.WATER||ground[i]===G.TOWN||ground[i]===G.DOCK||imap[i]!==k)continue;const dd=Math.hypot(x-near.x,y-near.y);if(dd>=bd)continue;
+function placePort(k,near){const pg=PGK[k];delete PGK[k];if(pg&&ground[idx(pg.x,pg.y)]!==G.WATER&&portOK(pg.x,pg.y,pg.d))return{x:pg.x,y:pg.y,d:pg.d,road:[pg.gx,pg.gy]};let best=null,bd=1e9;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=idx(x,y);if(ground[i]===G.WATER||ground[i]===G.TOWN||ground[i]===G.DOCK||imap[i]!==k)continue;const dd=Math.hypot(x-near.x,y-near.y);if(dd>=bd)continue;
 for(let d=0;d<4;d++){const[dx,dy]=DIRS[d];let ok=true;for(let s=1;s<=6&&ok;s++){const qx=x+dx*s,qy=y+dy*s;if(!inb(qx,qy)||ground[idx(qx,qy)]!==G.WATER||(obj[idx(qx,qy)]&&obj[idx(qx,qy)]!==O.DRIFT))ok=false}
 const sx=x+dx*4-dy,sy=y+dy*4+dx;if(ok&&inb(sx,sy)&&ground[idx(sx,sy)]===G.WATER){best={x,y,d};bd=dd;break}}}return best}
-function buildPort(p){const[dx,dy]=DIRS[p.d];for(let s=1;s<=5;s++){const i=idx(p.x+dx*s,p.y+dy*s);ground[i]=G.DOCK;obj[i]=0}obj[idx(p.x+dx*5,p.y+dy*5)]=O.PORT;obj[idx(p.x+dx*4-dy,p.y+dy*4+dx)]=O.SHIP;
+function buildPort(p){const[dx,dy]=DIRS[p.d];if(p.road){const[gx,gy]=p.road,n=Math.abs(p.x-gx)+Math.abs(p.y-gy);for(let j=0;j<=n;j++)for(let o=-1;o<=1;o++){const x=gx+dx*j+dy*o,y=gy+dy*j+dx*o;if(!inb(x,y))continue;const i=idx(x,y);if(ground[i]===G.WATER||ground[i]===G.TOWN||ground[i]===G.DOCK||obj[i]===O.CHEST)continue;ground[i]=G.PATH;obj[i]=0;wet[i]=0;crops.delete(i)}}for(let s=1;s<=5;s++){const i=idx(p.x+dx*s,p.y+dy*s);ground[i]=G.DOCK;obj[i]=0}obj[idx(p.x+dx*5,p.y+dy*5)]=O.PORT;obj[idx(p.x+dx*4-dy,p.y+dy*4+dx)]=O.SHIP;
 const tx=p.x+dy,ty=p.y-dx;if(inb(tx,ty)&&ground[idx(tx,ty)]!==G.WATER&&!obj[idx(tx,ty)]&&ground[idx(tx,ty)]!==G.TOWN)obj[idx(tx,ty)]=O.TORCH}
 function genTowns(old){for(let i=0;i<obj.length;i++)if(isNpc(obj[i]))obj[i]=0;const pool=['farm','fish','mine','bazaar'].sort(()=>Math.random()-.5);
 towns=islands.map((l,k)=>{const o=old&&old[k],r=Math.random();const kind=o?'town':k===0?(r<.75?'town':'camp'):(r<.55?'town':r<.85?'camp':'none');const t={kind};
@@ -3296,6 +3305,12 @@ pkLayout=function(){const st=$('bstage');if(!st||!B)return;const W=st.clientWidt
  pkLayout();requestAnimationFrame(pkLayout)}}
 // 걷기 2프레임(필드와 같은 템포)
 setInterval(()=>{const st=$('bstage');if(st&&B)st.classList.toggle('f1',(BANI^=1)===1)},330);
+// ---------- 속성·스킬·상태이상 (mon_skill.js) ----------
+if(window.MSK){const W=MSK.init({SK,PET_SK,R,ri,rnd,cl,josa,B:()=>B,say:t=>say(t),liveE,hitE:(...a)=>hitE(...a),hitChk:(a,d)=>hitChk(a,d),dmg:(...a)=>dmg(...a),flash:c=>flash(c),get SFX(){return SFX},
+ pmFx:(...a)=>pmFx(...a),popNum:(...a)=>popNum(...a),shake:()=>{const st=$('bstage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake')},countInv:k=>countInv(k),removeItem:(k,n)=>removeItem(k,n),add:(k,n)=>add(k,n),
+ endBattle:r=>endBattle(r),victory:()=>victory(),fxDissolve:e=>fxDissolve(e)});
+ enemyAct=W.ea(enemyAct);partyAct=W.pa(partyAct);hitE=W.he(hitE);afterTurn=W.at(afterTurn);startBattle=W.sb(startBattle);skTxt=W.st(skTxt);renderBParty=W.rp(renderBParty);
+ document.head.insertAdjacentHTML('beforeend','<style>#bparty .mst{color:#d8a0ff;font-size:11px;font-weight:normal}</style>')}
 // 아군 행동: 물리 = 적 쪽으로 돌진 후 복귀, 주문 = 앞으로 한 걸음 + 시전 빛
 // 전직 고유 스킬: 저주의 낙인(brand) · 축복(bless) · 그림자 일격(shadow) — 회전베기는 physall 재사용
 Object.assign(SK,{
@@ -3618,6 +3633,13 @@ function isMkTown(k){const th=ISTOWN[islands[k].th]||'farm';if(th==='camp')retur
 function isPlaceTown(k,t){const[w,h]=DIM(t);Object.assign(t,placeTown(k,w,h));stampTown(t);const l=islands[k];t.port=placePort(k,{x:t.x+(w>>1),y:t.y+(h>>1)});if(t.port)buildPort(t.port)}
 {const _gt=genTowns;genTowns=function(){_gt.apply(this,arguments);for(let k=3;k<islands.length;k++){const t=towns[k];if(t&&t.kind!=='none')continue;
  const n=isMkTown(k);const[w,h]=DIM(n);Object.assign(n,placeTown(k,w,h));stampTown(n);n.port=t&&t.port||null;if(!n.port){n.port=placePort(k,{x:n.x+(w>>1),y:n.y+(h>>1)});if(n.port)buildPort(n.port)}towns[k]=n}}}
+// 마을 성문 앞 해안으로 항구를 옮기고 길로 연결 (새 세계 생성 시)
+function portToGate(k,t){delete PGK[k];if(!t||t.kind==='none'||(t.port&&t.port.road))return;const[w,h]=DIM(t),p=t.port;
+ const un=p&&(()=>{const[dx,dy]=DIRS[p.d],sv=[];const put=(i,g,o)=>{sv.push([i,ground[i],obj[i]]);if(g!=null)ground[i]=g;obj[i]=o};for(let s=1;s<=5;s++)put(idx(p.x+dx*s,p.y+dy*s),G.WATER,0);
+  const si=idx(p.x+dx*4-dy,p.y+dy*4+dx);if(obj[si]===O.SHIP)put(si,null,0);const ti=idx(p.x+dy,p.y-dx);if(obj[ti]===O.TORCH)put(ti,null,0);return sv})();
+ const g=gateCoast(k,t.x,t.y,w,h);if(!g){if(un)un.forEach(([i,gr,o])=>{ground[i]=gr;obj[i]=o});return}
+ t.port={x:g.x,y:g.y,d:g.d,road:[g.gx,g.gy]};buildPort(t.port)}
+{const _gt2=genTowns;genTowns=function(){_gt2.apply(this,arguments);towns.forEach((t,k)=>portToGate(k,t))}}
 {const _pc=placeCave;placeCave=function(k){if(k>=3)return null;return _pc.apply(this,arguments)}} // 새 섬 던전은 2차 작업
 
 // ---- 몬스터 · 보스 · 바다 ----
@@ -3724,7 +3746,7 @@ function stAlive(id){const o=sto(),f=o.f,s=o.s;switch(id){
  case'kael2':return f.h2==='B'&&s[1]>=4;case'owen':return f.h3!=='A';case'elena':return f.h3!=='B';default:return true}}
 function stFixTowns(){if(!towns)return false;let ch=false;for(let k=1;k<3;k++){const t=towns[k];if(!t||t.kind!=='none')continue;
  const B_=THEMES.fish.blds,n={kind:'town',th:'fish',b:[B_[0]],nm:STTN[k]};B_.slice(1).forEach(x=>{if(Math.random()<.65)n.b.push(x)});if(!n.b.includes(0))n.b.push(0);
- const[w,h]=DIM(n),p=placeTown(k,w,h);if(!p)continue;Object.assign(n,p);n.port=t.port||null;n.lair=t.lair;n.cave=t.cave;if(!n.port){n.port=placePort(k,{x:n.x+(w>>1),y:n.y+(h>>1)});if(n.port)buildPort(n.port)}towns[k]=n;ch=true}
+ const[w,h]=DIM(n),p=placeTown(k,w,h);if(!p)continue;Object.assign(n,p);n.port=t.port||null;n.lair=t.lair;n.cave=t.cave;if(!n.port){n.port=placePort(k,{x:n.x+(w>>1),y:n.y+(h>>1)});if(n.port)buildPort(n.port)}towns[k]=n;portToGate(k,n);ch=true}
  towns.slice(0,3).forEach((t,k)=>{if(t&&t.kind==='town'&&t.nm!==STTN[k]){t.nm=STTN[k];ch=true}});return ch}
 function stSpot(t,k,j){const[w,h]=DIM(t),c=[];for(let y=t.y-2;y<t.y+h+2;y++)for(let x=t.x-2;x<t.x+w+2;x++){if(!inb(x,y)||imap[idx(x,y)]!==k||ground[idx(x,y)]===G.WATER||solid(x,y))continue;
  const inn=x>t.x&&x<t.x+w-1&&y>t.y&&y<t.y+h-1;c.push([x,y,(inn?0:1e6)+hash2(x,y,j*97+11)*1e5])}
