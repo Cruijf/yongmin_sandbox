@@ -190,7 +190,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 <div id="jobs" class="win"><div class="t">시작의 섬에서 나아갈 길을 고르자</div><div id="joblist"></div></div>
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script><script src="field_gfx.js"></script><script src="mon_data.js"></script><script src="mon_art.js"></script><script src="dex.js"></script>
+<script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script><script src="field_gfx.js"></script><script src="mon_data.js"></script><script src="mon_art.js"></script><script src="mon_skill.js"></script><script src="dex.js"></script>
 <script>
 (()=>{
 const W=560,H=560,T=16,KEY='sbx_mvp_v1';let NSLOT=20;
@@ -3305,6 +3305,12 @@ pkLayout=function(){const st=$('bstage');if(!st||!B)return;const W=st.clientWidt
  pkLayout();requestAnimationFrame(pkLayout)}}
 // 걷기 2프레임(필드와 같은 템포)
 setInterval(()=>{const st=$('bstage');if(st&&B)st.classList.toggle('f1',(BANI^=1)===1)},330);
+// ---------- 속성·스킬·상태이상 (mon_skill.js) ----------
+if(window.MSK){const W=MSK.init({SK,PET_SK,R,ri,rnd,cl,josa,B:()=>B,say:t=>say(t),liveE,hitE:(...a)=>hitE(...a),hitChk:(a,d)=>hitChk(a,d),dmg:(...a)=>dmg(...a),flash:c=>flash(c),get SFX(){return SFX},
+ pmFx:(...a)=>pmFx(...a),popNum:(...a)=>popNum(...a),shake:()=>{const st=$('bstage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake')},countInv:k=>countInv(k),removeItem:(k,n)=>removeItem(k,n),add:(k,n)=>add(k,n),
+ endBattle:r=>endBattle(r),victory:()=>victory(),fxDissolve:e=>fxDissolve(e)});
+ enemyAct=W.ea(enemyAct);partyAct=W.pa(partyAct);hitE=W.he(hitE);afterTurn=W.at(afterTurn);startBattle=W.sb(startBattle);skTxt=W.st(skTxt);renderBParty=W.rp(renderBParty);
+ document.head.insertAdjacentHTML('beforeend','<style>#bparty .mst{color:#d8a0ff;font-size:11px;font-weight:normal}</style>')}
 // 아군 행동: 물리 = 적 쪽으로 돌진 후 복귀, 주문 = 앞으로 한 걸음 + 시전 빛
 {const _pa4=partyAct;partyAct=async function(m,c){const d=m&&m.sp;let cls='';if(d&&m.hp>0){const s=c.k==='skill'||c.s?SK[c.s]:null;
  cls=c.k==='atk'||(s&&!['heal','rev','mag'].includes(s.kind))?'dash':c.k==='item'?'use':'cast';d.classList.add(cls);if(cls==='cast')try{fxCast(d)}catch(e){}await wait(cls==='dash'?180:120)}
