@@ -1473,7 +1473,8 @@ el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{useItem(+b.dataset.k);
 const ur=$('unr');if(ur)ur.onclick=()=>{if(putIn(inv,{id:hero.gear.r,n:1})){hero.gear.r=null;renderBar();renderMenu()}else msg('가방이 가득 찼다!')}}
 // enhancement (menu anywhere / smith bonus)
 let useP=false,useB=false;const uB=()=>useB&&countInv('bstone')>0,uP=()=>useP&&countInv('pstone')>0;
-const enR=(l,sm)=>l<4?100:Math.min(100,(sm?RATE[l]:Math.max(5,RATE[l]-15))+(uB()?10:0)),enC=(l,sm)=>{const c=enCost(l);return{gem:GEMT(l),ore:1,g:sm?c.g:Math.round(c.g*1.5)}};
+const enR=(l,sm)=>l<4?100:Math.min(100,(sm?RATE[l]:Math.max(5,RATE[l]-15))+(uB()?10:0)),enC=(l,sm)=>{const c=enCost(l);return{gem:GEMT(l),ore:1,g:Math.round((sm?c.g:c.g*1.5)*enDisc())}};
+function enDisc(){return 1} // 3막 섬7 A에서 교체(강화 금화 할인)
 function enCards(sm){const ps=countInv('pstone'),bs=countInv('bstone');let h=`<div class="enaid"><label class="${ps?'':'dis'}"><input type="checkbox" data-ua="p" ${uP()?'checked':''} ${ps?'':'disabled'}> ${ic('pstone')}보호석 사용 (${ps}) <small>실패 시 하락 방지</small></label><label class="${bs?'':'dis'}"><input type="checkbox" data-ua="b" ${uB()?'checked':''} ${bs?'':'disabled'}> ${ic('bstone')}축복석 사용 (${bs}) <small>성공률 +10%p</small></label></div>`;const row=(id,kind,cur,nxt)=>{const l=enLv(id),c=enC(l,sm),ore=countInv(c.gem),ok=ore>=c.ore&&gold()>=c.g,r=enR(l,sm);
 return`<div class="card"><div class="ci">${ic(id)}</div><div class="cm"><b>${gnm(id)}</b><small>${kind} · ${cur}${l<MAXEN?` → <b class="up">${nxt}</b>`:''}</small></div>
 <div class="cr">${l>=MAXEN?'<b class="up">최대</b>':`<small class="${ore<c.ore?'dn':''}">${ic(c.gem)}${ITEMS[c.gem].name} ${ore}/${c.ore}</small><small class="${gold()<c.g?'dn':''}">${c.g}G</small><button class="big" data-en="${id}" ${ok?'':'disabled'}>강화</button>`}</div></div>`};
@@ -3643,7 +3644,7 @@ function portToGate(k,t){delete PGK[k];if(!t||t.kind==='none'||(t.port&&t.port.r
  const g=gateCoast(k,t.x,t.y,w,h);if(!g){if(un)un.forEach(([i,gr,o])=>{ground[i]=gr;obj[i]=o});return}
  t.port={x:g.x,y:g.y,d:g.d,road:[g.gx,g.gy]};buildPort(t.port)}
 {const _gt2=genTowns;genTowns=function(){_gt2.apply(this,arguments);towns.forEach((t,k)=>portToGate(k,t))}}
-{const _pc=placeCave;placeCave=function(k){if(k>=6)return null;return _pc.apply(this,arguments)}} // 섬4~6 던전은 2막(아래), 섬7~ 던전은 다음 작업
+{const _pc=placeCave;placeCave=function(k){if(k>=9)return null;return _pc.apply(this,arguments)}} // 섬4~6 던전은 2막, 섬7~9 던전은 3막(아래), 섬10은 4막
 
 // ---- 몬스터 · 보스 · 바다 ----
 HUE.push(230,275,35,320,15,200,55); // 섬 3~9 기본 스프라이트 색
@@ -4517,6 +4518,247 @@ function a2Note(){const h=$('hud');if(!h||!hero||!QS||uiOpen)return;const o=s2()
 {const _gn=gen;gen=function(){const r=_gn.apply(this,arguments);const o=s2();o.jq2=0;a2qs();return r}}
 {const _ld=load;load=function(){const r=_ld.apply(this,arguments);if(r&&QS){s2();a2qs();stSpawn()}return r}}
 setInterval(()=>{try{if(QS){a2qs();if(QS.sto)s2()}}catch(e){console.error(e)}},1000);
+// ---------- 3막 시나리오: 섬7 크롬발 「검은 광맥」 · 섬8 이그니 「붉은 달의 서장」 · 섬9 발하임 요새 「얼어붙은 군단」 · 섬7~9 던전 · 각인 각성 ----------
+// 상태: QS.sto.s[6..8] 섬별 단계(0~7), f.h7·h8·h9 선택 · hero.nm(석판에서 되찾은 이름) · 각인 기술 mk1~3(밤의 보스 처치 시)
+const s3=()=>{const o=s2();while(o.s.length<9)o.s.push(0);return o};
+const a3Nm=()=>hero&&hero.nm||'';
+STTN.push('크롬발','이그니','발하임 요새');ST_NIGHT.push(6,6,6);ST_END.push(7,7,7);
+
+// ---- 던전 3종 ----
+DGN.push('검은 광맥','불타는 화구','얼음 궁전');
+DGM.push(['트롤','바실리스크','크리스탈 골렘'],['임프','샐러맨더','이프리트'],['아이스 레이스','서리 거인','빙결 가고일']);
+DGB.push(a2Boss('미노타우로스',['#6a4a3a','#2a1a14','#ff3020','#4a3a5a']),a2Boss('염마 장군',['#c83a20','#3a0a08','#ffd040','#e85a20']),a2Boss('아이스 퀸',['#e8f4ff','#5a7aa8','#80e0ff','#c8e8ff']));
+DGT.push({f:'#2e2e34',f2:'#22222a',wt:'#0a0a0e',wf:'#3e3e48',wm:'#1a1a22',ac:'#5a3a8a'},{f:'#3a2420',f2:'#2a1814',wt:'#120806',wf:'#5a2e22',wm:'#2a1410',ac:'#e85a20'},{f:'#8aa8c0',f2:'#7090a8',wt:'#1a2a3a',wf:'#b8d8f0',wm:'#5a7a98',ac:'#e8f8ff'});
+for(let k=6;k<9;k++){const c=DGT[k];DGI[k]={fl:[0,1,2,3].map(v=>mk(16,16,g=>{P(g,c.f,0,0,16,16);P(g,c.f2,0,7,16,1);P(g,c.f2,7,0,1,7);P(g,c.f2,3,8,1,8);P(g,c.f2,12,8,1,8);P(g,c.f2,0,15,16,1);
+ if(v===1){P(g,c.f2,9,3,3,1);P(g,c.f2,11,4,1,2);P(g,c.f2,2,11,1,2)}if(v===2){P(g,c.ac,5,10,3,3);P(g,c.ac,6,9,1,1);P(g,c.ac,10,11,2,2)}if(v===3){P(g,'#c8c0b0',3,4,6,1);P(g,'#c8c0b0',2,3,1,3);P(g,'#c8c0b0',9,3,1,3);P(g,'#a8a090',10,11,3,3);P(g,'#2a2020',11,12,1,1)}})),
+ wf:mk(16,16,g=>{P(g,c.wm,0,0,16,16);for(let r=0;r<4;r++)for(let x=(r%2)*4-4;x<16;x+=8)P(g,c.wf,x+1,r*4+1,6,3);P(g,'rgba(0,0,0,.4)',0,12,16,4);P(g,'rgba(255,255,255,.06)',0,0,16,1)}),
+ wt:mk(16,16,g=>{P(g,c.wt,0,0,16,16);P(g,'rgba(255,255,255,.04)',4,5,3,2);P(g,'rgba(255,255,255,.04)',10,10,2,2)})};
+ const a=artGet(DGB[k].n),b=dgBossSpr(k);DBOSSI[k]=mk(40,40,g=>{g.imageSmoothingEnabled=false;if(a)g.drawImage(a,4,8);else g.drawImage(b,0,0,40,40)})}
+
+// ---- 이야기 NPC 도트 ----
+Object.assign(FOLKT,{
+ thomas:{hair:'#4a3a2a',scarf:'#e8e0d0',body:'#5a5048',dark:'#2a2420',beard:1},
+ barto:{hair:'#1a1a1a',cap:'#2a2a30',body:'#3a2a2a',dark:'#1a0e0e',beard:1},
+ hargen:{hair:'#d8d8d0',body:'#6a4a2a',dark:'#3a2a14',beard:1},
+ leon:{hair:'#3a1a10',scarf:'#8a2a1a',body:'#4a3a34',dark:'#241a16'},
+ cassian:{hair:'#2a2a3a',cap:'#5a1a2a',body:'#3a2a4a',dark:'#1a1028',robe:1},
+ helga:{hair:'#c8d8e8',cap:'#8aa0b8',body:'#9ab0c8',dark:'#5a7088'},
+ vet:{hair:'#b8c8d8',cap:'#a8b8c8',body:'#8aa0b8',dark:'#5a6a80'},
+ queen:{hair:'#e8f4ff',cap:'#c8e8ff',body:'#a8c8f0',dark:'#5a7aa8',robe:1}});
+['thomas','barto','hargen','leon','cassian','helga','vet','queen'].forEach(t=>{const s=[0,1,2].map(d=>[0,1].map(f=>{const c=folkSprite(t,d,f);return mk(16,16,h=>{h.fillStyle='rgba(0,0,0,.25)';h.fillRect(4,14,8,2);h.drawImage(c,0,0)})}));s[3]=s[2].map(flip);FOLKS[t]=s});
+Object.assign(SPK,{thomas:'광부 반장 토마스',barto:'수석 장인 바르토',hargen:'노대장장이 하르겐',leon:'레온',cassian:'궁정 서기 카시안',helga:'병참장교 헬가',vet:'병사의 잔영',queen:'왕비 에일린'});
+ACACHE['수석 장인 바르토']=stHuman('barto');ACACHE['궁정 서기 카시안']=stHuman('cassian');ACACHE['왕비 에일린']=stHuman('queen');
+ACACHE['눈을 바친 트롤']=artGet('트롤');ACACHE['석판을 지키는 이프리트']=artGet('이프리트');ACACHE['얼어붙은 백인대장']=artGet('서리 거인');
+
+// ---- 이야기 물건 · 장비 ----
+[['mhammer','미르의 망치','손잡이에 동방의 문양이 새겨진 작은 망치.',g=>{P(g,'#6a4a2a',7,6,2,9);P(g,'#5a5a64',3,2,10,5);P(g,'#8a8a94',4,3,8,2);P(g,'#c8a040',7,12,2,1)}],
+ ['slab','석판 조각','붉은 글씨가 새겨진 석판의 마지막 조각. 아직 따뜻하다.',g=>{P(g,'#4a3a34',3,3,10,11);P(g,'#6a5a50',4,4,8,9);P(g,'#e83020',5,6,5,1);P(g,'#e83020',5,8,6,1);P(g,'#e83020',5,10,3,1)}],
+ ['dtag','군번줄','얼어붙은 백인대장의 목에 걸려 있던 군번줄 묶음.',g=>{for(let k=0;k<6;k++)P(g,'#8a8a94',3+k,2+k,1,1);for(let k=0;k<6;k++)P(g,'#8a8a94',12-k,2+k,1,1);P(g,'#c8d8e8',5,8,6,6);P(g,'#8aa0b8',6,9,4,1);P(g,'#8aa0b8',6,11,4,1)}],
+ ['chart10','흑일의 해도','부서진 석판 뒷면에 새겨진 바닷길. 마지막 폭풍이 걷히면 고대 섬의 위치를 알려 준다.',g=>{P(g,'#c8b088',2,3,12,10);P(g,'#a08860',2,3,12,1);P(g,'#3a6a9a',4,6,4,3);P(g,'#e83020',10,9,2,2);P(g,'#5a4a3a',8,5,1,4)}],
+ ['quill','흑일의 깃펜','카시안이 건넨 깃펜. 흑일의 제단에서 왕의 기록을 고쳐 쓸 수 있다고 한다. (최종 결전에서 쓰인다)',g=>{for(let k=0;k<10;k++)P(g,'#1a1a2a',4+k,13-k,2,1);P(g,'#5a1a2a',9,3,4,4);P(g,'#c8a040',3,13,2,2)}],
+ ['orih','오리하르콘','발하임 군단의 창에서 거둔 전설의 금속. 크롬발의 하르겐이 벼릴 수 있다.',g=>{D(g,8,9,5,'#3a8a7a');D(g,8,9,3,'#7ae8d0');P(g,'#e8fff8',6,7,2,2);P(g,'#1a4a40',11,11,2,1)}]
+].forEach(([id,nm,d,f])=>{ITEMS[id]={name:nm};ICON[id]=outline(mk(16,16,f),'#101018');ICONURL[id]=ICON[id].toDataURL();DESC[id]=d});
+VAL.orih=500;
+const A3GEAR=[['mkblade','각인검','cblade',110,'rgba(160,20,40,.5)','공격 +110. 각인의 피로 벼린 흑강철 검. 저주: 전투를 시작할 때마다 HP −2%.',0],
+ ['orsword','오리하르콘 검','cblade',116,'rgba(90,230,200,.5)','공격 +116. 하르겐이 오리하르콘으로 벼린 검.',6000],['ormail','오리하르콘 갑옷','kmail',94,'rgba(90,230,200,.5)','방어 +94. 하르겐이 오리하르콘으로 벼린 갑옷.',6000],
+ ['orstaff','오리하르콘 지팡이','mstaff',22,'rgba(90,230,200,.5)','하르겐이 오리하르콘으로 벼린 지팡이.',6000]];
+A3GEAR.forEach(([id,nm,base,v,col,d,p])=>{ITEMS[id]=Object.assign({},ITEMS[base]||{},{name:nm,v});ICON[id]=isTint(base,col);ICONURL[id]=ICON[id].toDataURL();DESC[id]=d;VAL[id]=p?Math.round(p/3):2000});
+{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);if(hero&&hero.nm)u.name=hero.nm;return u}}
+// 섬7 A: 대장간 신뢰 → 강화 금화 −30%
+enDisc=function(){try{return QS&&QS.sto&&QS.sto.f&&QS.sto.f.h7==='A'?.7:1}catch(e){return 1}};
+
+// ---- 배치 · 생존 ----
+STNPC.push(['thomas',6],['barto',6],['hargen',6],['leon',7],['cassian',7],['helga',8],['vet',8]);
+{const _al=stAlive;stAlive=function(id){const o=s3(),s=o.s,F=o.f;switch(id){
+ case'thomas':case'hargen':return true;case'barto':return s[6]<5||F.h7==='B';
+ case'leon':return!(F.h8==='B'&&s[7]>=6);case'cassian':return s[7]<5||F.h8==='C';
+ case'helga':case'vet':return!(F.h9==='A'&&s[8]>=7);case'queen':return false}return _al.apply(this,arguments)}}
+{const _sw=stWant;stWant=function(id){const o=s3(),s=o.s,dc=k=>disc.includes(k);switch(id){
+ case'thomas':return dc(6)&&s[6]===0;case'hargen':return s[6]===1||s[6]===3;case'barto':return s[6]===4;
+ case'leon':return dc(7)&&(s[7]===0||s[7]===4);case'cassian':return s[7]===1||s[7]===3;
+ case'helga':return dc(8)&&(s[8]===0||s[8]===4);case'vet':return s[8]===1||s[8]===3;case'queen':return false}return _sw.apply(this,arguments)}}
+
+// ---- 섬7 크롬발 「검은 광맥」 ----
+function a3Thomas(){const o=s3(),s=o.s,F=o.f;
+ if(s[6]===0){stDlg([stNar('광산 도시 크롬발. 오가는 광부들의 눈마다 붕대가 감겨 있다.'),
+  stSp('thomas','…새 얼굴이군. 미안하지만 난 얼굴을 볼 수가 없어. 광부 반장 토마스다.'),
+  stSp('thomas','여기선 눈을 바치면 <b>흑광석</b>이 보여. 세상에서 가장 단단한 강철이 되는 광석이지. 수석 장인 바르토가 한쪽 눈에 금화 백 닢을 쳐 준다.'),
+  stSp('thomas','한쪽 눈이면 먹고살 만해. 그런데 다들 결국 나머지 한쪽도 팔더군. 그리고 <b>검은 광맥</b> 깊이 내려가서… 돌아오지 않아.'),
+  stSp('thomas','대장간의 하르겐 영감을 찾아가 봐. 바르토를 대놓고 욕하는 건 그 영감뿐이야.')],()=>{s[6]=1});return}
+ if(s[6]>=6){stDlg([stSp('thomas',F.h7==='A'?'광부들이 서로 손을 잡고 갱도를 나와. 눈은 없어도 이제 우리 몫은 우리가 정해.':F.h7==='B'?'…이제 아무것도 안 보여. 그래도 흑광석 냄새는 나. 지긋지긋하게.':'바르토가 끌고 간 녀석들은… 끝내 돌아오지 않았어.')]);return}
+ stDlg([stSp('thomas',s[6]>=5?'광맥 깊은 곳에서 소 울음 같은 소리가 들려. 조심해.':'바르토를 조심해. 그 녀석 금화에선 쇳물 냄새가 나.')])}
+function a3Hargen(){const o=s3(),s=o.s,F=o.f;
+ if(s[6]===1){stDlg([stSp('hargen','동쪽 끝에서 건너온 대장장이 하르겐이다. 흑광석? 그건 광석이 아니야. 굳어 버린 눈빛이지.'),
+  stSp('hargen','내 제자 미르가 아비를 찾겠다고 광맥에 내려갔다. 미르의 아비는 두 눈을 다 판 광부였어.'),
+  {t:stSp('hargen','광맥 깊은 곳(지하 2층 이하)에서 미르의 망치라도 찾아 주게. 손잡이에 내 문양이 새겨져 있네.'),c:[['찾아보겠다',()=>{s[6]=2;msg('검은 광맥(지하 2층 이하)에서 미르의 망치를 찾자.')}],['나중에',()=>{}]]}]);return}
+ if(s[6]===2){stDlg([stSp('hargen','검은 광맥 지하 2층부터는 눈 없는 것들이 소리로 사냥한다. 발소리를 죽이게.')]);return}
+ if(s[6]===3){stDlg([stNar('망치를 건네자 하르겐이 손잡이를 오래 쓰다듬었다.'),
+  stSp('hargen','…그 트롤이 미르의 아비였을 걸세. 눈을 전부 바친 광부는 광맥 속에서 트롤이 된다네. 미르는 아비를 알아봤겠지.'),
+  stSp('hargen','손잡이 안쪽에 미르가 새긴 글자가 있군. 「바르토는 눈을 소머리 괴물에게 바친다. 괴물은 흑강철 비법을 준다.」'),
+  stSp('hargen','바르토에게 가 보게. 그 녀석 대장간에서 나는 쇳물 냄새는 피 냄새야.')],()=>{removeItem('mhammer',1);renderBar();s[6]=4;msg('수석 장인 바르토를 만나자.')});return}
+ const L=s[6]<4?'무엇을 벼려 주랴? 흑강철만 아니면 뭐든 해 주지.':F.h7==='A'?'대장간 사람들이 자네 이야기를 하더군. 내 이름을 대면 어디서든 싸게 해 줄 걸세. (강화 금화 −30%)':F.h7==='C'?'그 검이 자네를 먹고 있어. 칼자루가 따뜻하지? …버리고 싶으면 언제든 말하게.':'흑광석이 아무리 많아도 벼릴 손은 하나뿐이지.';
+ stDlg([{t:stSp('hargen',L),c:[['강화를 맡긴다',a3Smith],[`오리하르콘 단조 (보유 ${countInv('orih')})`,a3Forge],['그만둔다',()=>{}]]}])}
+function a3Smith(){npcOpen={t:7,k:6};shopTab='buy';shopSel=-1;shopQty=1;uiOpen=true;try{closeCraft()}catch(e){}for(const k in keys)keys[k]=false;jx=jy=0;held=-1;renderNpc();sp.style.display='block'}
+function a3Forge(){const F=[['orsword',5,6000],['ormail',5,6000],['orstaff',5,6000]],n=countInv('orih');
+ stDlg([{t:stSp('hargen',n?`오리하르콘이라… 백 년 만에 보는군. 다섯 덩이면 하나를 벼려 주지. (보유 ${n}개 · ${gold()}G)`:'오리하르콘? 발하임의 얼어붙은 군단이 그걸로 창을 벼렸다더군. 구해 오면 벼려 주지.'),
+  c:[...(n?F.map(([id,c,g])=>[`${ITEMS[id].name} (오리하르콘 ${c} · ${g}G)`,()=>{if(countInv('orih')<c||gold()<g){msg('재료나 금화가 부족하다.');return}if(inv.indexOf(null)<0){msg('가방이 가득 찼다!');return}
+   removeItem('orih',c);removeItem('gold',g);add(id,1);renderBar();try{SFX.win()}catch(e){}save();stDlg([stNar(`밤새 망치 소리가 울렸다. ${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 받았다!`)])}]):[]),['그만둔다',()=>{}]]}])}
+function a3Barto(){const o=s3(),s=o.s,F=o.f;
+ if(s[6]===4){stDlg([stSp('barto','하르겐 영감이 보냈나? 흑강철 하나로 이 도시가 먹고산다. 광부들은 눈을 팔고, 나는 그 값을 정직하게 치르지.'),
+  stSp('barto','그 목덜미의 각인… 흑일의 제물이로군. 광맥의 주인께서 백 년 동안 기다린 눈이 바로 그거다.'),
+  {t:stNar('바르토의 창고 안쪽, 눈을 붕대로 감은 광부들이 쇠사슬에 묶인 채 광맥 입구로 끌려가고 있다.'),c:[
+   ['광부들을 풀어 준다',()=>stDlg([stNar('쇠사슬을 끊었다. 광부들이 서로의 어깨를 붙잡고 더듬더듬 밖으로 나간다.'),stSp('barto','은혜도 모르는 것들! 주인께 직접 바치겠다!'),stNar('바르토가 광맥 아래로 사라졌다.')],()=>{F.h7='A';s[6]=5;stGone('barto');msg('검은 광맥 최심부로 가자.')})],
+   ['흑광석을 챙긴다',()=>stDlg([stSp('barto','현명하군. 저놈들은 어차피 남은 눈이 없어. 창고의 루비 원석을 나눠 주지.'),stNar('루비 8개를 받았다. 끌려가는 광부들의 발소리가 멀어진다.'),
+    stSp('barto','주인께서 그 각인을 보고 싶어 하신다. 광맥 깊은 곳으로 가 보게.')],()=>{F.h7='B';s[6]=5;add('ruby',8);renderBar();msg('검은 광맥 최심부로 가자.')})],
+   ['하르겐에게 각인 검을 부탁한다',()=>stDlg([stNar('흑광석 한 덩이를 움켜쥐고 하르겐에게 달려갔다.'),stSp('hargen','각인의 피로 흑광석을 벼리면 칼이 주인을 먹으며 자라지. …그래도 하겠나?'),
+    stNar('하르겐이 밤새 망치를 내리쳤다. 각인에서 흘러나온 피가 쇳물에 섞여 든다.'),stNar('각인검을 받았다! (공격 +110 · 저주: 전투마다 HP −2%)'),stSp('hargen','바르토는 광부들을 끌고 이미 광맥으로 내려갔네. 서두르게.')],
+    ()=>{F.h7='C';s[6]=5;add('mkblade',1);renderBar();stGone('barto');msg('검은 광맥 최심부로 가자.')})]]}]);return}
+ if(s[6]>=5){stDlg([stSp('barto',s[6]>=6?'주인이 쓰러졌다고? …흑강철은 이제 끝이로군. 상관없어, 벌 만큼 벌었으니.':'주인께서 기다리신다.')]);return}
+ stDlg([stSp('barto','흑강철이 필요하면 금화를 가져오게. 눈도 받아 주지.')])}
+
+// ---- 섬8 이그니 「붉은 달의 서장」 ----
+function a3Name(cb){const df=hero.nm||'아렌';
+ qDialog(`<b>석판의 마지막 줄</b><br>지워져 가던 글자가 각인에 반응해 떠오른다…<br><br><input id="a3nm" maxlength="8" value="${df}" style="font-size:18px;width:9em;text-align:center"><br><small>주인공의 이름 (최대 8자)</small>`,
+  [['이 이름이다',()=>{let v=(($('a3nm')||{}).value||'').trim().replace(/[<>&"'`]/g,'');if(!v)v=df;hero.nm=v.slice(0,8);save();cb()}]]);
+ qdOk=null;const i=$('a3nm');if(i){setTimeout(()=>{try{i.focus();i.select()}catch(e){}},30);i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){const b=qd.querySelector('[data-qb]');if(b)b.click()}};i.onkeyup=i.onkeypress=e=>e.stopPropagation()}}
+function a3Leon(){const o=s3(),s=o.s,F=o.f;
+ if(s[7]===0){stDlg([stNar('잿빛 마을 이그니. 한낮에도 하늘에 붉은 달이 걸려 있다. 마을 사람들은 같은 말을 같은 시각에 되풀이한다.'),
+  stSp('leon','…기록에 없는 얼굴이군. 난 레온. 이 마을에서 유일하게 「기억하는」 사람이야.'),
+  stSp('leon','붉은 달이 차오르면 염마 장군이 내려와 마을을 태워. 우리 가족은 매번 같은 집에서, 같은 순서로 죽어. 그리고 아침이 되면 다들 아무 일 없었다는 듯 살아나지. 나만 빼고 전부 잊어.'),
+  stSp('leon','모든 건 궁정 서기 카시안의 석판에 적힌 대로야. 그자를 찾아가 봐. 나는 그자 얼굴을 보면 칼부터 뽑을 것 같거든.')],()=>{s[7]=1});return}
+ if(s[7]===4){stDlg([stSp('leon','다 들었어. 당신이 왕의 아이라고? …그럼 당신이 죽으면 이 마을이 풀려나는 거야?'),
+  stSp('leon','웃기지 마. 내 가족을 태우는 건 석판이 아니라 염마 장군이야. 카시안은 그 장군과 계약해서 기록을 지키는 대가로 늙지 않는 거고.'),
+  {t:stNar('카시안의 서고에서 석판이 붉게 맥박친다. 레온은 칼자루를 움켜쥐고 대답을 기다린다.'),c:[
+   ['석판을 부순다',()=>stDlg([stNar('석판을 바닥에 내리쳤다. 백 년 치 기록이 산산이 흩어진다. 마지막 조각 뒷면에 바닷길이 새겨져 있다.'),stNar('흑일의 해도를 얻었다. 마지막 폭풍이 걷히면 고대 섬의 위치를 알려 줄 것이다.'),
+    stSp('leon','…붉은 달이 흔들려! 카시안이 화구로 달아났어!')],()=>{F.h8='A';s[7]=5;add('chart10',1);renderBar();stGone('cassian');msg('불타는 화구 최심부로 가자.')})],
+   ['레온의 복수를 돕는다',()=>stDlg([stNar('레온과 함께 서고로 들이닥쳐 카시안을 붙잡았다.'),stSp('cassian','…장군의 갑옷은 기록의 먹으로 쓴 글자입니다. 석판의 문장을 거꾸로 읽으면 벗겨지지요. 이제 놓아주십시오.'),
+    stNar('염마 장군의 약점을 알아냈다. (장군 방어 −25% · 공격 −10%)'),stSp('leon','카시안은 화구로 달아나겠지. 상관없어. 이번엔 내가 끝낸다.')],()=>{F.h8='B';s[7]=5;stGone('cassian');msg('불타는 화구 최심부로 가자.')})],
+   ['카시안의 시험을 받는다',()=>stDlg([stSp('cassian','흥미롭군요. 제물이 스스로 기록을 읽겠다니. 시험을 드리지요. 당신의 마지막 줄을 직접 쓰십시오.'),
+    stNar('카시안이 깃펜을 내밀었다. 석판의 마지막 줄 끝에, 떨리는 손으로 한 단어를 적었다 — 「아직」.'),
+    stSp('cassian','…좋습니다. 이제 기록은 당신이 쓰는 것이 되었군요. 이 깃펜을 가져가십시오. 흑일의 제단에서 폐하의 기록을 고쳐 쓸 수 있는 유일한 펜입니다.'),
+    stNar('흑일의 깃펜을 받았다. (최종 결전에서 쓰인다)'),stSp('cassian','장군은 기록 밖으로 나오고 싶어 안달이 났지요. 화구 아래에서 직접 기다릴 겁니다.'),stSp('leon','…당신을 믿어 보지.')],
+    ()=>{F.h8='C';s[7]=5;add('quill',1);renderBar();msg('불타는 화구 최심부로 가자. (카시안은 서고에 남았다)')})]]}]);return}
+ if(s[7]>=6){stDlg([stSp('leon',F.h8==='A'?(s[7]>=7?'붉은 달이 졌어. 오늘 처음으로 내일이 왔어. …가족 무덤부터 만들어야겠어.':'달이 아직 흔들려. 끝까지 가 줘.'):'붉은 달이 옅어졌어. 아직 완전히 끝나지는 않았지만.')]);return}
+ if(s[7]===5){stDlg([stSp('leon',F.h8==='B'?'화구로 가자. 장군의 갑옷이 벗겨지는 걸 내 눈으로 볼 거야.':'장군은 화구 가장 깊은 곳에 있어.')]);return}
+ stDlg([stSp('leon',s[7]>=3?'카시안이 석판을 읽어 줬어? …얼굴이 왜 그래.':'카시안은 마을 위쪽 서고에 있어.')])}
+function a3Cassian(){const o=s3(),s=o.s,F=o.f;
+ if(s[7]===1){stDlg([stSp('cassian','손님이군요. 궁정 서기 카시안입니다. 이 마을의 하루하루는 석판에 적힌 대로 흘러가지요. 흑일의 의식 기록 말입니다.'),
+  stSp('cassian','그런데 석판의 마지막 조각이 화구 아래로 떨어져 버렸습니다. 기록이 끝나지 않으니, 마을도 같은 날을 되풀이할 수밖에요.'),
+  {t:stSp('cassian','<b>불타는 화구</b> 깊은 곳(지하 2층 이하)에서 마지막 조각을 찾아 주시겠습니까? 거기엔… 당신에 관한 줄도 있을 겁니다.'),c:[['찾아오겠다',()=>{s[7]=2;msg('불타는 화구(지하 2층 이하)에서 석판의 마지막 조각을 찾자.')}],['나중에',()=>{}]]}]);return}
+ if(s[7]===2){stDlg([stSp('cassian','조각은 화구 지하 2층 아래, 불의 정령이 품고 있을 겁니다.')]);return}
+ if(s[7]===3){stDlg([stNar('조각을 맞추자 석판의 마지막 줄이 붉게 떠올랐다.'),stSp('cassian','읽어 드리지요. 「흑일의 제물, 십만 일천. 마지막 하나 — 짐의 피를 이은 아이…」'),
+  nx=>a3Name(()=>{const n=hero.nm;stDlg([stSp('cassian',`「…${n}.」 그것이 당신의 이름입니다.`),
+   stNar('이름을 듣는 순간 목덜미의 각인이 불타듯 뜨거워졌다. 잊었던 목소리가 들린다. 「겁내지 마라, 아이야. 아버지가 곁에 있다.」'),
+   stSp('cassian','그렇습니다. 엘데라 3세 폐하께서는 마지막 제물로 당신을, 친자식을 고르셨습니다. 가장 귀한 것을 바쳐야 영원을 얻는 법이니까요.'),
+   stSp('cassian','그런데 각인이 마지막 순간 당신의 시간을 멈춰 버렸지요. 당신은 백 년 동안 아이인 채로 안개 바다를 떠돌았습니다. 기록은 끝나지 않았고, 폐하의 영원도 완성되지 않았습니다.'),
+   stSp('cassian','이 마을이 붉은 달에 갇힌 것도 그 때문입니다. 마지막 줄이 채워지면… 모두 풀려나겠지요.')],nx)})],
+  ()=>{removeItem('slab',1);renderBar();s[7]=4;msg(`이름을 되찾았다: ${hero.nm}. 레온을 찾아가자.`)});return}
+ if(s[7]===4){stDlg([stSp('cassian','레온에게 가 보시지요. 그 청년은 늘 같은 자리에서 칼을 갈고 있습니다.')]);return}
+ if(s[7]>=5&&F.h8==='C'){stDlg([stSp('cassian',s[7]>=6?'장군이 쓰러졌군요. 기록에 적어 두지요. 「아직」의 다음 줄을.':'기록 밖으로 나가신 분은 처음입니다.')]);return}
+ stDlg([stSp('cassian','기록에 없는 일은 일어나지 않습니다. …보통은요.')])}
+
+// ---- 섬9 발하임 요새 「얼어붙은 군단」 ----
+function a3Helga(){const o=s3(),s=o.s,F=o.f,n=a3Nm();
+ if(s[8]===0){stDlg([stNar('발하임 요새. 성벽 위에 수백의 병사가 창을 든 채 얼어붙어 있다. 그 사이를 반투명한 사람들이 오간다.'),
+  stSp('helga','살아 있는 사람이라니… 백 년 만이군. 나는 병참장교 헬가. 아니, 헬가였던 것의 잔영이지.'),
+  stSp('helga','이 군단은 흑일 날 왕의 출정 명령을 기다리며 얼었다. 아직도 기다리고 있지. 성벽 위 병사의 잔영에게 말을 걸어 보게. 저 친구는 무언가를 찾고 있어.')],()=>{s[8]=1});return}
+ if(s[8]===4){stDlg([stSp('helga','…왕비님이 우리를 지키셨다고. 그렇다면 그 냉기는 지금 왕비님 자신을 삼키고 있겠군.'),
+  stSp('helga',n?`그리고 자네 목덜미의 각인… 흑일 날 왕비님이 마지막까지 이름을 부르던 아이가 있었지. ${n}. …자네였군.`:'그리고 자네 목덜미의 각인… 흑일 날 왕비님이 마지막까지 품에 안으려던 아이에게도 그 표식이 있었지.'),
+  {t:stNar('얼어붙은 병사들의 숨결이 하얗게 피어오른다. 헬가가 대답을 기다린다.'),c:[
+   ['군단의 진혼제를 올린다',()=>stDlg([stNar('성벽 위에 불을 피우고 병사들의 이름을 하나씩 불렀다.'),stSp('helga','고맙네. 이제 기다리지 않아도 되겠군. …그래도 마지막 출정 명령은 자네가 내려 주게. 흑일의 제단에서, 우리는 한 번 더 창을 들겠네.'),
+    stNar('헬가가 남은 보급품을 내주었다. (하이포션 5 · 에테르 3)')],()=>{F.h9='A';s[8]=5;add('hipotion',5);add('ether',3);renderBar();msg('얼음 궁전 최심부로 가자.')})],
+   ['왕비를 살리러 간다',()=>stDlg([stSp('helga','왕비님을… 살릴 수 있다면. 냉기를 깨뜨려도 마음만 붙잡으면 돌아오실지도 몰라.'),stSp('helga','왕비님이 남긴 말이 있네. 「폐하의 심장은 용의 비늘 아래가 아니라 제단의 각인 속에 있다.」'),
+    stNar('왕의 약점에 대한 단서를 얻었다.')],()=>{F.h9='B';s[8]=5;msg('얼음 궁전 최심부로 가자. (왕비를 쓰러뜨리되 마음을 붙잡자)')})],
+   ['병사들의 무기를 거둔다',()=>stDlg([stSp('helga','…창을 놓으라는 건가. 그 창은 왕국의 마지막 오리하르콘으로 벼린 것이네.'),stNar('얼어붙은 병사들의 손에서 창을 하나씩 빼냈다. 잔영들이 말없이 지켜본다.'),
+    stNar('오리하르콘 12개를 얻었다. 크롬발의 하르겐이라면 벼릴 수 있을 것이다.')],()=>{F.h9='C';s[8]=5;add('orih',12);renderBar();msg('얼음 궁전 최심부로 가자.')})]]}]);return}
+ if(s[8]>=5&&F.h9){stDlg([stSp('helga',F.h9==='A'?'우리는 마지막 명령을 기다리겠네.':F.h9==='B'?(s[8]>=6?'왕비님 곁에 있어 드리게. 백 년 만에 숨을 쉬시는 거니까.':'왕비님을 부탁하네.'):'창 없는 군단이라… 그래도 우리는 여기 서 있겠네.')]);return}
+ stDlg([stSp('helga',s[8]<=1?'병사의 잔영은 성벽 쪽에 있네.':'얼음 궁전은 요새 너머 설원에 있지.')])}
+function a3Vet(){const o=s3(),s=o.s,F=o.f;
+ if(s[8]===1){stDlg([stSp('vet','…대장이 안 보여. 우리 백인대장. 얼음 궁전으로 왕비님을 모시러 갔다가 돌아오지 않았어.'),
+  stSp('vet','대장 목에 우리 대 전원의 <b>군번줄</b>이 걸려 있어. 그걸 보면 내 이름이 생각날 것 같아.'),
+  {t:stSp('vet','<b>얼음 궁전</b> 깊은 곳(지하 2층 이하)에… 부탁해.'),c:[['찾아오겠다',()=>{s[8]=2;msg('얼음 궁전(지하 2층 이하)에서 군번줄을 찾자.')}],['나중에',()=>{}]]}]);return}
+ if(s[8]===2){stDlg([stSp('vet','얼음 궁전 지하 2층 아래. 대장은 덩치가 크니까 금방 알아볼 거야.')]);return}
+ if(s[8]===3){stDlg([stNar('군번줄을 건네자 잔영이 이름을 하나하나 읽었다. 마지막 이름에서 목소리가 떨렸다.'),stSp('vet','…에릭. 내 이름은 에릭이야. 다 기억났어.'),
+  stSp('vet','흑일 날, 왕은 우리 군단까지 제물로 바치려 했어. 그때 왕비님이 궁전의 냉기로 우리를 얼렸지. 죽지 않게, 바쳐지지 않게. 「보존」이라고 하셨어.'),
+  stSp('vet','그런데 백 년 동안 왕비님도 그 냉기에서 나오지 못하셨어. 헬가 장교님께 알려 줘.')],()=>{removeItem('dtag',1);renderBar();s[8]=4;msg('병참장교 헬가에게 돌아가자.')});return}
+ if(s[8]>=4){stDlg([stSp('vet',F.h9==='C'?'…창이 없으니 손이 허전해. 그래도 이름은 남았어. 에릭.':'에릭이야. 이제 이름을 잊지 않아.')]);return}
+ stDlg([stSp('vet','…명령은? 아직이야?')])}
+
+// ---- 말 걸기 ----
+{const _tk=stTalk;stTalk=function(id){switch(id){case'thomas':return a3Thomas();case'hargen':return a3Hargen();case'barto':return a3Barto();
+ case'leon':return a3Leon();case'cassian':return a3Cassian();case'helga':return a3Helga();case'vet':return a3Vet()}return _tk.apply(this,arguments)}}
+
+// ---- 각인 각성 (섬7~9 밤의 보스) ----
+const MKS=['mk1','mk2','mk3'];
+Object.assign(SK,{mk1:{n:'각인 공명',cost:L=>8+(L/8|0),tgt:'all',kind:'mk1'},mk2:{n:'제물의 피',cost:L=>0,tgt:'enemy',kind:'mk2'},mk3:{n:'흑일',cost:L=>20+(L/6|0),tgt:'all',kind:'mk3'}});
+{const _st=skTxt;skTxt=function(id){if(id==='mk1')return'적 전체 · 힘과 마력 중 강한 쪽으로 피해';if(id==='mk2')return'HP 20% 소모 · 적 1체에 큰 피해 (MP 소모 없음)';if(id==='mk3')return'적 전체에 큰 피해 · 전투당 1회';return _st.apply(this,arguments)}}
+const mkPow=(m,t,mul)=>Math.max(dmg(m.atk*mul,t.df,true,0,m.cd)[0],Math.round((9+3.6*m.lv)*spMul(m)*mul*.8*rnd(.9,1.1)));
+{const _pa=partyAct;partyAct=async function(m,c){const s=c&&c.k==='sk'&&SK[c.s];if(!s||!MKS.includes(s.kind))return _pa.apply(this,arguments);B.tone='cp';
+ if(s.kind==='mk3'&&B._mk3){await say('흑일은 한 전투에 한 번만 불러낼 수 있다!');return}
+ if(s.kind==='mk2'){const hc=Math.round(m.maxhp*.2);if(m.hp<=hc){await say('HP가 모자라다!');return}m.hp-=hc}else{const cost=s.cost(m.lv);if(m.mp<cost){await say('MP가 모자라다!');return}m.mp-=cost}
+ await say(`${m.name}의 ${s.n}!`);
+ if(s.kind==='mk2'){flash('#c01020');await say('각인에 피를 먹였다…');const L_=liveE(),t=c.t&&c.t.hp>0?c.t:L_[ri(0,L_.length-1)];if(!t)return;await hitE(t,Math.max(1,mkPow(m,t,3)),'heavy');return}
+ if(s.kind==='mk3'){B._mk3=1;flash('#000');await say('하늘에 검은 해가 떠오른다…');for(const e of liveE())await hitE(e,Math.max(1,mkPow(m,e,2.2)),'heavy');return}
+ flash('#8020c0');for(const e of liveE())await hitE(e,Math.max(1,mkPow(m,e,1.2)),'heavy')}}
+async function a3Awake(k){const id=MKS[k-6];hero.lsk=hero.lsk||[];if(hero.lsk.includes(id))return;hero.lsk.push(id);try{SND.jingle('fanfare')}catch(e){}
+ await say(`목덜미의 각인이 깨어났다! 새 기술 「${SK[id].n}」 — ${skTxt(id)}`)}
+
+// ---- 던전 속 이야기 전투 · 흑막 2페이즈 ----
+const A3SP={6:{i:0,n:'눈을 바친 트롤'},7:{i:2,n:'석판을 지키는 이프리트'},8:{i:1,n:'얼어붙은 백인대장'}};
+const A3H={6:{n:'수석 장인 바르토',pre:'광맥 가장 깊은 곳, 바르토가 거대한 소머리 형상 앞에 흑광석을 쌓고 있다.',intro:'바르토의 두 눈에서 검은 광석이 자라나 온몸을 뒤덮는다… 미궁의 주인이 계약자를 갑옷처럼 껴입고 일어섰다!'},
+ 7:{n:'궁정 서기 카시안',pre:'화구 가장자리에서 카시안이 석판에 무언가를 적고 있다. 「기록대로라면, 당신은 여기서 쓰러집니다.」',intro:'카시안이 붓을 꺾자 석판의 글자들이 불길로 타오른다… 기록 속에 봉인되어 있던 염마 장군이 서기의 몸을 찢고 나왔다!'},
+ 8:{n:'왕비 에일린',pre:'얼음 궁전의 옥좌에 은빛 왕관을 쓴 여인이 앉아 있다. 「…그 목덜미. 아니, 그럴 리가 없어.」',intro:'왕비의 눈물이 얼어붙으며 궁전 전체가 울부짖는다… 백 년의 냉기가 여왕의 모습으로 일어섰다!'}};
+let A3B_=null;
+{const _df=dgFight;dgFight=function(m){const k=dg.k;A3B_=null;if(k>=6&&k<9){const s=s3().s;if(m.boss&&s[k]===5)A3B_={b:k};else if(!m.boss&&dg.f>=2&&s[k]===2)A3B_={sp:k}}try{return _df.apply(this,arguments)}finally{A3B_=null}}}
+{const _sb=startBattle;startBattle=function(zn,cu){const T_=A3B_;A3B_=null;let pre='';
+ if(hero&&hero.gear&&hero.gear.w==='mkblade'&&hero.hp>1){const c=Math.max(1,Math.round(heroU().maxhp*.02));hero.hp=Math.max(1,hero.hp-c);pre='각인검이 피를 마신다… (HP −2%) '}
+ if(T_&&cu&&cu.o&&cu.o.dgm){const en=cu.en,F=s3().f;
+  if(T_.sp!=null){const k=T_.sp,d=A3SP[k],e=dgEnemy(k,dg.f,d.i,true);e.base=d.n;e.maxhp=e.hp;en[0]=e;cu.o.sty='a3s'+k}
+  else{const k=T_.b,lord=en[0],H=A3H[k];cu.o.sty='a3h'+k;
+   if(k===7&&F.h8==='B'){lord.df=Math.round(lord.df*.75);lord.atk=Math.round(lord.atk*.9)}
+   if((k===6&&F.h7==='B')||(k===7&&F.h8==='C'))pre+=k===6?'미궁의 주인이 흑광석 더미를 부수며 일어섰다! 바르토는 마을에 남아 금화를 세고 있을 것이다.':'석판에서 풀려난 염마 장군이 기다리고 있었다!';
+   else{pre+=k===8&&F.h9==='B'?`옥좌의 왕비가 일어선다. 「${a3Nm()?a3Nm()+'… ':''}돌아왔구나, 내 아이야. 하지만 이 냉기는 이제 나도 멈출 수 없단다. 나를 쓰러뜨려 다오.」`:H.pre;lord._intro=H.intro;
+    const v={base:H.n,type:'일반',lv:lord.lv-3,hp:1,maxhp:1,atk:Math.round(lord.atk*.8),df:Math.round(lord.df*.8),agi:lord.agi,xp:Math.round(lord.xp*.3),g:Math.round(lord.g*.3),sp:null,luk:MLUK['일반'],k,i:0,spr:ACACHE[H.n],boss:1,dgb:1,notame:1,_hf:1};
+    v.hp=v.maxhp=Math.round(refHP(v.lv)*2.5);en[0]=v;cu.o.ph2=()=>lord}
+   if(k===7&&F.h8==='B')pre+=' 레온이 석판의 문장을 거꾸로 외친다! 장군의 갑옷에 금이 갔다!'}}
+ const r=_sb.apply(this,arguments);if(pre)try{blog(pre)}catch(e){}return r}}
+// 전투 결과
+{const _ow=onWin;onWin=async function(){const ty=B&&B.sty,o=s3(),s=o.s,F=o.f,ens=B?B.en.slice():[];await _ow.apply(this,arguments);const n=a3Nm();
+ if(ty==='a3s6'){add('mhammer',1);s[6]=3;await say('쓰러진 트롤의 손에 작은 망치가 쥐여 있었다. 손잡이에 동방의 문양이 새겨져 있다.')}
+ else if(ty==='a3s7'){add('slab',1);s[7]=3;await say('이프리트의 불꽃이 꺼지자 붉은 글씨의 석판 조각이 남았다.')}
+ else if(ty==='a3s8'){add('dtag',1);s[8]=3;await say('백인대장의 얼음이 부서지며 군번줄 묶음이 떨어졌다.')}
+ else if(ty==='a3h6'||ty==='a3h7'||ty==='a3h8'){const k=+ty[3];s[k]=6;
+  if(k===6)await say(F.h7==='B'?'미노타우로스가 쓰러지자 광맥의 흑광석이 한꺼번에 빛을 잃었다.':'미노타우로스가 무너지자 광맥의 흑광석이 한꺼번에 빛을 잃었다. 바르토는 끝내 주인과 함께 묻혔다.');
+  else if(k===7){await say(F.h8==='C'?'염마 장군이 재가 되었다. 카시안은 서고에서 새 석판을 펴고 있을 것이다.':'염마 장군이 재가 되어 흩어졌다. 서기의 깃털 하나가 불티 속에 타 버렸다.');
+   if(F.h8==='B'){await say('레온이 장군의 재 위에 섰다. 「끝났어.」 그는 뒤돌아보지 않고 용암 쪽으로 걸어갔다. 붙잡을 틈도 없었다.');stGone('leon')}}
+  else if(F.h9==='B'){await say(`냉기가 걷히자 얼음 갑옷 속에서 왕비가 무릎을 꿇었다. 「${n?n+'… ':''}이번엔 놓지 않으마.」`);
+   const lv=Math.max(1,Math.min(hero.lv,95));newPet(8,0,lv,DEXN['아이스 퀸'].no);await say('아이스 퀸이 동료가 되었다!')}
+  else await say(`아이스 퀸이 산산이 부서졌다. 흩어지는 얼음 속에서 왕비가 마지막으로 웃은 것 같았다. 「${n?n+'… ':''}미안하구나.」`);
+  await say(`오늘 밤, ${STTN[k]} 근처의 제단에 무언가가 찾아올 것이다.`);stSpawn()}
+ else if(!ty){for(const e of ens)if(e.dgb&&e.k===8&&!e.sea){add('orih',2);await say('얼음 궁전 깊은 곳에서 오리하르콘 2개를 주웠다.');break}}
+ for(const e of ens)if(e.boss&&!e.dgb&&e.k>=6&&e.k<9&&s[e.k]===6){const k=e.k;s[k]=7;
+  await say(k===6?(F.h7==='A'?'갱도 입구에 광부들이 모여 서로의 이름을 불렀다. 그들은 다시는 광맥에 내려가지 않기로 했다.':F.h7==='B'?'흑광석이 더는 나오지 않는다. 바르토의 창고에는 팔리지 않는 흑강철만 쌓여 간다.':'드레이크의 피를 마신 각인검이 낮게 울었다. 칼이 자랄수록 각인도 깊어진다.')
+   :k===7?(F.h8==='A'?'붉은 달이 지고, 이그니에 백 년 만의 아침이 왔다. 사람들이 처음으로 어제를 기억해 냈다.':F.h8==='B'?'레온이 서 있던 용암 가장자리에 그의 칼만 꽂혀 있었다. 붉은 달은 지고 없다.':'붉은 달은 아직 하늘에 걸려 있다. 하지만 석판의 마지막 줄은 여전히 「아직」이다.')
+   :(F.h9==='A'?'아침 햇살이 닿자 성벽 위의 병사들이 하나둘 눈처럼 흩어졌다. 헬가가 마지막으로 경례했다.':F.h9==='B'?'얼음 왕비가 곁에서 성벽을 올려다본다. 아직 아무 말도 하지 않지만, 손이 따뜻하다.':'창을 잃은 병사들은 여전히 성벽 위에 서 있다. 무엇을 기다리는지 이제 아무도 모른다.'));
+  await a3Awake(k);await say('바다 너머의 안개가 조금 더 옅어진 것 같다.')}}}
+// 밤의 보스: 섬7~9도 흑막(던전 보스)을 쓰러뜨린 뒤에만 (이미 쓰러뜨린 세이브는 그대로)
+const a3Night=k=>k<6||k>8||QS.bf[k]||s3().s[k]>=6;
+{const _la=lairAct;lairAct=function(tx,ty,i){const k=lairK(i);if(k>=0&&!a3Night(k)){msg('불길한 제단이다. 각인이 희미하게 욱신거릴 뿐, 아직 아무 기척도 없다… (이 섬의 이야기를 진행하자)');return}return _la.apply(this,arguments)}}
+{const _gq=genQuest;genQuest=function(f){const q=_gq.apply(this,arguments);return q&&q.kind==='boss'&&!a3Night(q.k)?null:q}}
+
+// ---- 진행 표시 ----
+ST_TXT.push(['광산 도시 크롬발의 광부 반장 토마스를 만나자','노대장장이 하르겐에게 말을 걸자','검은 광맥(지하 2층 이하)에서 미르의 망치를 찾자','망치를 하르겐에게 가져가자','수석 장인 바르토를 만나자','검은 광맥 최심부로','밤에 크롬발 근처의 제단으로 (각인이 공명한다)'],
+ ['잿빛 마을 이그니의 레온을 만나자','궁정 서기 카시안을 만나자','불타는 화구(지하 2층 이하)에서 석판의 마지막 조각을 찾자','석판 조각을 카시안에게 가져가자','레온에게 돌아가자','불타는 화구 최심부로','밤에 이그니 근처의 제단으로 (각인이 공명한다)'],
+ ['발하임 요새의 병참장교 헬가를 만나자','성벽 위 병사의 잔영에게 말을 걸자','얼음 궁전(지하 2층 이하)에서 군번줄을 찾자','군번줄을 병사의 잔영에게 돌려주자','헬가에게 돌아가자','얼음 궁전 최심부로','밤에 발하임 근처의 제단으로 (각인이 공명한다)']);
+a2Note=function(){const h=$('hud');if(!h||!hero||!QS||uiOpen)return;const o=s3(),L=[];
+ for(let k=0;k<9;k++){if(k>0&&!disc.includes(k))continue;let t=ST_TXT[k][o.s[k]];if(k===4&&o.s[4]===1&&!job2OK())t=jq2Line();if(t&&o.s[k]<ST_END[k])L.push(`<div>· <b>${k+1}</b> ${t}</div>`)}
+ if(!L.length){stTr.style.display='none';qtr.style.transform='';return}
+ const r=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${L.join('')}`;stTr.style.display='block';stTr.style.top=(r.bottom+6)+'px';stTr.style.left=r.left+'px';qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`};
+// 새 게임 / 불러오기 · 흑일의 해도(섬8 A): 마지막 폭풍이 걷히면 고대 섬 자동 발견
+{const _gn=gen;gen=function(){const r=_gn.apply(this,arguments);s3();return r}}
+{const _ld=load;load=function(){const r=_ld.apply(this,arguments);if(r&&QS){s3();stSpawn()}return r}}
+setInterval(()=>{try{if(!QS||!hero)return;if(QS.sto)s3();const F=QS.sto&&QS.sto.f;if(F&&F.h8==='A'&&isTier()>=4&&!disc.includes(9)){disc.push(9);const l=islands[9];reveal(l.x|0,l.y|0,l.r+14);save();msg('흑일의 해도가 빛난다! 고대 섬까지의 바닷길이 해도에 새겨졌다. (항구에서 바로 갈 수 있다)')}}catch(e){console.error(e)}},1000);
+
 // ---------- start ----------
 resize();
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
