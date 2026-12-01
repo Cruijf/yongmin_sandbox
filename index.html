@@ -642,7 +642,7 @@ for(let i=0;i<alive.length;i++){const p=alive[i],ref=p.ref,isH=!p.pet;ref.xp+=sh
 const b=isH?heroU():petU(ref);ref.hp=p.hp;ref.mp=p.mp;gainLv(ref,isH);p.hp=ref.hp;p.mp=ref.mp;const a=isH?heroU():petU(ref);Object.assign(p,{lv:a.lv,maxhp:a.maxhp,maxmp:a.maxmp});ref.hp=p.hp=a.maxhp;ref.mp=p.mp=a.maxmp;try{renderBParty()}catch(e){}
 SFX.lvl();await say(`${p.name}의 레벨이 ${ref.lv}${josa(String(ref.lv),'으로','로')} 올랐다! HP·MP가 모두 회복되었다.`+(isH?' (능력치 포인트 +5 → 메뉴)':''));
 const sk=isH?JOBS[hero.job].sk:(PET_SK[p.name]||[]);for(const[k,l]of sk)if(l===ref.lv){await say(`${p.name}${josa(p.name,'은','는')} ${SK[k].n}${josa(SK[k].n,'을','를')} 익혔다!`)}}}
-for(const e of B.en){if(R()<.3*lf){const it=MAT[e.k];add(it,1);await say(`${e.name}${josa(e.name,'이','가')} ${ITEMS[it].name}${josa(ITEMS[it].name,'을','를')} 떨어뜨렸다!`)}}
+for(const e of B.en){if(ITEMS[MAT[e.k]]&&R()<.3*lf){const it=MAT[e.k];add(it,1);await say(`${e.name}${josa(e.name,'이','가')} ${ITEMS[it].name}${josa(ITEMS[it].name,'을','를')} 떨어뜨렸다!`)}}
 await onWin();const e=B.last,dx=e&&DEXN[String(e.base||'').replace(/^정예 /,'')];if(dx){const base=dx.tame*Math.min(2,1+.05*Math.max(0,hero.lv-e.lv))*lf*food*(hero.job==='thf'?1.3:1);food=1;
 if(R()<base){await say(`어라? ${e.base}${josa(e.base,'이','가')} 일어나 이쪽을 바라보고 있다…`);await say(`${e.base}${josa(e.base,'이','가')} 동료가 되고 싶어 한다!`);
 await new Promise(res=>btns('동료로 삼을까?',[['예',()=>{const p=newPet(dx.k,0,Math.min(e.lv,hero.lv),dx.no),nc=dexCard(dx.no);blog(`${dx.n}${josa(dx.n,'이','가')} 동료가 되었다!`+(pty.includes(p.uid)?' 함께 다닌다.':' 보관함으로 보냈다.')+(nc?` 📖 도감 No.${String(dx.no).padStart(3,'0')} 카드 획득!`:''));if(nc&&window.SND)SND.play('discover');res()}],['아니오',()=>{blog(`${e.base}${josa(e.base,'은','는')} 쓸쓸히 떠나갔다.`);res()}]]));await wait(700)}}
@@ -3643,7 +3643,7 @@ function portToGate(k,t){delete PGK[k];if(!t||t.kind==='none'||(t.port&&t.port.r
  const g=gateCoast(k,t.x,t.y,w,h);if(!g){if(un)un.forEach(([i,gr,o])=>{ground[i]=gr;obj[i]=o});return}
  t.port={x:g.x,y:g.y,d:g.d,road:[g.gx,g.gy]};buildPort(t.port)}
 {const _gt2=genTowns;genTowns=function(){_gt2.apply(this,arguments);towns.forEach((t,k)=>portToGate(k,t))}}
-{const _pc=placeCave;placeCave=function(k){if(k>=3)return null;return _pc.apply(this,arguments)}} // 새 섬 던전은 2차 작업
+{const _pc=placeCave;placeCave=function(k){if(k>=6)return null;return _pc.apply(this,arguments)}} // 섬4~6 던전은 2막(아래), 섬7~ 던전은 다음 작업
 
 // ---- 몬스터 · 보스 · 바다 ----
 HUE.push(230,275,35,320,15,200,55); // 섬 3~9 기본 스프라이트 색
@@ -4239,6 +4239,284 @@ for(const nm of['stampTown','t3Stamp']){const _st=nm==='t3Stamp'?t3Stamp:stampTo
 // 회복 감지: 단계가 내려가면 마을을 다시 그림 + 알림
 setInterval(()=>{try{const t=towns&&towns[0];if(!t||!t.ruin||!hero)return;const lv=ruinLv(t);if(t.rl==null){t.rl=lv;return}if(lv===t.rl)return;const up=lv<t.rl;t.rl=lv;
  stampTown(t);ensureVillages();if(up){try{SND.jingle('fanfare')}catch(e){}msg(lv===0?'하젤 항이 예전의 활기를 되찾았다! 울타리가 다시 서고 사람들의 옷차림도 밝아졌다.':'하젤 항에 조금씩 활기가 돌아온다. 부서진 울타리를 고치는 망치 소리가 들린다.')}}catch(e){console.error(e)}},1000);
+// ---------- 2막 시나리오: 섬4 네블 「이름 없는 아이들」 · 섬5 성 아우렐 수도원 「성흔의 구원」 · 섬6 오아시스 사이라 「모래시계의 맹세」 · 섬4~6 던전 · 2차 전직(Lv40) ----------
+// 상태: QS.sto.s[3..5] 섬별 단계(0~7), f.h4·h5·h6 선택, jq2(2차 전직: 0 미수락·1 과제·2 보고/정화·3 보고·9 완료), jk2(마법사 처치 수), hg(모래시계 쓴 날)
+// hero.slk 행운 보너스(섬4 C) · hero.stg 고통의 의식(섬5 B: 공격 +5%, 최대 MP −10%)
+const s2=()=>{const o=sto();while(o.s.length<6)o.s.push(0);if(o.jq2==null)o.jq2=0;return o};
+const a2qs=()=>{if(!QS)return;['dc','dk'].forEach(a=>{QS[a]=QS[a]||[];while(QS[a].length<10)QS[a].push(0)})};
+STTN.push('네블','성 아우렐 수도원','오아시스 사이라');ST_NIGHT.push(6,6,6);ST_END.push(7,7,7);
+
+// ---- 던전 3종 ----
+DGN.push('이름 없는 굴','성 아우렐 납골당','잠든 왕의 묘실');
+DGM.push(['노움 광부','웨어울프','포이즌 모스'],['미라','듀라한','관 미믹'],['스카라베','자칼 전사','스핑크스']);
+const a2Row=n=>dexRow(DEXN[n].no);
+const a2Boss=(n,c)=>{const r=a2Row(n);return{n,type:r[1],lv:r[2],hp:Math.round(r[3]*6.5),atk:Math.round(r[4]*1.12),df:Math.round(r[5]*1.1),agi:Math.round(r[6]*.7),xp:Math.round(r[7]*3.2),g:Math.round(r[8]*10),sp:r[9]?r[9].map(v=>Math.round(v*1.15)):null,c}};
+DGB.push(a2Boss('오우거 족장',['#a07a50','#4a3a1a','#ffd040','#7a5a2a']),a2Boss('리치',['#e8e0d0','#2a2a4a','#40c0ff','#6a6a9a']),a2Boss('파라오 미라',['#e8dcb0','#3a2a10','#ffd040','#c8a040']));
+DGT.push({f:'#3a3226',f2:'#2a241a',wt:'#100c08',wf:'#4a3e2c',wm:'#221a12',ac:'#5a7a2a'},{f:'#3c3c46',f2:'#2c2c36',wt:'#0e0e14',wf:'#55556a',wm:'#22222e',ac:'#8a7a5a'},{f:'#5a4a30',f2:'#463a24',wt:'#1a140a',wf:'#7a6440',wm:'#3a2e1a',ac:'#c8a040'});
+for(let k=3;k<6;k++){const c=DGT[k];DGI[k]={fl:[0,1,2,3].map(v=>mk(16,16,g=>{P(g,c.f,0,0,16,16);P(g,c.f2,0,7,16,1);P(g,c.f2,7,0,1,7);P(g,c.f2,3,8,1,8);P(g,c.f2,12,8,1,8);P(g,c.f2,0,15,16,1);
+ if(v===1){P(g,c.f2,9,3,3,1);P(g,c.f2,11,4,1,2);P(g,c.f2,2,11,1,2)}if(v===2){P(g,c.ac,5,10,4,3);P(g,c.ac,4,11,1,1);P(g,c.ac,9,12,2,1)}if(v===3){P(g,'#c8c0b0',3,4,6,1);P(g,'#c8c0b0',2,3,1,3);P(g,'#c8c0b0',9,3,1,3);P(g,'#a8a090',10,11,3,3);P(g,'#2a2020',11,12,1,1)}})),
+ wf:mk(16,16,g=>{P(g,c.wm,0,0,16,16);for(let r=0;r<4;r++)for(let x=(r%2)*4-4;x<16;x+=8)P(g,c.wf,x+1,r*4+1,6,3);P(g,'rgba(0,0,0,.4)',0,12,16,4);P(g,'rgba(255,255,255,.06)',0,0,16,1)}),
+ wt:mk(16,16,g=>{P(g,c.wt,0,0,16,16);P(g,'rgba(255,255,255,.04)',4,5,3,2);P(g,'rgba(255,255,255,.04)',10,10,2,2)})};
+ const a=artGet(DGB[k].n),b=dgBossSpr(k);DBOSSI[k]=mk(40,40,g=>{g.imageSmoothingEnabled=false;if(a)g.drawImage(a,4,8);else g.drawImage(b,0,0,40,40)})}
+{const _de=dgEnemy;dgEnemy=function(k,f,i,el){if(k<3)return _de.apply(this,arguments);const d=a2Row(DGM[k][i]),e=el?1.45:1;
+ return{base:(el?'정예 ':'')+DGM[k][i],type:d[1],lv:d[2]+2*f+(el?2:0),hp:Math.round(d[3]*(1.2+.25*f)*e),maxhp:0,atk:Math.round(d[4]*(1.15+.12*f)*(el?1.25:1)),df:Math.round(d[5]*(1.1+.1*f)),agi:d[6]+f,
+  xp:Math.round(d[7]*(1.6+.4*f)*(el?2:1)),g:Math.round(d[8]*(1.5+.3*f)*(el?1.5:1)),sp:d[9],luk:MLUK[d[1]],k,i,spr:dgSpr(d[1],k,i,el),dg:1,notame:1}}}
+{const _ca=caveAct;caveAct=function(i){a2qs();const k=caveK(i);if(k<3||!hero)return _ca.apply(this,arguments);const rec=a2Row(DGM[k][2])[2]+4;
+ qDialog(`<b>${DGN[k]}</b><br>어둠 속에서 서늘한 기운이 흘러나온다…<br><small>권장 Lv ${rec} 이상 · 지하 3층 + 최심부 (${DGB[k].n})<br>클리어 ${QS.dc[k]}회 · 들어갈 때마다 구조가 바뀐다.</small>`,[['들어간다',()=>dgEnter(k)],['그만둔다',()=>{}]])}}
+
+// ---- 이야기 NPC 도트 ----
+Object.assign(FOLKT,{
+ bran:{hair:'#9a9a8a',body:'#5a4a2a',dark:'#3a2a1a',robe:1,beard:1,cane:1},
+ shade:{hair:'#14141c',scarf:'#22222e',body:'#262634',dark:'#121218'},
+ hal:{hair:'#6a4a2a',cap:'#5a3a1a',body:'#4a6a3a',dark:'#2a4a1a'},
+ clara:{hair:'#1a1a2a',scarf:'#f0f0f4',body:'#2a2a3a',dark:'#141420',robe:1},
+ severin:{hair:'#d8d8d8',cap:'#a01818',body:'#e8e8f0',dark:'#a01818',robe:1},
+ pilg:{hair:'#c8c8c8',body:'#7a6a5a',dark:'#4a3a2a',robe:1,beard:1,cane:1},
+ jafar:{hair:'#3a2a1a',scarf:'#e8e0c8',body:'#c8a060',dark:'#8a6030',robe:1,beard:1},
+ garen:{hair:'#8a3a1a',body:'#6a6a74',dark:'#3a3a44'},
+ osric:{hair:'#c8a040',cap:'#c8c8d8',body:'#d8d8e8',dark:'#8a8aa0'},
+ igna:{hair:'#6a2a2a',scarf:'#2a4a8a',body:'#1a2a5a',dark:'#0a1430',robe:1},
+ benet:{hair:'#5a3a1a',body:'#8a7a5a',dark:'#5a4a3a',robe:1},
+ ren:{hair:'#2a2a1a',scarf:'#5a4a3a',body:'#4a3a2a',dark:'#2a1a10'},
+ wmonk:{hair:'#3a3a3a',cap:'#4a4a5a',body:'#5a5a6a',dark:'#2a2a3a',robe:1},
+ prince:{hair:'#c8a040',cap:'#e8c040',body:'#e8d8a0',dark:'#a08040',robe:1}});
+['bran','shade','hal','clara','severin','pilg','jafar','garen','osric','igna','benet','ren','wmonk','prince'].forEach(t=>{const s=[0,1,2].map(d=>[0,1].map(f=>{const c=folkSprite(t,d,f);return mk(16,16,h=>{h.fillStyle='rgba(0,0,0,.25)';h.fillRect(4,14,8,2);h.drawImage(c,0,0)})}));s[3]=s[2].map(flip);FOLKS[t]=s});
+Object.assign(SPK,{bran:'촌장 브란',shade:'그림자',hal:'사냥꾼 할',clara:'수녀 클라라',severin:'대심문관 세베린',pilg:'늙은 순례자',jafar:'촌장 자파르',garen:'용병 가렌',
+ osric:'성기사단장 오스릭',igna:'금서고 사서 이그나',benet:'구호소 수도사 베넷',ren:'도굴꾼 렌',wmonk:'서고 경비 수도사'});
+ACACHE['촌장 브란']=stHuman('bran');ACACHE['대심문관 세베린']=stHuman('severin');ACACHE['황금 가면의 왕제']=stHuman('prince');ACACHE['성기사단장 오스릭']=stHuman('osric');
+ACACHE['이름 없는 웨어울프']=artGet('웨어울프');ACACHE['성흔의 미라']=artGet('미라');ACACHE['모래에 묻힌 용병']=artGet('해골 병사');ACACHE['금서의 망령']=artGet('고스트');ACACHE['수도원 경비 수도사']=stHuman('wmonk');
+
+// ---- 이야기 물건 · 장비 ----
+[['ntag','낡은 이름패','나무에 「할」이라고 새겨진 사냥꾼의 이름패.',g=>{P(g,'#8a5a2a',4,4,8,9);P(g,'#a8743c',5,5,6,7);P(g,'#3a2a1a',7,7,2,3);P(g,'#3a2a1a',6,2,1,2);P(g,'#3a2a1a',9,2,1,2);P(g,'#3a2a1a',6,2,4,1)}],
+ ['hflute','사냥꾼의 피리','지니고 있으면 쓰러뜨린 몬스터가 동료가 될 확률 ×1.3.',g=>{for(let k=0;k<10;k++)P(g,'#c8a870',3+k,12-k,2,2);P(g,'#5a3a1a',6,9,1,1);P(g,'#5a3a1a',8,7,1,1);P(g,'#5a3a1a',10,5,1,1)}],
+ ['plist','순례자 명부','이름마다 「정화: 기억 봉헌」이라는 붉은 글씨가 적힌 명부.',g=>{P(g,'#4a2a3a',3,2,10,12);P(g,'#e8dcc0',4,3,8,10);P(g,'#c83030',5,5,2,1);P(g,'#5a5a5a',8,5,3,1);P(g,'#c83030',5,8,2,1);P(g,'#5a5a5a',8,8,3,1);P(g,'#c8a040',7,1,2,2)}],
+ ['medal','맹세 메달','모래시계 용병단의 메달 다섯 개. 뒷면마다 이름이 새겨져 있다.',g=>{D(g,8,10,4,'#c8a040');D(g,8,10,3,'#e8c860');P(g,'#8a6020',7,8,2,4);P(g,'#c83030',6,1,4,5);P(g,'#fff',7,9,1,1)}],
+ ['hglass','자파르의 모래시계','하루에 한 번, 마지막으로 묵은 곳으로 돌아간다. (사라지지 않음)',g=>{P(g,'#8a5a2a',4,2,8,2);P(g,'#8a5a2a',4,13,8,2);P(g,'#c8e8f0',5,4,6,4);P(g,'#c8e8f0',5,9,6,4);P(g,'#e8c860',6,10,4,3);P(g,'#e8c860',7,7,2,3)}],
+ ['prec','정화 기록부','대심문관만 여는 서랍에서 꺼낸 기록부.',g=>{P(g,'#2a2a4a',3,2,10,12);P(g,'#d8d8e8',4,3,8,10);P(g,'#a01818',7,4,2,4);P(g,'#5a5a6a',5,10,6,1)}]
+].forEach(([id,nm,d,f])=>{ITEMS[id]={name:nm};ICON[id]=outline(mk(16,16,f),'#101018');ICONURL[id]=ICON[id].toDataURL();DESC[id]=d});
+ITEMS.gsword=Object.assign({},ITEMS.cblade||{},{name:'가렌의 맹세검',v:68});ICON.gsword=isTint('cblade','rgba(255,200,80,.45)');ICONURL.gsword=ICON.gsword.toDataURL();DESC.gsword='공격 +68. 개미귀신의 둥지에서 찾은 가렌의 검.';VAL.gsword=1500;
+USABLE.push('hglass');
+{const _ui=useItem;useItem=function(k){const it=inv[k];if(!it||it.id!=='hglass')return _ui.apply(this,arguments);const o=s2();if(o.hg===day){msg('모래가 아직 다 내려오지 않았다. 내일 다시 쓸 수 있다.');return}
+ o.hg=day;try{if($('menu').style.display==='block')closeMenu()}catch(e){}transition(()=>{toSpawn();grace=10;save();msg('모래시계를 뒤집자 마지막으로 묵은 곳으로 돌아왔다.')})}}
+{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);if(hero){if(hero.slk&&u.luk!=null)u.luk+=hero.slk;if(hero.stg){u.atk=Math.round(u.atk*1.05);u.maxmp=Math.round(u.maxmp*.9)}}return u}}
+
+// ---- 배치 ----
+STNPC.push(['bran',3],['shade',3],['clara',4],['severin',4],['pilg',4],['jafar',5],['garen',5],['osric',4],['igna',4],['benet',4],['ren',4],['wmonk',4]);
+const JQ2G={war:'osric',mag:'igna',pri:'benet',thf:'ren'};
+{const _al=stAlive;stAlive=function(id){const o=s2(),s=o.s,F=o.f;switch(id){
+ case'bran':return s[3]<5||F.h4==='C';case'shade':return!(F.h4==='A'&&s[3]>=6);case'severin':return s[4]<5;case'garen':return s[5]<4;
+ case'clara':case'pilg':case'jafar':return true;case'wmonk':return!!hero&&hero.job==='thf'&&(hero.cls||0)===1&&o.jq2===1}
+ for(const j in JQ2G)if(JQ2G[j]===id)return!!hero&&hero.job===j&&(hero.cls||0)>=1;return _al.apply(this,arguments)}}
+// 그림자 → 이름을 되찾으면(섬4 B) 사냥꾼 할의 모습 / 사이라 A: 주민 절반이 떠남
+{const _ss=stSpawn;stSpawn=function(){const r=_ss.apply(this,arguments);try{const F=s2().f;if(F.h4==='B'){const f=folk.find(f=>f.sid==='shade');if(f)f.t='hal'}
+ if(F.h6==='A'){let n=0;folk=folk.filter(f=>!(f.k===5&&!f.sid&&f.fi!=='m'&&f.t!=='guard'&&(n++)%2===0))}}catch(e){}return r}}
+const a2Who=id=>id==='shade'&&s2().f.h4==='B'?'hal':id;
+const a2Sp=(id,t)=>stSp(a2Who(id),t);
+
+// ---- 머리 위 표시 ----
+const jq2J=()=>hero&&(hero.cls||0)>=1?hero.job:'';
+const job2OK=()=>!!hero&&(hero.cls||0)>=2;
+{const _sw=stWant;stWant=function(id){const o=s2(),s=o.s,dc=k=>disc.includes(k);switch(id){
+ case'bran':return dc(3)&&(s[3]===0||s[3]===4);case'shade':return s[3]===1||s[3]===3;
+ case'clara':return dc(4)&&(s[4]===0||(s[4]===1&&job2OK())||s[4]===3);case'severin':return s[4]===4;case'pilg':return false;
+ case'jafar':return dc(5)&&(s[5]===0||s[5]===4);case'garen':return s[5]===1||s[5]===3;case'wmonk':return false}
+ const J=Object.keys(JQ2G).find(k=>JQ2G[k]===id);if(J){if(job2OK())return false;return o.jq2===0?hero.lv>=40:o.jq2>=2||(J==='war'&&o.jq2===1)}return _sw.apply(this,arguments)}}
+
+// ---- 섬4 네블 「이름 없는 아이들」 ----
+function a2Bran(){const o=s2(),s=o.s,F=o.f;
+ if(s[3]===0){stDlg([stNar('숲속 마을 네블은 이상할 만큼 풍족하다. 곳간마다 곡식이 넘치는데, 아이 웃음소리가 한 번도 들리지 않는다.'),
+  stSp('bran','어서 오시오, 바다 건너온 손님. 이 숲은 굶주림을 모르오. 숲의 신께서 우리를 아끼시니까.'),
+  stSp('bran','아이들 말이오? …이 마을엔 아이가 없소. 처음부터 없었지.'),
+  stNar('촌장의 웃음 뒤로, 마을 끝 나무 그늘에 사람 모양의 그림자가 우두커니 서 있다.')],()=>{s[3]=1});return}
+ if(s[3]===4){stDlg([stSp('bran','…할이 말했군. 그래, 내가 바쳤소. 서른두 명의 이름을.'),
+  stSp('bran','그해 겨울 이 마을은 아이부터 굶어 죽고 있었소. 이름을 잃고 배부른 그림자가 되는 것과, 이름을 가진 채 굶어 죽는 것. 손님이라면 어느 쪽을 고르겠소?'),
+  {t:stNar('브란의 품에서 검은 가죽 두루마리가 비죽 보인다. 숲의 신과 맺은 계약서다.'),c:[
+   ['계약을 끊고 이름을 돌려준다',()=>stDlg([stSp('bran','이름이 돌아가면 그림자는 사라지오. 그 아이들은 이미 죽은 지 오래니까.'),stSp('bran','그래도 하겠다면… 숲의 신께 직접 물어보시오!'),stNar('브란이 숲 쪽으로 달아났다. 이름 없는 굴 깊은 곳으로.')],()=>{F.h4='A';s[3]=5;stGone('bran');msg('이름 없는 굴 최심부로 가자.')})],
+   ['할의 이름만이라도 되찾게 한다',()=>stDlg([stSp('bran','사냥꾼 하나쯤은 계약서에서 지워 주지. 대신 아이들은 그대로요.'),stNar('브란이 두루마리에서 한 줄을 긁어냈다. 마을 끝의 그림자에 천천히 살빛이 돌아온다.'),
+    stSp('hal','…손이 보여. 내 손이.'),stSp('hal','이거 받아. 짐승들이 좋아하는 소리가 나는 피리야. 숲에서 살아남으려면 친구가 필요하지.'),stNar('사냥꾼의 피리를 받았다. (지니고 있으면 동료가 될 확률 ×1.3)'),
+    stSp('bran','이제 숲의 신께 인사하러 가시오. 그분이 그 각인을 몹시 원하시오.')],()=>{F.h4='B';s[3]=5;add('hflute',1);stGone('bran');stSpawn();msg('이름 없는 굴 최심부로 가자.')})],
+   ['계약서를 빼앗는다',()=>stDlg([stNar('브란의 품에서 계약서를 낚아챘다. 서른두 개의 이름이 가죽 위에서 꿈틀거린다.'),stSp('bran','돌려주시오! 그게 없으면 숲이…!'),
+    stNar('계약서가 손바닥에서 녹아 각인으로 스며들었다. 이름들이 피 속에서 웅성거린다. (행운 +10)'),stNar('브란은 힘을 잃고 주저앉았다. 굴 깊은 곳에서 주인을 잃은 무언가가 울부짖는다.')],()=>{F.h4='C';s[3]=5;hero.slk=(hero.slk||0)+10;msg('이름 없는 굴 최심부로 가자. (브란은 이미 힘을 잃었다)')})]]}]);return}
+ if(s[3]>=5&&F.h4==='C'){stDlg([stSp('bran',s[3]>=6?'숲이 벌써 마르기 시작했소. 내년 겨울엔… 아니, 손님 탓은 하지 않겠소.':'계약서 없이 숲의 신은 굶주릴 거요. 굶주린 신이 무엇을 먹으러 나올지 아시오?')]);return}
+ if(s[3]===5){stDlg([stSp('bran','숲의 신께서 기다리시오.')]);return}
+ stDlg([stSp('bran','숲의 신께 감사하시오. 손님도 배불리 먹고 가시오.')])}
+function a2Shade(){const o=s2(),s=o.s,F=o.f;
+ if(s[3]===0){stDlg([stNar('사람 모양의 그림자가 무언가 말하려 하지만, 소리가 나지 않는다.')]);return}
+ if(s[3]===1){stDlg([stSp('shade','…나는… 이름이… 없어.'),
+  stSp('shade','아이들이 굴로 갔어. 촌장이 "숲의 신께 이름을 맡기러 간다"고 했지. 돌아온 건 그림자뿐이었어.'),
+  stSp('shade','나는 아이들을 찾으러 굴에 들어갔던 사냥꾼… 이었던 것 같아. 굴의 늑대들 중 하나가 내 이름패를 목에 걸고 있어.'),
+  {t:stSp('shade','찾아 줘. 이름이 없으면… 나는 내가 뭘 잊었는지도 몰라.'),c:[['찾아 주겠다',()=>{s[3]=2;msg('이름 없는 굴(지하 2층 이하)에서 이름패를 찾자.')}],['나중에',()=>{}]]}]);return}
+ if(s[3]===2){stDlg([stSp('shade','늑대들은… 굴 깊은 곳에.')]);return}
+ if(s[3]===3){stDlg([stNar('이름패를 건네자 그림자의 윤곽이 잠시 짙어졌다.'),stSp('shade','…할. 내 이름은 할이었어.'),
+  stSp('shade','기억났어. 그해 겨울 숲이 말라서 다들 굶었지. 브란이 굴 속 "숲의 신"과 거래했어. 아이들의 이름을 바치면 숲이 다시 열매를 맺는다고.'),
+  stSp('shade','이름을 빼앗긴 아이들은 그림자가 됐고, 찾으러 간 사냥꾼들은 늑대가 됐어. 나만 반쯤… 이렇게 남았고.'),
+  stSp('shade','브란에게 가 줘. 계약을 풀 수 있는 건 그자뿐이야.')],()=>{removeItem('ntag',1);renderBar();s[3]=4;msg('촌장 브란을 추궁하자.')});return}
+ if(F.h4==='B'){stDlg([stSp('hal','할이야. 이제 이름이 있어. …아이들 몫까지 기억하며 살게.')]);return}
+ if(F.h4==='C'){stDlg([stSp('shade',s[3]>=6?'…할. 그 이름도 이제 네 피 속에 있지. 가끔 네 안에서 내 목소리가 들릴 거야.':'…이름들이 네 쪽으로 끌려가는 게 느껴져.')]);return}
+ stDlg([stSp('shade','…아이들이 조용해. 다들 기다리고 있어.')])}
+
+// ---- 섬5 성 아우렐 수도원 「성흔의 구원」 ----
+function a2Clara(){const o=s2(),s=o.s,F=o.f;
+ if(s[4]===0){stDlg([stNar('눈을 가린 수녀가 당신 쪽으로 고개를 돌렸다.'),stSp('clara','…타는 냄새. 당신 목덜미에서 나요. 성흔을 받은 분인가요?'),
+  stSp('clara','이 수도원은 대심문관 세베린 님의 <b>성흔 치유</b>로 유명해요. 병든 순례자들이 낫고 돌아가죠. …그런데 나은 사람들은 가족의 이름을 기억하지 못해요.'),
+  stSp('clara','저는 눈이 멀어서 오히려 잘 들려요. 밤마다 납골당 아래에서 누군가 이름을 부르는 소리가.')],()=>{s[4]=1;if(!job2OK())stDlg([stSp('clara','…당신은 아직 이 수도원 아래로 내려갈 만큼 강하지 않아요. 수도원의 스승들이 단련된 순례자(Lv40)에게 시험을 준다고 해요.')])});return}
+ if(s[4]===1){if(!job2OK()){stDlg([stSp('clara','수도원의 스승들을 찾아가 보세요. 성기사단장, 금서고 사서, 구호소 수도사… 묘지 쪽엔 도굴꾼도 있다더군요. (Lv40 · 2차 전직)')]);return}
+  stDlg([stSp('clara','이제 부탁드릴 수 있겠네요. 납골당 깊은 곳에 <b>순례자 명부</b>가 있다고 해요. 정화된 사람들의 명단이요.'),
+   {t:stSp('clara','찾아서… 저에게 읽어 주시겠어요? 저는 볼 수 없으니까요.'),c:[['찾아보겠다',()=>{s[4]=2;msg('성 아우렐 납골당(지하 2층 이하)에서 순례자 명부를 찾자.')}],['나중에',()=>{}]]}]);return}
+ if(s[4]===2){stDlg([stSp('clara','명부는 납골당 깊은 곳(지하 2층 이하)에 있을 거예요.')]);return}
+ if(s[4]===3){stDlg([stNar('명부를 펼쳐 이름을 하나씩 읽어 주었다. 이름 옆마다 같은 붉은 글씨 — 「정화: 기억 봉헌」.'),
+  stSp('clara','…잠깐만요. 방금, 클라라라고 하셨죠. 그 아래 이름은요?'),stNar('클라라 옆에 적힌 이름을 읽자, 수녀는 한참 동안 숨을 쉬지 않았다.'),
+  stSp('clara','제 어머니 이름이에요. …저는 기억이 없어서 수녀가 된 줄 알았어요. 세베린 님이 그렇게 말해 주셨거든요.'),
+  stSp('clara','가세요. 세베린 님께 물어봐 주세요. 우리 기억을 무엇에 바쳤는지.')],()=>{removeItem('plist',1);renderBar();s[4]=4;msg('대심문관 세베린을 만나자.')});return}
+ if(s[4]>=6){stDlg([stSp('clara',F.h5==='A'?'이제 제가 이 제단을 지켜요. 아무것도 바치지 않는 제단을요.':F.h5==='B'?'당신 목덜미에서 아직도 타는 냄새가 나요. …아프지 않으세요?':'묘비에 새겨 주신 어머니 이름을 매일 손끝으로 읽어요. 얼굴은 끝내 떠오르지 않지만요.')]);return}
+ stDlg([stSp('clara','밤에는 납골당 근처에 가지 마세요. 이름을 부르는 소리에 대답하면 안 돼요.')])}
+function a2Severin(){const o=s2(),s=o.s,F=o.f;
+ if(s[4]===4){stDlg([stSp('severin','명부를 보았군. 그래, 기억은 고통의 뿌리요. 나는 그 뿌리를 뽑아 납골당의 \'그분\'께 바칠 뿐이오. 그분은 영원히 기억하시고, 순례자들은 가볍게 살아가지.'),
+  stSp('severin','그대의 각인… 흑일의 제물이로군. 그대야말로 가장 무거운 기억을 짊어진 자요. <b>고통의 의식</b>을 받으시오. 각인이 성흔이 되어 힘을 줄 것이오.'),
+  {t:stNar('세베린 뒤로 성흔의 제단이 보인다. 순례자들이 줄지어 무릎을 꿇고 있다.'),c:[
+   ['제단을 부수고 순례자들을 풀어 준다',()=>stDlg([stNar('성흔의 제단을 내리쳤다. 은침이 흩어지고, 순례자들이 비틀거리며 수도원 밖으로 흩어진다.'),stSp('severin','신성 모독이다! 납골당의 그분께서 그대를 심판하실 것이오!'),stNar('세베린이 납골당 아래로 사라졌다.')],()=>{F.h5='A';s[4]=5;stGone('severin');msg('성 아우렐 납골당 최심부로 가자.')})],
+   ['고통의 의식을 받는다',()=>stDlg([stNar('달군 은침이 각인을 따라 그어졌다. 비명이 목구멍에서 멈췄다.'),stNar('각인이 성흔처럼 붉게 빛난다. 무언가를 얻었고, 무언가가 빠져나갔다. (공격 +5% · 최대 MP −10%)'),
+    stSp('severin','보시오, 이것이 구원이오. 이제 납골당에서 그분을 뵈시오. 그분이 그대의 기억을 맛보고 싶어 하시니.')],()=>{F.h5='B';s[4]=5;hero.stg=1;stGone('severin');msg('성 아우렐 납골당 최심부로 가자.')})],
+   ['묘비에 이름을 되새긴다',()=>stDlg([stNar('밤새 명부의 이름들을 수도원 묘비에 한 자씩 다시 새겼다.'),stNar('새벽녘, 늙은 순례자 하나가 묘비 앞에 무릎을 꿇었다. 떨리는 손가락이 한 이름을 더듬는다.'),
+    stSp('pilg','…오드릭. 내 이름은 오드릭이야.'),stSp('pilg','그리고 자네 목덜미의 그 표식… 흑일 날, 나는 왕궁 제단지기의 견습이었다네. 제단 위에 누운 아이가 그 표식을 하고 있었어. 울지도 않더군.'),
+    stSp('severin','쓸데없는 짓을… 그분께 직접 해명하시오!'),stNar('세베린이 납골당 아래로 사라졌다.')],()=>{F.h5='C';s[4]=5;stGone('severin');msg('성 아우렐 납골당 최심부로 가자.')})]]}]);return}
+ stDlg([stSp('severin',job2OK()?'성흔을 지닌 자여, 그대의 구원도 머지않았소.':'주님의 이름으로 환영하오, 순례자여. 성흔을 지닌 자는 이곳에서 구원받소.')])}
+function a2Pilg(){const F=s2().f;stDlg([stSp('pilg',F.h5==='C'?'오드릭이네. 흑일의 제단 위, 그 아이는 왕을 보고 있었지. 마지막 하나가 모자란다고 왕이 말했어. …그 아이가 자네였나?':'…여기가 어디더라. 나는 누구를 찾으러 왔더라.')])}
+
+// ---- 섬6 오아시스 사이라 「모래시계의 맹세」 ----
+function a2Jafar(){const o=s2(),s=o.s,F=o.f;
+ if(s[5]===0){stDlg([stNar('샘가에 사람들이 줄지어 앉아 물만 들여다본다. 야윈 얼굴마다 미소가 걸려 있다.'),
+  stSp('jafar','손님, 샘물은 마시지 마시오. 마시면 가장 행복했던 날이 보이오. 그리고… 다시는 거기서 돌아오고 싶지 않게 되지.'),
+  stSp('jafar','모래 아래 <b>잠든 왕의 묘실</b>이 열린 뒤부터요. 묘실의 무언가가 샘을 통해 사람들의 기억을 마시고 있소.'),
+  stSp('jafar','샘가의 용병 가렌에게 말을 걸어 보시오. 묘실에 들어갔다 혼자 살아 나온 자요.')],()=>{s[5]=1});return}
+ if(s[5]===4){stDlg([stSp('jafar','가렌이 떠났군. 돌아오지 않겠지.'),stSp('jafar','손님, 샘을 어떻게 해야 하겠소? 이 마을 사람들은 샘 없이는 살아갈 이유를 잃었소. 샘과 함께라면 굶어 죽겠지만.'),
+  {t:stNar('샘물이 햇빛을 받아 반짝인다. 들여다보면 무언가가 보일 것만 같다.'),c:[
+   ['샘을 봉인한다',()=>stDlg([stNar('돌을 굴려 샘을 덮었다. 샘가의 사람들이 울부짖으며 돌을 긁는다.'),stSp('jafar','…옳은 일이겠지. 하지만 내일이면 절반은 마을을 떠날 거요. 샘이 없는 사막에 남을 이유가 없으니.')],()=>{F.h6='A';s[5]=5;stSpawn();msg('잠든 왕의 묘실 최심부로 가자.')})],
+   ['샘을 그대로 둔다',()=>stDlg([stSp('jafar','…고맙소. 비겁한 늙은이의 부탁을 들어주었군.'),stSp('jafar','이건 내 할아버지의 모래시계요. 뒤집으면 하루에 한 번, 마지막으로 묵은 곳으로 데려다줄 거요.'),stNar('자파르의 모래시계를 받았다.'),
+    stSp('jafar','묘실의 주인을 쓰러뜨리면 샘이 사람들을 놓아줄지도 모르지.')],()=>{F.h6='B';s[5]=5;add('hglass',1);msg('잠든 왕의 묘실 최심부로 가자.')})],
+   ['직접 샘물을 마신다',()=>stDlg([stNar('샘물을 한 모금 마셨다. 눈앞이 하얗게 바래고…'),stNar('거대한 검은 해 아래, 끝없이 늘어선 사람들. 높은 제단 위에 작은 아이가 누워 있다. 아이의 목덜미에서 지금 당신의 것과 같은 표식이 타오른다.'),
+    stNar('왕관을 쓴 남자가 아이를 내려다본다. 「마지막 하나가 모자라는구나.」'),stNar('…정신을 차리니 샘가였다. 샘물이 당신을 거부하듯 탁해져 있다. 각인이 기억을 움켜쥐고 놓지 않는다.'),
+    stSp('jafar','…샘이 손님을 뱉어 냈군. 묘실의 주인도 손님의 기억은 마시지 못할 거요.')],()=>{F.h6='C';s[5]=5;msg('잠든 왕의 묘실 최심부로 가자. (각인이 기억을 지킨다)')})]]}]);return}
+ if(s[5]>=5&&F.h6){stDlg([stSp('jafar',F.h6==='A'?(s[5]>=7?'남은 사람들이 다시 밭을 일구고 있소. 떠난 사람들 몫까지.':'떠난 자들을 원망하지 마시오. 기억 말고는 가진 게 없던 사람들이오.'):F.h6==='B'?'샘가의 사람들은 여전히 웃고 있소. …나도 가끔 들여다보오.':'손님이 본 것이 무엇이었는지는 묻지 않겠소.')]);return}
+ stDlg([stSp('jafar',s[5]===1?'가렌은 샘가에 있소. 매일 거기 앉아 있지.':'묘실은 사막 어딘가, 모래 위로 입구만 드러나 있소.')])}
+function a2Garen(){const o=s2(),s=o.s;
+ if(s[5]===0){stDlg([stSp('garen','…용건 없으면 가.')]);return}
+ if(s[5]===1){stDlg([stSp('garen','…또 샘을 보러 왔나? 나도 매일 본다. 동료 다섯이 살아서 웃는 걸.'),
+  stSp('garen','우리는 <b>모래시계 용병단</b>이었다. 묘실의 보물을 노리고 들어갔다가, 나만 살아 나왔지. 아니, 도망쳤지.'),
+  {t:stSp('garen','묘실 깊은 곳에 동료들의 맹세 메달이 있을 거다. 그걸 가져와 주면… 샘 대신 그걸 보며 살겠다.'),c:[['가져오겠다',()=>{s[5]=2;msg('잠든 왕의 묘실(지하 2층 이하)에서 맹세 메달을 찾자.')}],['나중에',()=>{}]]}]);return}
+ if(s[5]===2){stDlg([stSp('garen','묘실 지하 2층부터는 모래에 묻힌 것들이 걸어 다닌다. 조심해.')]);return}
+ if(s[5]===3){stDlg([stNar('메달 다섯 개를 건넸다. 가렌은 하나씩 뒤집어 이름을 불렀다.'),stSp('garen','…고맙다. 이제 샘은 필요 없겠군.'),
+  stSp('garen','동료들을 죽인 건 묘실이 아니다. 묘실 바깥에 둥지를 튼 <b>개미귀신</b>이다. 놈은 밤에만 모래 위로 나온다.'),
+  stSp('garen','빚은 내가 갚는다.'),stNar('가렌이 검을 들고 사막으로 걸어 나갔다. 뒤돌아보지 않았다.')],()=>{removeItem('medal',1);renderBar();s[5]=4;stGone('garen');msg('자파르에게 돌아가 샘의 일을 정하자.')});return}}
+
+// ---- 2차 전직 (Lv40 · 성 아우렐 수도원) ----
+const CLSK3={war:['hblade'],mag:['thund','brand'],pri:['sanct'],thf:['umbra']};
+Object.assign(SK,{hblade:{n:'성검',cost:L=>6+(L/10|0),tgt:'enemy',kind:'hblade',mul:1.7},thund:{n:'뇌격',cost:L=>5+(L/10|0),tgt:'enemy',kind:'mag',base:L=>9+3.6*L,t:'전기'},
+ sanct:{n:'성역',cost:L=>10+(L/8|0),tgt:'all',kind:'sanct'},umbra:{n:'암영 처형',cost:L=>6+(L/10|0),tgt:'enemy',kind:'shadow',mul:2}});BEL.thund='bolt';
+{const _st=skTxt;skTxt=function(id,u,L){const s=SK[id];if(s&&s.kind==='hblade')return'적 1체 1.7배 물리 · 아군 전체 HP 10% 회복';if(s&&s.kind==='sanct')return'아군 전체 HP 35% 회복 · 상태이상 회복';
+ if(id==='umbra')return'공격력 ×2 · 회심 확률 50%';return _st.apply(this,arguments)}}
+{const _pa=partyAct;partyAct=async function(m,c){const s=c&&c.k==='sk'&&SK[c.s];if(!s||!['hblade','sanct'].includes(s.kind))return _pa.apply(this,arguments);
+ B.tone=s.kind==='sanct'?'ch':'cp';const cost=s.cost(m.lv);if(m.mp<cost){await say('MP가 모자라다!');return}m.mp-=cost;await say(`${m.name}의 ${s.n}!`);
+ const heal=r=>{for(const p of B.party.filter(p=>p.hp>0)){p.hp=Math.min(p.maxhp,p.hp+Math.max(1,Math.round(p.maxhp*r)));if(s.kind==='sanct'){p._sx=null;p._cf=0}pmFx(p,'healfx')}};
+ if(s.kind==='sanct'){SFX.heal();flash('#fff8c0');heal(.35);await say('성스러운 빛의 결계가 아군을 감싼다! (HP 35% 회복 · 상태이상 회복)');return}
+ const L_=liveE(),t=c.t&&c.t.hp>0?c.t:L_[ri(0,L_.length-1)];if(!t)return;if(!hitChk(m,t)){SFX.miss();await say(`미스! ${t.name}${josa(t.name,'은','는')} 공격을 피했다.`);return}
+ flash('#fff4b0');const[n]=dmg(m.atk*s.mul,t.df,true,0,m.cd);await hitE(t,Math.max(1,n),'heavy');heal(.1);try{SFX.heal()}catch(e){}await say('검에서 번진 빛이 아군의 상처를 감싼다.')}}
+const JQ2T={war:'성기사단장 오스릭과 1:1 대련 (오스릭에게 말을 걸기)',mag:['무덤 섬의 몬스터를 쓰러뜨려 금서의 낱장을 모으자','이그나에게 돌아가 금서의 망령을 정화하자','이그나에게 보고하자'],
+ pri:'하이포션 3개와 에테르 2개를 베넷에게 가져가자',thf:['밤에 수도원 서고에 숨어들어 정화 기록부를 훔치자 (서고 경비 수도사)','정화 기록부를 렌에게 가져가자']};
+function jq2Line(){const o=s2(),j=jq2J();if(!j)return'먼저 하젤 항에서 1차 전직을 하자';if(o.jq2===0)return hero.lv<40?`Lv40까지 단련하자 (지금 Lv${hero.lv}) · 수도원의 스승이 2차 전직 시험을 준다`:`성 아우렐 수도원의 ${SPK[JQ2G[j]]}에게 2차 전직 시험을 받자`;
+ if(j==='war')return o.jq2>=3?`${SPK.osric}에게 보고하자`:JQ2T.war;if(j==='pri')return JQ2T.pri;if(j==='mag')return o.jq2===1?`${JQ2T.mag[0]} (${o.jk2||0}/8)`:JQ2T.mag[o.jq2===2?1:2];return JQ2T.thf[o.jq2===1?0:1]}
+function mkFoe2(nm,lv,mul,o){const d=dexGen({n:nm,type:(o&&o.type)||'일반',lv}),e={base:nm,type:'일반',lv,hp:1,maxhp:1,atk:Math.round(d[4]*mul),df:Math.round(d[5]*mul),agi:d[6],xp:Math.round(d[7]*1.2),g:Math.round(d[8]*1.5),sp:d[9],luk:MLUK['일반'],k:4,i:0,spr:ACACHE[nm],notame:1,_hf:1,...o};
+ e.hp=e.maxhp=Math.round(refHP(lv)*(o&&o.hm||1.2));return e}
+function jq2Fight(en,sty,solo){SOLO=!!solo;try{startBattle({k:4,z:3},{en,o:{sty}})}finally{SOLO=false}}
+const OSR=()=>[mkFoe2('성기사단장 오스릭',44,1.1,{hm:1.7})];
+function jq2Promote(clue){const j=hero.job,o=s2(),ks=CLSK3[j],nm=ks.map(k=>`「${SK[k].n}」`).join('·');
+ stDlg([...clue,stNar(`<b>${CLS[j][1]}</b>${josa(CLS[j][1],'으로','로')} 전직했다! 모든 능력치 효과 +10% (누적 +20%) · 새 기술 ${nm}`)],()=>{
+  hero.cls=2;hero.lsk=hero.lsk||[];ks.forEach(k=>{if(!hero.lsk.includes(k))hero.lsk.push(k)});o.jq2=9;clsApply();const u=heroU();hero.hp=u.maxhp;hero.mp=u.maxmp;try{SND.jingle('fanfare')}catch(e){}stSpawn();save();msg('수녀 클라라에게 다시 말을 걸자.')})}
+const SCLUE='<b>대심문관 세베린</b>';
+function jq2Talk(id){const o=s2(),j=hero.job;
+ if(job2OK()){stDlg([stSp(id,{osric:'맹세를 잊지 마라. 성기사의 검은 구원을 핑계로 휘두르는 것이 아니다.',igna:'금서는 불태우는 게 아니라 기억하는 거야. 누가, 왜 썼는지를.',benet:'아픈 사람들 곁에 계속 있어 주세요. 이름을 잊어도 손의 온기는 남으니까요.',ren:'그 기록부, 잘 간수해. 무덤보다 무서운 게 종이 한 장이더라.'}[id])]);return}
+ if(hero.lv<40&&o.jq2===0){stDlg([stSp(id,{osric:'아직 맹세를 감당할 몸이 아니다. 더 단련하고 와라. (Lv40)',igna:'금서는 약한 정신을 먹어 치워. 더 강해지고 오렴. (Lv40)',benet:'마음은 고맙지만, 먼저 당신 몸부터 단련하세요. (Lv40)',ren:'풋내기는 서고 문턱에서 들켜. 좀 더 굴러먹고 와. (Lv40)'}[id])]);return}
+ if(j==='war'){if(o.jq2===0)stDlg([stSp('osric','전사로군. 이 수도원의 성기사들은 대심문관의 명으로 순례자를 지킨다. …지킨다고 믿어 왔다.'),
+   {t:stSp('osric','성기사는 맹세로 싸운다. 짐승의 힘도 빌리지 않는다. 나와 1:1로 겨뤄 보겠나?'),c:[['겨룬다',()=>{o.jq2=1;jq2Fight(OSR(),'j2war',1)}],['나중에',()=>{}]]}]);
+  else if(o.jq2===1)stDlg([{t:stSp('osric','준비됐나?'),c:[['겨룬다',()=>jq2Fight(OSR(),'j2war',1)],['나중에',()=>{}]]}]);
+  else jq2Promote([stSp('osric','…내 검이 졌군. 너는 오늘부터 성기사다.'),stSp('osric',`하나 고백하지. ${SCLUE}께서는 우리에게 밤마다 순례자를 납골당까지 호위하라 명하셨다. 내려간 순례자는 아침에 웃으며 올라오지만… 자기 이름을 대지 못한다.`),stSp('osric','나는 그걸 구원이라 믿으려 했다. 수녀 클라라에게 가 봐라. 그 아이가 무언가 듣고 있다.')]);return}
+ if(j==='mag'){if(o.jq2===0)stDlg([stSp('igna','금서고 사서 이그나야. 이 섬의 망령들은 금서에서 새어 나온 문장을 먹고 떠돌지.'),
+   {t:stSp('igna','무덤 섬의 몬스터 여덟을 쓰러뜨려 금서의 낱장을 모아 와. 대마도사는 문장을 읽는 눈부터 가져야 해.'),c:[['해 보겠다',()=>{o.jq2=1;o.jk2=0;msg(JQ2T.mag[0])}],['나중에',()=>{}]]}]);
+  else if(o.jq2===1)stDlg([stSp('igna',`낱장이 아직 모자라. (${o.jk2||0}/8)`)]);
+  else if(o.jq2===2)stDlg([stSp('igna','충분해. 낱장을 모으자 원본이 깨어났어. 금서에 붙은 망령을 정화해야 해.'),{t:stNar('금서고의 책장 사이에서 잿빛 형체들이 일어선다…'),c:[['정화한다',()=>jq2Fight([mkFoe2('금서의 망령',42,1,{hm:1.1,type:'주술'}),mkFoe2('금서의 망령',42,1,{hm:1.1,type:'주술'})],'j2mag')],['나중에',()=>{}]]}]);
+  else jq2Promote([stSp('igna','잘했어. 이제 원본을 읽을 수 있겠다.'),stNar('잿빛 낱장에 적힌 제목 — 「영생 의식: 산 자의 기억을 제물로」.'),stSp('igna',`서명은 ${SCLUE}. 날짜는 백 년 전, 흑일의 해야. …그런데 세베린 님은 지금도 마흔 살로 보이지.`),stSp('igna','너는 이제 대마도사다. 하늘의 벼락과, 잊힌 저주의 낙인을 다루는 법을 알려 주마.')]);return}
+ if(j==='pri'){if(o.jq2===0)stDlg([stSp('benet','구호소 수도사 베넷이에요. 성흔 치유를 받은 순례자들이 밤마다 이름 모를 열병에 시달려요. 기억이 빠져나간 자리에 열이 차오르는 것 같아요.'),
+   {t:stSp('benet','<b>하이포션 3개</b>와 <b>에테르 2개</b>만 있으면 오늘 밤을 넘길 수 있어요. 구해 주시겠어요?'),c:[['돕겠다',()=>{o.jq2=1;msg(JQ2T.pri)}],['나중에',()=>{}]]}]);
+  else if(countInv('hipotion')>=3&&countInv('ether')>=2){removeItem('hipotion',3);removeItem('ether',2);renderBar();
+   jq2Promote([stNar('약을 나누자 열에 들뜬 순례자들의 숨이 고르게 가라앉았다.'),stSp('benet',`한 노인이 밤새 중얼거렸어요. "${SCLUE}이 내 아내 얼굴을 가져갔다"고요. 아침엔 그 말도 잊었지만요.`),stSp('benet','당신은 이제 대주교예요. 아무도 기억해 주지 않는 사람들의 이름을 대신 불러 주세요.')])}
+  else stDlg([stSp('benet',`하이포션 ${countInv('hipotion')}/3, 에테르 ${countInv('ether')}/2… 부탁드려요.`)]);return}
+ if(j==='thf'){if(o.jq2===0)stDlg([stSp('ren','도굴꾼 렌이야. 무덤 섬의 무덤은 다 털어 봤는데, 수도원 서고에 대심문관만 여는 서랍이 하나 있더군.'),
+   {t:stSp('ren','밤에 경비 수도사가 졸 때 그 서랍의 <b>정화 기록부</b>를 가져와. 해내면 그림자라 불러 주지.'),c:[['맡겠다',()=>{o.jq2=1;stSpawn();msg(JQ2T.thf[0])}],['나중에',()=>{}]]}]);
+  else if(countInv('prec')>0){removeItem('prec',1);renderBar();jq2Promote([stSp('ren','어디 보자…'),stNar('기록부에는 순례자의 이름과 「봉헌한 기억」이 나란히 적혀 있었다. 어머니의 얼굴, 첫아이의 이름, 고향의 노래…'),
+   stSp('ren',`이걸 다 어디다 쓴 거지? 서명은 전부 ${SCLUE}야.`),stSp('ren','좋아, 넌 이제 그림자다. 숨이 멎는 순간을 노리는 법을 알려 주지.')])}
+  else stDlg([stSp('ren','기록부는? 밤에 경비 수도사가 졸 때를 노려.')]);return}}
+function wmonkTalk(){const o=s2();if(o.jq2!==1){stDlg([stSp('wmonk','서고는 대심문관님의 허락 없이 들어갈 수 없소.')]);return}
+ if(nightA()<.3){stDlg([stSp('wmonk','서고는 대심문관님의 허락 없이 들어갈 수 없소.'),stNar('경비 수도사가 꼿꼿이 서 있다. 밤이 깊어지면 졸지도 모른다.')]);return}
+ stDlg([stNar('경비 수도사가 묵주를 쥔 채 꾸벅꾸벅 졸고 있다.'),{t:stNar('서고 안쪽 서랍으로 숨어들까?'),c:[['숨어든다',()=>{const ok=Math.random()<Math.min(.8,.4+heroU().luk/200);
+  if(ok){add('prec',1);o.jq2=2;stGone('wmonk');stDlg([stNar('소리 없이 서랍을 열고 기록부를 품에 넣었다. 경비 수도사는 끝내 깨지 않았다.')])}
+  else stDlg([stSp('wmonk','침입자다!'),stNar('경비 수도사가 종을 울렸다! 수도사들이 몰려온다!')],()=>jq2Fight([mkFoe2('수도원 경비 수도사',40,.95,{hm:1}),mkFoe2('수도원 경비 수도사',40,.95,{hm:1})],'j2thf'))}],['그만둔다',()=>{}]]}])}
+
+// ---- 말 걸기 ----
+{const _tk=stTalk;stTalk=function(id){switch(id){case'bran':return a2Bran();case'shade':return a2Shade();case'clara':return a2Clara();case'severin':return a2Severin();case'pilg':return a2Pilg();
+ case'jafar':return a2Jafar();case'garen':return a2Garen();case'wmonk':return wmonkTalk()}for(const j in JQ2G)if(JQ2G[j]===id)return jq2Talk(id);return _tk.apply(this,arguments)}}
+
+// ---- 던전 속 이야기 전투 · 흑막 2페이즈 ----
+const A2SP={3:{i:1,n:'이름 없는 웨어울프'},4:{i:0,n:'성흔의 미라'},5:{i:1,n:'모래에 묻힌 용병'}};
+const A2H={3:{n:'촌장 브란',intro:'브란의 몸이 나무껍질처럼 갈라지며 부풀어 오른다… 숲의 신이 계약자를 집어삼키고 본모습을 드러냈다!',pre:'굴 가장 깊은 곳, 브란이 거대한 그림자 앞에 무릎을 꿇고 있다.'},
+ 4:{n:'대심문관 세베린',intro:'세베린의 살갗이 재처럼 흩어지고, 해골만 남은 얼굴에 푸른 불이 켜진다… 대심문관은 백 년 전에 이미 죽어 있었다!',pre:'납골당 제단 앞에서 세베린이 기도하고 있다. 수천 개의 이름이 벽에서 속삭인다.'},
+ 5:{n:'황금 가면의 왕제',intro:'황금 가면이 갈라지고, 붕대에 감긴 미라가 일어선다. 백 년 전 형왕에게 영생을 빌었던 왕의 동생이다!',pre:'묘실의 옥좌에 황금 가면을 쓴 남자가 앉아 있다. 「형님의 마지막 제물이 제 발로 왔구나.」'}};
+let A2B_=null;
+{const _df=dgFight;dgFight=function(m){const k=dg.k;A2B_=null;if(k>=3&&k<6){const s=s2().s;if(m.boss&&s[k]===5)A2B_={b:k};else if(!m.boss&&dg.f>=2&&s[k]===2)A2B_={sp:k}}try{return _df.apply(this,arguments)}finally{A2B_=null}}}
+{const _sb=startBattle;startBattle=function(zn,cu){const T_=A2B_;A2B_=null;let pre='';if(T_&&cu&&cu.o&&cu.o.dgm){const en=cu.en,F=s2().f;
+ if(T_.sp!=null){const k=T_.sp,d=A2SP[k],e=dgEnemy(k,dg.f,d.i,true);e.base=d.n;e.maxhp=e.hp;en[0]=e;cu.o.sty='a2s'+k}
+ else{const k=T_.b,lord=en[0],H=A2H[k];cu.o.sty='a2h'+k;if(k===5&&F.h6==='C'){lord.atk=Math.round(lord.atk*.85);lord.sp=null}
+  if(k===3&&F.h4==='C')pre='주인을 잃은 숲의 신이 굶주린 채 울부짖는다!';
+  else{pre=H.pre;lord._intro=H.intro;const v={base:H.n,type:'일반',lv:lord.lv-3,hp:1,maxhp:1,atk:Math.round(lord.atk*.8),df:Math.round(lord.df*.8),agi:lord.agi,xp:Math.round(lord.xp*.3),g:Math.round(lord.g*.3),sp:null,luk:MLUK['일반'],k,i:0,spr:ACACHE[H.n],boss:1,dgb:1,notame:1,_hf:1};
+   v.hp=v.maxhp=Math.round(refHP(v.lv)*2.5);en[0]=v;cu.o.ph2=()=>lord}
+  if(k===5&&F.h6==='C')pre+=' …왕제가 기억을 빨아들이려 하지만, 각인이 막아선다!'}}
+ const r=_sb.apply(this,arguments);if(pre)try{blog(pre)}catch(e){}return r}}
+// 전투 결과
+{const _ow=onWin;onWin=async function(){const ty=B&&B.sty,o=s2(),s=o.s,F=o.f,ens=B?B.en.slice():[],fd=B&&B.last&&DEXN[String(B.last.base||'').replace(/^정예 /,'')];await _ow.apply(this,arguments);
+ if(ty==='a2s3'){add('ntag',1);s[3]=3;await say('쓰러진 늑대의 목에 나무 이름패가 걸려 있다. 「할」이라고 새겨져 있다.')}
+ else if(ty==='a2s4'){add('plist',1);s[4]=3;await say('미라가 품에 안고 있던 두꺼운 명부가 바닥에 떨어졌다. 표지에 「순례자 명부」라고 적혀 있다.')}
+ else if(ty==='a2s5'){add('medal',1);s[5]=3;await say('모래 속에서 메달 다섯 개가 굴러 나왔다. 모래시계가 새겨진 용병단의 메달이다.')}
+ else if(ty==='a2h3'||ty==='a2h4'||ty==='a2h5'){const k=+ty[3];s[k]=6;
+  await say(k===3?'숲의 신이 쓰러지자 굴 안의 나무뿌리들이 한꺼번에 말라 버렸다. 목덜미의 각인이 숲 너머 하늘과 공명한다…':k===4?'리치가 무너지자 벽 속의 이름들이 일제히 숨을 내쉬었다. 목덜미의 각인이 무덤 섬 깊은 곳과 공명한다…':'파라오 미라가 모래로 무너졌다. 샘 쪽에서 물소리가 크게 울린다. 목덜미의 각인이 사막 아래와 공명한다…');
+  await say(`오늘 밤, ${STTN[k]} 근처의 제단에 무언가가 찾아올 것이다.`);stSpawn()}
+ else if(ty==='j2war'){o.jq2=3;await say('오스릭이 검을 내려놓았다. "…이야기를 하지."')}
+ else if(ty==='j2mag'){o.jq2=3;await say('망령들이 흩어지며 잿빛 낱장 한 장이 남았다…')}
+ else if(ty==='j2thf'){add('prec',1);o.jq2=2;stGone('wmonk');await say('경비 수도사들을 쓰러뜨리고 정화 기록부를 손에 넣었다!')}
+ else if(!ty&&hero&&hero.job==='mag'&&(hero.cls||0)===1&&o.jq2===1){const n=ens.filter(e=>e.k===4&&!e.boss&&!e.sea).length;if(n){o.jk2=Math.min(8,(o.jk2||0)+n);await say(`금서의 낱장을 주웠다. (${o.jk2}/8)`);if(o.jk2>=8){o.jq2=2;await say('낱장이 충분히 모였다. 이그나에게 돌아가자.')}}}
+ for(const e of ens)if(e.boss&&!e.dgb&&e.k>=3&&e.k<6&&s[e.k]===6){const k=e.k;s[k]=7;
+  await say(k===3?(F.h4==='A'?'그날 새벽, 네블의 그림자들이 하나둘 흩어졌다. 아침 숲에 서른두 개의 작은 무덤이 생겼다.':F.h4==='B'?'숲 입구에서 사냥꾼 할이 손을 흔든다. 그 뒤로, 그림자 아이들이 여전히 말없이 서 있다.':'각인 속의 이름들이 조용해졌다. 가끔, 모르는 아이의 웃음소리가 들리는 것 같다.')
+   :k===4?(F.h5==='A'?'수도원의 종이 울렸다. 이번에는 아무도 납골당으로 내려가지 않았다.':F.h5==='B'?'성흔이 된 각인이 밤새 욱신거렸다. 무언가를 얻은 대신, 어머니의 목소리 같은 것을 하나 잃은 기분이 든다.':'묘비 앞에서 오드릭이 아침까지 이름들을 읽고 있었다.')
+   :'개미귀신의 둥지 바닥에서 가렌을 찾았다. 그는 끝까지 검을 놓지 않았다. 둥지 깊은 곳에 메달 다섯 개가 나란히 놓여 있었다.');
+  if(k===5){add('gsword',1);await say('가렌의 맹세검을 손에 넣었다!')}
+  await say('목덜미의 열기가 가라앉았다. 하지만 각인은 사라지지 않았다… 바다 너머의 안개가 조금 옅어진 것 같다.')}
+ if(fd&&countInv('hflute')>0)food*=1.3}}
+// 밤의 보스: 섬4~6도 흑막(던전 보스)을 쓰러뜨린 뒤에만 (이미 쓰러뜨린 세이브는 그대로)
+const a2Night=k=>k<3||k>5||QS.bf[k]||s2().s[k]>=6;
+{const _la=lairAct;lairAct=function(tx,ty,i){const k=lairK(i);if(k>=0&&!a2Night(k)){msg('불길한 제단이다. 각인이 희미하게 욱신거릴 뿐, 아직 아무 기척도 없다… (이 섬의 이야기를 진행하자)');return}return _la.apply(this,arguments)}}
+{const _gq=genQuest;genQuest=function(f){const q=_gq.apply(this,arguments);return q&&q.kind==='boss'&&!a2Night(q.k)?null:q}}
+
+// ---- 진행 표시 ----
+ST_TXT.push(['네블의 촌장 브란을 만나자','네블 마을 끝의 그림자에게 말을 걸자','이름 없는 굴(지하 2층 이하)에서 사냥꾼의 이름패를 찾자','이름패를 그림자에게 돌려주자','촌장 브란을 추궁하자','이름 없는 굴 최심부로','밤에 네블 근처의 제단으로 (각인이 공명한다)'],
+ ['성 아우렐 수도원의 수녀 클라라를 만나자','클라라에게 다시 말을 걸자','성 아우렐 납골당(지하 2층 이하)에서 순례자 명부를 찾자','명부를 클라라에게 읽어 주자','대심문관 세베린을 만나자','성 아우렐 납골당 최심부로','밤에 수도원 근처의 제단으로 (각인이 공명한다)'],
+ ['오아시스 사이라의 촌장 자파르를 만나자','샘가의 용병 가렌에게 말을 걸자','잠든 왕의 묘실(지하 2층 이하)에서 맹세 메달을 찾자','메달을 가렌에게 전하자','자파르에게 돌아가 샘의 일을 정하자','잠든 왕의 묘실 최심부로','밤에 사이라 근처의 제단으로 (각인이 공명한다)']);
+function a2Note(){const h=$('hud');if(!h||!hero||!QS||uiOpen)return;const o=s2(),L=[];
+ for(let k=0;k<6;k++){if(k>0&&!disc.includes(k))continue;let t=ST_TXT[k][o.s[k]];if(k===4&&o.s[4]===1&&!job2OK())t=jq2Line();if(t&&o.s[k]<ST_END[k])L.push(`<div>· <b>${k+1}</b> ${t}</div>`)}
+ if(!L.length){stTr.style.display='none';qtr.style.transform='';return}
+ const r=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${L.join('')}`;stTr.style.display='block';stTr.style.top=(r.bottom+6)+'px';stTr.style.left=r.left+'px';qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}
+{const _sn=stNote;stNote=function(){const r=_sn.apply(this,arguments);try{a2Note()}catch(e){console.error(e)}return r}}
+// 새 게임 / 불러오기
+{const _gn=gen;gen=function(){const r=_gn.apply(this,arguments);const o=s2();o.jq2=0;a2qs();return r}}
+{const _ld=load;load=function(){const r=_ld.apply(this,arguments);if(r&&QS){s2();a2qs();stSpawn()}return r}}
+setInterval(()=>{try{if(QS){a2qs();if(QS.sto)s2()}}catch(e){console.error(e)}},1000);
 // ---------- start ----------
 resize();
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
