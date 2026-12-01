@@ -215,7 +215,7 @@ function desc(m){const C={p:'물리',s:'특수',x:'변화',h:'회복'}[m.c],G={e
  return`${m.t||'무속성'} · ${C}${m.pw?' ×'+m.pw:''} · ${G}${o.length?' · '+o.join(', '):''}`}
 
 window.MSK={TY,TC,CH,eff,TSK,MON,BOS,desc,types:n=>{const r=MON[String(n||'').replace(/^정예 /,'')];return r?[r[0],r[1]].filter(Boolean):[]},
-init(A){const{SK,PET_SK,R,ri,rnd,cl,josa}=A,gB=()=>A.B();let SC=0;const say=t=>(SC++,A.say(t));
+init(A){const{SK,PET_SK,R,ri,rnd,cl,josa}=A,gB=()=>A.B(),V=(...x)=>{try{A.vfx&&A.vfx(...x)}catch(e){console.error(e)}};let SC=0;const say=t=>(SC++,A.say(t));
  // --- 스킬 등록 ---
  const reg=(id,a,t,cost,boss)=>{const[n,c,pw,tg,ef]=a,m={n,t,c,pw,tg,ef};SK[id]={n,cost,tgt:{e:'enemy',E:'all',s:'self',A:'party'}[tg],kind:c==='p'?'phys':c==='h'?'heal':'mag',mon:1,boss:boss||0,m}};
  const TID=(t,i)=>'mt'+TY.indexOf(t)+'_'+i,COST=[3,5,8,12];
@@ -236,35 +236,36 @@ init(A){const{SK,PET_SK,R,ri,rnd,cl,josa}=A,gB=()=>A.B();let SC=0;const say=t=>(
  const side=u=>P(u)?'P':'E';
  const IMM={brn:'불꽃',frz:'얼음',par:'전기'};
  async function setSt(t,s){mi(t);if(t.hp<=0)return;
-  if(s==='cnf'){if(t._cf>0)return;t._cf=ri(2,4);await say(`${t.name}${josa(t.name,'은','는')} 혼란에 빠졌다!`);return}
+  if(s==='cnf'){if(t._cf>0)return;t._cf=ri(2,4);V('st',t,'cnf');await say(`${t.name}${josa(t.name,'은','는')} 혼란에 빠졌다!`);return}
   if(t._sx)return;if(t._ty.includes(IMM[s])||(s==='psn'&&(t._ty.includes('독')||t._ty.includes('강철'))))return;
-  t._sx=s;if(s==='slp')t._sc=ri(1,3);rc(t);
+  t._sx=s;if(s==='slp')t._sc=ri(1,3);rc(t);V('st',t,s);
   await say(t.name+josa(t.name,'은','는')+' '+{psn:'독에 걸렸다!',brn:'화상을 입었다!',par:'마비되어 움직이기 어려워졌다!',slp:'잠들어 버렸다!',frz:'얼어붙었다!'}[s])}
  async function rank(t,k,d){mi(t);if(t.hp<=0)return;const o=t._rk[k],n=cl(o+d,-6,6);
-  if(n===o){await say(`${t.name}의 ${RKN[k]}은 더 이상 ${d>0?'오르지':'떨어지지'} 않는다!`);return}t._rk[k]=n;rc(t);
+  if(n===o){await say(`${t.name}의 ${RKN[k]}은 더 이상 ${d>0?'오르지':'떨어지지'} 않는다!`);return}t._rk[k]=n;rc(t);V('rk',t,k,d);
   await say(`${t.name}의 ${RKN[k]}이 ${Math.abs(d)>1?'크게 ':''}${d>0?'올랐다!':'떨어졌다!'}`)}
  async function hurt(t,n){const B=gB();if(t.hp<=0)return;
   if(!P(t)){await A.hitE(t,n,'heavy');return}
   t.hp=Math.max(0,t.hp-n);A.SFX.ehit();A.pmFx(t,'hurt');A.popNum(t.el,n,'red');A.shake();
   await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);if(t.hp<=0)await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`)}
- async function tickHurt(t,n,why){if(t.hp<=0)return;n=Math.max(1,Math.min(Math.round(n),t.hp));t.hp-=n;
+ async function tickHurt(t,n,why){if(t.hp<=0)return;const B0=gB(),ms0=B0._ms;B0._ms=null;try{n=Math.max(1,Math.min(Math.round(n),t.hp));t.hp-=n;
   if(P(t)){A.pmFx(t,'hurt');A.popNum(t.el,n,'red')}else{A.popNum(t.el,n);if(t.hp<=0){gB().last=t;t.el&&t.el.classList.add('dead');try{A.fxDissolve(t)}catch(e){}}}
-  await say(`${t.name}${josa(t.name,'은','는')} ${why} ${n}의 데미지를 입었다!`);if(t.hp<=0)await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`)}
- async function heal(t,n){n=Math.min(Math.round(n),t.maxhp-t.hp);if(t.hp<=0||n<=0)return;t.hp+=n;A.SFX.heal();if(P(t))A.pmFx(t,'healfx');await say(`${t.name}의 HP가 ${n} 회복되었다!`)}
+  await say(`${t.name}${josa(t.name,'은','는')} ${why} ${n}의 데미지를 입었다!`);if(t.hp<=0)await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`)}finally{B0._ms=ms0}}
+ async function heal(t,n){n=Math.min(Math.round(n),t.maxhp-t.hp);if(t.hp<=0||n<=0)return;t.hp+=n;A.SFX.heal();V('heal',t,n);if(P(t))A.pmFx(t,'healfx');await say(`${t.name}의 HP가 ${n} 회복되었다!`)}
  const effMsg=async(m,t)=>{if(m>1)await say('효과가 굉장했다!');else if(m>0&&m<1)await say('효과가 별로인 듯하다…')};
  async function wipe(){const B=gB();if(B.done||!B.party.every(p=>p.hp<=0))return false;B.done=1;A.SFX.wipe();const g=A.countInv('gold'),lost=Math.floor(g/2);if(lost)A.removeItem('gold',lost);B.tone='cs';
   await say(`주인공 일행은 전멸했다… 금화 ${lost}개를 잃었다.`);A.endBattle('dead');return true}
  // --- 스킬 실행 ---
  async function use(u,id,pick){const B=gB(),s=SK[id],m=s.m,T=tok(m.ef);mi(u);B._pk=pick;
-  B.tone=P(u)?'cp':'ce';B._mon=1;try{return await use0(u,m,T)}finally{B._mon=0}}
+  B.tone=P(u)?'cp':'ce';B._mon=1;B._ms={id,m,u,boss:!!s.boss,hc:new Map()};try{return await use0(u,m,T)}finally{B._mon=0;B._ms=null}}
  async function use0(u,m,T){const B=gB();await say(`${u.name}의 ${m.n}!`);A.flash(TC[m.t]||'#fff');if(m.c!=='p')A.SFX.magic();
-  const pick=B._pk,sc0=SC;let tg=m.tg==='e'?[pick&&pick.hp>0&&foes(u).includes(pick)?pick:foes(u)[ri(0,foes(u).length-1)]]:m.tg==='E'?foes(u):m.tg==='s'?[u]:mates(u);tg=tg.filter(Boolean);
+  const pick=B._pk,sc0=SC;let tg=m.tg==='e'?[pick&&pick.hp>0&&foes(u).includes(pick)?pick:foes(u)[ri(0,foes(u).length-1)]]:m.tg==='E'?foes(u):m.tg==='s'?[u]:mates(u);tg=tg.filter(Boolean);if(B._ms)B._ms.tg=tg;
   let tot=0;const ac=+((T.find(x=>/^ac\d+$/.test(x))||'ac100').slice(2))/100;
   for(const t of tg){mi(t);const foe=P(t)!==P(u);
    if(foe&&(m.c==='p'||m.c==='s'||m.c==='x')){const hit=(m.c==='p'?A.hitChk(u,t):R()<.97)&&R()<ac;
-    if(!hit){A.SFX.miss();await say(`${t.name}에게는 맞지 않았다!`);continue}}
+    if(!hit){V('miss',u,t);A.SFX.miss();await say(`${t.name}에게는 맞지 않았다!`);continue}}
    const e0=!foe?1:m.c==='x'&&m.t!=='전기'?1:eff(m.t,t._ty);
    if(foe&&e0===0){await say(`${t.name}에게는 효과가 없는 것 같다…`);continue}
+   if(!(m.c==='p'||m.c==='s'||T.includes('half')||T.includes('fix')))V('apply',u,t);
    if(m.c==='p'||m.c==='s'||T.includes('half')||T.includes('fix')){
     const mh=T.find(x=>/^m\d-\d$/.test(x)),hits=mh?ri(+mh[1],+mh[3]):1;let dn=0;
     if(m.c!=='x')await effMsg(e0,t);
@@ -291,7 +292,7 @@ init(A){const{SK,PET_SK,R,ri,rnd,cl,josa}=A,gB=()=>A.B();let SC=0;const say=t=>(
   // 자신·전체 효과
   if(T.includes('shd')){B._sh=B._sh||{};B._sh[side(u)]=3;await say(`${P(u)?'아군':'적'} 전체를 결계가 감쌌다!`)}
   if(T.includes('haze')){for(const x of[...B.party,...B.en])if(x._mi){x._rk={atk:0,df:0,agi:0};rc(x)}await say('모든 능력 변화가 원래대로 돌아갔다!')}
-  if(T.includes('rev')){const d=B.en.filter(x=>x.hp<=0&&x!==u&&!x.sea);if(!P(u)&&d.length){const x=d[ri(0,d.length-1)];x.hp=Math.round(x.maxhp/2);x.el&&x.el.classList.remove('dead');if(x._u){x._u.gone=false;x._u.dying=0;x._u.dead=false;x._u.al=1}await say(`${x.name}${josa(x.name,'이','가')} 되살아났다!`)}}
+  if(T.includes('rev')){const d=B.en.filter(x=>x.hp<=0&&x!==u&&!x.sea);if(!P(u)&&d.length){const x=d[ri(0,d.length-1)];x.hp=Math.round(x.maxhp/2);x.el&&x.el.classList.remove('dead');if(x._u){x._u.gone=false;x._u.dying=0;x._u.dead=false;x._u.al=1}V('rev',x);await say(`${x.name}${josa(x.name,'이','가')} 되살아났다!`)}}
   for(const x of T){let r=x.match(/^@(atk|df|agi)([+-]\d)(?:%(\d+))?$/);if(r&&u.hp>0&&(!r[3]||R()*100<+r[3]))await rank(u,r[1],+r[2])}
   for(const x of T){let r;if(u.hp<=0)break;
    if((r=x.match(/^dr(\d+)$/))&&tot)await heal(u,tot*r[1]/100);
@@ -302,10 +303,10 @@ init(A){const{SK,PET_SK,R,ri,rnd,cl,josa}=A,gB=()=>A.B();let SC=0;const say=t=>(
   return wipe()}
  // 행동 가능 여부 (잠듦·얼음·마비·혼란)
  async function canAct(u){mi(u);
-  if(u._sx==='slp'){if(--u._sc<=0){u._sx=null;await say(`${u.name}${josa(u.name,'은','는')} 눈을 떴다!`)}else{await say(`${u.name}${josa(u.name,'은','는')} 쿨쿨 잠들어 있다.`);return false}}
-  if(u._sx==='frz'){if(R()<.2){u._sx=null;await say(`${u.name}의 얼음이 녹았다!`)}else{await say(`${u.name}${josa(u.name,'은','는')} 얼어붙어 움직일 수 없다!`);return false}}
-  if(u._sx==='par'&&R()<.25){await say(`${u.name}${josa(u.name,'은','는')} 몸이 저려서 움직일 수 없다!`);return false}
-  if(u._cf>0){if(--u._cf<=0){await say(`${u.name}의 혼란이 풀렸다!`)}else{await say(`${u.name}${josa(u.name,'은','는')} 혼란에 빠져 있다!`);
+  if(u._sx==='slp'){if(--u._sc<=0){u._sx=null;await say(`${u.name}${josa(u.name,'은','는')} 눈을 떴다!`)}else{V('st',u,'slp');await say(`${u.name}${josa(u.name,'은','는')} 쿨쿨 잠들어 있다.`);return false}}
+  if(u._sx==='frz'){if(R()<.2){u._sx=null;await say(`${u.name}의 얼음이 녹았다!`)}else{V('st',u,'frz');await say(`${u.name}${josa(u.name,'은','는')} 얼어붙어 움직일 수 없다!`);return false}}
+  if(u._sx==='par'&&R()<.25){V('st',u,'par');await say(`${u.name}${josa(u.name,'은','는')} 몸이 저려서 움직일 수 없다!`);return false}
+  if(u._cf>0){if(--u._cf<=0){await say(`${u.name}의 혼란이 풀렸다!`)}else{V('st',u,'cnf');await say(`${u.name}${josa(u.name,'은','는')} 혼란에 빠져 있다!`);
    if(R()<1/3){const n=Math.max(1,A.dmg(u.atk*.8,u.df,false)[0]);await say('영문도 모른 채 자신을 공격했다!');if(P(u))await hurt(u,n);else await tickHurt(u,n,'스스로');return false}}}
   return true}
  // 적 AI: 쓸 만한 스킬만 골라 일정 확률로 사용

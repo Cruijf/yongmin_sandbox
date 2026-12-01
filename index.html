@@ -190,7 +190,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="cutscene.js"></script><script src="town_data.js"></script><script src="town_gfx.js"></script><script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script><script src="field_gfx.js"></script><script src="mon_data.js"></script><script src="mon_art.js"></script><script src="mon_skill.js"></script><script src="dex.js"></script>
+<script src="cutscene.js"></script><script src="town_data.js"></script><script src="town_gfx.js"></script><script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script><script src="skill_fx.js"></script><script src="skill_fx2.js"></script><script src="skill_fx_map.js"></script><script src="field_gfx.js"></script><script src="mon_data.js"></script><script src="mon_art.js"></script><script src="mon_skill.js"></script><script src="dex.js"></script>
 <script>
 (()=>{
 const W=560,H=560,T=16,KEY='sbx_mvp_v1';let NSLOT=20;
@@ -3313,7 +3313,7 @@ setInterval(()=>{const st=$('bstage');if(st&&B)st.classList.toggle('f1',(BANI^=1
 // ---------- 속성·스킬·상태이상 (mon_skill.js) ----------
 if(window.MSK){const W=MSK.init({SK,PET_SK,R,ri,rnd,cl,josa,B:()=>B,say:t=>say(t),liveE,hitE:(...a)=>hitE(...a),hitChk:(a,d)=>hitChk(a,d),dmg:(...a)=>dmg(...a),flash:c=>flash(c),get SFX(){return SFX},
  pmFx:(...a)=>pmFx(...a),popNum:(...a)=>popNum(...a),shake:()=>{const st=$('bstage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake')},countInv:k=>countInv(k),removeItem:(k,n)=>removeItem(k,n),add:(k,n)=>add(k,n),
- endBattle:r=>endBattle(r),victory:()=>victory(),fxDissolve:e=>fxDissolve(e)});
+ endBattle:r=>endBattle(r),victory:()=>victory(),fxDissolve:e=>fxDissolve(e),vfx:(...a)=>bVfx(...a)});
  enemyAct=W.ea(enemyAct);partyAct=W.pa(partyAct);hitE=W.he(hitE);afterTurn=W.at(afterTurn);startBattle=W.sb(startBattle);skTxt=W.st(skTxt);renderBParty=W.rp(renderBParty);
  document.head.insertAdjacentHTML('beforeend','<style>#bparty .mst{color:#d8a0ff;font-size:11px;font-weight:normal}</style>')}
 // 아군 행동: 물리 = 적 쪽으로 돌진 후 복귀, 주문 = 앞으로 한 걸음 + 시전 빛
@@ -3429,6 +3429,27 @@ async function bHeal(v,m,h,mp){const S=BS,X=BX(),t=m._u;if(!S)return;cardFx(m,'h
 {const _v5=victory;victory=async function(){await VQ;if(BS)BFX.victory(BS);return _v5.apply(this,arguments)}}
 {const _eb5=endBattle;endBattle=function(r){if(r==='flee'&&BS)B.party.forEach(m=>m._u&&!m._u.dead&&BS.tw(m._u,{ox:BS.W},500,'in'));return _eb5.apply(this,arguments)}}
 fxAdd=()=>Promise.resolve();// 구 이펙트 오버레이(#fxc) 비활성화
+// ---------- 스킬별 이펙트(skill_fx*.js) 연결 ----------
+// 몬스터 스킬(B._ms)·주인공 직업기(SKFX.HREC)는 기본 베기/할퀴기 대신 스킬 고유 연출을 재생한다. 없으면 기존 연출 그대로.
+const bMs=()=>{if(!B||!window.SKFX)return null;if(B._ms)return B._ms;const v=VA;return v&&!v.en?SKFX.hero(v,SK):null};
+const bMU=(ms,v)=>ms&&ms.u&&ms.u._u||v&&v.u;
+{const _fl=flash;flash=function(c){const v=VA,ms=B&&B._ms;if(v&&c==='#fffef0')v.mc=1;
+ if(ms&&v&&v.en&&BS){lastFl={c,t:performance.now()};if(ms.boss){const col=SKFX.palOf(ms)[2];vq(()=>BS&&BFX.bossCharge(BS,v.u,ms.m.n+'!',col))}return}
+ return _fl.apply(this,arguments)}}
+{const _fo=fxOn;fxOn=function(el,cls){const e=el&&el._e,ms=bMs();if(!ms||!BS||!e||!e._u||cls==='whiff')return _fo.apply(this,arguments);const v=VA;
+ vq(()=>BS&&SKFX.hit(BS,v,bMU(ms,v),e._u,ms))}}
+{const _pn=popNum;popNum=function(el,n,cls){const e=el&&el._e,ms=bMs();if(ms&&BS&&e&&e._u){const v=VA;vq(()=>BS&&SKFX.impE(BS,v,e,n,ms));return}return _pn.apply(this,arguments)}}
+{const _pm=pmFx;pmFx=function(m,cls){const ms=bMs();if(!ms||!BS||!m||!m._u||(cls!=='hurt'&&cls!=='healfx'))return _pm.apply(this,arguments);const v=VA;
+ if(cls==='hurt'){cardFx(m,'hurt');vq(async()=>{if(!BS)return;await SKFX.hit(BS,v,bMU(ms,v),m._u,ms);if(!BS)return;SKFX.imp(BS,m._u,null,ms,{crit:v&&v.mc});if(v)v.mc=0;
+  if(m.hp<=0)BS.wait(200).then(()=>BS&&BFX.down(BS,m._u))})}
+ else{const h=Math.max(0,m.hp-(m._shp??m.hp)),mp=Math.max(0,m.mp-(m._smp??m.mp));m._shp=m.hp;m._smp=m.mp;cardFx(m,'healfx');vq(()=>BS&&SKFX.healNum(BS,m._u,h||mp,ms,!h&&mp>0))}}}
+// mon_skill.js의 연출 훅: apply(변화·회복기 대상 연출) miss st(상태이상) rk(능력 변화) heal(적 회복) rev(부활)
+function bVfx(k,...a){const ms=B&&B._ms,v=VA,U=x=>x&&x._u;if(!BS||!window.SKFX)return;
+ if(k==='apply'||k==='miss'){const[u,t]=a;if(ms&&U(u)&&U(t))vq(()=>BS&&SKFX[k==='miss'?'miss':'hit'](BS,v,u._u,t._u,ms))}
+ else if(k==='st'){const[t,s]=a;if(U(t))vq(()=>BS&&SKFX.status(BS,t._u,s))}
+ else if(k==='rk'){const[t,s,d]=a;if(U(t))vq(()=>BS&&SKFX.rank(BS,t._u,s,d))}
+ else if(k==='heal'){const[t,n]=a;if(U(t)&&!B.party.includes(t))vq(()=>BS&&SKFX.healNum(BS,t._u,n,ms))}
+ else if(k==='rev'){const[t]=a;if(U(t))vq(()=>BS&&SKFX.revive(BS,t._u))}}
 document.head.insertAdjacentHTML('beforeend',`<style>
 #bstage.btl{background:#000!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden;gap:0!important}
 #bstage .btl-cv{image-rendering:pixelated;display:block;touch-action:manipulation}
@@ -4940,6 +4961,9 @@ toSpawn();renderBar();if(freshG)setTimeout(()=>csPlay('pro'),500);if(location.se
   el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`}
  const _d=draw;draw=function(){const r=_d.apply(this,arguments);tag();return r}}
 requestAnimationFrame(loop);
+// 늦게 덧씌운 직업 기술(성검·성역·각인)도 행동 문맥(VA)을 갖게 해 돌진·복귀·스킬 이펙트가 동작하도록
+{const _pa=partyAct,K2=['hblade','sanct',...MKS];partyAct=async function(m,c){const s=c&&c.k==='sk'&&SK[c.s];if(VA||!BS||!s||!K2.includes(s.kind))return _pa.apply(this,arguments);
+ VA={u:m._u,m,c};try{return await _pa.apply(this,arguments)}finally{const v=VA;vq(async()=>{if(!BS||!v||!v.u)return;if(v.dashed)await BX().jumpBack(BS,v.u);v.u.aura=null;BS.tw(v.u,{ox:0,oy:0},180);BS.camReset();BS.dimTo(0,180)});await VQ;VA=null}}}
 })();
 </script>
 <style id="ui-v2">
