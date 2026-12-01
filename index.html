@@ -463,7 +463,7 @@ const toTile=e=>[Math.floor((e.clientX/S+camX)/T),Math.floor((e.clientY/S+camY)/
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')hoverT=toTile(e)});cv.addEventListener('pointerleave',()=>hoverT=null);
 cv.addEventListener('pointerdown',e=>{if(busy||craftOpen||uiOpen)return;const t=toTile(e);mapClick(t,e)});
 cv.addEventListener('wheel',e=>{sel=(sel+(e.deltaY>0?1:-1)+10)%10;renderBar()},{passive:true});
-$('newworld').onclick=()=>{if(!YES){askYN('세계를 새로 만들까?',()=>{YES=1;$('newworld').onclick()});return}try{localStorage.removeItem(KEY)}catch(e){}seed=Math.random()*1e9|0;player=null;gen();toSpawn();closeCraft();renderBar();chooseJob()};
+$('newworld').onclick=()=>{if(!YES){askYN('세계를 새로 만들까?',()=>{YES=1;$('newworld').onclick()});return}try{localStorage.removeItem(KEY)}catch(e){}seed=Math.random()*1e9|0;player=null;gen();toSpawn();closeCraft();renderBar();chooseJob();setTimeout(()=>csPlay('pro'),300)};
 
 // ---------- loop ----------
 let camX=0,camY=0,last=performance.now();
