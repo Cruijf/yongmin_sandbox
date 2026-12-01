@@ -402,7 +402,8 @@ case'pick':case'pick2':if(ground[i]===G.TOWN||ground[i]===G.DOCK)msg('마을 시
 else if(o===O.BOX&&stash.get(i)&&stash.get(i).some(x=>x))msg('상자를 비워야 회수할 수 있다.');
 else if(o===O.BENCH||o===O.BED||o===O.TORCH||o===O.WALL||o===O.DOOR||o===O.BOX||o===O.FENCE||o===O.SWALL){const id={4:'bench',5:'bed',6:'torch',10:'boat',12:'wall',13:'door',14:'box',15:'fence',16:'swall'}[o];if(o===O.BOX)stash.delete(i);SFX.pickup();obj[i]=0;add(id,1);msg(`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 회수했다.`)}
 else if(ground[i]===G.PATH){SFX.dig();ground[i]=G.GRASS;add('path',1)}else if(ground[i]===G.FLOOR){SFX.dig();ground[i]=G.GRASS;add('floor',1)}break;
-case'seed':if(ground[i]===G.SOIL&&!o){if(seasonAt(i)!==0){msg('순무는 봄 작물이라 이 섬에서는 자라지 않는다.');break}obj[i]=O.CROP;crops.set(i,0);SFX.plant();useSel()}break;
+case'rod':msg('물을 바라보고 사용하면 낚싯대를 던진다.');break;
+case'seed':if(ground[i]===G.GRASS&&!o){msg('씨앗은 밭에 심는다. 먼저 괭이로 풀밭을 갈자.');break}if(ground[i]===G.SOIL&&!o){if(seasonAt(i)!==0){msg('순무는 봄 작물이라 이 섬에서는 자라지 않는다.');break}obj[i]=O.CROP;crops.set(i,0);SFX.plant();useSel()}break;
 default:{const pl=ITEMS[it.id].place;if(!pl){msg('지금은 쓸 곳이 없다.');break}
 if(pl==='boat'){if(ground[i]===G.WATER&&!o){obj[i]=O.BOAT;SFX.splash();useSel();msg('배를 물에 띄웠다! 배를 보고 사용하면 탑승한다.')}else msg('물가에서 물을 바라보고 써야 한다.');break}
 if(o||ground[i]===G.WATER||ground[i]===G.TOWN||ground[i]===G.DOCK){msg('여기에는 놓을 수 없다.');break}
@@ -1214,7 +1215,7 @@ if(o===O.ORE){if(it&&(it.id==='pick'||it.id==='pick2')){if(hit(i,it.id==='pick2'
 if(o===O.STUMP){msg('그루터기다. 며칠 지나면 다시 나무가 자란다.');return true}
 if(o===O.STOVE){if(it&&(it.id==='pick'||it.id==='pick2')){obj[i]=0;add('stove',1);msg('화로를 회수했다.')}else openCook();return true}
 if(o===O.LAIR){lairAct(tx,ty,i);return true}
-if(it&&it.id==='rod'){if(ground[i]===G.WATER&&!obj[i])startFish(tx,ty);else msg('물을 바라보고 낚싯대를 던지자.');return true}
+if(it&&it.id==='rod'&&ground[i]===G.WATER&&!obj[i]){startFish(tx,ty);return true}
 return false}
 function drawLife(o,sx,sy){const im=FORI[o];if(im){ctx.drawImage(im,sx,sy);return true}return false}
 
@@ -1748,7 +1749,7 @@ const h=Math.floor(time/60)%24,mi=Math.floor(time%60/10)*10;$('mgold').innerHTML
 
 // 도움말: 분류 페이지
 const HELP=[['조작',()=>`<span class="kb"></span><span class="tc"><b>이동</b> 왼쪽 방향 패드<br><b>사용</b> A (누르고 있으면 반복) · <b>제작</b> B<br><b>선택</b> 아래 도구 칸 터치<br></span>`],
-['생활',()=>`<b>도구</b> 손 도구 1개를 들고 다닌다. ${kName(KB.tool||'KeyR')}로 바꾸기<br><b>괭이</b> 땅 갈기·풀숲 베기 · <b>물뿌리개</b> 밭에 물<br><b>도끼</b> 나무 · <b>곡괭이</b> 돌·광석, 설치물 회수<br><b>농사</b> 씨앗 → 물 → 밤 3번 지나면 수확 (물은 매일)<br><b>낚시</b> R로 낚싯대를 들고 물을 바라보고 사용 → 입질 후 막대가 초록 칸(가운데 밝은 칸은 완벽)에 올 때 다시 사용 → 화면의 WASD(방향키)를 순서대로 입력. 틀리거나 시간이 다하면 도망<br><b>제작</b> ${kName(KB.craft||'KeyC')} · ⚒ 표시는 작업대 근처 필요<br><b>집</b> 바닥 → 테두리에 벽 → 문 1칸. 바닥 위는 안전<br><b>여관</b> 마을의 INN 주인 · 전부 회복·저장·부활 지점<br><b>텐트</b> 설치해 하룻밤 묵기 (회복·저장, 한 번 쓰면 사라짐)<br><b>보관</b> 나무 상자 설치 → 20칸 창고`],
+['생활',()=>`<b>도구</b> 손 도구 1개를 들고 다닌다. ${kName(KB.tool||'KeyR')}로 바꾸기<br><b>괭이</b> 땅 갈기·풀숲 베기 · <b>물뿌리개</b> 밭에 물<br><b>도끼</b> 나무 · <b>곡괭이</b> 돌·광석, 설치물 회수<br><b>농사</b> 씨앗 → 물 → 밤 3번 지나면 수확 (물은 매일)<br><b>자동 도구</b> 나무·돌·풀숲·물·마른 밭은 바라보고 사용만 하면 맞는 도구를 알아서 쓴다. 풀밭 갈기만 괭이를 직접 든다<br><b>낚시</b> 물을 바라보고 사용 → 입질 후 막대가 초록 칸(가운데 밝은 칸은 완벽)에 올 때 다시 사용 → 화면의 WASD(방향키)를 순서대로 입력. 틀리거나 시간이 다하면 도망<br><b>제작</b> ${kName(KB.craft||'KeyC')} · ⚒ 표시는 작업대 근처 필요<br><b>집</b> 바닥 → 테두리에 벽 → 문 1칸. 바닥 위는 안전 (잠은 여관·텐트에서)<br><b>여관</b> 마을의 INN 주인 · 전부 회복·저장·부활 지점<br><b>텐트</b> 설치해 하룻밤 묵기 (회복·저장, 한 번 쓰면 사라짐)<br><b>보관</b> 나무 상자 설치 → 20칸 창고`],
 ['전투·동료',()=>`<b>조우</b> 풀밭을 걸으면 몬스터가 나온다. 길·밭·횃불·집 주변은 안전<br><b>전투</b> 방향키로 고르고 Space 결정 · Esc 뒤로<br><b>동료</b> 이기면 가끔 몬스터가 동료가 된다 (순무 = 먹이)<br><b>동행</b> 최대 3마리가 따라다니며 함께 싸운다. 나머지는 보관<br><b>경험치</b> 살아남은 전원이 전액 받는다<br><b>도감</b> 만난 몬스터는 그림자로, 동료로 삼은 몬스터는 카드로 도감에 남는다 (메뉴 › 도감)`],
 ['성장·장비',()=>`<b>능력치</b> 레벨업마다 포인트 5<br>힘: HP·공격 · 민첩: 명중·순서·치명<br>지혜: MP·마공 · 행운: 회피·치명·드롭·테이밍<br><b>강화</b> +1~4 수정 · +5~7 루비(실패 시 -1) · +8~9 다이아(실패 시 +7로)<br>어디서나 가능, 대장간은 성공률 +15%p·금화 할인 · 보호석: 하락 방지 · 축복석: +10%p<br><b>강화석</b> 사냥(특히 강한 몬스터)과 벌목·채광·수확·낚시에서 드물게 나온다. 빛기둥이 보이면 가서 줍자`],
 ['마을·항해',()=>`<b>마을</b> 잡화점·교역소(특산물 시세 차익)·항구(발견한 섬으로 이동)<br><b>배</b> 작업대 옆에서 제작 → 물을 보고 사용해 띄움 → 탑승/하선<br><b>바다</b> 해적선·유령선이 배를 발견하면 쫓아온다 (빨간 !)<br><b>함선</b> 메뉴 → 함선: 돛·장갑·선수상 장착(작업대에서 제작). 돛·선체 강화는 항구에서<br><b>크라켄</b> 산호 섬 해역의 주인. 위치는 매일 바뀐다. 선원 소문을 듣자`],
@@ -3981,16 +3982,16 @@ const jobOK=()=>!!hero&&(hero.cls||0)>=1;
 
 // ---- 튜토리얼 ----
 const TU=[null,
- ['밭 일구기','괭이로 풀밭을 갈아 밭을 만들고, 씨앗을 심은 뒤 물뿌리개로 물을 주자.',[['seed',5]]],
+ ['밭 일구기','①<b>괭이</b>를 들고 풀밭을 보고 사용 → 밭 ②가방에서 <b>씨앗</b>을 골라 밭을 보고 사용 → 심기 ③심은 밭을 보고 한 번 더 사용 → 물 주기',[['seed',5]]],
  ['제작','제작 메뉴에서 <b>작업대</b>(목재 4)를 만들어 바닥에 설치하자. 작업대 근처에서만 만들 수 있는 물건이 많다.',[['torch',3],['wood',6]]],
- ['낚시','낚싯대를 들고 물가에서 사용해 물고기를 낚자.',[['potion',2]]],
+ ['낚시','물가에서 <b>물을 바라보고 사용</b>하면 낚싯대를 던진다. 무엇을 들고 있든 상관없다. 물고기를 한 마리 낚자.',[['potion',2]]],
  ['전투','마을 밖 풀숲에서 몬스터와 싸워 이기자. 이긴 몬스터가 동료가 되고 싶어 할 때도 있다.',[['gold',100]]],
- ['잠','집의 침대에서 자고 하루를 마치자. 침대에서 자면 저장되고, 쓰러지면 침대에서 깨어난다.',[['wing',1]]]];
+ ['잠','하젤 항 <b>여관</b>(하룻밤 10G)에 묵거나 <b>텐트</b>를 만들어 쳐서 자자. 자면 회복·기록되고, 그곳이 깨어나는 자리가 된다.',[['wing',1]]]];
 const FISHID=['fish','mackerel','eel','coralfish','squid','bream','tuna','marlin','gfish'];
 const tuCnt=o=>{let n=0;for(let i=0;i<obj.length;i++)if(obj[i]===o)n++;return n};
-function tuBase(o){const t=o.tu;o.tb=t===2?tuCnt(O.BENCH):t===4?(QS.kc||[]).reduce((a,b)=>a+b,0):t===5?day:0}
+function tuBase(o){const t=o.tu;o.tb=t===2?tuCnt(O.BENCH):t===4?(QS.kc||[]).reduce((a,b)=>a+b,0):t===5?(o.tsl=0,day):0}
 function tuDone(o){switch(o.tu){case 1:for(const[i]of crops)if(wet[i])return true;return false;case 2:return tuCnt(O.BENCH)>o.tb;
- case 3:return FISHID.some(id=>ITEMS[id]&&countInv(id)>0);case 4:return(QS.kc||[]).reduce((a,b)=>a+b,0)>o.tb;case 5:return day>o.tb}return false}
+ case 3:return FISHID.some(id=>ITEMS[id]&&countInv(id)>0);case 4:return(QS.kc||[]).reduce((a,b)=>a+b,0)>o.tb;case 5:return!!o.tsl&&!busy}return false}
 function tuGive(L){L.forEach(([id,n])=>{if(ITEMS[id])add(id,n)})}
 function tuStart(n){const o=sto();o.tu=n;if(n>=1&&n<=5){tuBase(o);msg(`튜토리얼 ${n}/5 · ${TU[n][0]}: ${TU[n][1].replace(/<[^>]+>/g,'')}`)}}
 function tuFinish(){const o=sto();o.tu=9;stSpawn();stDlg([stSp('marta','이제 이 섬에서 살아갈 방법은 알겠군.'),
@@ -4021,7 +4022,7 @@ function jqTalk(id){const o=sto(),j=jqJ();
    {t:stSp('garde','전사가 되고 싶다면 나와 1:1로 겨뤄 보자. 짐승 친구들은 빼고.'),c:[['대련한다',()=>{o.jq=1;jqFight([mkFoe('경비대장 가르드',12,1.15,{hm:1.6})],'jwar',1)}],['나중에',()=>{}]]}])}
   else if(o.jq===1)stDlg([{t:stSp('garde','준비됐나?'),c:[['대련한다',()=>jqFight([mkFoe('경비대장 가르드',12,1.15,{hm:1.6})],'jwar',1)],['나중에',()=>{}]]}]);
   else jqPromote([stSp('garde','…좋은 검이다. 오늘부터 너는 전사다.'),stSp('garde',`하나만 말해 두지. 볼크가 굶은 사람들에게 나눠 주는 ${VCLUE}… 그걸 받은 사람 중 돌아온 자가 없다. 경비대가 묘지 쪽을 못 돌게 막은 것도 볼크다.`)]);return}
- if(j==='mag'){if(o.jq===0)stDlg([stSp('sera','…그 각인. 밤마다 괴물이 몰려오지? 그것들은 바다에 버려진 원념을 먹고 자란단다.'),
+ if(j==='mag'){if(o.jq===0)stDlg([stSp('sera','…그 각인. 밤마다 괴물이 몰려오지? 바다에 버려진 원념에서 태어난 것들이, 네 각인에 이끌려 오는 거란다.'),
    {t:stSp('sera','밤에 괴물 다섯을 쓰러뜨려 원념을 모아 오렴. 마법사의 첫걸음은 저주를 보는 눈이야.'),c:[['해 보겠다',()=>{o.jq=1;o.jk=0;msg(JQT.mag[0])}],['나중에',()=>{}]]}]);
   else if(o.jq===1)stDlg([stSp('sera',`아직 원념이 모자라. (${o.jk||0}/5) 해가 진 뒤에 싸워야 한단다.`)]);
   else if(o.jq===2)stDlg([stSp('sera','충분해. 이제 부두의 저주받은 화물을 열어 보자. 원념을 쓰러뜨려 정화해야 해.'),{t:stNar('화물 상자에서 흐릿한 형체들이 기어 나온다…'),c:[['정화한다',()=>jqFight([mkFoe('원념의 뱃사람',11,1,{hm:1}),mkFoe('원념의 뱃사람',11,1,{hm:1})],'jmag')],['나중에',()=>{}]]}]);
@@ -4044,7 +4045,7 @@ function whgTalk(){const o=sto();if(o.jq!==1){stDlg([stSp('whg','볼크 나리�
 {const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&o.s[0]>=1&&o.tu<9&&o.tu!=null){if(o.tu<1){tuOffer();return}
   stDlg([stSp('marta',`지금은 「${TU[o.tu][0]}」 차례일세. ${TU[o.tu][1]}`),{t:stSp('marta','아니면 이미 다 아는 건가?'),c:[['계속 배운다',()=>{}],['이미 알고 있다 (건너뛰기)',()=>{for(let k=o.tu;k<=5;k++)tuGive(TU[k][2]);tuFinish()}]]}]);return}
  if(id==='whg'){whgTalk();return}for(const j in JQG)if(JQG[j]===id){jqTalk(id);return}
- if(id==='rine'&&o.s[0]===1&&!jobOK()){stDlg([stSp('rine','…아저씨는 누구야? 오빠를 찾는 걸 도와줄 수 있을 만큼 강해?'),stNar('아직은 이 아이의 부탁을 들어줄 힘이 없다. (1차 전직 후 진행)')]);return}
+ if(id==='rine'&&o.s[0]===1&&!jobOK()){stDlg([stSp('rine','…오빠는 누구야? 우리 오빠를 찾는 걸 도와줄 수 있을 만큼 강해?'),stNar('아직은 이 아이의 부탁을 들어줄 힘이 없다. (1차 전직 후 진행)')]);return}
  return _tk.apply(this,arguments)}}
 // 전투 결과
 {const _ow=onWin;onWin=async function(){const ty=B&&B.sty,o=sto(),night=nightA()>=.3,n=B?B.en.length:0;await _ow.apply(this,arguments);
@@ -4120,6 +4121,22 @@ function tsNotes(){const o=sto();if(!hero||uiOpen||busy||$('qdlg').style.display
  if(o.tu===4&&!o.tsm){o.tsm=1;stDlg([stNar('<b>전투 배우기</b><br>풀밭과 숲을 걷다 보면 몬스터가 <b>무작위로</b> 나타난다. 길·마을 안·횃불 근처는 안전하다.'),stNar('우선 하젤 항 성문 앞에 있는 <b>슬라임</b>에게 말을 걸어 싸워 보자.')]);return}
  if(o.tsw===1){o.tsw=2;stDlg([stNar('<b>동료</b><br>쓰러뜨린 몬스터가 가끔 동료가 되고 싶어 한다. 동료는 함께 싸우고 경험치를 받아 성장한다.'),stNar('<b>메뉴 › 동료</b>에서 함께 다닐 동료를 고르고, 나머지는 보관함에 둘 수 있다. 먹이(순무)를 쓰면 다음 전투에서 동료가 될 확률이 오른다.')])}}
 setInterval(()=>{try{tsSync();tsNotes()}catch(e){console.error(e)}},500);
+// 5단계: 실제로 잔 경우만 완료 (쓰러짐 제외)
+{const tz=()=>{try{const o=sto();if(o.tu===5)o.tsl=1}catch(e){}};
+ const _sl=sleep;sleep=function(){tz();return _sl.apply(this,arguments)};
+ const _is=innStay;innStay=function(k){if(gold()>=INNP(k))tz();return _is.apply(this,arguments)};
+ const _rs=roomStay;roomStay=function(k){if(gold()>=INNP(k))tz();return _rs.apply(this,arguments)}}
+// 1·3·5단계 시작 안내 (한 번씩)
+const TUN={1:[['marta','밭은 세 번 손이 가네. 먼저 <b>괭이</b>를 들게. 처음부터 손에 들려 있을 걸세. 다른 걸 들었다면 R키나 도구칸으로 바꾸게.'],
+  ['marta','풀밭을 보고 사용하면 흙이 갈리네. 그다음 <b>가방에서 씨앗</b>을 골라 갈아 둔 흙을 보고 사용하게.'],
+  ['marta','물뿌리개는 따로 들 필요 없네. 씨앗을 심은 밭을 보고 한 번 더 사용하면 알아서 물을 주지. 물은 날마다 줘야 하네.']],
+ 3:[['marta','낚싯대도 따로 꺼낼 것 없네. 물가에 서서 <b>물을 보고 사용</b>하면 알아서 던지지.'],
+  ['marta','찌가 흔들리면 막대가 <b>초록 칸</b>에 올 때 다시 사용하고, 화면에 뜨는 방향을 차례로 누르게.']],
+ 5:[['marta','마지막은 잠자리일세. 이 섬에 자네 집은 없으니 <b>여관</b>이나 <b>텐트</b>를 쓰게.'],
+  ['marta','하젤 항 여관은 하룻밤 <b>10G</b>. 텐트는 섬유와 목재로 만들어 아무 데나 칠 수 있지만, 한 번 자면 낡아 버려야 하네.'],
+  ['marta','잠든 곳에 기록이 남고, 쓰러지면 그 자리에서 깨어나네. 밤새 돌아다니다 쓰러지면 기록이 남지 않으니 조심하게.']]};
+setInterval(()=>{try{const o=sto();if(!hero||!TUN[o.tu]||o.tn===o.tu||uiOpen||busy||$('qdlg').style.display==='block'||$('battle').style.display==='flex')return;
+ o.tn=o.tu;stDlg(TUN[o.tu].map(([w,t])=>stSp(w,t)))}catch(e){console.error(e)}},700);
 // ---------- town v3: 섬별 고정 마을(작은 건물 여러 채) · 상점/여관/민가 실내 · DQ5풍 건물 (배치도 town_data.js · 도트 town_gfx.js) ----------
 const T3S={I:[5,4,'inn'],A:[4,3,'shop',0],B:[4,3,'shop',7],C:[4,3,'shop',1],D:[4,3,'shop',8],E:[4,2,'ware'],R:[4,2,'ware'],F:[5,4,'chapel'],T:[2,3,'tower'],O:[2,3,'tower'],W:[3,2,'tent'],S:[3,2,'tent'],Z:[3,2,'mine']};
 'HJKNPQUVXY'.split('').forEach(c=>T3S[c]=[3,2,'house']);
