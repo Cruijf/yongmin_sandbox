@@ -121,7 +121,7 @@
 
   // ---------- 효과음 헬퍼 ----------
   let sg = 1; // 효과음별 음량 보정(GAIN)
-  const GAIN = { slash: 3, miss: 3, enc: 4, craft: 3, win: 3, heal: 3, harvest: 3, pickup: 6, coin: 4, chest: 3, sleep: 3, wipe: 4, menu: 3, close: 4, cursor: 4, ehit: 2, magic: 1.8, discover: 2.5, bite: 2, water: 2, crit: .6, chop: .8 };
+  const GAIN = { skill: 3, slash: 3, miss: 3, enc: 4, craft: 3, win: 3, heal: 3, harvest: 3, pickup: 6, coin: 4, chest: 3, sleep: 3, wipe: 4, menu: 3, close: 4, cursor: 4, ehit: 2, magic: 1.8, discover: 2.5, bite: 2, water: 2, crit: .6, chop: .8 };
   function tn(f, d, o = {}) { if (!ac) return; const t = ac.currentTime + (o.dl || 0), out = o.ech ? (() => { const x = ac.createGain(); x.connect(sfxBus); const e = ac.createGain(); e.gain.value = .5; x.connect(e).connect(echoIn); return x })() : sfxBus;
     const g = amp(t, o.a || .003, (o.v || .05) * sg, o.h || .01, d, out), oo = osc(o.type || 'square', f, t, t + d + .05); if (o.to) oo.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + d); oo.connect(g) }
   function nz(d, o = {}) { if (!ac) return; const t = ac.currentTime + (o.dl || 0), g = amp(t, o.a || .003, (o.v || .2) * sg, o.h || .01, d, sfxBus), b = filt(o.ft || 'lowpass', o.ff || 1500, o.q || .7);
@@ -139,6 +139,8 @@
     craft: () => { [0, .15].forEach(dl => { tn(2200, .12, { v: .035, dl }); tn(3300, .18, { type: 'sine', v: .05, dl }) }); tn(1046, .4, { type: 'triangle', v: .06, dl: .32, ech: 1 }) },
     win: () => { tn(784, .07, { v: .04 }); tn(1046, .07, { v: .04, dl: .07 }); tn(1568, .35, { type: 'triangle', v: .07, dl: .14, ech: 1 }) },
     lvl: () => jingle('levelup'),
+    skill: () => { tn(392, .09, { type: 'square', v: .04 }); tn(523, .09, { type: 'square', v: .04, dl: .09 }); tn(659, .09, { type: 'square', v: .04, dl: .18 });
+      arp(['G5', 'C6', 'E6', 'G6', 'C7'], .07, { type: 'triangle', v: .06, d: .5, dl: .3, ech: 1 }); tn(2093, .6, { type: 'sine', v: .05, dl: .65, ech: 1 }); nz(.7, { v: .05, ft: 'highpass', ff: 5000, ff2: 9500, dl: .35 }) },
     chop: () => { tn(170, .1, { type: 'triangle', v: .35, to: 105 }); nz(.08, { v: .3, ff: 900 }); tn(620, .03, { v: .025 }) },
     mine: () => { tn(1900, .06, { v: .045, to: 1500 }); tn(2900, .12, { type: 'triangle', v: .05 }); nz(.06, { v: .25, ft: 'highpass', ff: 2500 }) },
     dig: () => { nz(.13, { v: .32, ff: 700, ff2: 220 }); tn(120, .06, { type: 'triangle', v: .15 }) },
