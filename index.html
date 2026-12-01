@@ -191,7 +191,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 <script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script><script src="field_gfx.js"></script><script src="mon_data.js"></script><script src="mon_art.js"></script><script src="dex.js"></script>
 <script>
 (()=>{
-const W=192,H=192,T=16,KEY='sbx_mvp_v1';let NSLOT=20;
+const W=496,H=496,T=16,KEY='sbx_mvp_v1';let NSLOT=20;
 const G={WATER:0,SAND:1,GRASS:2,SOIL:3,PATH:4,FLOOR:5};
 const O={NONE:0,TREE:1,ROCK:2,TALL:3,BENCH:4,BED:5,TORCH:6,CROP:7,CHEST:8,OPEN:9,BOAT:10,DRIFT:11,WALL:12,DOOR:13};
 const ITEMS={hoe:{name:'괭이',tool:1},can:{name:'물뿌리개',tool:1},axe:{name:'도끼',tool:1},pick:{name:'곡괭이',tool:1},
@@ -301,8 +301,8 @@ const ICONURL={};for(const k in ICON)ICONURL[k]=mk(16,16,g=>g.drawImage(ICON[k],
 let seed,ground,obj,wet,crops,hits,inv,sel=0,day=1,time=360,spawn,player,busy=false,islands,imap,disc=[0];
 const idx=(x,y)=>y*W+x,inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
 const NAMES=['시작의 섬','바람의 섬','노을 섬','서리 섬','산호 섬','고래 섬','달빛 섬','등대 섬'];
-function makeIslands(){const r=mulberry(seed^0x5bd1e995),a=r()*6.28;islands=[{x:W/2,y:H/2,r:36,s:0,name:'시작의 섬(초원)'},
-{x:W/2+Math.cos(a)*64|0,y:H/2+Math.sin(a)*64|0,r:21,s:0,name:'늪지 섬'},{x:W/2+Math.cos(a+2.6)*64|0,y:H/2+Math.sin(a+2.6)*64|0,r:21,s:1,name:'산호 섬'}]}
+function makeIslands(){const r=mulberry(seed^0x5bd1e995),a=r()*6.28;islands=[{x:96,y:96,r:36,s:0,name:'시작의 섬(초원)'},
+{x:96+Math.cos(a)*64|0,y:96+Math.sin(a)*64|0,r:21,s:0,name:'늪지 섬'},{x:96+Math.cos(a+2.6)*64|0,y:96+Math.sin(a+2.6)*64|0,r:21,s:1,name:'산호 섬'}]}
 function islandVal(x,y){let b=-9,bi=0;islands.forEach((l,k)=>{const d=Math.hypot(x-l.x,y-l.y)/l.r,v=1-d*d;if(v>b){b=v;bi=k}});return[b,bi]}
 function computeIsles(){imap=new Uint8Array(W*H).fill(255);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=idx(x,y);if(ground[i]!==G.WATER)imap[i]=islandVal(x,y)[1]}}
 const seasonAt=i=>imap[i]===255?0:islands[imap[i]].s;
@@ -319,7 +319,7 @@ if(g===G.GRASS){if(vnoise(x,y,6,seed+99)>.6&&r<.55)obj[i]=O.TREE;else if(r<.02)o
 else if(g===G.SAND&&r<.03)obj[i]=O.ROCK}
 computeIsles();
 for(let k=1;k<islands.length;k++){const p=findLand(islands[k].x,islands[k].y,10);if(p)obj[idx(p[0],p[1])]=O.CHEST}
-const[sx,sy]=findLand(W/2,H/2,40)||[W/2,H/2];
+const[sx,sy]=findLand(96,96,40)||[96,96];
 for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(inb(sx+dx,sy+dy))obj[idx(sx+dx,sy+dy)]=0;
 spawn={x:sx,y:sy};
 inv=Array(NSLOT).fill(null);[['seed',5],['wood',10],['potion',5],['berry',3],['wing',1]].forEach(([id,n],k)=>inv[k]={id,n});
@@ -612,7 +612,7 @@ for(const a of order([...B.cmds.map(c=>c.m),...liveE()])){if(a.hp<=0)continue;if
 if(a.ref){await partyAct(a,B.cmds.find(x=>x.m===a))}else if(await enemyAct(a))return}
 if(!liveE().length){await victory();return}afterTurn()}
 function afterTurn(){B.cmds=[];B.cur=nextAlive(-1);askCmd()}
-async function partyAct(m,c){B.tone='cp';const pick=t=>t.hp>0?t:liveE()[ri(0,liveE().length-1)];
+async function partyAct(m,c){if(!c)return;B.tone='cp';const pick=t=>t.hp>0?t:liveE()[ri(0,liveE().length-1)];
 if(c.k==='atk'){const t=pick(c.t);await say(`${m.name}의 공격!`);if(!hitChk(m,t)){SFX.miss();fxOn(t.el,'whiff');await say(`미스! ${t.name}${josa(t.name,'은','는')} 공격을 피했다.`);return}
 const[n,cr]=dmg(m.atk,t.df,true,m.cr,m.cd);if(cr){flash('#fff');SFX.crit();await say('회심의 일격!!')}if(n<=0)await say(`${t.name}에게 데미지를 주지 못했다.`);else await hitE(t,n);return}
 if(c.k==='item'){const[n,v,ty]=BITEM[c.id];if(!countInv(c.id)){await say(`${n}${josa(n,'이','가')} 떨어졌다!`);return}removeItem(c.id,1);renderBar();B.tone='ch';const t=c.t.hp>0?c.t:m;if(ty==='mp'){const h=Math.min(Math.ceil(t.maxmp*v),t.maxmp-t.mp);t.mp+=h;SFX.heal();pmFx(t,'healfx');await say(`${m.name}${josa(m.name,'은','는')} ${n}${josa(n,'을','를')} 썼다! ${t.name}의 MP가 ${h} 회복되었다.`);return}const h=Math.min(Math.round(t.maxhp*v),t.maxhp-t.hp);t.hp+=h;SFX.heal();pmFx(t,'healfx');await say(`${m.name}${josa(m.name,'은','는')} ${n}${josa(n,'을','를')} 썼다! ${t.name}의 HP가 ${h} 회복되었다.`);return}
@@ -1276,7 +1276,7 @@ function qMark(f){const key=qKey(f),a=QS.ac.find(q=>qKey(q)===key);if(a)return q
 function drawMark(f,sx,sy){const m=qMark(f);if(!m)return;const b=(performance.now()/300|0)%2,y=sy-11-b;ctx.fillStyle='#08082a';ctx.fillRect(sx+4,y,8,10);ctx.fillStyle=m==='!'?'#ffd84a':m==='?'?'#7dff8a':'#b8b8c8';ctx.fillRect(sx+5,y+1,6,8);ctx.fillStyle='#08082a';
 if(m==='!'){ctx.fillRect(sx+7,y+2,2,4);ctx.fillRect(sx+7,y+7,2,1)}else if(m==='?'){ctx.fillRect(sx+6,y+2,4,1);ctx.fillRect(sx+9,y+3,1,2);ctx.fillRect(sx+7,y+5,2,1);ctx.fillRect(sx+7,y+7,2,1)}else{ctx.fillRect(sx+6,y+6,1,1);ctx.fillRect(sx+8,y+6,1,1);ctx.fillRect(sx+10,y+6,1,1)}}
 async function onWin(){for(const e of B.en){if(e.boss&&!e.dgb){const k=e.k,first=!QS.bf[k];QS.bk[k]++;QS.bn[k]=nightId();QS.bf[k]=1;const dr=first||Math.random()<.25;await say(first?`${e.base}${josa(e.base,'을','를')} 처음으로 쓰러뜨렸다!`:`${e.base}${josa(e.base,'은','는')} 어둠 속으로 사라졌다…`);
-if(dr){add(BOSS[k].drop,1);await say(`${ITEMS[BOSS[k].drop].name}${josa(ITEMS[BOSS[k].drop].name,'을','를')} 손에 넣었다!`)}}else if(!e.sea&&!e.dgb&&e.k<3)QS.kc[e.k]++}}
+if(dr){add(BOSS[k].drop,1);await say(`${ITEMS[BOSS[k].drop].name}${josa(ITEMS[BOSS[k].drop].name,'을','를')} 손에 넣었다!`)}}else if(!e.sea&&!e.dgb&&e.k<10)QS.kc[e.k]++}}
 // tracker HUD
 const qtr=document.createElement('div');qtr.id='qtrack';document.body.appendChild(qtr);
 function qNote(){const h=$('hud');if(!h||!hero){qtr.style.display='none';return}const bl=Object.keys(BUFN).filter(buffOn).map(b=>`<span class="bf">${BUFN[b]} ${Math.ceil((hero.bf[b]-Date.now())/1000)}s</span>`).join(' ');
@@ -3400,6 +3400,270 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 
 FGX.init({G,O,PAL,GRASS,idx,inb,vnoise,hash2,gr:()=>ground,ob:()=>obj,seed:()=>seed,blds:()=>blds,folk:()=>folk,player:()=>player,nightA,rain:()=>wx.on});
+// ---------- 카지노 2: 칩 경제 (1칩=10G 구매 · 5G 환전) + 슬롯머신 + 경품 교환소 ----------
+const CHIP_BUY=10,CHIP_SELL=5,chips=()=>hero.cz||0,addC=n=>{hero.cz=Math.max(0,(hero.cz||0)+n)};
+const CHI=mk(10,10,g=>{D(g,5,5,4,'#f4f0e8');D(g,5,5,3,'#c83a3a');D(g,5,5,1.5,'#f4f0e8');P(g,'#c83a3a',4,4,2,2)});const chipI=`<img class="ic" src="${CHI.toDataURL()}">`;
+// 경품: 전용 장비(행운 보너스) + 장식
+const CZLUK={};
+const CZG=[ // id,이름,부위,수치,행운,칩
+ ['czdagger','행운의 단검','w',24,15,250],['czvest','딜러의 조끼','a',18,10,300],['czrabbit','토끼발 부적','r',45,0,600],
+ ['czstar','별똥별 검','w',42,10,1500],['czgold','황금 갑옷','a',36,20,1800]];
+const CZGI={czdagger:S16(g=>{P(g,'#c8d0e0',7,1,2,9);P(g,'#fff',7,1,1,8);P(g,'#d4af37',4,10,8,2);P(g,'#5aa83c',7,12,2,3);P(g,'#2a8a2a',6,3,1,1)}),
+ czvest:S16(g=>{P(g,'#1a1a22',3,3,10,11);P(g,'#c83a3a',6,3,4,11);P(g,'#f4f0e8',7,3,2,5);P(g,'#d4af37',7,9,2,1);P(g,'#d4af37',7,11,2,1)}),
+ czrabbit:S16(g=>{P(g,'#d4af37',7,1,2,4);D(g,8,9,4,'#f0e8d8');P(g,'#e0d0c0',6,12,4,2);P(g,'#ffb0c0',6,13,1,1);P(g,'#ffb0c0',9,13,1,1)}),
+ czstar:S16(g=>{P(g,'#9ad8ff',7,1,2,10);P(g,'#fff',7,1,1,9);P(g,'#d4af37',4,11,8,2);P(g,'#8a5a2b',7,13,2,3);P(g,'#ffe060',3,2,2,2);P(g,'#ffe060',12,5,1,1);P(g,'#ffe060',11,1,1,1)}),
+ czgold:S16(g=>{P(g,'#b08820',2,3,12,12);P(g,'#ffd84a',3,3,10,4);P(g,'#e0b030',3,7,10,7);P(g,'#fff6a0',5,4,2,2);P(g,'#c83a3a',7,8,2,2)})};
+CZG.forEach(([id,nm,sl,v,lk,c])=>{ITEMS[id]={name:nm,gear:sl,v};if(lk)CZLUK[id]=lk;ICON[id]=CZGI[id];ICONURL[id]=ICON[id].toDataURL();VAL[id]=Math.round(c*CHIP_BUY*.1);
+ DESC[id]=`🎰 카지노 경품. ${sl==='w'?'공격':sl==='a'?'방어':'행운'} +${v}${lk?` · 행운 +${lk}`:''}`});
+{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);for(const s of['w','a'])if(hero.gear[s]&&CZLUK[hero.gear[s]])u.luk+=CZLUK[hero.gear[s]];return u}}
+const CZD=[ // id,이름,칩,그림,높음,단단함,빛
+ ['czslot','슬롯머신 장식',80,S24(g=>{P(g,'#8a1a2a',2,2,12,21);P(g,'#c83a3a',3,3,10,4);P(g,'#ffd84a',4,4,8,2);P(g,'#f4f0e8',3,9,10,6);P(g,'#c83a3a',4,10,2,4);P(g,'#ffd84a',7,10,2,4);P(g,'#3a5ab8',10,10,2,4);P(g,'#d4af37',14,8,1,6);D(g,14.5,7,1.2,'#e03030');P(g,'#1a1a22',4,17,8,3)}),1,1,1],
+ ['czwheel','룰렛 테이블',60,S16(g=>{P(g,'#6b4226',1,6,14,8);P(g,'#1e6a3a',2,6,12,6);D(g,8,9,3,'#1a1a22');D(g,8,9,2,'#c83a3a');P(g,'#d4af37',8,9,1,1);P(g,'#4a2a16',2,12,2,3);P(g,'#4a2a16',12,12,2,3)}),0,1],
+ ['czcat','황금 고양이상',200,S24(g=>{P(g,'#8a6a1a',3,20,10,4);D(g,8,15,5,'#ffd84a');D(g,8,8,4.5,'#ffd84a');P(g,'#ffd84a',4,3,2,3);P(g,'#ffd84a',10,3,2,3);P(g,'#1a1020',6,8,1,1);P(g,'#1a1020',10,8,1,1);P(g,'#c83a3a',7,12,3,1);P(g,'#ffd84a',12,10,2,5);P(g,'#fff6a0',6,13,2,2)}),1,1,1],
+ ['czneon','네온 간판',120,S16(g=>{P(g,'#1a1a2a',1,3,14,9);P(g,'#ff4ad8',2,4,12,1);P(g,'#ff4ad8',2,10,12,1);P(g,'#4af0ff',3,6,2,3);P(g,'#ffe060',6,6,2,3);P(g,'#4af0ff',9,6,2,3);P(g,'#ff4ad8',12,6,1,3);P(g,'#5a5a66',7,12,2,3)}),0,1,1]];
+CZD.forEach(([id,nm,c,im,tall,sol,lt])=>{const o=40+DECO.length;DECO.push([id,nm,c*CHIP_BUY,1,im,tall,sol,lt]);O['D_'+id]=o;DOBJ[o]=[im,tall?8:0];DECOID[o]=id;if(!sol)NONSOLID.add(o);if(lt)DLIGHT.add(o);
+ ICON[id]=mk(16,16,g=>{g.imageSmoothingEnabled=false;tall?g.drawImage(im,2,0,12,18):g.drawImage(im,0,0)});ICONURL[id]=ICON[id].toDataURL();ITEMS[id]={name:nm,place:o};DESC[id]='🎰 카지노 경품 장식. 곡괭이로 회수할 수 있다.';VAL[id]=Math.round(c*CHIP_BUY*.1)});
+{const _ds=decoShop;decoShop=function(){return _ds.apply(this,arguments).filter(([id])=>!id.startsWith('cz'))}}
+const CZP=[...CZG.map(r=>[r[0],r[5]]),...CZD.map(r=>[r[0],r[2]])];
+// 슬롯: 7 · BAR · 별 · 종 · 슬라임 · 체리 (릴 가중치 1/2/3/5/7/6, 기대 회수율 약 95.8%)
+const SLW=[1,2,3,5,7,6],SLP=[200,60,30,15,8,6],SLN=['7','BAR','별','종','슬라임','체리'];
+const SLI=[mk(12,12,g=>{P(g,'#c83a3a',2,1,8,2);P(g,'#c83a3a',7,3,2,2);P(g,'#c83a3a',6,5,2,2);P(g,'#c83a3a',5,7,2,4);P(g,'#ff8a8a',2,1,8,1)}),
+ mk(12,12,g=>{P(g,'#1a1a22',0,3,12,6);P(g,'#ffd84a',1,4,10,4);P(g,'#1a1a22',2,5,1,2);P(g,'#1a1a22',4,5,1,2);P(g,'#1a1a22',6,5,2,2);P(g,'#1a1a22',9,5,1,2)}),
+ mk(12,12,g=>{P(g,'#ffd84a',5,0,2,12);P(g,'#ffd84a',0,4,12,2);P(g,'#ffd84a',2,2,8,7);P(g,'#fff6a0',4,3,2,2);P(g,'#d4af37',2,9,2,2);P(g,'#d4af37',8,9,2,2)}),
+ mk(12,12,g=>{D(g,6,6,4,'#e0b030');P(g,'#e0b030',2,6,8,4);P(g,'#b08820',1,9,10,1);P(g,'#fff6a0',4,3,2,2);P(g,'#8a6a1a',5,10,2,2)}),
+ mk(12,12,g=>{D(g,6,7,4.5,'#3a8ae8');P(g,'#3a8ae8',5,1,2,3);P(g,'#cfe8ff',3,5,2,2);P(g,'#fff',4,6,1,1);P(g,'#fff',8,6,1,1);P(g,'#1a1020',4,7,1,1);P(g,'#1a1020',8,7,1,1);P(g,'#1a1020',5,9,2,1)}),
+ mk(12,12,g=>{P(g,'#3a8a3a',5,0,1,5);P(g,'#3a8a3a',6,1,3,1);D(g,3.5,8,2.6,'#c83a3a');D(g,8.5,8.5,2.6,'#c83a3a');P(g,'#ff9a9a',2,7,1,1);P(g,'#ff9a9a',7,7,1,1)})];
+const SLU=SLI.map(c=>c.toDataURL());
+function slRoll(){let r=RND(SLW.reduce((a,b)=>a+b,0));for(let i=0;i<6;i++){if(r<SLW[i])return i;r-=SLW[i]}return 5}
+function slPay(s){if(s[0]===s[1]&&s[1]===s[2])return SLP[s[0]];if(s.filter(v=>v===5).length===2)return 2;if(s[0]===5)return 1;return 0}
+CZ.sl={r:[0,3,5],off:[0,0,0],stop:[1,1,1],win:0};CZ.hist.sl=[];
+// 칩 베팅으로 전환
+refund=function(){const t=tot();if(t)addC(t);CZ.bets={}};
+bet=function(k){if(CZ.busy)return;const c=CZ.chip;if(chips()<c){CZ.res='칩이 부족하다. 환전소에서 칩을 사자.';renderCz();return}if(tot()+c>500){CZ.res='한 판 최대 베팅은 500칩.';renderCz();return}addC(-c);CZ.bets[k]=(CZ.bets[k]||0)+c;SFX.slash();renderCz()};
+settle=function(win){let w=0;for(const[k,v]of Object.entries(CZ.bets)){const m=win(k);if(m>0)w+=v*(m+1)}CZ.last={...CZ.bets};CZ.bets={};if(w)addC(w);return w};
+finish=function(t,w){CZ.busy=false;const st=Object.values(CZ.last).reduce((a,b)=>a+b,0);CZ.res=`${t}<br>${w?`<b class="up">+${w}칩 획득!</b> (베팅 ${st}칩)`:`<b class="dn">-${st}칩</b>`}`;w?SFX.win():SFX.hit();renderCz();save()};
+{const _pl=play;play=function(){if(CZ.g==='sl')return slSpin();if(CZ.g==='ex'||CZ.g==='pz')return;return _pl.apply(this,arguments)}}
+function slSpin(){if(CZ.busy)return;const c=CZ.chip;if(chips()<c){CZ.res='칩이 부족하다. 환전소에서 칩을 사자.';renderCz();return}addC(-c);CZ.busy=true;CZ.sl.win=0;
+ const res=[slRoll(),slRoll(),slRoll()],st=performance.now(),T=[900,1300,1700];CZ.sl.stop=[0,0,0];renderCz();
+ const step=now=>{const t=now-st;for(let j=0;j<3;j++){if(t<T[j]){CZ.sl.off[j]=(t*.03+j*2.3)%6}else if(!CZ.sl.stop[j]){CZ.sl.stop[j]=1;CZ.sl.r[j]=res[j];CZ.sl.off[j]=0;tone(500+j*120,.06,'square',.04)}}
+  if((now/70|0)!==((now-16)/70|0)&&t<1700)tone(1400,.015,'square',.012);slDraw();if(t<T[2]+60)requestAnimationFrame(step);
+  else{const m=slPay(res),w=m*c;CZ.busy=false;if(w)addC(w);CZ.sl.win=m;CZ.hist.sl.push(res);CZ.res=`${res.map(i=>SLN[i]).join(' · ')}<br>${w?`<b class="up">+${w}칩 (${m}배)</b>${m>=30?' 🎉 대박!':''}`:`<b class="dn">-${c}칩</b>`}`;w?(m>=30?SFX.lvl():SFX.win()):SFX.hit();renderCz();save()}};
+ requestAnimationFrame(step)}
+function slDraw(){const c=$('czc');if(!c||CZ.g!=='sl')return;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#5a0a1a';g.fillRect(0,0,72,30);g.fillStyle='#d4af37';g.fillRect(1,1,70,28);
+ for(let j=0;j<3;j++){const x=3+j*23;g.fillStyle='#f4f0e8';g.fillRect(x,3,21,24);g.save();g.beginPath();g.rect(x,3,21,24);g.clip();
+  const o=CZ.sl.stop[j]?0:CZ.sl.off[j];for(let q=-1;q<=1;q++){const sym=((CZ.sl.stop[j]?CZ.sl.r[j]:Math.floor(o))+q+60)%6,y=9+q*14-(CZ.sl.stop[j]?0:(o%1)*14);g.drawImage(SLI[sym],x+4,y)}g.restore();
+  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x,3,21,4);g.fillRect(x,23,21,4)}
+ g.fillStyle=CZ.sl.win?'#ffe060':'#c83a3a';g.fillRect(1,14,2,2);g.fillRect(69,14,2,2)}
+function czExchange(){const g0=gold(),c0=chips(),mb=Math.floor(g0/CHIP_BUY);
+ const bb=n=>`<button data-xb="${n}" ${mb<n?'disabled':''}>${n}칩 <small>${n*CHIP_BUY}G</small></button>`,sb=n=>`<button data-xs="${n}" ${c0<n?'disabled':''}>${n}칩 <small>→${n*CHIP_BUY/2|0}G</small></button>`;
+ return`<div class="czx"><div class="xr"><b>칩 사기</b> <small>1칩 = ${CHIP_BUY}G</small><div class="xb">${[10,50,100,500].map(bb).join('')}<button data-xb="${mb}" ${mb<1?'disabled':''}>최대 ${mb}칩</button></div></div>
+ <div class="xr"><b>칩 → 금화</b> <small>1칩 = ${CHIP_SELL}G (산 값의 절반)</small><div class="xb">${[10,50,100,500].map(sb).join('')}<button data-xs="${c0}" ${c0<1?'disabled':''}>전부 ${c0}칩</button></div></div>
+ <div class="hint">칩을 금화로 바꾸면 절반만 돌려받는다. 칩은 카지노 게임과 경품 교환에 쓰자.</div></div>`}
+function czPrize(){return'<div class="czp">'+CZP.map(([id,p])=>{const I=ITEMS[id];return`<div class="prow"><span>${ic(id)}<b>${I.name}</b> <small>${DESC[id]}</small></span><span class="pr">${chipI}${p} <button data-pz="${id}" ${chips()<p?'disabled':''}>교환</button></span></div>`}).join('')+
+ '</div><div class="hint">경품은 카지노에서만 구할 수 있다. 상점에 팔면 칩 가치의 10%만 받는다.</div>'}
+renderCz=function(){const g=CZ.g,rl=g==='rl',game=g==='rl'||g==='sb'||g==='sl',H=game?CZ.hist[g].slice(-12):[];
+ const tabs=[['rl','룰렛'],['sb','시크보'],['sl','슬롯'],['ex','환전소'],['pz','경품']].map(([k,l])=>`<button data-g="${k}" class="${g===k?'on':''}">${l}</button>`).join('');
+ let h=`<div class="t">🎰 카지노<span><span class="gd">${chipI}${chips()}칩</span> &nbsp;<span class="gd">${ic('gold')}${gold()} G</span></span></div><div class="stabs">${tabs}</div>`;
+ if(g==='ex')h+=czExchange();else if(g==='pz')h+=czPrize();
+ else{const cv=g==='rl'?'width="120" height="120" class="wh"':g==='sb'?'width="160" height="72" class="tr"':'width="72" height="30" class="sl"';
+  h+=`<div class="czt"><canvas id="czc" ${cv}></canvas><div class="czr"><div class="res">${CZ.res}</div><div class="hist">${H.map(v=>g==='rl'?`<b class="hn ${v===0?'g':RED.has(v)?'r':'b'}">${v}</b>`:g==='sb'?`<b class="hn d">${v.join('')}</b>`:`<b class="hn d">${v.map(i=>`<img class="sh" src="${SLU[i]}">`).join('')}</b>`).join('')}</div>
+  <div class="chips">${[1,5,10,50,100,500].filter(v=>g!=='sl'||v<=100).map(v=>`<button data-chip="${v}" class="${v===CZ.chip?'on':''}">${v}</button>`).join('')}</div></div></div>`;
+  if(g==='sl')h+=`<div class="slt">${SLN.map((n,i)=>`<span><img src="${SLI[i].toDataURL()}">×3 <b>${SLP[i]}배</b></span>`).join('')}<span><img src="${SLI[5].toDataURL()}">×2 <b>2배</b></span><span><img src="${SLI[5].toDataURL()}">첫 칸 <b>1배</b></span></div>
+   <div class="cza"><span>베팅 <b class="gd">${CZ.chip}칩</b></span><button data-a="go" class="big" ${CZ.busy?'disabled':''}>레버 당기기 (Space)</button><button data-a="x">나가기</button></div>`;
+  else h+=`${rl?boardRL():boardSB()}<div class="cza"><span>베팅 <b class="gd">${tot()}칩</b></span><button data-a="clr">취소</button><button data-a="re">재베팅</button><button data-a="go" class="big" ${CZ.busy||!tot()?'disabled':''}>${rl?'스핀':'굴리기'} (Space)</button><button data-a="x">나가기</button></div>`;
+  h+=`<div class="hint">결과는 공정한 난수로 정해진다. 길게 보면 항상 집이 이긴다 (기대 회수율: 룰렛 97.3% · 슬롯 약 96%).</div>`}
+ if(!game)h+='<div class="cza"><button data-a="x">나가기</button></div>';
+ cz.innerHTML=h;
+ cz.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(CZ.busy)return;refund();CZ.g=b.dataset.g;if(CZ.g==='sl'&&CZ.chip>100)CZ.chip=10;CZ.res=CZ.g==='sl'?'칩을 고르고 레버를 당기세요.':'칩을 고르고 판을 눌러 베팅하세요.';renderCz()});
+ cz.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{CZ.chip=+b.dataset.chip;renderCz()});
+ cz.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>bet(b.dataset.bk));
+ cz.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='x')closeCasino();else if(a==='go')play();else if(CZ.busy)return;else if(a==='clr'){refund();renderCz()}
+  else if(a==='re'){refund();for(const[k,v]of Object.entries(CZ.last)){if(chips()<v)break;addC(-v);CZ.bets[k]=v}renderCz()}});
+ cz.querySelectorAll('[data-xb]').forEach(b=>b.onclick=()=>{const n=+b.dataset.xb;if(n<1||gold()<n*CHIP_BUY)return;removeItem('gold',n*CHIP_BUY);addC(n);SFX.coin();msg(`칩 ${n}개를 샀다. (-${n*CHIP_BUY}G)`);renderCz();renderBar();save()});
+ cz.querySelectorAll('[data-xs]').forEach(b=>b.onclick=()=>{const n=+b.dataset.xs;if(n<1||chips()<n)return;const gg=Math.floor(n*CHIP_SELL);askYN(`칩 ${n}개를 ${gg}G로 바꿀까?<br><small>산 값(${n*CHIP_BUY}G)의 절반만 돌려받는다.</small>`,()=>{if(chips()<n)return;addC(-n);add('gold',gg);SFX.coin();msg(`칩 ${n}개를 ${gg}G로 바꿨다.`);renderCz();renderBar();save()})});
+ cz.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>{const id=b.dataset.pz,p=CZP.find(x=>x[0]===id)[1];if(chips()<p)return;if(!canAdd(id)){msg('가방이 가득 찼다!');CZ.res='가방이 가득 찼다!';return}
+  askYN(`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 칩 ${p}개로 교환할까?`,()=>{if(chips()<p||!canAdd(id))return;addC(-p);add(id,1);SFX.win();msg(`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 받았다!`);renderCz();renderBar();save()})});
+ drawCz();slDraw()};
+{const _oc=openCasino;openCasino=function(){if(typeof hero.cz!=='number')hero.cz=0;_oc.apply(this,arguments)}}
+document.head.insertAdjacentHTML('beforeend',`<style>
+#casino canvas.sl{width:288px;height:120px;background:#5a0a1a}
+#casino .slt{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 6px;font-size:11px}#casino .slt img{width:18px;height:18px;image-rendering:pixelated;vertical-align:middle}#casino .slt b{color:#ffd84a}#casino img.sh{width:12px;height:12px;image-rendering:pixelated;vertical-align:middle}
+#casino .czx .xr{margin:8px 0}#casino .czx .xb{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}#casino .czx .xb button{flex:1;min-width:70px;padding:6px 4px}#casino .czx small{color:#aab;font-weight:normal}
+#casino .czp .prow{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #334}#casino .czp .prow small{display:block;color:#aab;font-weight:normal}
+#casino .czp .pr{white-space:nowrap;color:#ffd84a}#casino .ic{width:16px;height:16px;image-rendering:pixelated;vertical-align:middle;margin-right:3px}
+@media(max-width:600px){#casino canvas.sl{width:216px;height:90px}}
+</style>`);
+// ---------- 대화창 자동 수락 방지 ----------
+// 말 걸기(스페이스 등)와 같은 키 입력이 새로 뜬 의뢰창·예/아니오 창의 첫 버튼까지 눌러 버리던 문제:
+// 창의 키 입력 처리를 현재 입력이 끝난 뒤(다음 틱)에 활성화한다. 마우스·터치 버튼은 그대로.
+{const _qD=qDialog;qDialog=function(){_qD.apply(this,arguments);const ok=qdOk;qdOk=null;setTimeout(()=>{if(qd.style.display==='block'&&!qdOk)qdOk=ok},0)}}
+{const _yn=askYN;askYN=function(){_yn.apply(this,arguments);const ok=ynOk,no=ynNo;ynOk=ynNo=null;
+ const d=$('yn');d.querySelector('[data-y]').onclick=()=>ok();d.querySelector('[data-n]').onclick=()=>no();d.onclick=e=>{if(e.target===d)no()};
+ setTimeout(()=>{if(d.style.display==='flex'&&!ynOk){ynOk=ok;ynNo=no}},0)}}
+// ---------- 볼륨 슬라이더 · NPC 대화 글자 출력+대화음 · 전투 대열 정렬 ----------
+// 1) 설정 > 소리: 켜기/끄기 → 배경음악·효과음 볼륨 슬라이더 (0이면 꺼짐)
+{const _sr=sndRender;sndRender=function(d){_sr.apply(this,arguments);if(!window.SND)return;const o=SND.get(),row=d.firstElementChild,pc=v=>Math.round(Math.max(0,Math.min(1,+v||0))*100);
+ const sl=(k,n)=>`<label class="vol"><span>${n}</span><input type="range" min="0" max="100" step="5" value="${pc(o[k])}" data-v="${k}"><b>${pc(o[k])?pc(o[k])+'%':'끔'}</b></label>`;
+ row.outerHTML=`<div class="vols">${sl('b','배경음악')}${sl('s','효과음')}</div>`;
+ d.querySelectorAll('[data-v]').forEach(r=>{const k=r.dataset.v,lab=r.nextElementSibling;
+  r.oninput=()=>{const v=+r.value;SND.set({[k]:v/100});lab.textContent=v?v+'%':'끔';if(k==='s')SND.tone(1250,.03,'square',.04)};
+  r.onkeydown=e=>e.stopPropagation()})}}
+document.head.insertAdjacentHTML('beforeend',`<style>.vols{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
+label.vol{display:flex;align-items:center;gap:8px}label.vol span{width:64px}label.vol input{flex:1;max-width:260px;accent-color:#ffd84a}label.vol b{width:40px;color:#ffd84a}</style>`);
+// 2) NPC 대화: 글자가 하나씩 찍히며 짧은 '삑' 소리 (오리지널 합성음 — 휴대용 젤다식 대화음 느낌)
+let NVtw=null,NVend=0,NVtalk=0;
+const nvBlip=ch=>{if(/[\s.,!?…「」『』·~\-()]/.test(ch)||!window.SND)return;SND.tone(1250,.022,'square',.032)};
+function nvRun(root,onFin){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push([w.currentNode,[...w.currentNode.nodeValue]]);
+ ns.forEach(([n])=>n.nodeValue='');let a=0,b=0;const fin=()=>{clearInterval(t.iv);ns.forEach(([n,c])=>n.nodeValue=c.join(''));NVtw=null;NVend=performance.now();onFin&&onFin()};
+ const t={fin,iv:setInterval(()=>{while(a<ns.length&&b>=ns[a][1].length){a++;b=0}if(a>=ns.length)return fin();const c=ns[a][1][b++];ns[a][0].nodeValue+=c;nvBlip(c)},38)};
+ return t}
+const nvStop=()=>{if(NVtw)NVtw.fin()};
+{const _msg=msg;msg=function(t){nvStop();if(!NVtalk)return _msg.apply(this,arguments);
+ const m=$('msg');_msg.call(this,t);clearTimeout(msgT);const n=[...String(t)].length;NVtw=nvRun(m,()=>{clearTimeout(msgT);msgT=setTimeout(()=>m.style.display='none',2400+n*35)})}}
+{const _qd=qDialog;qDialog=function(){const r=_qd.apply(this,arguments);if(NVtalk){const q=qd.querySelector('.qt');if(q){nvStop();
+ let held=null;NVtw=nvRun(q,()=>{if(held&&q.isConnected&&qd.style.display==='block'&&!qdOk)qdOk=held});setTimeout(()=>{if(NVtw&&qdOk){held=qdOk;qdOk=null}},1)}}return r}}
+{const _tk=talk;talk=function(){NVtalk=1;try{return _tk.apply(this,arguments)}finally{NVtalk=0}}}
+// 글자 출력 중 사용 키·A 버튼·말풍선 터치 → 남은 글자를 한 번에 표시 (대화가 넘어가거나 의뢰가 자동 수락되지 않음)
+{const _ta=tryAct;tryAct=function(){if(NVtw){NVtw.fin();NVend=performance.now();return}if(performance.now()-NVend<250)return;return _ta.apply(this,arguments)}}
+addEventListener('keydown',e=>{if(!NVtw||!qd||qd.style.display!=='block')return;if(['Enter','Space','KeyZ','KeyY','KeyJ',KB.use].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)NVtw.fin()}},true);
+addEventListener('pointerdown',e=>{if(NVtw&&(e.target.closest('#msg')||e.target.closest('#qd .qt')))NVtw.fin()},true);
+// ---------- 섬 확장(1차): 해역 4단계(3→6→9→10) · 폭풍 장벽 · 섬 7개(테마 지형) · 밤의 보스(도감) · 192 세이브 변환 ----------
+// 최종 보스 원초의 용(고대 섬 던전)과 새 섬 던전은 2차 작업.
+// 월드 496×496. 시작 해역(0~191)은 예전 맵 그대로 왼쪽 위에 두고, 바깥쪽 L자 띠 해역이 단계별로 열린다.
+const IS_R=[192,288,384,496],IS_OLD=192;
+const isTierXY=(x,y)=>{const m=Math.max(x,y);return m<IS_R[0]?1:m<IS_R[1]?2:m<IS_R[2]?3:4};
+const isTierK=k=>k<3?1:k<6?2:k<9?3:4;
+const isTier=()=>(QS&&QS.tier)||1;
+// k, 이름, 테마, 계절(0봄 1여름 2가을 3겨울), 반지름, 기준 위치
+const ISD=[[3,'숲의 섬','forest',2,25,240,80],[4,'무덤 섬','grave',3,26,238,238],[5,'사막 섬','desert',1,27,80,240],
+ [6,'동굴 섬','cave',2,31,336,98],[7,'화산 섬','volcano',1,33,334,334],[8,'설원 섬','snow',3,32,98,336],[9,'고대 섬','ancient',0,40,440,440]];
+const ISTH=[null,null,null,...ISD.map(d=>d[2])];
+{const _mi=makeIslands;makeIslands=function(){_mi.apply(this,arguments);const r=mulberry(seed^0x1f2e3d);
+ ISD.forEach(([k,nm,th,s,rr,x,y])=>{const j=k===9?0:6;islands[k]={x:x+((r()*(2*j+1))|0)-j,y:y+((r()*(2*j+1))|0)-j,r:rr,s,name:nm,th}})}}
+
+// ---- 테마 지형 오브젝트 (90~97) ----
+const IO={DEAD:90,GRAVE:91,CACTUS:92,BASALT:93,LAVA:94,RUIN:95,ICE:96,CRAG:97};
+const isS16=f=>mk(16,16,f),isS24=f=>mk(16,24,f),isShd=(g,y)=>P(g,'rgba(0,0,0,.25)',3,y,10,2);
+const IOI={
+ [IO.DEAD]:[isS24(g=>{isShd(g,21);P(g,'#5a4a3a',7,8,3,15);P(g,'#3e3228',7,8,1,15);P(g,'#5a4a3a',4,5,2,4);P(g,'#5a4a3a',5,8,3,1);P(g,'#5a4a3a',10,3,2,6);P(g,'#5a4a3a',9,9,2,1);P(g,'#5a4a3a',3,3,1,3);P(g,'#5a4a3a',12,1,1,3);P(g,'#6e5e4c',8,2,1,6)}),8],
+ [IO.GRAVE]:[isS16(g=>{isShd(g,13);P(g,'#6a6a74',4,4,8,10);P(g,'#8a8a96',5,3,6,1);P(g,'#8a8a96',4,4,1,9);P(g,'#4a4a54',11,4,1,10);P(g,'#4a4a54',7,6,2,6);P(g,'#4a4a54',5,8,6,2);P(g,'#5a7a4a',3,13,3,1);P(g,'#5a7a4a',10,13,3,1)}),0],
+ [IO.CACTUS]:[isS24(g=>{isShd(g,21);P(g,'#2f8a3a',6,4,4,19);P(g,'#4cb050',7,4,1,18);P(g,'#2f8a3a',2,9,2,6);P(g,'#2f8a3a',3,14,3,2);P(g,'#2f8a3a',12,7,2,6);P(g,'#2f8a3a',10,12,3,2);P(g,'#1f6a2a',9,6,1,16);P(g,'#f0e060',7,3,2,1);P(g,'#ffd0e0',2,8,1,1)}),8],
+ [IO.BASALT]:[isS16(g=>{isShd(g,13);D(g,8,9,6,'#1e1a1e');D(g,8,8,5,'#3a3036');D(g,6,6,2,'#5a4a50');P(g,'#ff5020',7,9,3,1);P(g,'#ff8a30',9,10,1,2);P(g,'#ff5020',5,11,2,1)}),0],
+ [IO.LAVA]:[isS16(g=>{P(g,'#c83010',0,0,16,16);P(g,'#ff6a20',1,2,6,3);P(g,'#ff9a30',9,7,5,3);P(g,'#ffd060',3,3,2,1);P(g,'#ffd060',10,8,2,1);P(g,'#7a1a08',0,12,6,2);P(g,'#7a1a08',11,1,4,2);P(g,'#ff6a20',4,11,5,3)}),0],
+ [IO.RUIN]:[isS24(g=>{isShd(g,21);P(g,'#c8c0a8',4,6,8,16);P(g,'#e8e0c8',5,6,2,16);P(g,'#a09880',10,6,2,16);P(g,'#d8d0b8',3,20,10,3);P(g,'#d8d0b8',3,4,10,2);P(g,'#8a8270',6,1,5,3);P(g,'#a09880',4,12,8,1);P(g,'#5a8a4a',4,15,2,2);P(g,'#5a8a4a',10,9,2,1)}),8],
+ [IO.ICE]:[isS16(g=>{isShd(g,13);P(g,'#8ac8e8',4,5,8,8);P(g,'#c8ecff',5,3,3,6);P(g,'#c8ecff',9,6,2,5);P(g,'#ffffff',6,4,1,3);P(g,'#5a9ac0',4,11,8,2);P(g,'#5a9ac0',11,7,1,5)}),0],
+ [IO.CRAG]:[isS24(g=>{isShd(g,21);P(g,'#5e5a60',3,10,10,12);P(g,'#5e5a60',5,4,6,6);P(g,'#5e5a60',7,1,3,3);P(g,'#8c8890',6,4,2,15);P(g,'#8c8890',8,1,1,3);P(g,'#3e3a40',11,9,2,13);P(g,'#3e3a40',3,16,2,6);P(g,'#a8a4ac',4,12,1,3)}),8]};
+const IODROP={[IO.DEAD]:['axe',[['wood',2]]],[IO.CACTUS]:['axe',[['fiber',2]]],[IO.GRAVE]:['pick',[['stone',2]]],[IO.BASALT]:['pick',[['stone',2],['ore',1,.35]]],
+ [IO.RUIN]:['pick',[['stone',3],['crys',1,.15]]],[IO.ICE]:['pick',[['stone',1],['crys',1,.2]]],[IO.CRAG]:['pick',[['stone',3],['ore',1,.25]]]};
+const IONM={[IO.DEAD]:'마른 나무',[IO.GRAVE]:'묘비',[IO.CACTUS]:'선인장',[IO.BASALT]:'현무암',[IO.LAVA]:'용암',[IO.RUIN]:'고대 기둥',[IO.ICE]:'얼음 바위',[IO.CRAG]:'바위 첨탑'};
+for(const o in IOI){DOBJ[o]=IOI[o]}DLIGHT.add(IO.LAVA);
+{const _la=lifeAct;lifeAct=function(tx,ty,i,o,it){if(IOI[o]){if(o===IO.LAVA){msg('부글부글 끓는 용암이다. 가까이 가면 위험하다!');return true}
+  const[tool,dr]=IODROP[o],ok=it&&String(it.id).startsWith(tool);if(!ok){msg(`${IONM[o]}. (${tool==='axe'?'도끼':'곡괭이'}가 필요하다)`);return true}
+  const h=(hits.get(i)||0)+1;tool==='axe'?SFX.chop():SFX.mine();if(h<2){hits.set(i,h);return true}hits.delete(i);obj[i]=0;
+  for(const[id,n,p]of dr)if(ITEMS[id]&&(p==null||Math.random()<p)){if(canAdd(id))add(id,n);else msg('가방이 가득 찼다!')}renderBar();return true}
+ return _la.apply(this,arguments)}}
+{const _tc=tileCol;tileCol=function(i){const o=obj[i];if(o===IO.DEAD||o===IO.CACTUS)return MC.tree;if(o===IO.LAVA)return MC.lava||(MC.lava=hexC('#ff5a20'));if(IOI[o])return MC.rock;
+ const g=ground[i];if(g===G.GRASS||g===G.SAND){const th=ISTH[imap[i]];if(th==='volcano')return MC.ash||(MC.ash=hexC('#4a4044'));if(th==='grave'&&g===G.GRASS)return MC.grv||(MC.grv=hexC('#5a6a5a'))}return _tc.apply(this,arguments)}}
+// 바닥 덧칠: 화산재 · 무덤 이끼
+const ASHT=[0,1,2,3].map(v=>mk(16,16,g=>{const r=mulberry(v*31+5);P(g,'#4a4044',0,0,16,16);for(let k=0;k<14;k++)P(g,k%3?'#3a3236':'#5e5458',r()*16|0,r()*16|0,1+(r()*2|0),1);if(v===1)P(g,'#c83a1a',r()*14|0,r()*14|0,1,1)}));
+const GRVT=[0,1,2,3].map(v=>mk(16,16,g=>{const r=mulberry(v*17+3);P(g,'#5a6a52',0,0,16,16);for(let k=0;k<10;k++)P(g,k%2?'#4a5a44':'#6e7e64',r()*16|0,r()*16|0,1,1+(r()*2|0))}));
+// 폭풍 장벽 그리기 (잠긴 해역 위에 덮음)
+function isStorm(tx,ty,sx,sy){if(isTierXY(tx,ty)<=isTier())return;const t=performance.now();ctx.fillStyle='rgba(18,20,34,.62)';ctx.fillRect(sx,sy,16,16);
+ const ph=((t/90|0)+tx*7+ty*13)%16;ctx.fillStyle='rgba(190,210,255,.55)';ctx.fillRect(sx+(tx*5%13),sy+ph,1,4);ctx.fillRect(sx+((tx*11+ty)%15),sy+(ph+8)%16,1,4);
+ if(((tx+ty)&3)===0){ctx.fillStyle='rgba(60,64,84,.5)';ctx.fillRect(sx,sy+(tx*3%8),16,5)}}
+{const _fg=FGX.grass;FGX.grass=function(tx,ty,se,v){const th=ISTH[imap[idx(tx,ty)]];if(th==='volcano')return ASHT[(tx*7+ty*3)&3];if(th==='grave')return GRVT[(tx*5+ty)&3];return _fg.apply(this,arguments)}}
+{const _fe=FGX.edge;FGX.edge=function(c,tx,ty,sx,sy){const r=_fe.apply(this,arguments);isStorm(tx,ty,sx,sy);return r}}
+{const _df=dqFoam;dqFoam=function(i,tx,ty,sx,sy){const r=_df.apply(this,arguments);isStorm(tx,ty,sx,sy);return r}}
+{const _ss=solidSea;solidSea=function(tx,ty){if(isTierXY(tx,ty)>isTier())return true;return _ss.apply(this,arguments)}}
+{const _so=solid;solid=function(tx,ty){if(inb(tx,ty)&&obj[idx(tx,ty)]===IO.LAVA)return true;return _so.apply(this,arguments)}}
+
+// ---- 지형 생성 ----
+function isBaseCell(x,y){const[v]=islandVal(x,y),n=.5*vnoise(x,y,16,seed)+.3*vnoise(x,y,8,seed+1)+.2*vnoise(x,y,4,seed+2),h=v+(n-.5)*.9,i=idx(x,y);
+ const g=h<0?G.WATER:h<.12?G.SAND:G.GRASS;ground[i]=g;obj[i]=0;wet[i]=0;const r=hash2(x,y,seed+7);
+ if(g===G.GRASS){if(vnoise(x,y,6,seed+99)>.6&&r<.55)obj[i]=O.TREE;else if(r<.02)obj[i]=O.ROCK;else if(r<.07)obj[i]=O.TALL}else if(g===G.SAND&&r<.03)obj[i]=O.ROCK}
+const isNat=i=>{const g=ground[i],o=obj[i];return(g===G.GRASS||g===G.SAND)&&(o===0||o===O.TREE||o===O.ROCK||o===O.TALL)};
+function isTheme(k){const l=islands[k],th=l.th,t=towns&&towns[k];let cx=l.x,cy=l.y;
+ if(th==='volcano'){let ax=0,ay=1;if(t&&t.x!=null){ax=l.x-(t.x+8);ay=l.y-(t.y+6)}const d=Math.hypot(ax,ay)||1;cx=l.x+ax/d*l.r*.42;cy=l.y+ay/d*l.r*.42}
+ const x0=Math.max(0,l.x-l.r*1.5|0),x1=Math.min(W-1,l.x+l.r*1.5|0),y0=Math.max(0,l.y-l.r*1.5|0),y1=Math.min(H-1,l.y+l.r*1.5|0);
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);if(imap[i]!==k||!isNat(i))continue;const r=hash2(x,y,seed+k*13),n=vnoise(x,y,6,seed+50+k),d=Math.hypot(x-l.x,y-l.y)/l.r;let o=0;
+  if(th==='forest'){o=n>.42&&r<.62?O.TREE:r<.1?O.TALL:r<.115?O.ROCK:0}
+  else if(th==='grave'){ground[i]=G.GRASS;o=r<.035?IO.GRAVE:n>.6&&r<.22?IO.DEAD:r<.05?O.ROCK:r<.09?O.TALL:0}
+  else if(th==='desert'){if(d>.2)ground[i]=G.SAND;o=d<=.2?(r<.25?O.PALM:r<.35?O.TALL:0):r<.028?IO.CACTUS:r<.045?O.ROCK:0}
+  else if(th==='cave'){o=n>.55&&r<.4?IO.CRAG:r<.03?O.ROCK:r<.04?O.ORE:n<.35&&r<.3?O.TREE:r<.06?O.TALL:0}
+  else if(th==='volcano'){const dc=Math.hypot(x-cx,y-cy)/l.r;if(dc<.17)o=IO.LAVA;else o=dc<.26?(r<.3?IO.BASALT:0):r<.05?IO.BASALT:r<.065?O.ROCK:n>.62&&r<.15?IO.DEAD:0}
+  else if(th==='snow'){o=n>.5&&r<.45?O.TREE:r<.03?IO.ICE:r<.045?O.ROCK:0}
+  else if(th==='ancient'){o=r<.022?IO.RUIN:n>.5&&r<.4?O.TREE:r<.06?O.FLOWER:r<.1?O.TALL:0}
+  if(o===O.ORE&&!O.ORE)o=O.ROCK;obj[i]=o}}
+const isThemeAll=()=>{for(let k=3;k<islands.length;k++)isTheme(k)};
+// 새 섬 마을: 비어 있으면(없음) 야영지로라도 채움 → 섬마다 쉬어 갈 곳
+const ISTOWN={forest:'farm',grave:'camp',desert:'bazaar',cave:'mine',volcano:'mine',snow:'fish',ancient:'farm'};
+function isMkTown(k){const th=ISTOWN[islands[k].th]||'farm';if(th==='camp')return{kind:'camp',th:'camp',b:[0],stock:CAMPPOOL.slice().sort(()=>Math.random()-.5).slice(0,5)};
+ const B=THEMES[th].blds,b=[B[0]];B.slice(1).forEach(x=>{if(Math.random()<.7)b.push(x)});if(!b.includes(0))b.push(0);return{kind:'town',th,b,nm:THEMES[th].nm[Math.random()*2|0]}}
+function isPlaceTown(k,t){const[w,h]=DIM(t);Object.assign(t,placeTown(k,w,h));stampTown(t);const l=islands[k];t.port=placePort(k,{x:t.x+(w>>1),y:t.y+(h>>1)});if(t.port)buildPort(t.port)}
+{const _gt=genTowns;genTowns=function(){_gt.apply(this,arguments);for(let k=3;k<islands.length;k++){const t=towns[k];if(t&&t.kind!=='none')continue;
+ const n=isMkTown(k);const[w,h]=DIM(n);Object.assign(n,placeTown(k,w,h));stampTown(n);n.port=t&&t.port||null;if(!n.port){n.port=placePort(k,{x:n.x+(w>>1),y:n.y+(h>>1)});if(n.port)buildPort(n.port)}towns[k]=n}}}
+{const _pc=placeCave;placeCave=function(k){if(k>=3)return null;return _pc.apply(this,arguments)}} // 새 섬 던전은 2차 작업
+
+// ---- 몬스터 · 보스 · 바다 ----
+HUE.push(230,275,35,320,15,200,55); // 섬 3~9 기본 스프라이트 색
+for(let k=3;k<10;k++)MONS[k]=fieldPool(k,3).slice(); // 필드 6종(도감)
+// 밤의 보스 = 도감 NB (그리폰~피닉스). 기존 3섬 보스와 비슷한 비율로 강화
+const ISB={3:'gfblade',4:'bdring',5:'almail',6:'cdblade',7:'rdring',8:'fdmail',9:'phring'};
+for(let k=3;k<10;k++){const e=DEX.find(d=>d.k===k&&d.area==='NB'),r=dexRow(e.no);
+ BOSS[k]={n:r[0],type:r[1],lv:r[2],hp:Math.round(r[3]*5),atk:Math.round(r[4]*1.15),df:r[5],agi:Math.round(r[6]*1.05),xp:Math.round(r[7]*2.5),g:Math.round(r[8]*7),sp:r[9]?r[9].map(v=>Math.round(v*1.15)):null,drop:ISB[k]};
+ BOSSO[k]=artGet(r[0])||mk(32,32,g=>{g.imageSmoothingEnabled=false;g.drawImage(bossSpr(k),0,0,32,32)});
+ SEA[k]=DEX.filter(d=>d.k===k&&d.area==='S').map(d=>dexRow(d.no).slice())}
+
+// ---- 장비: 섬 상점 장비 + 보스 전리품 ----
+function isTint(base,col){return mk(16,16,g=>{g.drawImage(ICON[base],0,0);g.globalCompositeOperation='source-atop';g.fillStyle=col;g.fillRect(0,0,16,16);g.globalCompositeOperation='source-over'})}
+const ISGEAR=[ // id,이름,기반,수치,가격,색,섬
+ ['ssword','강철 검','cblade',48,1600,'rgba(200,220,255,.35)',3],['smail','강철 갑옷','kmail',44,1500,'rgba(200,220,255,.35)',3],['oakstaff','고목 지팡이','mstaff',11,1500,'rgba(120,80,30,.4)',3],
+ ['bsword','망령 베는 검','cblade',56,2600,'rgba(160,255,200,.35)',4],['bmail','뼈 갑옷','kmail',50,2400,'rgba(240,230,200,.45)',4],['bstaff','해골 지팡이','mstaff',12,2400,'rgba(240,230,200,.45)',4],
+ ['scim','사막의 곡도','cblade',64,3800,'rgba(255,200,80,.4)',5],['dmail','사막 전사 갑옷','kmail',56,3500,'rgba(255,200,80,.4)',5],['sstaff','태양 지팡이','mstaff',13,3500,'rgba(255,220,60,.45)',5],
+ ['msword','미스릴 검','cblade',74,5500,'rgba(120,220,255,.45)',6],['mmail','미스릴 갑옷','kmail',64,5200,'rgba(120,220,255,.45)',6],['mstaff2','미스릴 지팡이','mstaff',15,5200,'rgba(120,220,255,.45)',6],
+ ['fsword','화염검','cblade',86,7800,'rgba(255,90,40,.45)',7],['fmail','화염 갑옷','kmail',72,7400,'rgba(255,90,40,.45)',7],['fstaff','용암 지팡이','mstaff',17,7400,'rgba(255,90,40,.45)',7],
+ ['isword','빙결검','cblade',98,10500,'rgba(180,240,255,.55)',8],['imail','빙결 갑옷','kmail',80,10000,'rgba(180,240,255,.55)',8],['istaff','서리 지팡이','mstaff',19,10000,'rgba(180,240,255,.55)',8],
+ ['asword','고대의 검','cblade',112,14000,'rgba(255,240,170,.45)',9],['amail','고대 갑옷','kmail',90,13500,'rgba(255,240,170,.45)',9],['astaff','고대 지팡이','mstaff',22,13500,'rgba(255,240,170,.45)',9],
+ // 밤의 보스 전리품 (상점 판매 없음)
+ ['gfblade','그리폰 깃털검','cblade',58,0,'rgba(255,230,150,.45)',-1],['bdring','용골 반지','necklace',50,0,'rgba(240,235,210,.5)',-1],['almail','개미귀신 갑각','kmail',62,0,'rgba(190,140,70,.5)',-1],
+ ['cdblade','드레이크 송곳니검','cblade',80,0,'rgba(120,130,160,.5)',-1],['rdring','홍룡의 반지','necklace',62,0,'rgba(255,60,40,.5)',-1],['fdmail','빙룡 비늘 갑옷','kmail',86,0,'rgba(140,220,255,.5)',-1],
+ ['phring','불사조 깃털 반지','necklace',80,0,'rgba(255,150,40,.55)',-1]];
+ISGEAR.forEach(([id,nm,base,v,p,col,k])=>{const B_=ITEMS[base]||{};ITEMS[id]=Object.assign({},B_,{name:nm,v});ICON[id]=isTint(base,col);ICONURL[id]=ICON[id].toDataURL();
+ const sl=B_.gear==='w'?'공격':B_.gear==='a'?'방어':'행운';DESC[id]=k<0?`${sl} +${v}. 밤의 보스를 쓰러뜨리면 얻는 전리품.`:`${sl} +${v}. ${(ISD.find(d=>d[0]===k)||[0,'먼 섬'])[1]} 상점 장비.`;VAL[id]=p?Math.round(p/3):Math.round(v*60)});
+for(let k=3;k<10;k++){const g=ISGEAR.filter(r=>r[6]===k).map(r=>[r[0],r[4]]);SHOPS[k]=[['potion',15],['hipotion',40],['ether',55],['wing',40],...g,...(k===5||k===9?[['pack',400],['reset',800]]:[])]}
+
+// ---- 해역 해금 ----
+function isQS(){if(!QS)return;['kc','bk','bf'].forEach(a=>{QS[a]=QS[a]||[];while(QS[a].length<10)QS[a].push(0)});QS.bn=QS.bn||[];while(QS.bn.length<10)QS.bn.push(-1);QS.tier=QS.tier||1;
+ if(mkt&&mkt.s)while(mkt.s.length<islands.length)mkt.s.push(GOODS.map(()=>1))}
+function isNeed(t){const ks=[...Array(10).keys()].filter(k=>isTierK(k)===t);return{ks,d:ks.filter(k=>disc.includes(k)).length,b:ks.filter(k=>QS.bf[k]).length}}
+function isUnlock(){const t=isTier();QS.tier=t+1;save();try{SFX.thunder()}catch(e){}const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#fff;z-index:90;pointer-events:none;transition:opacity 1.2s';document.body.appendChild(f);
+ setTimeout(()=>f.style.opacity=0,80);setTimeout(()=>f.remove(),1400);isMapSize();
+ const nk=[...Array(10).keys()].filter(k=>isTierK(k)===t+1),lv=`${fieldPool(nk[0],1)[0][2]}~${fieldPool(nk[nk.length-1],3)[5][2]}`;
+ setTimeout(()=>{try{SND.jingle('fanfare')}catch(e){}qDialog(t+1===4?`<b>⚡ 마지막 폭풍이 걷혔다!</b><br><br>세상의 끝, 남동쪽 바다에 <b>고대 섬</b>이 모습을 드러냈다.<br>짙은 안개 너머에서 무언가가 깨어나려 한다… (몬스터 Lv ${lv})`
+  :`<b>⚡ 폭풍 장벽이 걷혔다!</b><br><br>짙은 폭풍에 갇혀 있던 섬 ${nk.length}개가 모습을 드러냈다.<br>${t+1===2?'동쪽과 남쪽':'더 먼 동쪽과 남쪽'} 바다로 나아가 보자. (몬스터 Lv ${lv})`,[['출항이다!',()=>{}]])},700)}
+function isCheck(){if(!hero||!QS||typeof B!=='undefined'&&B||uiOpen||busy)return;isQS();const t=isTier();if(t>=4)return;const n=isNeed(t);if(n.d===n.ks.length&&n.b===n.ks.length)isUnlock()}
+let isWarnT=0;
+function isWarn(){if(!player||!player.boat||!hero)return;const[px,py]=ptile(),t=isTier();if(t>=4)return;let near=false;for(let d=1;d<=3&&!near;d++)for(const[dx,dy]of[[d,0],[0,d],[d,d]])if(isTierXY(px+dx,py+dy)>t)near=true;
+ if(!near||performance.now()-isWarnT<7000)return;isWarnT=performance.now();const n=isNeed(t);msg(`거센 폭풍이 앞을 가로막는다… (이 해역 섬 발견 ${n.d}/${n.ks.length} · 밤의 보스 ${n.b}/${n.ks.length})`)}
+function isMapSize(){const c=$('fmc'),R=IS_R[Math.min(3,isTier()-1)]*3;if(c&&c.width!==R){c.width=c.height=R}}
+setInterval(()=>{try{isCheck();isWarn();isMapSize()}catch(e){console.error(e)}},1000);
+
+// ---- 새 게임 · 불러오기 ----
+{const _gn=gen;gen=function(){_gn.apply(this,arguments);isThemeAll();isQS();QS.tier=1;paintAll()}}
+function isMigrate(s){const N=W,O1=IS_OLD,rm=k=>(k%O1)+((k/O1)|0)*N;seed=s.seed;
+ ground=new Uint8Array(N*N);obj=new Uint8Array(N*N);wet=new Uint8Array(N*N);
+ for(let y=0;y<O1;y++)for(let x=0;x<O1;x++){const a=y*O1+x,b=y*N+x;ground[b]=s.g[a];obj[b]=s.o[a];wet[b]=s.w[a]}
+ s.c=(s.c||[]).map(([k,v])=>[rm(k),v]);s.sp=(s.sp||[]).map(([k,v])=>[rm(k),v]);s.st=(s.st||[]).map(([k,v])=>[rm(k),v]);
+ seen.fill(0);if(s.fog)try{const f=atob(s.fog);for(let j=0;j<f.length;j++){const b=f.charCodeAt(j);for(let q=0;q<8;q++)if(b>>q&1){const a=j*8+q;if(a<O1*O1)seen[rm(a)]=1}}}catch(e){}
+ makeIslands();for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(x>=O1||y>=O1)isBaseCell(x,y);computeIsles();isThemeAll();
+ for(let k=3;k<islands.length;k++){const p=findLand(islands[k].x,islands[k].y,10);if(p)obj[idx(p[0],p[1])]=O.CHEST}
+ spawn=s.spawn;crops=new Map(s.c);hits=new Map();towns=s.tw||null;if(towns){for(let k=3;k<islands.length;k++)if(!towns[k]){const t=isMkTown(k);isPlaceTown(k,t);towns[k]=t}}
+ let n=12,tr=0;while(n>0&&tr++<6000){const x=Math.random()*N|0,y=Math.random()*N|0;if(x<O1&&y<O1)continue;const i=idx(x,y);if(ground[i]===G.WATER&&!obj[i]&&nearIsle(x,y)<0){obj[i]=O.DRIFT;n--}}
+ s.g=Array.from(ground);s.o=Array.from(obj);s.w=Array.from(wet);s.tw=towns;s.fog=packFog();
+ const q=s.qs||{};['kc','bk','bf'].forEach(a=>{q[a]=q[a]||[0,0,0];while(q[a].length<10)q[a].push(0)});q.bn=q.bn||[-1,-1,-1];while(q.bn.length<10)q.bn.push(-1);q.tier=1;s.qs=q}
+{const _ld=load;load=function(){try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.g&&s.g.length===IS_OLD*IS_OLD){try{localStorage.setItem(KEY+'_v192',raw)}catch(e){}isMigrate(s);localStorage.setItem(KEY,JSON.stringify(s))}}}catch(e){console.error('migrate',e)}
+ const r=_ld.apply(this,arguments);if(r){isQS();isMapSize()}return r}}
+document.head.insertAdjacentHTML('beforeend','<style>#qdlg .qt b{color:#ffd84a}</style>');
 // ---------- start ----------
 resize();
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
