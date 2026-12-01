@@ -20,7 +20,7 @@ function card(e,big){const s=st(e),r=s==='c'?RC[e.rank]:'#6b6358',img=s!=='u'?`<
  `<b class="dxn">${s==='u'?'???':e.n}</b></div>`}
 function css(){if(document.getElementById('dxcss'))return;const t=document.createElement('style');t.id='dxcss';t.textContent=`
 .dxh{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-bottom:6px}.dxh .sum{width:100%;margin-bottom:3px}.dxh .sum b{color:#ffd84a}
-#mbody .dxh button{padding:2px 6px!important;font-size:12px;min-width:26px}#mbody .dxh button.on{color:#ffd84a;border-color:#ffd84a}
+#mbody .dxh button{padding:2px 6px!important;font-size:var(--fs-s);min-width:26px}#mbody .dxh button.on{color:#ffd84a;border-color:#ffd84a}
 .dxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
 .dxc{position:relative;aspect-ratio:3/4;border-radius:8px;border:3px solid var(--rc);background:radial-gradient(circle at 50% 38%,#fbecc4 0,#e3c48a 55%,#b88a52 100%);
  box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 0 0 1px #000,0 2px 0 #0008;overflow:hidden;cursor:pointer;box-sizing:border-box}
@@ -31,9 +31,9 @@ function css(){if(document.getElementById('dxcss'))return;const t=document.creat
 .dxno{position:absolute;right:4px;top:2px;font:bold 10px sans-serif;font-style:normal;color:#5a3a18;text-shadow:0 0 2px #fff}.dxc.u .dxno{color:#888;text-shadow:none}
 .dxi{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;border:2px solid #241608;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .dxi img{width:14px;image-rendering:pixelated}.dxi.t{top:25px;background:#3a2a1a}.dxi.t img{width:10px}
-.dxn{position:absolute;left:0;right:0;bottom:0;padding:10px 2px 3px;text-align:center;font-size:12px;color:#fff;line-height:1.1;
+.dxn{position:absolute;left:0;right:0;bottom:0;padding:10px 2px 3px;text-align:center;font-size:var(--fs-s);color:#fff;line-height:1.1;
  background:linear-gradient(transparent,rgba(30,18,8,.75));text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;word-break:keep-all}
-.dxc.big{width:150px;flex:none;cursor:default}.dxc.big .dxn{font-size:15px}.dxc.big .dxi{width:28px;height:28px}.dxc.big .dxi img{width:18px}.dxc.big .dxi.t{top:34px}
+.dxc.big{width:150px;flex:none;cursor:default}.dxc.big .dxn{font-size:var(--fs-m)}.dxc.big .dxi{width:28px;height:28px}.dxc.big .dxi img{width:18px}.dxc.big .dxi.t{top:34px}
 .dxd{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}.dxd .inf{flex:1;min-width:150px;line-height:1.7}.dxd .inf small{color:#aab}.dxst{color:#ffd84a;letter-spacing:1px}
 .dxd .ds{margin-top:4px;padding:6px;border:2px solid #fff4;border-radius:4px}`;document.head.appendChild(t)}
 function list(el){const L=DEX.filter(e=>flt==='all'||(flt==='x'?e.area==='X':e.area!=='X'&&e.k===+flt));
