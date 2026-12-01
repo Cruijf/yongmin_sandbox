@@ -4650,7 +4650,7 @@ function a3Cassian(){const o=s3(),s=o.s,F=o.f;
   nx=>a3Name(()=>{const n=hero.nm;stDlg([stSp('cassian',`「…${n}.」 그것이 당신의 이름입니다.`),
    stNar('이름을 듣는 순간 목덜미의 각인이 불타듯 뜨거워졌다. 잊었던 목소리가 들린다. 「겁내지 마라, 아이야. 아버지가 곁에 있다.」'),
    stSp('cassian','그렇습니다. 엘데라 3세 폐하께서는 마지막 제물로 당신을, 친자식을 고르셨습니다. 가장 귀한 것을 바쳐야 영원을 얻는 법이니까요.'),
-   stSp('cassian','그런데 각인이 마지막 순간 당신의 시간을 멈춰 버렸지요. 당신은 백 년 동안 아이인 채로 안개 바다를 떠돌았습니다. 기록은 끝나지 않았고, 폐하의 영원도 완성되지 않았습니다.'),
+   stSp('cassian','그런데 마지막 순간 각인에서 서리가 터져 나와 당신의 시간을 멈춰 버렸지요. 당신은 백 년 동안 얼음 속에서 아이인 채로 안개 바다를 떠돌았습니다. 기록은 끝나지 않았고, 폐하의 영원도 완성되지 않았습니다.'),
    stSp('cassian','이 마을이 붉은 달에 갇힌 것도 그 때문입니다. 마지막 줄이 채워지면… 모두 풀려나겠지요.')],nx)})],
   ()=>{removeItem('slab',1);renderBar();s[7]=4;msg(`이름을 되찾았다: ${hero.nm}. 레온을 찾아가자.`)});return}
  if(s[7]===4){stDlg([stSp('cassian','레온에게 가 보시지요. 그 청년은 늘 같은 자리에서 칼을 갈고 있습니다.')]);return}
@@ -4781,6 +4781,113 @@ dmg=function(a,d,crit,cr,cd){if(crit&&R()<(cr==null?1/32:cr))return[Math.max(1,M
  return r}}
 // 튜토리얼 진행 중(완료 전)에는 랜덤 인카운터 1마리
 {const _ec=encCap;encCap=function(){const o=QS&&QS.sto;return o&&o.tu!=null&&o.tu<9?1:_ec()}}
+// ---------- 연계 이야기: 각인의 기억 조각(섬1~9 밤의 보스) · 귀향(마르타의 은방울) · 생존 NPC 후일담(편지 4통) ----------
+// 상태: QS.sto.mf(기억 조각 비트, 섬0~8) · mr(본 기억 수) · hm(귀향: 0·1 의뢰·2 은방울·3 완료) · sq{kael,hal,leon,elena}(0·1 편지·2 답장·3 완료) · ep{}(4막 에필로그용) · hero.mfx(기억 9개 보상)
+const sdo=()=>{const o=s3();if(o.mf==null)o.mf=0;if(o.mr==null)o.mr=0;if(o.hm==null)o.hm=0;o.sq=o.sq||{};o.ep=o.ep||{};return o};
+const mfN=()=>{let n=0,m=sdo().mf;for(let k=0;k<9;k++)if(m&1<<k)n++;return n};
+const sdNm=()=>a3Nm()||'아이';
+
+// ---- 각인의 기억 (모은 순서대로 열림, 어느 섬부터 잡아도 이야기가 이어짐) ----
+const MEMS=[['따뜻한 손',()=>[stNar('…누군가 머리를 빗겨 준다. 차가운 손끝인데 이상하게 따뜻하다.'),stNar(`「${sdNm()}, 가만히 있어 봐. 엄마가 노래 불러 줄게.」 서리처럼 맑은 목소리가 낮게 흥얼거린다.`)]],
+ ['얼음 꽃',()=>[stNar('눈 내리는 성의 정원. 하얀 드레스의 여인이 손바닥을 펴자, 얼음으로 된 꽃이 피어난다.'),stNar('「이건 시들지 않는 꽃이야. 영원히 그대로 있지.」 여인은 웃었지만, 어딘가 쓸쓸해 보였다.')]],
+ ['아버지의 지도',()=>[stNar('큰 책상 위에 펼쳐진 지도. 왕관을 쓴 남자가 아이를 무릎에 앉히고 대륙을 손가락으로 짚는다.'),stNar('「이 나라는 언젠가 무너진다, 아이야. 모든 것은 끝나지. …아버지는 끝나지 않는 방법을 찾을 거란다.」')]],
+ ['황금 가면',()=>[stNar('황금 가면을 쓴 사내가 「어흥」 하며 달려든다. 아이가 꺄르르 웃는다.'),stNar('「숙부는 사막 너머 보물 이야기를 해 주마. 형님께는 비밀이다.」 가면 너머 눈이 다정하다.')]],
+ ['이름 쓰기',()=>[stNar('서기실의 먹 냄새. 젊은 서기가 아이의 손을 잡고 붓을 움직인다.'),stNar(`「자, 이렇게. 「${sdNm()}」. 기록에 남는 이름은 영원히 사라지지 않습니다, 전하.」 젊은 카시안의 목소리다.`)]],
+ ['성벽의 병사들',()=>[stNar('성벽 위, 덩치 큰 백인대장이 아이를 목말 태운다. 병사들이 창을 높이 들어 경례한다.'),stNar('병참장교 헬가가 몰래 사탕을 쥐여 주며 눈을 찡긋한다. 「왕비님께는 비밀입니다, 전하.」')]],
+ ['잠들지 않는 왕',()=>[stNar('한밤중, 아버지의 방에서 낮은 목소리들이 새어 나온다. 「…백성 전부를. 그리고 가장 귀한 것 하나를.」'),stNar('어머니의 목소리가 떨린다. 「그 아이만은 안 돼요.」 문틈 너머, 아버지는 대답하지 않았다.')]],
+ ['흑일 전야',()=>[stNar('어머니가 잠든 척하는 아이의 목덜미에 입을 맞춘다. 입술이 닿은 자리가 얼음처럼 차갑다.'),stNar('「무슨 일이 있어도 너는 살아남아야 해. 시간이 너를 찾지 못하게… 엄마가 숨겨 줄게.」')]],
+ ['검은 해',()=>[stNar('하늘에 검은 해가 걸린다. 끝없는 행렬, 높은 제단. 아이는 울지 않는다. 아버지가 보고 있으니까.'),stNar('「마지막 하나가 모자라는구나.」 칼날이 내려오는 순간 — 목덜미에서 하얀 서리가 터져 나와 온몸을 덮는다. 멀리서 어머니의 비명이 들린다.'),
+  stNar('…각인은 제물의 표식이 아니었다. 제물이 되지 않도록, 어머니가 새긴 서리의 봉인이었다.')]]];
+[['mfrag','각인의 기억','밤의 보스를 쓰러뜨릴 때마다 각인 속에서 떠오른 기억. 사용하면 다시 떠올린다. (섬1~9, 9개를 모으면 기억이 온전해진다)',g=>{D(g,8,8,6,'#2a1a3a');D(g,8,8,4,'#6a3aa0');D(g,8,8,2,'#e8d8ff');P(g,'#fff',7,6,1,1)}],
+ ['sbell','시녀의 은방울','마르타의 어머니가 왕비에게서 받은 은방울. 흔들면 자장가의 첫 소절이 울린다. (장신구)',null],
+ ['lt_kael','카엘의 편지','카엘이 성 아우렐 수도원의 수녀 클라라에게 보내는 편지.',0],['rp_kael','클라라의 답장','클라라가 카엘에게 보내는 답장.',0],
+ ['lt_hal','할의 편지','사냥꾼 할이 크롬발의 토마스에게 보내는 편지.',0],['rp_hal','토마스의 답장','토마스가 할에게 보내는 답장. 글씨가 삐뚤빼뚤하다.',0],
+ ['lt_leon','레온의 편지','레온이 오아시스 사이라의 자파르에게 보내는 편지.',0],['rp_leon','자파르의 답장','자파르가 레온에게 보내는 답장. 모래가 묻어 있다.',0],
+ ['lt_elena','엘레나의 편지','엘레나가 하젤 항의 리네에게 보내는 편지.',0],['rp_elena','리네의 답장','리네가 엘레나에게 보내는 답장.',0]
+].forEach(([id,nm,d,f])=>{if(f===null)return;ITEMS[id]={name:nm};ICON[id]=outline(mk(16,16,f||(g=>{P(g,'#e8dcc0',2,4,12,9);P(g,'#c8b890',2,4,12,1);for(let k=0;k<6;k++){P(g,'#a89870',2+k,5+k*.6|0,1,1);P(g,'#a89870',13-k,5+k*.6|0,1,1)}P(g,id[0]==='r'?'#3a6a9a':'#c83030',7,8,2,2)})),'#101018');ICONURL[id]=ICON[id].toDataURL();DESC[id]=d});
+ITEMS.sbell=Object.assign({},ITEMS.necklace||{},{name:'시녀의 은방울',v:72});ICON.sbell=isTint('necklace','rgba(220,235,255,.55)');ICONURL.sbell=ICON.sbell.toDataURL();DESC.sbell='행운 +72. 마르타의 어머니가 왕비에게서 받은 은방울. 흔들면 자장가의 첫 소절이 울린다.';VAL.sbell=1200;
+USABLE.push('mfrag');
+function mfShow(i,end,pre){const m=MEMS[i];stDlg([...(pre?[pre]:[]),stNar(`<b>각인의 기억 ${i+1} · ${m[0]}</b>`),...m[1]()],end)}
+function mfMenu(){const n=sdo().mr;if(!n){msg('아직 떠오른 기억이 없다.');return}
+ stDlg([{t:stNar(`각인에 손을 대자 기억이 일렁인다. (${n}/9)`),c:[...MEMS.slice(0,n).map((m,i)=>[`${i+1}. ${m[0]}`,()=>mfShow(i)]),['그만둔다',()=>{}]]}])}
+{const _ui=useItem;useItem=function(k){const it=inv[k];if(!it||it.id!=='mfrag')return _ui.apply(this,arguments);try{if($('menu').style.display==='block')closeMenu()}catch(e){}mfMenu()}}
+{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);if(hero&&hero.mfx){u.maxhp=Math.round(u.maxhp*1.1);u.maxmp=Math.round(u.maxmp*1.1)}return u}}
+let SDQ=[];// 전투 뒤에 띄울 장면
+function mfGain(k){const o=sdo();if(k<0||k>8||o.mf&1<<k)return false;o.mf|=1<<k;const i=o.mr;o.mr=Math.min(9,o.mr+1);if(!countInv('mfrag'))add('mfrag',1);
+ SDQ.push(nx=>{mfShow(i,()=>{if(o.mr>=9&&!hero.mfx){hero.mfx=1;const u=heroU();hero.hp=u.maxhp;hero.mp=u.maxmp;save();
+  stDlg([stNar('아홉 개의 기억이 하나로 이어졌다. 각인이 처음으로 따뜻하게 느껴진다.'),stNar('<b>기억이 온전해졌다!</b> 최대 HP·MP +10%')],nx)}else nx()},stNar('목덜미의 각인이 서늘하게 식으며, 잊고 있던 장면 하나가 떠오른다…'))});return true}
+setInterval(()=>{try{if(!SDQ.length||!hero||$('battle').style.display==='flex'||uiOpen||busy)return;const f=SDQ.shift();f(()=>{})}catch(e){console.error(e)}},500);
+
+// ---- 귀향: 정체를 알고 하젤 항에 돌아가면 마르타가 옛이야기를 꺼냄 ----
+const hasQueen=()=>pets.some(p=>p.m===DEXN['아이스 퀸'].no);
+const hmOK=()=>s3().s[7]>=4;
+function sdMarta(){const o=sdo(),n=sdNm();
+ if(o.hm===0){stDlg([stNar('마르타가 그물을 내려놓고 오랫동안 당신의 얼굴을 바라본다.'),
+  stSp('marta',`…이그니의 석판 이야기를 들었네. ${a3Nm()?`${n}. 그게 자네 이름이라지.`:''} 처음 그 각인을 봤을 때부터 알았어야 했는데.`),
+  stSp('marta','내 어머니는 백 년 전 왕비님의 시녀였다네. 흑일 날 밤 혼자 살아남아 이 항구로 흘러왔지. 돌아가실 때까지 같은 이야기를 했어.'),
+  stSp('marta','「왕비님이 아기 전하의 목덜미에 서리를 새기고, 얼음 상자에 눕혀 바다로 띄웠다. 언젠가 돌아오실 거다.」 …다들 늙은이 헛소리라 했지.'),
+  stSp('marta','얼음 상자가 녹은 뒤의 일은 나도 모르네. 어디선가 자라 다시 바다로 나왔겠지. 그리고 기억을 잃고 이 해안에 닿은 거야.'),
+  {t:stSp('marta','어머니는 왕비님께 받은 <b>은방울</b>을 품고 묻히셨네. 그 뒤 흉년에 볼크 놈이 무덤을 파헤쳐 잊힌 지하 묘지로 옮겨 버렸지. …찾아 주겠나? 자네가 가져야 할 물건이야.'),
+   c:[['찾아오겠다',()=>{o.hm=1;msg('잊힌 지하 묘지(지하 2층 이하)에서 시녀의 은방울을 찾자.')}],['나중에',()=>{}]]}]);return true}
+ if(o.hm===1){stDlg([stSp('marta','잊힌 지하 묘지 깊은 곳(지하 2층 이하)이라네. 어머니는… 아직 그곳을 떠돌고 계실지도 몰라.')]);return true}
+ if(o.hm===2){stDlg([stNar('은방울을 건네자 마르타가 두 손으로 감싸 쥐었다. 방울이 작게 울린다.'),stSp('marta','…이 소리. 어머니가 밤마다 흥얼거리던 노래야. 왕비님이 아기 전하께 불러 주던 자장가라더군.'),
+  stNar('마르타가 쉰 목소리로 노래를 이어 부른다. 처음 듣는 노래인데, 다음 소절을 알고 있다.'),
+  ...(hasQueen()?[stNar('곁의 아이스 퀸이 노래에 맞춰 입술을 움직인다. 서리가 내려앉은 눈가가 반짝인다.'),stSp('queen',`…${n}. 그 노래를 아직 기억하는구나.`)]:[]),
+  stSp('marta','방울은 자네가 가지게. 어머니도 그걸 원하실 거야. …잘 돌아왔네, 전하.'),stNar('시녀의 은방울(장신구, 행운 +72)을 받았다.')],()=>{o.hm=3;o.ep.marta=1;add('sbell',1);renderBar();save()});return true}
+ return false}
+{const _tk=stTalk;stTalk=function(id){if(id==='marta'&&hmOK()&&sdo().hm<3&&sto().s[0]>=ST_END[0]&&sdMarta())return;
+ if(id==='pilg'&&hmOK()&&s3().f.h5==='C'){stDlg([stSp('pilg','오드릭이네. …자네가 그 아이였군. 그날 제단 아래에서 나는 보았네.'),stSp('pilg','왕비님이 경비병들을 밀치고 제단으로 달려 올라가셨지. 칼이 내려오기 직전, 하얀 서리가 아이를 감쌌어. 왕은 그 서리를 끝내 깨뜨리지 못했고.'),
+  stSp('pilg','왕비님은 그 자리에서 모든 걸 걸었던 거야. 자네를 살리는 데.')]);sdo().ep.odric=1;return}
+ return _tk.apply(this,arguments)}}
+// 은방울: 잊힌 지하 묘지 지하 2층 이하에서 시녀의 잔영과 마주침
+ACACHE['떠도는 시녀의 잔영']=artGet('고스트');
+let SDB_=null;
+{const _df=dgFight;dgFight=function(m){SDB_=null;if(dg.k===0&&!m.boss&&dg.f>=1&&sdo().hm===1)SDB_=1;try{return _df.apply(this,arguments)}finally{SDB_=null}}}
+{const _sb=startBattle;startBattle=function(zn,cu){const T_=SDB_;SDB_=null;let pre='';if(T_&&cu&&cu.o&&cu.o.dgm){const e=dgEnemy(0,dg.f,0,true);e.base='떠도는 시녀의 잔영';e.type='일반';e.spr=ACACHE['떠도는 시녀의 잔영']||e.spr;e.maxhp=e.hp;cu.en.length=0;cu.en.push(e);cu.o.sty='sdbell';pre='은방울 소리가 들린다. 낡은 시녀복의 잔영이 길을 막아선다. 「…전하의 물건은 아무에게도 주지 않아.」'}
+ const r=_sb.apply(this,arguments);if(pre)try{blog(pre)}catch(e){}return r}}
+
+// ---- 생존 NPC 후일담: 편지 심부름 (보낸 사람이 살아 있고 두 섬의 이야기를 마쳤을 때) ----
+const SQ={
+ kael:{who:()=>{const F=sto().f;return F.h2==='A'?'kael':F.h2==='B'?'kael2':null},to:'clara',ok:()=>{const o=sto();return o.s[1]>=ST_END[1]&&s3().s[4]>=7},rw:[['bstone',2]],g:2000,
+  a:['늪의 신이 사라진 뒤로 모레나에 처음으로 아이가 태어났어. …그런데 동생 생각이 자꾸 나.','성 아우렐 수도원에 이름을 새겨 주는 수녀님이 있다고 들었어. 동생 이름을 거기 남기고 싶어. 이 편지를 전해 줄래?'],
+  b:['…늪의 제물이 된 소녀의 이름이군요. 제가 손끝으로 새겨 둘게요. 잊히지 않도록, 매일 읽을게요.','답장을 써 드릴게요. 동생분은 이제 이름을 가진 채로 잠들 거라고.'],
+  c:['…수녀님이 매일 읽어 준대. 그럼 됐어. 이제 나도 동생 얘기를 웃으면서 할 수 있을 것 같아.','고마워. 늪에서 나는 축복석이야. 가져가.']},
+ hal:{who:()=>s2().f.h4==='B'?'shade':null,to:'thomas',ok:()=>s2().s[3]>=7&&s3().s[6]>=7,rw:[['pstone',2]],g:1500,
+  a:['크롬발의 광부들이 눈을 잃었다는 얘기를 들었어. 숲에서 이름 없이 산다는 게 어떤 건지, 나는 알거든.','소리만으로 사냥하는 법을 적어 뒀어. 갱도에서도 쓸 수 있을 거야. 토마스라는 반장에게 전해 줘.'],
+  b:['…누가 읽어 줘. 아니, 됐어. 네가 읽어 줘.','소리로 길을 찾는 법이라… 숲의 사냥꾼이 눈먼 광부한테? 하하. 고맙다고 전해 줘. 손으로 쓴 답장이니 글씨는 봐주라고.'],
+  c:['삐뚤빼뚤해도 읽을 수 있어. 「다음엔 우리가 숲에 가서 사슴 소리를 배우겠다」래.','이건 우리 숲의 보호석이야. 받아.']},
+ leon:{who:()=>{const F=s3().f;return F.h8==='A'||F.h8==='C'?'leon':null},to:'jafar',ok:()=>s2().s[5]>=7&&s3().s[7]>=7,rw:[['dia',1]],g:3000,
+  a:['같은 날이 끝났는데, 이상하지. 내일이 오는 게 무서워. 어제의 가족은 다시 볼 수 없으니까.','사막에 행복한 날만 보여 주는 샘이 있었다며. 거기 촌장은 어떻게 버텼는지… 물어봐 줄래? 편지를 써 뒀어.'],
+  b:['…붉은 달 아래 같은 날을 산 청년이라. 나는 샘물 속 같은 날을 들여다보던 사람들을 지켜봤소.','답은 하나요. 모래시계는 뒤집어야 다시 흐르지. 잃은 날을 세지 말고, 오늘 쌓이는 모래를 보라고 전해 주시오.'],
+  c:['「오늘 쌓이는 모래를 보라」… 그래. 오늘은 가족 무덤에 꽃을 심었어. 내일은 집을 고칠 거야.','이건 화구에서 주운 다이아몬드야. 내일이 생긴 기념으로.']},
+ elena:{who:()=>sto().f.h3!=='B'?'elena':null,to:'rine',ok:()=>{const o=sto();return o.s[2]>=ST_END[2]&&o.s[0]>=ST_END[0]&&o.f.h1!=='B'&&s3().s[6]>=1},rw:[['ruby',3]],g:2000,
+  a:['하젤 항에 바다로 오빠를 잃은 아이가 있다고 들었어요. 나도 바다에 누군가를 빼앗겼거든요.','등대에 같이 살지 않겠냐고 편지를 썼어요. 불을 지키는 법을 가르쳐 주고 싶어요. 전해 주실래요?'],
+  b:['등대 언니가? …오빠도 바다를 좋아했어. 등대에 가면 오빠가 보는 바다를 나도 볼 수 있을까.','답장 써 줄게! 마르타 할머니한테 허락받고 봄에 간다고.'],
+  c:['봄에 온대요! 같이 불을 지키면, 바다에 있는 사람들도 길을 잃지 않겠죠.','이건 약혼자가 남긴 루비예요. 이제는 기다리는 대신 지키기로 했으니까, 당신이 써 주세요.']}};
+const SQK=Object.keys(SQ);
+function sqFor(id){const o=sdo();for(const k of SQK){const q=SQ[k],st=o.sq[k]||0;if(st>=3)continue;const w=q.who();if(!w)continue;
+ if(st===0&&id===w&&q.ok())return[k,0];if(st===1&&id===q.to)return[k,1];if(st===2&&id===w)return[k,2]}return null}
+function sqTalk(k,st){const o=sdo(),q=SQ[k],w0=q.who(),w=w0==='shade'?'hal':w0;
+ if(st===0)stDlg([stSp(w,q.a[0]),{t:stSp(w,q.a[1]),c:[['전해 주겠다',()=>{o.sq[k]=1;add('lt_'+k,1);renderBar();msg(`${ITEMS['lt_'+k].name}${josa(ITEMS['lt_'+k].name,'을','를')} 받았다. ${SPK[q.to]}에게 전하자.`)}],['나중에',()=>{}]]}]);
+ else if(st===1)stDlg([stNar(`${ITEMS['lt_'+k].name}${josa(ITEMS['lt_'+k].name,'을','를')} 건넸다.`),stSp(q.to,q.b[0]),stSp(q.to,q.b[1])],()=>{removeItem('lt_'+k,1);add('rp_'+k,1);o.sq[k]=2;renderBar();msg(`${ITEMS['rp_'+k].name}${josa(ITEMS['rp_'+k].name,'을','를')} 받았다. ${SPK[w]}에게 돌아가자.`)});
+ else stDlg([stSp(w,q.c[0]),stSp(w,q.c[1]),stNar(`보상: ${q.rw.map(([i,n])=>`${ITEMS[i].name} ${n}`).join(' · ')} · ${q.g}G`)],()=>{removeItem('rp_'+k,1);q.rw.forEach(([i,n])=>add(i,n));add('gold',q.g);o.sq[k]=3;o.ep[k]=1;renderBar();save()})}
+{const _tk=stTalk;stTalk=function(id){const r=sqFor(id);if(r)return sqTalk(r[0],r[1]);return _tk.apply(this,arguments)}}
+{const _sw=stWant;stWant=function(id){if(sqFor(id))return true;if(id==='marta'&&hmOK()&&sto().s[0]>=ST_END[0]&&(sdo().hm===0||sdo().hm===2))return true;return _sw.apply(this,arguments)}}
+
+// ---- 전투 결과 · 진행 표시 ----
+{const _ow=onWin;onWin=async function(){const ty=B&&B.sty,ens=B?B.en.slice():[];await _ow.apply(this,arguments);
+ if(ty==='sdbell'){sdo().hm=2;await say('잔영이 흩어지며 은방울 하나가 바닥에 떨어졌다. 「…전하, 돌아오셨군요.」 희미한 목소리가 남았다.')}
+ for(const e of ens)if(e.boss&&!e.dgb&&!e.sea&&e.k>=0&&e.k<9&&mfGain(e.k)){await say('목덜미의 각인이 서늘하게 식는다… 무언가가 떠오르려 한다.');break}}}
+function sdLines(){const o=sdo(),L=[];if(hmOK()&&o.hm>0&&o.hm<3)L.push(o.hm===1?'잊힌 지하 묘지(지하 2층 이하)에서 시녀의 은방울을 찾자':'은방울을 마르타에게 가져가자');else if(hmOK()&&o.hm===0&&sto().s[0]>=ST_END[0])L.push('하젤 항의 마르타를 찾아가자 (귀향)');
+ for(const k of SQK){const st=o.sq[k]||0,q=SQ[k];if(st===1)L.push(`${ITEMS['lt_'+k].name}를 ${SPK[q.to]}에게 전하자`);else if(st===2)L.push(`${ITEMS['rp_'+k].name}을 ${SPK[q.who()==='shade'?'hal':q.who()]}에게 가져가자`)}return L}
+{const _n=a2Note;a2Note=function(){_n.apply(this,arguments);try{if(!hero||!QS||uiOpen)return;const L=sdLines();if(!L.length)return;const h=$('hud');if(!h)return;
+ const add_=L.map(t=>`<div>· <b>✉</b> ${t}</div>`).join('');if(stTr.style.display!=='block'){const r=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${add_}`;stTr.style.display='block';stTr.style.top=(r.bottom+6)+'px';stTr.style.left=r.left+'px'}else stTr.innerHTML+=add_;
+ qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}catch(e){console.error(e)}}}
+// 기존 세이브: 이미 쓰러뜨린 밤의 보스만큼 기억을 채움(장면은 가방의 「각인의 기억」으로 볼 수 있음)
+function sdFix(){if(!QS||!QS.sto||!hero)return;const o=sdo();let n=0;for(let k=0;k<9;k++)if(QS.bf&&QS.bf[k]&&!(o.mf&1<<k)){o.mf|=1<<k;o.mr=Math.min(9,o.mr+1);n++}
+ if(o.mr&&!countInv('mfrag'))add('mfrag',1);if(o.mr>=9&&!hero.mfx)hero.mfx=1;if(n)setTimeout(()=>msg(`각인 속에 잠든 기억 ${n}개가 떠올랐다. 가방의 「각인의 기억」을 사용해 보자.`),1500)}
+{const _ld=load;load=function(){const r=_ld.apply(this,arguments);if(r)try{sdFix()}catch(e){console.error(e)}return r}}
+
 // ---------- start ----------
 resize();
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
