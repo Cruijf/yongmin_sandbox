@@ -4056,6 +4056,8 @@ const ST1=ST_TXT[0][1];
 {const _ld=load;load=function(){const r=_ld.apply(this,arguments);if(r&&QS){const o=sto();if(o.tu==null)o.tu=9;if(o.jq==null)o.jq=0;if(o.tu===.5)o.tu=0;clsApply();stSpawn()}return r}}
 let jqSp=-1;setInterval(()=>{try{clsApply();tuCheck();if(hero&&sto().tu===9&&jqSp!==day&&!folk.some(f=>f.sid===JQG[hero.job])&&towns){jqSp=day;stSpawn()}}catch(e){console.error(e)}},500);
 
+// 새 게임 초반 무음: 마르타 첫 대화 전에는 필드 배경음악 없음 (전투 음악은 재생, 기존 세이브 제외)
+{const _bw=bgmWant;bgmWant=function(){const w=_bw.apply(this,arguments);try{const o=QS&&QS.sto;if(o&&o.pro!==2&&o.s&&o.s[0]===0&&!(B&&$('battle').style.display==='flex'))return null}catch(e){}return w}}
 // ---------- start ----------
 resize();
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
