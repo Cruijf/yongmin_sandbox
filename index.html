@@ -3702,7 +3702,7 @@ const ISGEAR=[ // id,이름,기반,수치,가격,색,섬
  // 밤의 보스 전리품 (상점 판매 없음)
  ['gfblade','그리폰 깃털검','cblade',58,0,'rgba(255,230,150,.45)',-1],['bdring','용골 반지','necklace',50,0,'rgba(240,235,210,.5)',-1],['almail','개미귀신 갑각','kmail',62,0,'rgba(190,140,70,.5)',-1],
  ['cdblade','드레이크 송곳니검','cblade',80,0,'rgba(120,130,160,.5)',-1],['rdring','홍룡의 반지','necklace',62,0,'rgba(255,60,40,.5)',-1],['fdmail','빙룡 비늘 갑옷','kmail',86,0,'rgba(140,220,255,.5)',-1],
- ['phring','불사조 깃털 반지','necklace',80,0,'rgba(255,150,40,.55)',-1]];
+ ['phring','그림자의 반지','necklace',80,0,'rgba(150,70,210,.55)',-1]];
 ISGEAR.forEach(([id,nm,base,v,p,col,k])=>{const B_=ITEMS[base]||{};ITEMS[id]=Object.assign({},B_,{name:nm,v});ICON[id]=isTint(base,col);ICONURL[id]=ICON[id].toDataURL();
  const sl=B_.gear==='w'?'공격':B_.gear==='a'?'방어':'행운';DESC[id]=k<0?`${sl} +${v}. 밤의 보스를 쓰러뜨리면 얻는 전리품.`:`${sl} +${v}. ${(ISD.find(d=>d[0]===k)||[0,'먼 섬'])[1]} 상점 장비.`;VAL[id]=p?Math.round(p/3):Math.round(v*60)});
 for(let k=3;k<10;k++){const g=ISGEAR.filter(r=>r[6]===k).map(r=>[r[0],r[4]]);SHOPS[k]=[['potion',15],['hipotion',40],['ether',55],['wing',40],...g,...(k===5||k===9?[['pack',400],['reset',800]]:[])]}
@@ -5121,7 +5121,7 @@ function altEpilogue(){const F=sto().f||{},L=[],E=sdo().ep||{};
  L.push(F.h8==='B'?stNar('이그니의 용암 위에 레온의 칼이 꽂혀 있다.'):stNar('이그니에 처음으로 아침 해가 떴다. 레온이 가족의 이름을 하나하나 불러 본다.'));
  if(E.leon)L.push(stNar('사이라에서 온 답장 속 말처럼, 레온은 오늘 쌓이는 모래를 세듯 하루하루를 센다.'));
  if(F.h9==='B')L.push(stNar('발하임의 눈보라 속에서 아이스 퀸이 오랫동안 먼 곳을 바라본다.'));else if(F.h9==='A')L.push(stNar('발하임 요새에 눈이 그쳤다. 병사들의 이름이 새겨진 비석이 서 있다.'));else if(F.h9==='C')L.push(stNar('발하임의 병사들은 창도 없이 성벽 위에 서 있다. 백 년째 같은 자리다.'));
- L.push(stNar('목덜미의 각인은 사라지지 않았다. 밤의 괴물들은 앞으로도 찾아올 것이다. 하지만 이제 당신은 그 이유를 안다.'));return L}
+ L.push(stNar('목덜미의 각인은 사라지지 않았다. 의식이 남긴 흉터에는 밤마다 괴물이 꼬일 것이다. 하지만 그 흉터 위에는 어머니의 서리가 아직 남아 있다. 이제 당신은 그 이유를 안다.'));return L}
 function altCredits(cb){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:320;background:#05050a;color:#e8e8f0;overflow:hidden;cursor:pointer;font-family:"Galmuri11","DungGeunMo",monospace,sans-serif;text-align:center';
  const rows=['흑일의 끝','','— 이 이야기를 끝까지 함께한 당신에게 —','','엘데라의 마지막 제물 · 주인공 '+(a3Nm()||'아이'),'','하젤 항 · 모레나 · 벨라 등대 · 네블 · 성 아우렐 · 사이라 · 크롬발 · 이그니 · 발하임 · 흑일의 제단','','당신의 선택이 만든 섬들의 아침','','THE END','','(화면을 누르면 닫힙니다)'];
  d.innerHTML=`<style>@keyframes csr{from{transform:translateY(100vh)}to{transform:translateY(-110%)}}</style><div style="position:absolute;left:0;right:0;animation:csr 26s linear forwards;font-size:clamp(14px,3vw,24px);line-height:2.2">${rows.map((r,i)=>`<div style="${i===0||r==='THE END'?'color:#ffd84a;font-size:1.6em;margin:.6em 0':''}">${r||'&nbsp;'}</div>`).join('')}</div>`;
