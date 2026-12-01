@@ -190,7 +190,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script><script src="field_gfx.js"></script><script src="mon_data.js"></script><script src="mon_art.js"></script><script src="mon_skill.js"></script><script src="dex.js"></script>
+<script src="town_data.js"></script><script src="town_gfx.js"></script><script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script><script src="field_gfx.js"></script><script src="mon_data.js"></script><script src="mon_art.js"></script><script src="mon_skill.js"></script><script src="dex.js"></script>
 <script>
 (()=>{
 const W=560,H=560,T=16,KEY='sbx_mvp_v1';let NSLOT=20;
@@ -990,7 +990,7 @@ const TENTC={},tentImg=ty=>TENTC[ty]||(TENTC[ty]=outline(mk(48,32,g=>{for(let y=
 // ---- layout ----
 const TL=["WWWWWWW...WWWWWWW","W......t.t......W","W.11111...22222.W","W.11111...22222.W","W.11111...22222.W","W.11111...22222.W",".................","W4444444..33333.W","W4444444..33333.W","W4444444..33333.W","W4444444..33333.W","Wfo............fW","WWWWWWt...tWWWWWW"];
 const CL=[".......",".TTT.b.",".TTT...","...t...","......."];
-const DIM=t=>t.kind==='camp'?[7,5]:[17,13];
+const DIM=t=>t.v3?[t.w,t.h]:t.kind==='camp'?[7,5]:[17,13];
 function fits(k,x0,y0,w,h,strict){let wt=0;for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){if(!inb(x,y))return false;const i=idx(x,y);if(BUILT.has(obj[i])||obj[i]===O.CHEST||obj[i]===O.OPEN||ground[i]===G.FLOOR||ground[i]===G.SOIL||ground[i]===G.TOWN||ground[i]===G.DOCK)return false;if(Math.abs(x-spawn.x)<3&&Math.abs(y-spawn.y)<3)return false;
 if(ground[i]===G.WATER||imap[i]!==k){if(strict)return false;wt++}}return strict||wt<w*h*.35}
 // 마을은 해안에 붙여 배치: 성문 앞 1~9칸 안에 부두를 놓을 수 있는 자리 중 가장 가까운 곳
@@ -3086,12 +3086,12 @@ function innImg(th){if(INNI[th])return INNI[th];const T_=THEMES[th]||THEMES.farm
 // 마을 여관 주인(야외)은 야영지에만
 {const _ai=addInns;addInns=function(){_ai.apply(this,arguments);if(folk)folk=folk.filter(f=>!(f.t==='inn'&&towns[f.k]&&towns[f.k].kind==='town'&&towns[f.k].v2))}}
 // 시장 노점 차양
-{const _dt=drawTowns;drawTowns=function(){_dt.apply(this,arguments);if(!towns)return;towns.forEach(t=>{if(!t||t.kind!=='town'||t.th!=='bazaar')return;const sx=(t.x+14)*T-camX,sy=(t.y+11)*T-camY;if(sx<-32||sy<-32||sx>VW+32||sy>VH+32)return;
+{const _dt=drawTowns;drawTowns=function(){_dt.apply(this,arguments);if(!towns)return;towns.forEach(t=>{if(!t||t.kind!=='town'||t.v3||t.th!=='bazaar')return;const sx=(t.x+14)*T-camX,sy=(t.y+11)*T-camY;if(sx<-32||sy<-32||sx>VW+32||sy>VH+32)return;
  for(let x=0;x<24;x+=4){ctx.fillStyle=(x/4)%2?'#f0e4c8':'#c83a3a';ctx.fillRect(sx-4+x,sy-14,4,6)}ctx.fillStyle='#6b4226';ctx.fillRect(sx-4,sy-8,1,10);ctx.fillRect(sx+19,sy-8,1,10)})}}
 
 // ---------- 여관 실내 ----------
 const ROOM=["################","#HHHH.B.B.B..FF#","#HHHH..........#","#HkHH....cTc...#","#CCCC..........#","#.........cTc..#","#.p............#","#..............#","#P....rrrr....P#","#######DD#######"];
-const RSOL=new Set('#HCBFTPkXA'.split(''));
+const RSOL=new Set('#HCBFTPkXAJK'.split(''));
 const SROOM=["############","#HHHHHHHHHH#","#.A..k.....#","#CCCCCCCCCC#","#..........#","#.X......X.#","#..........#","#P...rr...P#","#####DD#####"];
 let room=null;
 const roomCh=(x,y)=>room&&x>=0&&y>=0&&x<room.w&&y<room.h?room.L[y][x]:'#';
@@ -3102,7 +3102,7 @@ const RTALK=['밤에는 눈이 붉은 정예 몬스터가 돌아다닌다더군.
 function roomEnter(k){const t=towns[k];transition(()=>{room={k,w:16,h:10,L:ROOM,kind:'inn',kp:[2,3],ret:{x:(t.x+4)*T+8,y:(t.y+11)*T+12},
  pat:[{x:9,y:3,s:FOLKS.farmer||FOLKS.old,d:3,l:RTALK[ri(0,RTALK.length-1)]},{x:12,y:5,s:FOLKS.sailor||FOLKS.old,d:2,l:RTALK[ri(0,RTALK.length-1)]}]};
  player.x=7*T+16;player.y=8*T+12;player.dir=1;player.boat=false;$('mini').style.display='none';SFX.heal&&SFX.heal();msg(`${t.nm} 여관에 들어왔다. 따뜻한 난롯불 냄새가 난다.`)})}
-const SHOPNM={0:'잡화점',7:'무기·방어구점',1:'교역소'};
+const SHOPNM={0:'잡화점',7:'무기·방어구점',1:'교역소',8:'카지노'};
 function shopEnter(k,j){const t=towns[k],b=t.b[j],cx=t.x+SCNT[j][0],cy=t.y+SCNT[j][1];transition(()=>{room={k,w:12,h:9,L:SROOM,kind:'shop',b,cnt:idx(cx,cy),kp:[5,2],ret:{x:cx*T+8,y:(cy+1)*T+12},
  pat:Math.random()<.6?[{x:ri(3,8),y:6,s:FOLKS[(THEMES[t.th].folk||['woman'])[ri(0,4)]]||FOLKS.woman,d:1,l:RTALK[ri(0,RTALK.length-1)]}]:[]};
  player.x=5*T+16;player.y=7*T+12;player.dir=1;player.boat=false;$('mini').style.display='none';msg(`${t.nm} ${SHOPNM[b]||'상점'}에 들어왔다.`)})}
@@ -3127,13 +3127,15 @@ const RF={fl:['#a8743c','#966434'],wall:'#c8a878',wd:'#8a5a2b'};
 function roomDraw(now){const D2=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};const W_=room.w*T,H_=room.h*T;camX=Math.round(W_<VW?(W_-VW)/2:Math.max(0,Math.min(W_-VW,player.x-VW/2)));camY=Math.round(H_<VH?(H_-VH)/2:Math.max(0,Math.min(H_-VH,player.y-VH/2)));
  ctx.fillStyle='#0a0608';ctx.fillRect(0,0,VW,VH);const fx=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},tf=(now/160|0)%3;
  for(let y=0;y<room.h;y++)for(let x=0;x<room.w;x++){const c=room.L[y][x],sx=x*T-camX,sy=y*T-camY;
-  if(c!=='#'){fx(sx,sy,16,16,RF.fl[(x+y)&1]);fx(sx,sy+7,16,1,'#7a4a24');if((x*3+y)%4===0)fx(sx+5,sy,1,7,'#7a4a24');else fx(sx+11,sy+8,1,8,'#7a4a24')}
-  if(c==='#'){if(y===0){fx(sx,sy,16,16,RF.wall);fx(sx,sy+12,16,4,RF.wd);fx(sx,sy,16,2,'#e8d0a0');if(x%4===2){fx(sx+3,sy+3,10,7,'#2a3a6a');fx(sx+4,sy+4,3,3,now/1000%120<60?'#ffd070':'#9ab8ff');fx(sx+7,sy+3,2,7,'#6b4226')}}
+  if(c!=='#'){fx(sx,sy,16,16,(room.pal||RF).fl[(x+y)&1]);fx(sx,sy+7,16,1,'#7a4a24');if((x*3+y)%4===0)fx(sx+5,sy,1,7,'#7a4a24');else fx(sx+11,sy+8,1,8,'#7a4a24')}
+  if(c==='#'){if(y===0){fx(sx,sy,16,16,(room.pal||RF).wall);fx(sx,sy+12,16,4,(room.pal||RF).wd);fx(sx,sy,16,2,'#e8d0a0');if(x%4===2){fx(sx+3,sy+3,10,7,'#2a3a6a');fx(sx+4,sy+4,3,3,now/1000%120<60?'#ffd070':'#9ab8ff');fx(sx+7,sy+3,2,7,'#6b4226')}}
    else if(y===room.h-1){fx(sx,sy,16,16,'#3a2414');fx(sx,sy,16,3,'#6b4226')}else fx(sx,sy,16,16,'#3a2414')}
   else if(c==='D'){fx(sx,sy,16,16,'#5a3a1a');fx(sx+2,sy+2,12,14,'#2a1a10')}
   else if(c==='r'){fx(sx,sy+2,16,12,'#a02838');fx(sx,sy+4,16,8,'#c84050');if(x%2)fx(sx+6,sy+6,4,4,'#f0d060')}
   else if(c==='H'){fx(sx,sy,16,16,'#5a3a1a');fx(sx+1,sy+1,14,14,'#7a4a24');fx(sx+1,sy+7,14,1,'#3a2414');if(room.kind==='shop'&&room.b===7){fx(sx+3,sy+2,2,11,'#c8c8d4');fx(sx+2,sy+10,4,1,'#8a5a2b');D2(sx+11,sy+7,4,x%2?'#3a6ab0':'#a03030')}else if(room.kind==='shop'&&room.b===1){fx(sx+2,sy+2,12,5,'#a8743c');fx(sx+2,sy+9,12,5,'#8a5a2b');fx(sx+7,sy+3,2,3,'#f0d060')}else[[3,'#3a8a3a'],[7,'#a03030'],[11,'#d8d0c0']].forEach(([o,cc])=>{fx(sx+o,sy+2,2,5,cc);fx(sx+o,sy+9,2,5,cc)})}
-  else if(c==='X'){if(room.b===7){fx(sx+6,sy+2,4,4,'#c8c8d4');fx(sx+4,sy+6,8,6,'#8a8a96');fx(sx+7,sy+12,2,4,'#5a3a1a')}else if(room.b===1){fx(sx+1,sy+4,14,11,'#8a5a2b');fx(sx+1,sy+4,14,2,'#c08850');fx(sx+7,sy+4,2,11,'#5a3a1a')}else{fx(sx+3,sy+3,10,12,'#8a5a2b');fx(sx+3,sy+5,10,1,'#5a5a66');fx(sx+3,sy+11,10,1,'#5a5a66');fx(sx+4,sy+2,8,2,'#6b4226')}}
+  else if(c==='X'){if(room.b===8){fx(sx+3,sy+1,10,15,'#c8a030');fx(sx+4,sy+2,8,5,'#2a1a30');[0,1,2].forEach(q=>fx(sx+5+q*2,sy+3,1,3,['#ff5a5a','#ffd84a','#5ad0ff'][(q+(now/200|0))%3]));fx(sx+4,sy+9,8,2,'#a01828');fx(sx+13,sy+3,1,5,'#d8d8e4');fx(sx+12,sy+2,3,2,'#c83a3a')}else if(room.b===7){fx(sx+6,sy+2,4,4,'#c8c8d4');fx(sx+4,sy+6,8,6,'#8a8a96');fx(sx+7,sy+12,2,4,'#5a3a1a')}else if(room.b===1){fx(sx+1,sy+4,14,11,'#8a5a2b');fx(sx+1,sy+4,14,2,'#c08850');fx(sx+7,sy+4,2,11,'#5a3a1a')}else{fx(sx+3,sy+3,10,12,'#8a5a2b');fx(sx+3,sy+5,10,1,'#5a5a66');fx(sx+3,sy+11,10,1,'#5a5a66');fx(sx+4,sy+2,8,2,'#6b4226')}}
+  else if(c==='J'){fx(sx+4,sy+3,8,12,'#8a4a2a');fx(sx+3,sy+5,10,8,'#a85a32');fx(sx+5,sy+2,6,2,'#6a3a1a');fx(sx+5,sy+6,2,4,'#d08050');fx(sx+3,sy+14,10,2,'rgba(0,0,0,.3)')}
+  else if(c==='K'){fx(sx+1,sy,14,16,'#6b4226');fx(sx+2,sy+1,12,4,'#8a5a2b');fx(sx+2,sy+6,12,4,'#8a5a2b');fx(sx+2,sy+11,12,4,'#8a5a2b');fx(sx+7,sy+2,2,1,'#f0d060');fx(sx+7,sy+7,2,1,'#f0d060');fx(sx+7,sy+12,2,1,'#f0d060')}
   else if(c==='A'){fx(sx+2,sy+6,12,4,'#4a4a56');fx(sx+5,sy+10,6,5,'#3a3a46');fx(sx+1,sy+6,3,2,'#4a4a56');fx(sx+3,sy+6,8,1,'#8a8a96')}
   else if(c==='C'){fx(sx,sy+2,16,14,'#6b4226');fx(sx,sy+2,16,3,'#c08850');fx(sx,sy+5,16,1,'#3a2414')}
   else if(c==='B'){fx(sx+1,sy,14,16,'#6b4226');fx(sx+2,sy+1,12,4,'#f4f0e8');fx(sx+2,sy+5,12,10,'#3a6ab0');fx(sx+2,sy+5,12,1,'#5a8ad0')}
@@ -3143,7 +3145,7 @@ function roomDraw(now){const D2=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.
   else if(c==='P'||c==='p'){fx(sx+5,sy+10,6,6,'#a0522d');ctx.fillStyle='#2f8a2a';ctx.beginPath();ctx.arc(sx+8,sy+7,5,0,7);ctx.fill();fx(sx+6,sy+4,2,2,'#4ab040')}}
  const ents=[[room.kp[1]*T+12,'k'],...room.pat.map(p=>[p.y*T+12,p]),[player.y,null]].sort((a,b)=>a[0]-b[0]);
  for(const[,e]of ents){if(e===null){ctx.drawImage(PS[player.dir][player.f],Math.round(player.x-camX-8),Math.round(player.y-camY)-15);continue}
-  if(e==='k'){const s=(FOLKS.inn||FOLKS.woman)[0][(now/700|0)%2];ctx.drawImage(room.kind==='inn'?s:(KEEP[tob(room.b)]||s),room.kp[0]*T-camX,room.kp[1]*T-camY-4);continue}
+  if(e==='k'){const s=(FOLKS.inn||FOLKS.woman)[0][(now/700|0)%2];ctx.drawImage(room.ks?room.ks[0][(now/700|0)%2]:room.kind==='inn'?s:(KEEP[tob(room.b)]||s),room.kp[0]*T-camX,room.kp[1]*T-camY-4);continue}
   ctx.drawImage(e.s[e.d][0],e.x*T-camX,e.y*T-camY-3)}
  const g=ctx.createRadialGradient(VW/2,VH/2,40,VW/2,VH/2,Math.max(VW,VH)*.7);g.addColorStop(0,'rgba(255,170,60,0.06)');g.addColorStop(1,'rgba(20,8,0,0.45)');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
 {const _u=update;update=function(dt){if(room){if(busy||craftOpen||uiOpen)return;roomUpdate(dt);return}
@@ -3167,7 +3169,7 @@ function tierBld(base,lv,inn){if(!lv)return base;const w=base.width,h=base.heigh
   const cx=w>>1,cy=inn?50:36;F(cx-5,cy-1,10,8,'#f0d060');F(cx-4,cy,8,6,'#a01828');F(cx-1,cy+1,2,4,'#f0d060');F(cx-3,cy+2,6,1,'#f0d060');
   F(0,wallY-2,w,1,'#f0d060')}})}
 const TB={};
-function tierRebuild(){if(!towns)return;towns.forEach(t=>{if(!t||t.kind!=='town'||!t.v2)return;const lv=t.lv||0,[w,h]=DIM(t);
+function tierRebuild(){if(!towns)return;towns.forEach(t=>{if(!t||t.kind!=='town'||!t.v2||t.v3)return;const lv=t.lv||0,[w,h]=DIM(t);
  blds=blds.filter(b=>!(b.x>=t.x&&b.x<t.x+w&&b.y>=t.y-1&&b.y<t.y+h));
  t.b.forEach((b,j)=>{const key=t.th+b+'_'+lv;blds.push({x:t.x+SLOT[j][0],y:t.y+SLOT[j][1],img:TB[key]||(TB[key]=tierBld(bimg(t.th,b),lv))})});
  const ik='inn'+t.th+'_'+lv;blds.push({x:t.x+1,y:t.y+6,img:TB[ik]||(TB[ik]=tierBld(innImg(t.th),lv,1))})})}
@@ -3175,17 +3177,17 @@ function tierWalls(t){const lv=t.lv||0,[w,h]=DIM(t),th=THEMES[t.th];if(lv<1)retu
  if(lv>=2)[[1,5],[15,5],[7,5],[9,5]].forEach(([x,y])=>{const i=idx(t.x+x,t.y+y);if(!obj[i])obj[i]=O.D_lamppost});
  if(lv>=2){const i=idx(t.x+2,t.y+11);if(obj[i]===th.mid)obj[i]=O.D_fountain}}
 {const _ev=ensureVillages;ensureVillages=function(){_ev.apply(this,arguments);if(!towns)return;let ch=0;
- towns.forEach(t=>{if(!t||t.kind!=='town'||!t.v2)return;const lv=t.lv||0;tierWalls(t);if(t._tl!==undefined&&t._tl!==lv&&lv<3)ch=1;if(t._tl!==undefined&&t._tl<lv)t._up=performance.now();t._tl=lv});tierRebuild()}}
+ towns.forEach(t=>{if(!t||t.kind!=='town'||!t.v2||t.v3)return;const lv=t.lv||0;tierWalls(t);if(t._tl!==undefined&&t._tl!==lv&&lv<3)ch=1;if(t._tl!==undefined&&t._tl<lv)t._up=performance.now();t._tl=lv});tierRebuild()}}
 // 덧그림: 망루 · 대문 아치 · 붉은 길 · 황금 동상 · 성장 축하 반짝임
 const TOWER=lv=>mk(16,30,g=>{const F=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b)};F(1,8,14,22,'#7a7a86');for(let r=0;r<4;r++)for(let x=r%2?1:4;x<15;x+=6)F(x,10+r*5,5,4,'#9a9aa8');
  F(0,4,16,5,'#8a8a96');for(let x=0;x<16;x+=4)F(x,1,2,3,'#8a8a96');F(0,4,16,1,'#c8c8d4');F(6,14,4,6,'#1a1420');F(7,15,2,4,lv>=3?'#ffd070':'#2a2430');F(0,28,16,2,'#4a4a56')});
 const TWI=[null,null,TOWER(2),TOWER(3)];
 function drawFlag(x,y,c,now){const f=(now/220|0)%2;ctx.fillStyle='#5a3a1a';ctx.fillRect(x,y,1,12);ctx.fillStyle=c;ctx.fillRect(x+1,y,7,4);ctx.fillRect(x+1+f,y+4,6,1);ctx.fillStyle='#f0d060';ctx.fillRect(x+3,y+1,2,2)}
-{const _dt=drawTowns;drawTowns=function(){const now=performance.now();if(towns)towns.forEach(t=>{if(!t||t.kind!=='town'||(t.lv||0)<3)return;const sx0=t.x*T-camX,sy0=t.y*T-camY;if(sx0<-300||sy0<-260||sx0>VW+40||sy0>VH+40)return;
+{const _dt=drawTowns;drawTowns=function(){const now=performance.now();if(towns)towns.forEach(t=>{if(!t||t.kind!=='town'||t.v3||(t.lv||0)<3)return;const sx0=t.x*T-camX,sy0=t.y*T-camY;if(sx0<-300||sy0<-260||sx0>VW+40||sy0>VH+40)return;
   ctx.fillStyle='#8a1a24';ctx.fillRect(sx0+8*T+3,sy0-T,10,15*T);ctx.fillStyle='#c83040';ctx.fillRect(sx0+8*T+4,sy0-T,8,15*T);ctx.fillStyle='#f0d060';for(let y=-T;y<14*T;y+=8)ctx.fillRect(sx0+8*T+7,sy0+y,2,2)});
  _dt.apply(this,arguments)}}
 {const _df=drawFolk;drawFolk=function(ty){_df.apply(this,arguments);if(!towns)return;const now=performance.now();
- towns.forEach(t=>{if(!t||t.kind!=='town')return;const lv=t.lv||0,ry=ty-t.y;if(ry!==-1&&ry!==11&&ry!==13)return;const sx0=t.x*T-camX,sy0=t.y*T-camY;if(sx0<-300||sy0<-260||sx0>VW+40||sy0>VH+40)return;
+ towns.forEach(t=>{if(!t||t.kind!=='town'||t.v3)return;const lv=t.lv||0,ry=ty-t.y;if(ry!==-1&&ry!==11&&ry!==13)return;const sx0=t.x*T-camX,sy0=t.y*T-camY;if(sx0<-300||sy0<-260||sx0>VW+40||sy0>VH+40)return;
   if(lv>=2&&(ry===-1||ry===13))for(const x of[-2,18]){const sx=sx0+x*T,sy=sy0+ry*T-14;ctx.drawImage(TWI[lv],sx,sy);if(lv>=3)drawFlag(sx+7,sy-11,'#e03030',now+x*90)}
   if(lv>=3&&ry===-1){const ax=sx0+7*T-4,ay=sy0-2*T-6;ctx.fillStyle='#7a7a86';ctx.fillRect(ax,ay+6,8,T+18);ctx.fillRect(ax+3*T-4,ay+6,8,T+18);ctx.fillRect(ax,ay,3*T+4,10);ctx.fillStyle='#9a9aa8';ctx.fillRect(ax,ay,3*T+4,2);
    ctx.fillStyle='#a01828';ctx.fillRect(ax+10,ay+2,3*T-16,7);ctx.fillStyle='#f0d060';ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.fillText(t.nm,ax+(3*T+4)/2,ay+8);ctx.textAlign='start';
@@ -3195,7 +3197,7 @@ function drawFlag(x,y,c,now){const f=(now/220|0)%2;ctx.fillStyle='#5a3a1a';ctx.f
 // 촌장 안내문에 외관 변화 추가
 {const _ii=investInfo;investInfo=function(t){const r=_ii.apply(this,arguments);if(t.kind==='town'){const n=(t.lv||0)+1,ex=['','돌담 · 현수막 → <b>성읍</b>','망루 · 금장 지붕 · 분수 → <b>번영 도시</b>','성벽 깃발 · 대문 아치 · 붉은 길 · 황금 동상 → <b>왕도</b>'][n];if(ex)r.txt+=`<br>외관: ${ex}`}return r}}
 // ---------- 2단계부터 마을 확장: 바깥 성벽 한 겹 (좌우 2칸·위아래 1칸) ----------
-const RING=t=>t&&t.kind==='town'&&t.v2&&(t.lv||0)>=2;
+const RING=t=>t&&t.kind==='town'&&t.v2&&!t.v3&&(t.lv||0)>=2;
 function ringEach(t,f){for(let y=-1;y<=13;y++)for(let x=-2;x<=18;x++){if(x>=0&&x<=16&&y>=0&&y<=12)continue;if(inb(t.x+x,t.y+y))f(x,y,idx(t.x+x,t.y+y))}}
 {const _st=stampTown;stampTown=function(t){_st.apply(this,arguments);if(!RING(t))return;const th=THEMES[t.th];
  for(let y=0;y<13;y++)for(let x=0;x<17;x++)if(TL[y][x]==='W')obj[idx(t.x+x,t.y+y)]=0;
@@ -4117,6 +4119,90 @@ function tsNotes(){const o=sto();if(!hero||uiOpen||busy||$('qdlg').style.display
  if(o.tu===4&&!o.tsm){o.tsm=1;stDlg([stNar('<b>전투 배우기</b><br>풀밭과 숲을 걷다 보면 몬스터가 <b>무작위로</b> 나타난다. 길·마을 안·횃불 근처는 안전하다.'),stNar('우선 하젤 항 성문 앞에 있는 <b>슬라임</b>에게 말을 걸어 싸워 보자.')]);return}
  if(o.tsw===1){o.tsw=2;stDlg([stNar('<b>동료</b><br>쓰러뜨린 몬스터가 가끔 동료가 되고 싶어 한다. 동료는 함께 싸우고 경험치를 받아 성장한다.'),stNar('<b>메뉴 › 동료</b>에서 함께 다닐 동료를 고르고, 나머지는 보관함에 둘 수 있다. 먹이(순무)를 쓰면 다음 전투에서 동료가 될 확률이 오른다.')])}}
 setInterval(()=>{try{tsSync();tsNotes()}catch(e){console.error(e)}},500);
+// ---------- town v3: 섬별 고정 마을(작은 건물 여러 채) · 상점/여관/민가 실내 · DQ5풍 건물 (배치도 town_data.js · 도트 town_gfx.js) ----------
+const T3S={I:[5,4,'inn'],A:[4,3,'shop',0],B:[4,3,'shop',7],C:[4,3,'shop',1],D:[4,3,'shop',8],E:[4,2,'ware'],R:[4,2,'ware'],F:[5,4,'chapel'],T:[2,3,'tower'],O:[2,3,'tower'],W:[3,2,'tent'],S:[3,2,'tent'],Z:[3,2,'mine']};
+'HJKNPQUVXY'.split('').forEach(c=>T3S[c]=[3,2,'house']);
+const T3DX={inn:2,shop:1,house:1,ware:1,chapel:2,tower:0,tent:1,mine:1},T3TH=['fish','farm','fish','farm','farm','bazaar','mine','mine','fish','farm'],T3C={};
+for(const[o,[im,tall]]of Object.entries(t3Deco()))DOBJ[o]=[im,tall?8:0];DLIGHT.add(89);
+const T3OBJ={b:O.BARREL,h:O.HAY,c:O.CART,p:O.PALM,r:O.TRADE,f:O.FLOWER,t:O.TORCH,g:83,'%':84,'&':85,'*':86,k:87,i:88,z:89,s:O.D_statue,e:O.D_hedge,q:O.TWALL,n:O.D_gbench};
+const t3WO=s=>s.wo==='fence'?O.FENCE:s.wo==='hedge'?O.D_hedge:s.wo==='pillar'?87:O.TWALL;
+function t3Lay(k){const d=TOWN3[k%TOWN3.length];if(T3C[d.id])return T3C[d.id];const L=d.L,h=L.length,w=L[0].length,bl=[],seen={};let M=null,G_=null;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=L[y][x];if(c==='M')M=[x,y];if(c==='G'&&!G_)G_=[x,y];const s=T3S[c];if(!s||seen[c])continue;seen[c]=1;
+  const[bw,bh,kind,tp]=s;bl.push({c,x,y,w:bw,h:bh,kind,tp,dx:x+T3DX[kind],dy:y+bh-1,enter:kind==='shop'||kind==='inn'||(kind==='house'&&d.in.includes(c))})}
+ return T3C[d.id]={d,L,w,h,bl,M,G:G_,st:d.id}}
+const t3Nat=(k)=>islands[k]&&islands[k].th==='desert'?G.SAND:G.GRASS;
+// 옛 마을(17×13·외곽 링)과 옛 항구 지우기
+function t3Wipe(t,k){if(t.x!=null&&t.kind!=='none'){const[w,h]=DIM(t);for(let y=t.y-1;y<=t.y+h;y++)for(let x=t.x-2;x<=t.x+w+1;x++){if(!inb(x,y))continue;const i=idx(x,y);if(ground[i]===G.TOWN){ground[i]=t3Nat(k);obj[i]=0}}}
+ const p=t.port;if(!p)return;const[dx,dy]=DIRS[p.d];for(let s=1;s<=5;s++){const i=idx(p.x+dx*s,p.y+dy*s);if(ground[i]===G.DOCK){ground[i]=G.WATER;obj[i]=0}}
+ const si=idx(p.x+dx*4-dy,p.y+dy*4+dx);if(obj[si]===O.SHIP)obj[si]=0;const ti=idx(p.x+dy,p.y-dx);if(inb(p.x+dy,p.y-dx)&&obj[ti]===O.TORCH)obj[ti]=0;
+ if(p.road){const[gx,gy]=p.road,n=Math.abs(p.x-gx)+Math.abs(p.y-gy);for(let j=0;j<=n;j++)for(let o=-1;o<=1;o++){const x=gx+dx*j+dy*o,y=gy+dy*j+dx*o;if(inb(x,y)&&ground[idx(x,y)]===G.PATH)ground[idx(x,y)]=t3Nat(k)}}}
+// 자리 찾기: 여백 1칸까지 전부 같은 섬의 빈 땅, 성문 앞 해안에 항구를 놓을 수 있는 곳 중 옛 자리에서 가까운 곳
+const T3BAD=new Set([O.CHEST,O.OPEN,O.LAIR,38,98,O.BOX,O.BED,O.WALL,O.DOOR,O.CROP,O.BOAT,O.SHIP,O.PORT,O.TORCH,O.FENCE]);
+function t3Find(k,w,h,near){const l=islands[k],R=Math.ceil(l.r*1.35)+4,x0=Math.round(l.x)-R-w,y0=Math.round(l.y)-R-h,W_=2*R+w+1,H_=2*R+h+1,S=new Int32Array((W_+1)*(H_+1));
+ for(let y=0;y<H_;y++)for(let x=0;x<W_;x++){const X=x0+x,Y=y0+y;let b=1;if(inb(X,Y)){const i=idx(X,Y),o=obj[i],g=ground[i];b=imap[i]!==k||g===G.WATER||g===G.DOCK||g===G.FLOOR||g===G.SOIL||g===G.TOWN||g>=8||BUILT.has(o)||T3BAD.has(o)||(Math.abs(X-spawn.x)<3&&Math.abs(Y-spawn.y)<3)?1:0}
+  S[(y+1)*(W_+1)+x+1]=b+S[y*(W_+1)+x+1]+S[(y+1)*(W_+1)+x]-S[y*(W_+1)+x]}
+ const sum=(x,y,a,c)=>S[(y+c)*(W_+1)+x+a]-S[y*(W_+1)+x+a]-S[(y+c)*(W_+1)+x]+S[y*(W_+1)+x];let best=null,bs=1e9;
+ for(let y=1;y+h+1<H_;y++)for(let x=1;x+w+1<W_;x++){if(sum(x-1,y-1,w+2,h+2))continue;const X=x0+x,Y=y0+y,d=Math.hypot(X+w/2-near.x,Y+h/2-near.y);if(d*.5>=bs)continue;
+  const g=gateCoast(k,X,Y,w,h),sc=(g?g.s:30)+d*.5;if(sc<bs){bs=sc;best={x:X,y:Y,g}}}
+ return best}
+function t3Stamp(t){const Ly=t3Lay(t.lid),s=T3ST[Ly.st],lv=t.lv||0;
+ for(let y=0;y<Ly.h;y++)for(let x=0;x<Ly.w;x++){const ch=Ly.L[y][x],i=idx(t.x+x,t.y+y);wet[i]=0;crops.delete(i);ground[i]=ch==='~'?G.WATER:G.TOWN;
+  obj[i]=T3S[ch]?O.BLD:ch==='#'?t3WO(s):ch==='l'?(lv>=2?O.D_lamppost:0):ch==='o'?(lv>=2?O.D_fountain:O.WELL):ch==='v'?s.tree:T3OBJ[ch]||0}
+ Ly.bl.forEach(b=>{if(b.enter)obj[idx(t.x+b.dx,t.y+b.dy)]=O.INNDOOR});
+ for(let y=-1;y<=Ly.h;y++)for(let x=-1;x<=Ly.w;x++){if(y>=0&&y<Ly.h&&x>=0&&x<Ly.w)continue;const X=t.x+x,Y=t.y+y;if(inb(X,Y)&&ground[idx(X,Y)]===G.WATER)ground[idx(X,Y)]=G.SAND}}
+const t3InnOut=t=>{const b=t3Lay(t.lid).bl.find(b=>b.kind==='inn');return b?{x:t.x+b.dx,y:t.y+b.dy+1}:{x:t.x+(t.w>>1),y:t.y+(t.h>>1)}};
+function t3Conv(k){const t=towns[k]||{kind:'none'},Ly=t3Lay(k),had=t.kind!=='none'&&t.x!=null,[ow,oh]=had?DIM(t):[0,0],near=had?{x:t.x+ow/2,y:t.y+oh/2}:{x:islands[k].x,y:islands[k].y};
+ const sp=had&&spawn.x>=t.x-3&&spawn.x<=t.x+ow+2&&spawn.y>=t.y-2&&spawn.y<=t.y+oh+1;t3Wipe(t,k);
+ const n=Object.assign({},t);['fk','ring','stock','port','_tl','_up','x','y'].forEach(f=>delete n[f]);
+ Object.assign(n,{kind:'town',v2:1,v3:1,lid:k,w:Ly.w,h:Ly.h,th:T3TH[k]||'farm',nm:Ly.d.nm,lv:t.kind==='town'?t.lv||0:0,b:[...new Set(Ly.bl.filter(b=>b.kind==='shop').map(b=>b.tp))]});
+ const p=t3Find(k,n.w,n.h,near)||Object.assign(placeTown(k,n.w,n.h),{g:null});n.x=p.x;n.y=p.y;towns[k]=n;t3Stamp(n);
+ const g=p.g||gateCoast(k,n.x,n.y,n.w,n.h);if(g){n.port={x:g.x,y:g.y,d:g.d,road:[g.gx,g.gy]};buildPort(n.port)}else{n.port=placePort(k,{x:n.x+(n.w>>1),y:n.y+(n.h>>1)});if(n.port)buildPort(n.port)}
+ if(sp||solid(spawn.x,spawn.y)){const o=t3InnOut(n);if(sp||(spawn.x>=n.x&&spawn.x<n.x+n.w&&spawn.y>=n.y&&spawn.y<n.y+n.h))spawn={x:o.x,y:o.y}}n._new=1}
+// 바닥 무늬: 글자 → 무늬 (물건 칸은 옆 칸 바닥을 따름)
+const T3TI={};function t3Ti(kind,pc){const key=kind+pc;if(T3TI[key]==null){T3TI[key]=TOWNF.length;TOWNF.push([t3Tex(kind,pc,0),t3Tex(kind,pc,1)])}return T3TI[key]}
+function t3Gc(L,x,y){const c=L[y]&&L[y][x];return c==='.'||c==='M'||c==='G'||T3S[c]?'p':c===','?'s':c===':'?'d':c==='='?'w':c==='*'?'l':null}
+function t3Post(){towns.forEach((t,k)=>{if(!t||!t.v3)return;const Ly=t3Lay(t.lid),s=T3ST[Ly.st],lv=t.lv||0;
+ blds=blds.filter(b=>!(b.x>=t.x-2&&b.x<t.x+t.w+1&&b.y>=t.y-2&&b.y<t.y+t.h));
+ Ly.bl.forEach((b,j)=>blds.push({x:t.x+b.x,y:t.y+b.y,img:t3Bld(Ly.st,b.kind,b.tp??'',lv,(j*3+k)%4),t3:1}));
+ const TI={p:t3Ti(s.path,s.pc),s:t3Ti(s.soft,s.pc),d:t3Ti(s.sand,s.pc),w:t3Ti('plank','#9a6a3a'),c:t3Ti('carpet','#a82a3a'),l:t3Ti('lava','#c83a10')};
+ for(let y=0;y<Ly.h;y++)for(let x=0;x<Ly.w;x++){let c=t3Gc(Ly.L,x,y);for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1]]){if(c)break;c=t3Gc(Ly.L,x+a,y+b)}
+  if(lv>=3&&c==='p'&&Math.abs(x-(Ly.w>>1))<=0)c='c';tthm[idx(t.x+x,t.y+y)]=TI[c||'p']}
+ if(Ly.M){const mx=t.x+Ly.M[0],my=t.y+Ly.M[1];let m=folk.find(f=>f.k===k&&f.fi==='m');if(!m){m=mkFolk('mayor',k,mx,my,1,{x:mx,y:my,w:1,h:1});m.fi='m';folk.push(m)}else Object.assign(m,{x:mx*T+8,y:my*T+12,tx:mx,ty:my,mv:0,r:{x:mx,y:my,w:1,h:1}})}
+ if(Ly.G){const gx=t.x+Ly.G[0],gy=t.y+Ly.G[1],gd=folk.find(f=>f.k===k&&f.t==='guard');if(gd)Object.assign(gd,{x:gx*T+8,y:gy*T+12,tx:gx,ty:gy,mv:0});(t.fk||[]).forEach(e=>{if(e[0]==='guard'){e[1]=gx;e[2]=gy}})}
+ if(t._new){delete t._new;const F=THEMES[t.th].folk;for(let q=(t.fk||[]).length;q<7;q++)spawnFolk(t,k,F[Math.random()*F.length|0],0)}})}
+{const _st=stampTown;stampTown=function(t){if(t&&t.v3)return t3Stamp(t);return _st.apply(this,arguments)}}
+{const _ev=ensureVillages;ensureVillages=function(){const r=_ev.apply(this,arguments);if(!towns)return r;let ch=0;
+ try{for(let k=0;k<towns.length&&k<TOWN3.length;k++)if(!towns[k]||!towns[k].v3){t3Conv(k);ch=1}}catch(e){console.error(e)}
+ if(ch){_ev.apply(this,arguments);try{wvClearTowns()}catch(e){}}try{t3Post()}catch(e){console.error(e)}return r}}
+// 밤: 창문 불빛
+{const _dt=drawTowns;drawTowns=function(){_dt.apply(this,arguments);if(nightA()<=0)return;for(const b of blds){if(!b.t3||!b.img.win||!b.img.win.length)continue;const sx=b.x*T-camX,sy=b.y*T-camY;if(sx<-90||sy<-70||sx>VW+10||sy>VH+10)continue;const w=b.img.win[0];XL.push([sx+w[0],sy+w[1]])}}}
+// ---- 실내: 여관·상점·카지노·민가 ----
+const T3PAL={hazel:RF,morena:{fl:['#7a5a34','#6a4c2c'],wall:'#8a6a3a',wd:'#4a2e16'},bella:{fl:['#d8c8a8','#c8b898'],wall:'#f4f0e8',wd:'#2a5ab4'},nebel:{fl:['#9a6a3a','#8a5c30'],wall:'#a8743c',wd:'#5a3a1a'},
+ aurel:{fl:['#8a8a96','#7e7e8a'],wall:'#b8b8c4',wd:'#4a4a6e'},saira:{fl:['#d8b878','#ccac6c'],wall:'#e8d0a0',wd:'#a0502a'},krombal:{fl:['#6a6a74','#5e5e68'],wall:'#8a8a96',wd:'#3a2a1e'},
+ igni:{fl:['#5a4a4a','#4e4040'],wall:'#6a5e62',wd:'#8a2a1a'},valheim:{fl:['#8a6a4a','#7e5e40'],wall:'#a8b0c0',wd:'#3a4a6e'},altar:{fl:['#e0e0ea','#d0d0dc'],wall:'#f0f0f8',wd:'#c8a040'}};
+const T3HR=[["##########","#BB.HH.FF#","#....k...#","#..cTc..J#","#K.......#","#P..rr..J#","####DD####"],["##########","#HHH..B.B#","#.......k#","#J.cTc...#","#J.......#","#K..rr..P#","####DD####"]];
+const T3CR=["############","#HHHHHHHHHH#","#.X..k...X.#","#CCCCCCCCCC#","#..........#","#.X..XX..X.#","#..........#","#P...rr...P#","#####DD#####"];
+const t3Pat=k=>({s:FOLKS[(THEMES[towns[k].th].folk||['woman'])[ri(0,4)]]||FOLKS.woman,l:RTALK[ri(0,RTALK.length-1)]});
+function t3Enter(k,b){const t=towns[k],Ly=t3Lay(t.lid),dx=t.x+b.dx,dy=t.y+b.dy,ret={x:dx*T+8,y:(dy+1)*T+12},pal=T3PAL[Ly.st]||RF;
+ transition(()=>{if(b.kind==='inn'){const a=t3Pat(k),c=t3Pat(k);room={k,w:16,h:10,L:ROOM,kind:'inn',kp:[2,3],ret,pal,pat:[{x:9,y:3,s:a.s,d:3,l:a.l},{x:12,y:5,s:c.s,d:2,l:c.l}]};player.x=7*T+16;player.y=8*T+12;SFX.heal&&SFX.heal();msg(`${t.nm} 여관에 들어왔다. 따뜻한 난롯불 냄새가 난다.`)}
+  else if(b.kind==='shop'){const a=t3Pat(k);room={k,w:12,h:9,L:b.tp===8?T3CR:SROOM,kind:'shop',b:b.tp,cnt:idx(dx,dy),kp:[5,2],ret,pal,pat:Math.random()<.6?[{x:ri(3,8),y:6,s:a.s,d:1,l:a.l}]:[]};player.x=5*T+16;player.y=7*T+12;msg(`${t.nm} ${SHOPNM[b.tp]||'상점'}에 들어왔다.`)}
+  else{const v=(b.x+b.y)%2,L=T3HR[v],kp=v?[8,2]:[5,2],o=t3Pat(k),hasP=Math.random()<.5,p=t3Pat(k);room={k,w:10,h:7,L,kind:'house',hid:b.c,kp,ks:o.s,ol:o.l,ret,pal,pat:hasP?[{x:v?6:3,y:4,s:p.s,d:0,l:p.l}]:[]};player.x=5*T;player.y=5*T+12;msg(`${t.nm}의 민가에 들어왔다.`)}
+  player.dir=1;player.boat=false;$('mini').style.display='none'})}
+{const _da=doorAt;doorAt=function(x,y){if(towns)for(let k=0;k<towns.length;k++){const t=towns[k];if(!t||!t.v3||x<t.x||y<t.y||x>=t.x+t.w||y>=t.y+t.h)continue;const b=t3Lay(t.lid).bl.find(b=>b.enter&&t.x+b.dx===x&&t.y+b.dy===y);return b?()=>t3Enter(k,b):null}return _da.apply(this,arguments)}}
+{const _rs=roomStay;roomStay=function(k){const t=towns[k];if(!t||!t.v3||!room)return _rs.apply(this,arguments);const p=INNP(k);if(gold()<p){msg(`「숙박비는 ${p}G라오. 돈이 모자라는군…」`);return}removeItem('gold',p);const r=room.ret;
+ transition(()=>{spawn={x:Math.floor(r.x/T),y:Math.floor(r.y/T)};if(time>=360)newDay();time=360;fullHeal();player.x=6*T+8;player.y=2*T+12;player.dir=0;grace=10;const sv=save();SFX.heal();
+  msg(`${day}일차 아침. 푹 쉬었다! HP·MP가 모두 회복되었다.`+(sv?' (여관에 기록했다)':' (저장할 수 없다)'))})}}
+function t3Loot(tx,ty,c){const H=QS.hl||(QS.hl={}),key=`${room.k}:${room.hid}:${tx},${ty}`,what=c==='J'?'항아리를 들여다보았다…':'서랍을 열어 보았다…';
+ if(H[key]!=null&&day-H[key]<7){msg(what+' 비어 있다.');return}H[key]=day;const k=room.k;
+ const L=[['potion',1],['seed',2],['berry',3],['torch',2],['gold',8+k*6],['gold',5+k*4]].concat(k>=3?[['hipotion',1],['wing',1]]:[]).concat(k>=5?[['ether',1]]:[]).filter(([id])=>id==='gold'||ITEMS[id]);
+ if(Math.random()<.25){msg(what+' 아무것도 없었다.');return}const[id,n]=L[Math.random()*L.length|0];add(id,n);SFX.heal&&SFX.heal();
+ const nm=id==='gold'?`금화 ${n}G`:`${ITEMS[id].name} ${n}개`;msg(`${what} ${nm}${josa(nm,'을','를')} 찾았다!`)}
+{const _ra=roomAct;roomAct=function(tg){if(!room||room.kind!=='house')return _ra.apply(this,arguments);const[tx,ty]=tg||target(),c=roomCh(tx,ty),pt=room.pat.find(p=>p.x===tx&&p.y===ty);
+ if(pt){qDialog(`<b>손님</b>「${pt.l}」`,[['그렇군',()=>{}]]);return}if(tx===room.kp[0]&&ty===room.kp[1]){qDialog(`<b>집주인</b>「${room.ol}」`,[['그렇군',()=>{}]]);return}
+ if(c==='J'||c==='K')return t3Loot(tx,ty,c);if(c==='B')return msg('남의 집 침대다. 잘 정돈되어 있다.');if(c==='F')return msg('장작이 탁탁 타오른다. 몸이 녹는다.');if(c==='H')return msg('선반에 식기와 책이 놓여 있다.');if(c==='D')return transition(roomLeave);
+ const it=selIt();if(it&&sel>=0&&(USABLE.includes(it.id)||ITEMS[it.id].gear||FOOD[it.id]))useItem(sel)}}
+{const _ii=investInfo;investInfo=function(t){const r=_ii.apply(this,arguments);if(t&&t.v3&&r&&r.txt){const n=(t.lv||0)+1,ex=['','현수막 · 창가 화분 → <b>성읍</b>','가로등 · 분수 · 금장 지붕 → <b>번영 도시</b>','지붕 깃발 · 붉은 길 → <b>왕도</b>'][n];r.txt=r.txt.replace(/외관: .*$/,ex?'외관: '+ex:'')}return r}}
+
 // ---------- start ----------
 resize();
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
