@@ -23,7 +23,7 @@ Object.assign(SKFX.MAP,{
 '강철 손톱':'claw n=2','철벽 태세':'buff k=iron','철퇴 박치기':'tackle metal','유성 철권':'dive k=sky|punch big',
 '요정의 숨결':'vortex k=wind','달의 은총':'heal k=moon','마력의 빛':'nova','월광 강림':'rain sh=moon n=1 z=3',
 // ---- 몬스터 고유기 ----
-'말랑 몸통':'tackle sq','뿔 찌르기':'thrust long','포식자의 송곳니':'bite big','쌍침 찌르기':'thrust short',
+'끈적 덮치기':'tackle sq','뿔 찌르기':'thrust long','포식자의 송곳니':'bite big','쌍침 찌르기':'thrust short',
 '죽음의 비명':'pulse k=scream n=4','독 포자':'spore k=psn','뼈다귀 부메랑':'proj sh=bone arc=12 ms=360','썩은 손톱':'claw pal=독|drain',
 '빈 갑옷 태세':'buff k=iron|shield','뼈의 군령':'buff k=skull','왕의 무게':'dive k=sky big','찌릿 촉수':'whip k=elec pal=전기',
 '수면 도약':'dive k=leap','늪 창술':'thrust n=2 long','진흙 범벅':'rain sh=glob n=4 pal=땅','흡혈':'thrust short pal=피|drain',
