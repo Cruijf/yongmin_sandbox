@@ -4759,6 +4759,12 @@ a2Note=function(){const h=$('hud');if(!h||!hero||!QS||uiOpen)return;const o=s3()
 {const _ld=load;load=function(){const r=_ld.apply(this,arguments);if(r&&QS){s3();stSpawn()}return r}}
 setInterval(()=>{try{if(!QS||!hero)return;if(QS.sto)s3();const F=QS.sto&&QS.sto.f;if(F&&F.h8==='A'&&isTier()>=4&&!disc.includes(9)){disc.push(9);const l=islands[9];reveal(l.x|0,l.y|0,l.r+14);save();msg('흑일의 해도가 빛난다! 고대 섬까지의 바닷길이 해도에 새겨졌다. (항구에서 바로 갈 수 있다)')}}catch(e){console.error(e)}},1000);
 
+// 초반 몬스터 약화: 적 레벨 Lv1 45% → Lv40 100%(선형), 체력·공격·방어·주문 피해에 적용. 경험치·금화는 그대로
+const lvScale=lv=>lv>=40?1:.45+.55*(Math.max(1,lv||1)-1)/39;
+{const _hf=hpFix;hpFix=function(e){_hf(e);if(e._ls)return;e._ls=1;const m=lvScale(e.lv);if(m>=1)return;
+ e.hp=e.maxhp=Math.max(1,Math.round(e.maxhp*m));e.atk=Math.max(1,Math.round(e.atk*m));e.df=Math.max(0,Math.round(e.df*m));if(Array.isArray(e.sp))e.sp=e.sp.map(v=>Math.max(1,Math.round(v*m)))}}
+// 튜토리얼 진행 중(완료 전)에는 랜덤 인카운터 1마리
+{const _ec=encCap;encCap=function(){const o=QS&&QS.sto;return o&&o.tu!=null&&o.tu<9?1:_ec()}}
 // ---------- start ----------
 resize();
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
