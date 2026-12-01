@@ -188,7 +188,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 <div id="jobs" class="win"><div class="t">시작의 섬에서 나아갈 길을 고르자</div><div id="joblist"></div></div>
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script><script src="field_gfx.js"></script>
+<script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script><script src="field_gfx.js"></script><script src="mon_data.js"></script><script src="mon_art.js"></script><script src="dex.js"></script>
 <script>
 (()=>{
 const W=192,H=192,T=16,KEY='sbx_mvp_v1';let NSLOT=20;
@@ -323,9 +323,9 @@ const[sx,sy]=findLand(W/2,H/2,40)||[W/2,H/2];
 for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(inb(sx+dx,sy+dy))obj[idx(sx+dx,sy+dy)]=0;
 spawn={x:sx,y:sy};
 inv=Array(NSLOT).fill(null);[['seed',5],['wood',10],['potion',5],['berry',3],['wing',1]].forEach(([id,n],k)=>inv[k]={id,n});
-day=1;time=360;disc=[0];hero=null;money=0;tools=['hoe','can','axe','pick','rod'];curTool='hoe';sel=-1;seen.fill(0);paintAll();stash=new Map();pets=[];partyPet=null;pty=[];trail=[];gdrops=[];spawnDrift(30);mkt=null;towns=null;QS={of:{},ac:[],kc:[0,0,0],bk:[0,0,0],bf:[0,0,0],bn:[-1,-1,-1]};stumps=new Map();fgDone=false;ensureVillages()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({seed,g:Array.from(ground),o:Array.from(obj),w:Array.from(wet),c:[...crops],inv,day,spawn,disc,hero,pets,partyPet,pt:pty,uid,fog:packFog(),ns:NSLOT,st:[...stash],mk:mkt,tw:towns,qs:QS,sp:[...stumps],mo:money,tl:tools,ct:curTool,gd:gdrops.filter(d=>!d.dk).map(({x,y,id,n})=>({x,y,id,n,dk:''}))}));return true}catch(e){return false}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s)return false;seed=s.seed;ground=Uint8Array.from(s.g);obj=Uint8Array.from(s.o);wet=Uint8Array.from(s.w);crops=new Map(s.c);hits=new Map();inv=s.inv;day=s.day;spawn=s.spawn;disc=s.disc||[0];hero=s.hero||null;pets=s.pets||[];partyPet=s.partyPet||null;pty=s.pt||(s.partyPet?[s.partyPet]:[]);uid=s.uid||1;NSLOT=s.ns||20;while(inv.length<NSLOT)inv.push(null);stash=new Map(s.st||[]);mkt=s.mk||null;towns=s.tw||null;QS=Object.assign({of:{},ac:[],kc:[0,0,0],bk:[0,0,0],bf:[0,0,0],bn:[-1,-1,-1]},s.qs||{});stumps=new Map(s.sp||[]);money=s.mo||0;gdrops=s.gd||[];tools=s.tl||[];curTool=s.ct||null;migInv();if(!tools.includes('rod'))tools.push('rod');time=360;makeIslands();computeIsles();ensureVillages();unpackFog(s.fog);return true}catch(e){return false}}
+day=1;time=360;disc=[0];hero=null;money=0;tools=['hoe','can','axe','pick','rod'];curTool='hoe';sel=-1;seen.fill(0);paintAll();stash=new Map();pets=[];partyPet=null;pty=[];trail=[];gdrops=[];spawnDrift(30);mkt=null;towns=null;QS={of:{},ac:[],kc:[0,0,0],bk:[0,0,0],bf:[0,0,0],bn:[-1,-1,-1]};stumps=new Map();fgDone=false;DX={s:[],c:[]};ensureVillages()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({seed,g:Array.from(ground),o:Array.from(obj),w:Array.from(wet),c:[...crops],inv,day,spawn,disc,hero,pets,partyPet,pt:pty,uid,fog:packFog(),ns:NSLOT,st:[...stash],mk:mkt,tw:towns,qs:QS,sp:[...stumps],mo:money,tl:tools,ct:curTool,dx:DX,gd:gdrops.filter(d=>!d.dk).map(({x,y,id,n})=>({x,y,id,n,dk:''}))}));return true}catch(e){return false}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s)return false;seed=s.seed;ground=Uint8Array.from(s.g);obj=Uint8Array.from(s.o);wet=Uint8Array.from(s.w);crops=new Map(s.c);hits=new Map();inv=s.inv;day=s.day;spawn=s.spawn;disc=s.disc||[0];hero=s.hero||null;pets=s.pets||[];partyPet=s.partyPet||null;pty=s.pt||(s.partyPet?[s.partyPet]:[]);uid=s.uid||1;NSLOT=s.ns||20;while(inv.length<NSLOT)inv.push(null);stash=new Map(s.st||[]);mkt=s.mk||null;towns=s.tw||null;QS=Object.assign({of:{},ac:[],kc:[0,0,0],bk:[0,0,0],bf:[0,0,0],bn:[-1,-1,-1]},s.qs||{});stumps=new Map(s.sp||[]);money=s.mo||0;gdrops=s.gd||[];tools=s.tl||[];curTool=s.ct||null;DX=s.dx||{s:[],c:[]};pets.forEach(dexMig);migInv();if(!tools.includes('rod'))tools.push('rod');time=360;makeIslands();computeIsles();ensureVillages();unpackFog(s.fog);return true}catch(e){return false}}
 function toSpawn(){if(dg)dgLeave(1);if(player&&player.boat)obj[idx(Math.floor(player.x/T),Math.floor(player.y/T))]=O.BOAT;player={x:spawn.x*T+8,y:spawn.y*T+12,dir:0,anim:0,f:0,boat:false}}
 
 // ---------- inventory ----------
@@ -516,12 +516,12 @@ let hero=null,pets=[],partyPet=null,food=1,steps=0,grace=10,lastTile=-1,uiOpen=f
 function derive(lv,st,o){const[s,a,w,l]=st;return{lv,maxhp:Math.round(10+3*lv+1.2*s),maxmp:Math.round(lv+2*w),atk:Math.round(.9*s*o.atk+o.w),df:Math.round(o.a+.8*lv+.3*s*(o.def||1)),agi:a,luk:l*(o.luk||1),wis:w,spC:o.sp,st}}
 function heroU(){const j=JOBS[hero.job];const u=heroU0(j);if(hero.gear.r)u.luk+=gv(hero.gear.r);if(buffOn('a'))u.atk=Math.round(u.atk*1.15);if(buffOn('d'))u.df=Math.round(u.df*1.15);if(buffOn('l'))u.luk+=30;return u}
 function heroU0(j){return Object.assign(derive(hero.lv,hero.st,{atk:j.atk,sp:j.sp,luk:j.luk,w:gv(hero.gear.w),a:gv(hero.gear.a)}),{name:'주인공',ref:hero,skills:j.sk.filter(x=>hero.lv>=x[1]).map(x=>x[0])})}
-const spec=p=>MONS[p.k][p.i];
+const spec=p=>p.m!=null?dexRow(p.m):MONS[p.k][p.i];
 function petSt(p){const r=PTYPE[spec(p)[1]],m=.88+.03*p.k;return r.map(v=>Math.round((v*4+v*(p.lv-1))*m))}
 function petU(p){const d=spec(p),t=Math.ceil(p.lv/10);return Object.assign(derive(p.lv,petSt(p),{atk:1,sp:d[1]==='주술'?1.2:1,def:d[1]==='방어'?2.5:1,w:Wt(t),a:At(t)}),{name:d[0],ref:p,pet:1,skills:(PET_SK[d[0]]||[]).filter(x=>p.lv>=x[1]).map(x=>x[0])})}
 function fullHeal(){const h=heroU();hero.hp=h.maxhp;hero.mp=h.maxmp;pets.forEach(p=>{const u=petU(p);p.hp=u.maxhp;p.mp=u.maxmp})}
 function activePet(){return pets.find(p=>p.uid===partyPet)}
-function newPet(k,i,lv){const p={uid:uid++,k,i,lv,xp:0};const u=petU(p);p.hp=u.maxhp;p.mp=u.maxmp;pets.push(p);if(!partyPet)partyPet=p.uid;return p}
+function newPet(k,i,lv,m){const p={uid:uid++,k,i,lv,xp:0};if(m!=null)p.m=m;const u=petU(p);p.hp=u.maxhp;p.mp=u.maxmp;pets.push(p);if(!partyPet)partyPet=p.uid;return p}
 function gainLv(ref,isHero){const before=isHero?heroU():petU(ref);ref.lv++;if(isHero)hero.pts+=5;const af=isHero?heroU():petU(ref);ref.hp+=af.maxhp-before.maxhp;ref.mp+=af.maxmp-before.maxmp}
 // ---------- encounter ----------
 function zoneAt(tx,ty){const i=idx(tx,ty),ii=imap[i];if(ii===255)return null;const l=islands[ii],d=Math.hypot(tx-l.x,ty-l.y)/l.r;return{k:ii,z:ii===0?(d<.6?1:d<.85?2:3):(d>.6?1:d>.3?2:3)}}
@@ -529,7 +529,7 @@ function safeAt(tx,ty){const i=idx(tx,ty);if(ground[i]===G.PATH||ground[i]===G.S
 for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++)if(inb(tx+dx,ty+dy)&&obj[idx(tx+dx,ty+dy)]===O.TORCH&&dx*dx+dy*dy<=16)return true;return false}
 function stepCheck(){if(player.boat||!hero)return;const tx=Math.floor(player.x/T),ty=Math.floor((player.y-3)/T),t=idx(tx,ty);if(t===lastTile)return;lastTile=t;
 if(grace>0){grace--;return}if(performance.now()<repelUntil)return;if(safeAt(tx,ty))return;const zn=zoneAt(tx,ty);if(!zn)return;
-const pool=MONS[zn.k].slice(0,zn.z),zmax=Math.max(...pool.map(m=>m[2]));let p=1/20*(obj[t]===O.TALL?1.5:1)*(zn.z===3?1.33:1)*(isNight()?1.3:1);
+const pool=fieldPool(zn.k,zn.z),zmax=Math.max(...pool.map(m=>m[2]));let p=1/20*(obj[t]===O.TALL?1.5:1)*(zn.z===3?1.33:1)*(isNight()?1.3:1);
 if(hero.lv>=zmax+15)p*=.25;else if(hero.lv>=zmax+5)p*=.5;if(R()<p)startBattle(zn)}
 // ---------- battle ----------
 const HUE=[110,150,190];
@@ -570,9 +570,9 @@ if(night){g.fillStyle='rgba(10,8,40,.55)';g.fillRect(0,0,160,72);for(let i=0;i<2
 function cpSpr(c){const n=document.createElement('canvas');n.width=c.width;n.height=c.height;n.getContext('2d').drawImage(c,0,0);return n}
 function renderStage(){const st=$('bstage');st.innerHTML='';st.style.backgroundImage=`url(${B.bg||bgImg(B.en[0].k,isNight())})`;B.en.forEach(e=>{const d=document.createElement('div');d.className='en'+(e.hp<=0?' dead':'')+(e.boss?' boss':'');d.appendChild(cpSpr(artSpr(e)||e.spr));const s=document.createElement('span');s.textContent=e.name;d.appendChild(s);e.el=d;st.appendChild(d)})}
 function startBattle(zn,custom){uiOpen=true;for(const k in keys)keys[k]=false;jx=jy=0;
-const pool=MONS[zn.k].slice(0,zn.z),gs=[[1,3],[2,4],[2,5]][Math.min(2,zn.k)],n=ri(gs[0],gs[1]),tot={},seen={};
+const pool=fieldPool(zn.k,zn.z),gs=[[1,3],[2,4],[2,5]][Math.min(2,zn.k)],n=ri(gs[0],gs[1]),tot={},seen={};
 const en=custom?custom.en:Array.from({length:n},()=>{const i=ri(0,pool.length-1),d=pool[i];return{base:d[0],type:d[1],lv:d[2],hp:d[3],maxhp:d[3],atk:d[4],df:d[5],agi:d[6],xp:d[7],g:d[8],sp:d[9],luk:MLUK[d[1]],k:zn.k,i,spr:msprite(d[1],zn.k,i)}});
-en.forEach(hpFix);en.forEach(e=>tot[e.base]=(tot[e.base]||0)+1);en.forEach(e=>{seen[e.base]=(seen[e.base]||0)+1;e.name=tot[e.base]>1?e.base+'ABCDE'[seen[e.base]-1]:e.base});
+en.forEach(hpFix);en.forEach(e=>dexSee(e.base));en.forEach(e=>tot[e.base]=(tot[e.base]||0)+1);en.forEach(e=>{seen[e.base]=(seen[e.base]||0)+1;e.name=tot[e.base]>1?e.base+'ABCDE'[seen[e.base]-1]:e.base});
 const party=[heroU()];ptyPets().forEach(p=>party.push(petU(p)));party.forEach(m=>{m.hp=m.ref.hp;m.mp=m.ref.mp});
 B={en,party,lines:[],cmds:[],cur:-1,last:null,tone:'cs',...(custom&&custom.o||{})};SFX.enc();
 $('battle').classList.add('flash');$('battle').style.display='flex';setTimeout(()=>$('battle').classList.remove('flash'),500);
@@ -639,9 +639,9 @@ const b=isH?heroU():petU(ref);ref.hp=p.hp;ref.mp=p.mp;gainLv(ref,isH);p.hp=ref.h
 SFX.lvl();await say(`${p.name}의 레벨이 ${ref.lv}${josa(String(ref.lv),'으로','로')} 올랐다! HP·MP가 모두 회복되었다.`+(isH?' (능력치 포인트 +5 → 메뉴)':''));
 const sk=isH?JOBS[hero.job].sk:(PET_SK[p.name]||[]);for(const[k,l]of sk)if(l===ref.lv){await say(`${p.name}${josa(p.name,'은','는')} ${SK[k].n}${josa(SK[k].n,'을','를')} 익혔다!`)}}}
 for(const e of B.en){if(R()<.3*lf){const it=MAT[e.k];add(it,1);await say(`${e.name}${josa(e.name,'이','가')} ${ITEMS[it].name}${josa(ITEMS[it].name,'을','를')} 떨어뜨렸다!`)}}
-await onWin();const e=B.last;if(e&&!e.notame){const base=TAME[e.i]*Math.min(2,1+.05*Math.max(0,hero.lv-e.lv))*lf*food*(hero.job==='thf'?1.3:1);food=1;
+await onWin();const e=B.last,dx=e&&DEXN[String(e.base||'').replace(/^정예 /,'')];if(dx){const base=dx.tame*Math.min(2,1+.05*Math.max(0,hero.lv-e.lv))*lf*food*(hero.job==='thf'?1.3:1);food=1;
 if(R()<base){await say(`어라? ${e.base}${josa(e.base,'이','가')} 일어나 이쪽을 바라보고 있다…`);await say(`${e.base}${josa(e.base,'이','가')} 동료가 되고 싶어 한다!`);
-await new Promise(res=>btns('동료로 삼을까?',[['예',()=>{const p=newPet(e.k,e.i,Math.min(e.lv,hero.lv));blog(`${e.base}${josa(e.base,'이','가')} 동료가 되었다!`+(pty.includes(p.uid)?' 함께 다닌다.':' 보관함으로 보냈다.'));res()}],['아니오',()=>{blog(`${e.base}${josa(e.base,'은','는')} 쓸쓸히 떠나갔다.`);res()}]]));await wait(700)}}
+await new Promise(res=>btns('동료로 삼을까?',[['예',()=>{const p=newPet(dx.k,0,Math.min(e.lv,hero.lv),dx.no),nc=dexCard(dx.no);blog(`${dx.n}${josa(dx.n,'이','가')} 동료가 되었다!`+(pty.includes(p.uid)?' 함께 다닌다.':' 보관함으로 보냈다.')+(nc?` 📖 도감 No.${String(dx.no).padStart(3,'0')} 카드 획득!`:''));if(nc&&window.SND)SND.play('discover');res()}],['아니오',()=>{blog(`${e.base}${josa(e.base,'은','는')} 쓸쓸히 떠나갔다.`);res()}]]));await wait(700)}}
 endBattle('win')}
 function endBattle(r){B.party.forEach(m=>{m.ref.hp=Math.max(0,m.hp);m.ref.mp=m.mp});
 const fin=()=>{$('battle').style.display='none';$('bcmd').innerHTML='';uiOpen=false;grace=10;skip=null;renderBar();if(r==='dead'){transition(()=>{fullHeal();toSpawn();grace=10;save();msg('정신을 차려 보니 마지막으로 묵은 곳이었다… (금화 절반 손실)')})}else{if(hero.hp<=0)hero.hp=1;save()}};
@@ -1696,7 +1696,7 @@ const _hitE0=hitE;hitE=async function(e,n,k){await _hitE0(e,n,k);if(e.hp<=0&&e.s
 let pty=[],trail=[];const PMAX=3;
 function ptyPets(){pty=pty.filter(u=>pets.some(p=>p.uid===u));return pty.map(u=>pets.find(p=>p.uid===u))}
 function activePet(){return ptyPets()[0]}
-const _newPet0=newPet;newPet=function(k,i,lv){const p=_newPet0(k,i,lv);if(pty.length<PMAX&&!pty.includes(p.uid))pty.push(p.uid);return p};
+const _newPet0=newPet;newPet=function(k,i,lv,m){const p=_newPet0(k,i,lv,m);if(pty.length<PMAX&&!pty.includes(p.uid))pty.push(p.uid);return p};
 const PMS={};function petMap(p){const d=spec(p),key=d[1]+'_'+p.k+'_'+p.i;return PMS[key]||(PMS[key]=mk(18,18,g=>{g.imageSmoothingEnabled=false;g.drawImage(msprite(d[1],p.k,p.i),0,0,18,18)}))}
 function trailUpd(){const l=trail[0],d=l?Math.hypot(player.x-l.x,player.y-l.y):1e9;if(d>48){trail=Array.from({length:32},()=>({x:player.x,y:player.y}));return}
 if(d>=2){trail.unshift({x:player.x,y:player.y});if(trail.length>32)trail.length=32}}
@@ -1720,7 +1720,7 @@ d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>SND.play(b.dataset.x))}
 // ---------- ui3: SFC DQ풍 인터페이스 통일 ----------
 // 메뉴: 왼쪽 커맨드 창 + 오른쪽 내용 창
 let msub='help',hcat=0;
-(()=>{const t=$('mtabs');t.innerHTML=[['inv','가방'],['eq','장비'],['en','강화'],['st','능력치'],['pet','동료'],['ship','함선'],['set','설정']].map(([k,n])=>`<button data-t="${k}">${n}</button>`).join('')+'<div id="mgold"></div><button id="mclose">닫기</button>';
+(()=>{const t=$('mtabs');t.innerHTML=[['inv','가방'],['eq','장비'],['en','강화'],['st','능력치'],['pet','동료'],['dex','도감'],['ship','함선'],['set','설정']].map(([k,n])=>`<button data-t="${k}">${n}</button>`).join('')+'<div id="mgold"></div><button id="mclose">닫기</button>';
 t.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{mtab=b.dataset.t;renderMenu()});$('mclose').onclick=closeMenu})();
 const _rm0=renderMenu;
 renderMenu=function(){if(['key','sv','help'].includes(mtab)){msub=mtab;mtab='set'}
@@ -1729,14 +1729,14 @@ if(mtab==='set'){if(msub==='help'||msub==='snd')el.innerHTML='';else{mtab=msub;_
 const nav=document.createElement('div');nav.className='msub';nav.innerHTML=[['help','도움말'],['key','단축키'],['sv','저장'],['snd','소리']].map(([k,n])=>`<button data-s="${k}" class="${k===msub?'on':''}">${n}</button>`).join('');
 el.prepend(nav);nav.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{msub=b.dataset.s;renderMenu()});
 if(msub==='help'){const d=document.createElement('div');el.appendChild(d);helpRender(d)}if(msub==='snd'){const d=document.createElement('div');el.appendChild(d);sndRender(d)}}
-else if(mtab==='ship')renderShip(el);else _rm0();
+else if(mtab==='ship')renderShip(el);else if(mtab==='dex')dexRender(el,{art:artGet,mini:artMini});else _rm0();
 document.querySelectorAll('#mtabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===mtab));
 const h=Math.floor(time/60)%24,mi=Math.floor(time%60/10)*10;$('mgold').innerHTML=`<div>${day}일째 ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}</div><div class="g">${money} G</div>`};
 
 // 도움말: 분류 페이지
 const HELP=[['조작',()=>`<span class="kb"></span><span class="tc"><b>이동</b> 왼쪽 방향 패드<br><b>사용</b> A (누르고 있으면 반복) · <b>제작</b> B<br><b>선택</b> 아래 도구 칸 터치<br></span>`],
 ['생활',()=>`<b>도구</b> 손 도구 1개를 들고 다닌다. ${kName(KB.tool||'KeyR')}로 바꾸기<br><b>괭이</b> 땅 갈기·풀숲 베기 · <b>물뿌리개</b> 밭에 물<br><b>도끼</b> 나무 · <b>곡괭이</b> 돌·광석, 설치물 회수<br><b>농사</b> 씨앗 → 물 → 밤 3번 지나면 수확 (물은 매일)<br><b>낚시</b> R로 낚싯대를 들고 물을 바라보고 사용 → 입질 후 막대가 초록 칸(가운데 밝은 칸은 완벽)에 올 때 다시 사용 → 화면의 WASD(방향키)를 순서대로 입력. 틀리거나 시간이 다하면 도망<br><b>제작</b> ${kName(KB.craft||'KeyC')} · ⚒ 표시는 작업대 근처 필요<br><b>집</b> 바닥 → 테두리에 벽 → 문 1칸. 바닥 위는 안전<br><b>여관</b> 마을의 INN 주인 · 전부 회복·저장·부활 지점<br><b>텐트</b> 설치해 하룻밤 묵기 (회복·저장, 한 번 쓰면 사라짐)<br><b>보관</b> 나무 상자 설치 → 20칸 창고`],
-['전투·동료',()=>`<b>조우</b> 풀밭을 걸으면 몬스터가 나온다. 길·밭·횃불·집 주변은 안전<br><b>전투</b> 방향키로 고르고 Space 결정 · Esc 뒤로<br><b>동료</b> 이기면 가끔 몬스터가 동료가 된다 (순무 = 먹이)<br><b>동행</b> 최대 3마리가 따라다니며 함께 싸운다. 나머지는 보관<br><b>경험치</b> 살아남은 전원이 전액 받는다`],
+['전투·동료',()=>`<b>조우</b> 풀밭을 걸으면 몬스터가 나온다. 길·밭·횃불·집 주변은 안전<br><b>전투</b> 방향키로 고르고 Space 결정 · Esc 뒤로<br><b>동료</b> 이기면 가끔 몬스터가 동료가 된다 (순무 = 먹이)<br><b>동행</b> 최대 3마리가 따라다니며 함께 싸운다. 나머지는 보관<br><b>경험치</b> 살아남은 전원이 전액 받는다<br><b>도감</b> 만난 몬스터는 그림자로, 동료로 삼은 몬스터는 카드로 도감에 남는다 (메뉴 › 도감)`],
 ['성장·장비',()=>`<b>능력치</b> 레벨업마다 포인트 5<br>힘: HP·공격 · 민첩: 명중·순서·치명<br>지혜: MP·마공 · 행운: 회피·치명·드롭·테이밍<br><b>강화</b> +1~4 수정 · +5~7 루비(실패 시 -1) · +8~9 다이아(실패 시 +7로)<br>어디서나 가능, 대장간은 성공률 +15%p·금화 할인 · 보호석: 하락 방지 · 축복석: +10%p<br><b>강화석</b> 사냥(특히 강한 몬스터)과 벌목·채광·수확·낚시에서 드물게 나온다. 빛기둥이 보이면 가서 줍자`],
 ['마을·항해',()=>`<b>마을</b> 잡화점·교역소(특산물 시세 차익)·항구(발견한 섬으로 이동)<br><b>배</b> 작업대 옆에서 제작 → 물을 보고 사용해 띄움 → 탑승/하선<br><b>바다</b> 해적선·유령선이 배를 발견하면 쫓아온다 (빨간 !)<br><b>함선</b> 메뉴 → 함선: 돛·장갑·선수상 장착(작업대에서 제작). 돛·선체 강화는 항구에서<br><b>크라켄</b> 산호 섬 해역의 주인. 위치는 매일 바뀐다. 선원 소문을 듣자`],
 ['던전',()=>`<b>동굴</b> 섬마다 하나. 4층 최심부에 보스<br><b>정예</b> 붉게 빛나는 몬스터만 돌아다닌다. 그 외는 무작위 조우<br><b>채집</b> 흑요석·빛버섯·마력 수정 (곡괭이)<br><b>의뢰</b> 마을에서 던전 의뢰를 받을 수 있다<br><b>탈출</b> 보스 처치 후 포털 · 귀환 날개`]];
@@ -2203,6 +2203,7 @@ s.C([[11,16],[8,22]],1.8,1.6,rb);s.C([[21,16],[25,19]],1.8,1.6,rb);s.E(8,23,1.5,
 s.P([[9,10],[5.5,12],[9,13.5]],RP(10,60,50));s.P([[22,10],[25.5,12],[22,13.5]],RP(10,60,50));s.E(15.5,9,5,4.5,b);s.P([[11,6],[13,0],[16,4],[19,0],[21,6]],fn);s.p(16,3,'#30c0ff');
 s.E(11.5,9,1.8,2,RP(300,80,62),{ne:1});s.p(11,9,EYE);s.E(19.5,9,1.8,2,RP(300,80,62),{ne:1});s.p(20,9,EYE);s.l(12,13,19,13,'#200a10');s.p(13,14,WHT);s.p(18,14,WHT);return s.cv(11)};
 // ---- 연결 ----
+if(window.MON_ART){const A=MON_ART({SP,RP,K,EYE,WHT,mir,crab,ghostify,hsl2,ART});for(const n in A)if(!ART[n])ART[n]=A[n]}
 const GHM={'유령 선원':'해적 졸개','유령 검사':'해적 검사','망령 선장':'해적 선장'},ACACHE={};
 function artGet(nm){if(nm in ACACHE)return ACACHE[nm];let c=null;try{if(ART[nm])c=ART[nm]();else if(GHM[nm])c=ghostify(ART[GHM[nm]]())}catch(e){console.error('art',nm,e)}return ACACHE[nm]=c}
 function artSpr(e){let nm=e.base||e.name||'',el=0;if(nm.startsWith('정예 ')){nm=nm.slice(3);el=1}const c=artGet(nm);if(!c||!el)return c;const k='정예 '+nm;if(ACACHE[k])return ACACHE[k];
@@ -3259,7 +3260,7 @@ let encS=0;const ENC_SAFE=16;
 stepCheck=function(){if(player.boat||!hero)return;const tx=Math.floor(player.x/T),ty=Math.floor((player.y-3)/T),t=idx(tx,ty);if(t===lastTile)return;lastTile=t;
  if(grace>0){grace--;return}if(performance.now()<repelUntil)return;if(safeAt(tx,ty))return;const zn=zoneAt(tx,ty);if(!zn)return;
  encS++;if(encS<=ENC_SAFE)return;
- const pool=MONS[zn.k].slice(0,zn.z),zmax=Math.max(...pool.map(m=>m[2]));
+ const pool=fieldPool(zn.k,zn.z),zmax=Math.max(...pool.map(m=>m[2]));
  let p=1/40*(1+(encS-ENC_SAFE)/40)*(obj[t]===O.TALL?1.25:1)*(zn.z===3?1.15:1)*(isNight()?1.2:1);
  if(hero.lv>=zmax+15)p*=.25;else if(hero.lv>=zmax+5)p*=.5;if(R()<p)startBattle(zn)};
 {const _sb=startBattle;startBattle=function(){encS=0;return _sb.apply(this,arguments)}}
