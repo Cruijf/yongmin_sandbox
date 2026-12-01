@@ -4784,7 +4784,11 @@ let A3B_=null;
    if(F.h8==='B'){await say('레온이 장군의 재 위에 섰다. 「끝났어.」 그는 뒤돌아보지 않고 용암 쪽으로 걸어갔다. 붙잡을 틈도 없었다.');stGone('leon')}}
   else if(F.h9==='B'){await say(`냉기가 걷히자 얼음 갑옷 속에서 왕비가 무릎을 꿇었다. 「${n?n+'… ':''}이번엔 놓지 않으마.」`);
    const lv=Math.max(1,Math.min(hero.lv,95));newPet(8,0,lv,DEXN['아이스 퀸'].no);await say('아이스 퀸이 동료가 되었다!')}
-  else await say(`아이스 퀸이 산산이 부서졌다. 흩어지는 얼음 속에서 왕비가 마지막으로 웃은 것 같았다. 「${n?n+'… ':''}미안하구나.」`);
+  else{await say('아이스 퀸이 산산이 부서졌다. 흩어지는 얼음 속에서 왕비가 마지막으로 당신을 올려다보았다.');
+   await say(`「${n?n+'… ':''}미안하구나. 너를 지키려던 서리가 백 년 동안 너를 가두고 있었어.」`);
+   await say('「제단에서 기다리는 사람을… 부디 미워하지 말아 다오. 그리고 이름을 잊지 마렴.」');
+   if(countInv('sbell')||(hero.gear&&Object.values(hero.gear).includes('sbell')))await say('품속의 시녀의 은방울이 저절로 울렸다. 왕비의 얼굴이 아주 잠깐 어린 소녀처럼 풀어졌다. 「…그 노래. 아직 기억하는 아이가 있었구나.」');
+   else await say('목덜미의 각인이 아프도록 뜨거워졌다. 왕비의 손끝이 당신의 뺨에 닿았다가 얼음 알갱이로 흩어졌다.')}
   await say(`오늘 밤, ${STTN[k]} 근처의 제단에 무언가가 찾아올 것이다.`);stSpawn()}
  else if(!ty){for(const e of ens)if(e.dgb&&e.k===8&&!e.sea){add('orih',2);await say('얼음 궁전 깊은 곳에서 오리하르콘 2개를 주웠다.');break}}
  for(const e of ens)if(e.boss&&!e.dgb&&e.k>=6&&e.k<9&&s[e.k]===6){const k=e.k;s[k]=7;
@@ -4943,6 +4947,29 @@ function sdFix(){if(!QS||!QS.sto||!hero)return;const o=sdo();let n=0;for(let k=0
  if(o.mr&&!countInv('mfrag'))add('mfrag',1);if(o.mr>=9&&!hero.mfx)hero.mfx=1;if(n)setTimeout(()=>msg(`각인 속에 잠든 기억 ${n}개가 떠올랐다. 가방의 「각인의 기억」을 사용해 보자.`),1500)}
 {const _ld=load;load=function(){const r=_ld.apply(this,arguments);if(r)try{sdFix()}catch(e){console.error(e)}return r}}
 
+
+// ---- 흑일의 계약서: 섬1~9 흑막(던전 보스)을 처음 쓰러뜨릴 때마다 조각 1개. 섬1부터 왕·의식·표식의 단서를 흘린다 ----
+const PACT=[['하젤 항 · 배급의 계약',['「계약자 항만장 볼크. 대가: 굶주린 자들의 이름. 보상: 시들지 않는 창고와 바다의 부.」','「조항 하나, 매 계절 가장 가난한 자를 묘지로 보낼 것. 조항 둘, 의식의 날까지 계약을 숨길 것.」','서명 자리에 검은 해 모양의 인장이 찍혀 있다. 인장 아래 작은 글씨: 〈엘데라 3세〉']],
+ ['모레나 · 혼례의 계약',['「계약자 제사장 이졸데. 대가: 이방인의 첫 잔. 보상: 늪의 신의 목소리.」','「의식이 완성되는 날, 모든 신은 한 사람에게 돌아간다.」','인장 옆에 숫자가 적혀 있다. 〈십만 일천〉']],
+ ['벨라 · 바다 밑 신전의 계약',['「계약자 신전의 사제. 대가: 가라앉은 마을 전체. 보상: 바다 밑에서 기도할 수 있는 몸.」','「제물은 십만 명이 모였으나, 아직 한 명이 모자란다.」','여백에 누군가 붉게 덧썼다. 〈표식이 있는 아이를 찾아라〉']],
+ ['네블 · 이름의 계약',['「계약자 촌장 브란. 대가: 아이들의 이름 서른둘. 보상: 숲의 풍요.」','「이름을 바친 자는 잊힌다. 잊힌 자는 제물이 될 수 없으니, 서약은 의식 밖에서 효력을 갖는다.」','「표식은 목덜미에 남는다. 표식은 밤마다 괴물을 부른다.」']],
+ ['성 아우렐 · 구원의 계약',['「계약자 대심문관 세베린. 대가: 순례자들의 기억. 보상: 이미 죽은 줄도 모르는 몸.」','「제단 위의 아이가 마지막 하나다. 그 얼굴을 기억하라.」']],
+ ['사이라 · 모래의 계약',['「계약자 왕제. 대가: 가장 행복했던 하루. 보상: 모래 속의 영원.」','「형님께서 가장 귀한 것을 고르셨다. 나는 말리지 못했다.」']],
+ ['크롬발 · 흑강철의 계약',['「계약자 수석 장인 바르토. 대가: 두 눈. 보상: 흑강철의 비법.」','「눈으로 본 것은 의식의 날 모두 불탈 것이다.」']],
+ ['이그니 · 기록의 계약',['「계약자 궁정 서기 카시안. 대가: 지워진 이름. 보상: 모든 일을 적는 손.」','「기록의 마지막 줄은 비워 두라. 거기에 마지막 제물의 이름을 쓸 것이다.」']],
+ ['발하임 · 서명 없는 계약',['서명란이 찢겨 나갔다. 찢긴 자리에 서리가 엉겨 붙어 있다.','「…이 서약에 나는 서명하지 않는다. 내 아이는 제물이 아니다.」 가장자리에 서리로 쓴 글씨가 번져 있다.']]];
+[['pact','흑일의 계약서','흑막들이 남긴 계약서 조각. 사용하면 읽는다. (섬1~9 던전 보스를 처음 쓰러뜨릴 때마다 한 조각)',g=>{P(g,'#e8dcc0',3,2,10,12);P(g,'#c8b890',3,2,10,1);P(g,'#2a2a30',5,5,6,1);P(g,'#2a2a30',5,7,5,1);D(g,10,11,2,'#1a1a20');P(g,'#e8c040',9,10,1,1)}]].forEach(([id,nm,d,f])=>{ITEMS[id]={name:nm};ICON[id]=outline(mk(16,16,f),'#101018');ICONURL[id]=ICON[id].toDataURL();DESC[id]=d});
+USABLE.push('pact');
+const pfN=()=>{let n=0,m=sto().pf||0;for(let k=0;k<9;k++)if(m&1<<k)n++;return n};
+function pfMenu(){const m=sto().pf||0,n=pfN();if(!n){msg('아직 읽을 수 있는 조각이 없다.');return}
+ stDlg([{t:stNar(`계약서 조각을 펼친다. (${n}/9)`),c:[...PACT.map((q,i)=>m&1<<i?[`${i+1}. ${q[0]}`,()=>stDlg(q[1].map(t=>stNar(t)))]:null).filter(Boolean),['그만둔다',()=>{}]]}])}
+{const _ui=useItem;useItem=function(k){const it=inv[k];if(!it||it.id!=='pact')return _ui.apply(this,arguments);try{if($('menu').style.display==='block')closeMenu()}catch(e){}pfMenu()}}
+{const _ow=onWin;onWin=async function(){const k=B&&B.dgm&&dg&&dg.fm&&dg.fm.boss&&!dg.fm.guard?dg.k:-1;await _ow.apply(this,arguments);if(k<0||k>8)return;const o=sto();o.pf=o.pf||0;if(o.pf&1<<k)return;o.pf|=1<<k;if(!countInv('pact'))add('pact',1);const n=pfN();
+ await say(`흑막이 남긴 계약서 조각을 주웠다. (${n}/9) 가방의 「흑일의 계약서」를 사용하면 읽을 수 있다.`);if(n===3)await say('…세 번째 조각이다. 하젤 항의 마르타에게 보여 주자.')}}
+{const _lp=load;load=function(){const r=_lp.apply(this,arguments);if(r)try{if(QS&&QS.sto&&QS.dc){const o=QS.sto;o.pf=o.pf||0;for(let k=0;k<9;k++)if(QS.dc[k]>0)o.pf|=1<<k;if(o.pf&&!countInv('pact'))add('pact',1)}}catch(e){console.error(e)}return r}}
+{const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&!o.pm&&pfN()>=3&&(o.tu==null||o.tu>=9)){o.pm=1;
+  stDlg([stSp('marta','「그 계약서… 인장을 보여 주게.」'),stNar('마르타가 조각들을 한참 들여다본다. 손끝이 조금 떨린다.'),stSp('marta','「검은 해의 인장. 백 년 전 왕의 것이야. 계약자는 섬마다 한 명씩이었고, 마지막 서약은 왕이 서 있던 제단에서 끝나겠지.」'),stSp('marta','「자네는 결국 그 제단으로 가게 될 걸세. 각인이 자네를 그리로 끌 테니. …다만 서두르지 말게. 계약자를 하나씩 끊을 때마다 왕의 힘도 줄어드니까.」')]);return}
+ return _tk.apply(this,arguments)}}
 // 보스 변신 컷신: 던전 보스(흑막) 전투 직전, 보스마다 한 번
 {const _sb=startBattle;startBattle=function(zn,cu){if(cu&&cu.o&&cu.o.dgm&&typeof dg!=='undefined'&&dg&&dg.fm&&dg.fm.boss&&!dg.fm.guard&&dg.k>=0&&dg.k<9){const o=sto(),k=dg.k;if(!((o.cb||0)&1<<k)){o.cb=(o.cb||0)|1<<k;const a=arguments,me=this;csPlay('boss'+k,()=>_sb.apply(me,a));return}}
  return _sb.apply(this,arguments)}}
