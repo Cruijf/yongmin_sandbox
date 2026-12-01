@@ -1015,8 +1015,8 @@ const sx=x+dx*4-dy,sy=y+dy*4+dx;if(ok&&inb(sx,sy)&&ground[idx(sx,sy)]===G.WATER)
 function buildPort(p){const[dx,dy]=DIRS[p.d];if(p.road){const[gx,gy]=p.road,n=Math.abs(p.x-gx)+Math.abs(p.y-gy);for(let j=0;j<=n;j++)for(let o=-1;o<=1;o++){const x=gx+dx*j+dy*o,y=gy+dy*j+dx*o;if(!inb(x,y))continue;const i=idx(x,y);if(ground[i]===G.WATER||ground[i]===G.TOWN||ground[i]===G.DOCK||obj[i]===O.CHEST)continue;ground[i]=G.PATH;obj[i]=0;wet[i]=0;crops.delete(i)}}for(let s=1;s<=5;s++){const i=idx(p.x+dx*s,p.y+dy*s);ground[i]=G.DOCK;obj[i]=0}obj[idx(p.x+dx*5,p.y+dy*5)]=O.PORT;obj[idx(p.x+dx*4-dy,p.y+dy*4+dx)]=O.SHIP;
 const tx=p.x+dy,ty=p.y-dx;if(inb(tx,ty)&&ground[idx(tx,ty)]!==G.WATER&&!obj[idx(tx,ty)]&&ground[idx(tx,ty)]!==G.TOWN)obj[idx(tx,ty)]=O.TORCH}
 function genTowns(old){for(let i=0;i<obj.length;i++)if(isNpc(obj[i]))obj[i]=0;const pool=['farm','fish','mine','bazaar'].sort(()=>Math.random()-.5);
-towns=islands.map((l,k)=>{const o=old&&old[k],r=Math.random();const kind=o?'town':k===0?(r<.75?'town':'camp'):(r<.55?'town':r<.85?'camp':'none');const t={kind};
-if(kind==='town'){t.th=pool.pop()||'farm';const B=THEMES[t.th].blds;t.b=[B[0]];B.slice(1).forEach(b=>{if(Math.random()<.65)t.b.push(b)});t.nm=THEMES[t.th].nm[Math.random()*2|0]}
+towns=islands.map((l,k)=>{const o=old&&old[k],r=Math.random();const kind=o?'town':k===0?'town':(r<.55?'town':r<.85?'camp':'none');const t={kind};
+if(kind==='town'){t.th=k===0&&!o&&pool.includes('fish')?pool.splice(pool.indexOf('fish'),1)[0]:pool.pop()||'farm';if(k===0&&!o)t.ruin=1;const B=THEMES[t.th].blds;t.b=[B[0]];B.slice(1).forEach(b=>{if(Math.random()<.65)t.b.push(b)});t.nm=THEMES[t.th].nm[Math.random()*2|0]}
 if(kind==='camp'){t.th='camp';t.b=[0];t.stock=CAMPPOOL.slice().sort(()=>Math.random()-.5).slice(0,5)}return t});
 if(false){const k=towns.findIndex((t,k)=>k>0&&t.kind!=='town');const t=towns[k];t.kind='town';t.th=pool.pop();t.b=[THEMES[t.th].blds[0]];t.nm=THEMES[t.th].nm[0];delete t.stock}
 if(towns[0].kind==='camp')towns[0].b=[0];else if(!towns[0].b.includes(0))towns[0].b.push(0);
@@ -1035,12 +1035,12 @@ villages=towns.map((t,k)=>{if(t.kind!=='none'){const[w,h]=DIM(t),ti=THK.indexOf(
 const nf=!t.fk;if(nf)t.fk=[];else t.fk.forEach(([ty,x,y,st])=>spawnFolk(t,k,ty,st,x,y));
 {const mx=t.kind==='camp'?t.x+5:t.x+3,my=t.kind==='camp'?t.y+3:t.y+11;if(!solid(mx,my)){const f=mkFolk('mayor',k,mx,my,1,{x:mx,y:my,w:1,h:1});f.fi='m';folk.push(f)}}
 if(t.kind==='camp'){blds.push({x:t.x+1,y:t.y+1,img:tentImg(t.b[0])});SHOPS[k]=shopList(k);if(nf)spawnFolk(t,k,Math.random()<.5?'old':'kid',0)}
-else{t.b.forEach((b,j)=>blds.push({x:t.x+SLOT[j][0],y:t.y+SLOT[j][1],img:bimg(t.th,b)}));SHOPS[k]=shopList(k);if(nf){if(Math.random()<.75)spawnFolk(t,k,'guard',1,t.x+11,t.y+1);const n=3+(Math.random()*3|0),F=THEMES[t.th].folk;for(let q=0;q<n;q++)spawnFolk(t,k,F[Math.random()*F.length|0],0)}}}
+else{t.b.forEach((b,j)=>blds.push({x:t.x+SLOT[j][0],y:t.y+SLOT[j][1],img:ruinBld(t,bimg(t.th,b))}));SHOPS[k]=shopList(k);if(nf){if(Math.random()<.75)spawnFolk(t,k,'guard',1,t.x+11,t.y+1);const n=3+(Math.random()*3|0),F=THEMES[t.th].folk;for(let q=0;q<n;q++)spawnFolk(t,k,F[Math.random()*F.length|0],0)}}}
 if(!t.port){const l=islands[k];return{x:Math.round(l.x)-2,y:Math.round(l.y),d:1}}const[dx,dy]=DIRS[t.port.d];
 const sx=t.port.x-dx,sy=t.port.y-dy;if(inb(sx,sy)&&!solid(sx,sy)){const f=mkFolk('sailor',k,sx,sy,1,{x:sx,y:sy,w:1,h:1});f.fi='s';folk.push(f)}return{x:t.port.x+dx*4-2,y:t.port.y+dy*4,d:t.port.d}});if(!mkt)mktInit();questInit();if(!fgDone){fgDone=true;spawnForage()}}
 function mkFolk(ty,k,x,y,st,r){return{t:ty,k,x:x*T+8,y:y*T+12,tx:x,ty:y,dir:0,f:0,st,wait:1+Math.random()*2,mv:0,li:Math.random()*3|0,r}}
 function spawnFolk(t,k,ty,st,fx,fy){const[w,h]=DIM(t),r={x:t.x+1,y:t.y+1,w:w-2,h:h-2};for(let q=0;q<40;q++){const x=fx??r.x+(Math.random()*r.w|0),y=fy??r.y+(Math.random()*r.h|0);if(!solid(x,y)&&!folk.some(f=>f.tx===x&&f.ty===y)){const f=mkFolk(ty,k,x,y,st,r),own=folk.filter(o=>o.k===k&&o.fi!=='s').length;f.fi=own;folk.push(f);if(t.fk.length<=own)t.fk.push([ty,x,y,st]);return}}}
-const townTile=(tx,ty)=>TOWNF[tthm[idx(tx,ty)]][(tx+ty)&1];
+const townTile=(tx,ty)=>ruinTile(tx,ty)||TOWNF[tthm[idx(tx,ty)]][(tx+ty)&1];
 function townCol(o){return o===O.TWALL||o===O.CART?MC.twall:o===O.FLOWER?MC.flower:o===O.WELL?MC.rock:o===O.HAY?MC.crop:o===O.BARREL?MC.fur:o===O.PALM?MC.tree:o===O.SHIP?MC.boat:o===O.SMITH||o===37?MC.npc:o===O.LAIR?(MC.lair||(MC.lair=hexC('#ff2040'))):o===38?(MC.cave||(MC.cave=hexC('#b040ff'))):o===O.ORE?MC.rock:o===O.STUMP||o===O.STOVE?MC.fur:o>=31&&o<=33?MC.crop:o>=40?MC.fur:MC.roof}
 // ---- folk ----
 const inR=(f,x,y)=>x>=f.r.x&&x<f.r.x+f.r.w&&y>=f.r.y&&y<f.r.y+f.r.h;
@@ -1062,7 +1062,7 @@ sailor:['어서 오게! 부두 끝의 항구 관리인에게 말하면 배를 �
 dancer:['시장에는 먼 섬의 물건이 다 모인답니다~','교역은 싸게 사서 비싸게! 간단하죠?','대장간 망치 소리가 음악 같아요.']};
 function talk(f){const[px,py]=ptile();f.dir=px<f.tx?2:px>f.tx?3:py<f.ty?1:0;f.wait=3;if(f.t==='mayor'){mayorTalk(f.k);return}if(qTalk(f))return;if(f.t==='sailor'&&Math.random()<.7&&krRumor())return;const L=LINES[f.t],t=towns[f.k];let s=L[f.li%L.length];if(f.t==='guard'&&f.li%3===0)s=`여기는 ${t.nm}. `+s;msg(`「${s}」`);f.li++}
 function drawTowns(){XL.length=0;for(const b of blds){const sx=b.x*T-camX,sy=b.y*T-camY;if(sx>-90&&sy>-70&&sx<VW+10&&sy<VH+10)ctx.drawImage(b.img,sx,sy)}}
-function drawFolk(ty){for(const f of folk){if(Math.floor(f.y/T)!==ty)continue;const sx=Math.round(f.x-camX-8),sy=Math.round(f.y-camY-15);if(sx<-16||sy<-16||sx>VW||sy>VH)continue;ctx.drawImage(FOLKS[f.t][f.dir][f.f],sx,sy);drawMark(f,sx,sy)}}
+function drawFolk(ty){for(const f of folk){if(Math.floor(f.y/T)!==ty)continue;const sx=Math.round(f.x-camX-8),sy=Math.round(f.y-camY-15);if(sx<-16||sy<-16||sx>VW||sy>VH)continue;ctx.drawImage(folkSet(f)[f.dir][f.f],sx,sy);drawMark(f,sx,sy)}}
 function drawCounter(o,sx,sy,bob){ctx.drawImage(KEEP[o],sx,sy-7);ctx.drawImage(COUNTER,sx,sy+8);if(o===O.PORT)ctx.drawImage(NPCI[2],sx+4,sy-18+bob)}
 const TOI={[O.TWALL]:[TWALLI,0],[O.FLOWER]:[FLOWERI,0],[O.WELL]:[WELLI,8],[O.HAY]:[HAYI,0],[O.BARREL]:[BARRELI,0],[O.CART]:[CARTI,0],[O.PALM]:[PALMI,8]};
 function drawTownObj(o,sx,sy){if(o===O.LAIR){ctx.drawImage(LAIRI,sx,sy);const i=idx((sx+camX)/T,(sy+camY)/T),k=lairK(i);if(k>=0&&isNight()&&QS.bn[k]!==nightId()){const b=(performance.now()/400|0)%2;ctx.fillStyle='rgba(255,40,40,.25)';ctx.beginPath();ctx.arc(sx+8,sy+2,18,0,7);ctx.fill();ctx.drawImage(BOSSO[k],sx-8,sy-26-b)}return}if(drawLife(o,sx,sy)||drawDeco(o,sx,sy)||drawCave(o,sx,sy))return;if(o===O.SHIP){ctx.drawImage(SHIPI,sx-8,sy-18);return}const a=TOI[o];if(a)ctx.drawImage(a[0],sx,sy-a[1])}
@@ -3171,8 +3171,8 @@ function tierBld(base,lv,inn){if(!lv)return base;const w=base.width,h=base.heigh
 const TB={};
 function tierRebuild(){if(!towns)return;towns.forEach(t=>{if(!t||t.kind!=='town'||!t.v2||t.v3)return;const lv=t.lv||0,[w,h]=DIM(t);
  blds=blds.filter(b=>!(b.x>=t.x&&b.x<t.x+w&&b.y>=t.y-1&&b.y<t.y+h));
- t.b.forEach((b,j)=>{const key=t.th+b+'_'+lv;blds.push({x:t.x+SLOT[j][0],y:t.y+SLOT[j][1],img:TB[key]||(TB[key]=tierBld(bimg(t.th,b),lv))})});
- const ik='inn'+t.th+'_'+lv;blds.push({x:t.x+1,y:t.y+6,img:TB[ik]||(TB[ik]=tierBld(innImg(t.th),lv,1))})})}
+ t.b.forEach((b,j)=>{const key=t.th+b+'_'+lv;blds.push({x:t.x+SLOT[j][0],y:t.y+SLOT[j][1],img:ruinBld(t,TB[key]||(TB[key]=tierBld(bimg(t.th,b),lv)))})});
+ const ik='inn'+t.th+'_'+lv;blds.push({x:t.x+1,y:t.y+6,img:ruinBld(t,TB[ik]||(TB[ik]=tierBld(innImg(t.th),lv,1)))})})}
 function tierWalls(t){const lv=t.lv||0,[w,h]=DIM(t),th=THEMES[t.th];if(lv<1)return;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=idx(t.x+x,t.y+y);if(obj[i]===th.wall&&th.wall!==O.TWALL)obj[i]=O.TWALL}
  if(lv>=2)[[1,5],[15,5],[7,5],[9,5]].forEach(([x,y])=>{const i=idx(t.x+x,t.y+y);if(!obj[i])obj[i]=O.D_lamppost});
  if(lv>=2){const i=idx(t.x+2,t.y+11);if(obj[i]===th.mid)obj[i]=O.D_fountain}}
@@ -4203,6 +4203,42 @@ function t3Loot(tx,ty,c){const H=QS.hl||(QS.hl={}),key=`${room.k}:${room.hid}:${
  const it=selIt();if(it&&sel>=0&&(USABLE.includes(it.id)||ITEMS[it.id].gear||FOOD[it.id]))useItem(sel)}}
 {const _ii=investInfo;investInfo=function(t){const r=_ii.apply(this,arguments);if(t&&t.v3&&r&&r.txt){const n=(t.lv||0)+1,ex=['','현수막 · 창가 화분 → <b>성읍</b>','가로등 · 분수 · 금장 지붕 → <b>번영 도시</b>','지붕 깃발 · 붉은 길 → <b>왕도</b>'][n];r.txt=r.txt.replace(/외관: .*$/,ex?'외관: '+ex:'')}return r}}
 
+// ---- 하젤 항(시작 섬) 피폐 외형 · 회복 ----
+// 피폐도 2(처음) → 1 → 0(원래 모습). 섬1 이야기 완료 +1, 마을 투자 1단계 +1
+function ruinLv(t){if(!t||!t.ruin||t.kind!=='town')return 0;let sc=0;try{if(sto().s[0]>=ST_END[0])sc++}catch(e){}if((t.lv||0)>=1)sc++;return Math.max(0,2-sc)}
+const RUINC={};
+function ruinRecolor(src,lv,key,patch){const ck=key+'|'+lv;if(RUINC[ck])return RUINC[ck];const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const g=c.getContext('2d');g.drawImage(src,0,0);
+ const d=g.getImageData(0,0,c.width,c.height),a=d.data,m=lv>=2?.6:.3,dk=lv>=2?.74:.88;
+ for(let i=0;i<a.length;i+=4){if(a[i+3]<200)continue;const r=a[i],gg=a[i+1],b=a[i+2],l=.3*r+.59*gg+.11*b;if(l<40)continue;const mud=[l*.95+8,l*.88+4,l*.76];
+  a[i]=(r*(1-m)+mud[0]*m)*dk;a[i+1]=(gg*(1-m)+mud[1]*m)*dk;a[i+2]=(b*(1-m)+mud[2]*m)*dk}
+ g.putImageData(d,0,0);if(patch)patch(g,c.width,c.height,lv,d);return RUINC[ck]=c}
+const rh=(x,y,s2)=>hash2(x,y,(seed||0)+s2);
+// 건물: 색 바램 + 지붕 구멍·덧댄 판자 + 벽 금
+const RWM=[null,new WeakMap(),new WeakMap()];let rbn=0;
+function ruinBld(t,img){const lv=towns&&t===towns[0]?ruinLv(t):0;if(!lv||!img)return img;if(RWM[lv].has(img))return RWM[lv].get(img);const key='b'+(++rbn);
+ const out=ruinRecolor(img,lv,key,(g,w,h,lv,d)=>{const op=(x,y)=>d.data[(y*w+x)*4+3]>200,n=lv>=2?7:3;
+  for(let q=0;q<n;q++){const x=4+(rh(q,1,key.length)*(w-12)|0),y=4+(rh(q,2,key.length)*(h*.38)|0);if(!op(x,y)||!op(x+3,y+2))continue;
+   if(q%2){g.fillStyle='#1a1418';g.fillRect(x,y,3,2);g.fillStyle='#3a2e28';g.fillRect(x,y+2,3,1)}else{g.fillStyle='#6a5034';g.fillRect(x,y,5,2);g.fillStyle='#8a6a44';g.fillRect(x,y,5,1)}}
+  for(let q=0;q<n-1;q++){let x=6+(rh(q,3,7)*(w-12)|0),y=(h*.5|0)+(rh(q,4,7)*(h*.4)|0);g.fillStyle='rgba(20,14,12,.7)';for(let k=0;k<4;k++){if(op(x,y))g.fillRect(x,y,1,1);x+=rh(q,k,9)<.5?1:0;y++}}});if(img.win)out.win=img.win.filter((_,i)=>lv<2||i%2===0);RWM[lv].set(img,out);return out}
+// 바닥: 진흙빛 + 웅덩이·얼룩
+function ruinTile(tx,ty){const t=towns&&towns[0];if(!t||!t.ruin||t.kind!=='town')return null;const[tw,th_]=DIM(t);if(tx<t.x||ty<t.y||tx>=t.x+tw||ty>=t.y+th_)return null;const lv=ruinLv(t);if(!lv)return null;
+ const v=(tx*7+ty*13)&3,base=TOWNF[tthm[idx(tx,ty)]][(tx+ty)&1];return ruinRecolor(base,lv,'g'+tthm[idx(tx,ty)]+((tx+ty)&1)+v,(g,w,h,lv)=>{const n=lv>=2?3:1;
+  for(let q=0;q<n;q++){const x=rh(v,q,3)*12|0,y=rh(v,q,5)*12|0;g.fillStyle=q?'rgba(40,30,22,.45)':'rgba(30,26,22,.55)';g.fillRect(x,y,3+(q&1),2);g.fillRect(x+1,y+2,2,1)}})}
+// 주민: 해진 옷(색 바램 + 덧댄 천)
+function folkSet(f){const t=towns&&towns[f.k];if(f.k!==0||f.sid||!t||!t.ruin)return FOLKS[f.t];const lv=ruinLv(t);if(!lv)return FOLKS[f.t];const ck='fs'+f.t+lv;if(RUINC[ck])return RUINC[ck];
+ return RUINC[ck]=FOLKS[f.t].map((row,di)=>row.map((im,fi)=>ruinRecolor(im,lv,'f'+f.t+di+fi,(g,w,h,lv,d)=>{const op=(x,y)=>d.data[(y*w+x)*4+3]>200;
+  [[5,9],[9,11],[7,12]].slice(0,lv>=2?3:1).forEach(([x,y],q)=>{if(op(x,y)&&op(x+1,y)){g.fillStyle=q%2?'#5a4630':'#4a4038';g.fillRect(x,y,2,1)}})})))}
+// 울타리 무너짐·꽃 → 잡초·횃불 일부 꺼짐 (stampTown 직후 적용)
+const RWALL=new Set([O.FENCE,O.TWALL,O.D_hedge,87]);
+for(const nm of['stampTown','t3Stamp']){const _st=nm==='t3Stamp'?t3Stamp:stampTown,f=function(t){const r0=_st.apply(this,arguments);const lv=ruinLv(t);if(!lv||!towns||t!==towns[0])return r0;const[w,h]=DIM(t);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=idx(t.x+x,t.y+y),o=obj[i],r=rh(t.x+x,t.y+y,41);
+  if(RWALL.has(o)&&r<(lv>=2?.3:.12))obj[i]=0;
+  else if(o===O.FLOWER&&r<(lv>=2?1:.5))obj[i]=O.TALL;
+  else if(o===O.TORCH&&r<(lv>=2?.5:.25))obj[i]=0}return r0};if(nm==='t3Stamp')t3Stamp=f;else stampTown=f}
+{const _tp=t3Post;t3Post=function(){const r=_tp.apply(this,arguments);const t=towns&&towns[0];if(t&&t.ruin&&ruinLv(t)){const[w,h]=DIM(t);blds.forEach(b=>{if(b.x>=t.x-2&&b.x<t.x+w+1&&b.y>=t.y-2&&b.y<t.y+h)b.img=ruinBld(t,b.img)})}return r}}
+// 회복 감지: 단계가 내려가면 마을을 다시 그림 + 알림
+setInterval(()=>{try{const t=towns&&towns[0];if(!t||!t.ruin||!hero)return;const lv=ruinLv(t);if(t.rl==null){t.rl=lv;return}if(lv===t.rl)return;const up=lv<t.rl;t.rl=lv;
+ stampTown(t);ensureVillages();if(up){try{SND.jingle('fanfare')}catch(e){}msg(lv===0?'하젤 항이 예전의 활기를 되찾았다! 울타리가 다시 서고 사람들의 옷차림도 밝아졌다.':'하젤 항에 조금씩 활기가 돌아온다. 부서진 울타리를 고치는 망치 소리가 들린다.')}}catch(e){console.error(e)}},1000);
 // ---------- start ----------
 resize();
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
