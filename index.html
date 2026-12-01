@@ -1287,11 +1287,11 @@ function qDialog(html,btns){uiOpen=true;for(const k in keys)keys[k]=false;jx=jy=
 const close=()=>{qd.style.display='none';uiOpen=false;qdOk=null;renderBar()};qdOk=()=>{close();btns[0][1]()};qd.querySelectorAll('[data-qb]').forEach(b=>b.onclick=()=>{close();btns[+b.dataset.qb][1]()})}
 addEventListener('keydown',e=>{if(!qdOk)return;if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)qdOk()}else if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();qd.style.display='none';uiOpen=false;qdOk=null}},true);
 function qTalk(f){const key=qKey(f),ai=QS.ac.findIndex(q=>qKey(q)===key),who=`<b>${FOLKN[f.t]||'주민'}</b>`;
-if(ai>=0){const q=QS.ac[ai];if(qDone(q)){qDialog(`${who}「고마워! 정말 큰 도움이 됐어.」<br><small>${qText(q)} 완료 → 보상 ${q.g}G${q.bonus?' + '+ITEMS[q.bonus].name:''}</small>`,[['보상 받기',()=>{if(q.kind==='get'||q.kind==='cook')removeItem(q.id,q.n);QS.ac.splice(ai,1);add('gold',q.g);if(q.bonus)add(q.bonus,1);QS.done=(QS.done||0)+1;SFX.win();msg(`의뢰 완료! 금화 ${q.g}개를 받았다.`);save()}]]);return true}
+if(ai>=0){const q=QS.ac[ai];if(qDone(q)){qDialog(`${who}「고마워! 정말 큰 도움이 됐어.」<br><small>${qText(q)} 완료 → 보상 ${qG(q)}G${q.bonus?' + '+ITEMS[q.bonus].name:''}</small>`,[['보상 받기',()=>{if(q.kind==='get'||q.kind==='cook')removeItem(q.id,q.n);QS.ac.splice(ai,1);const gg=qG(q);add('gold',gg);if(q.bonus)add(q.bonus,1);QS.done=(QS.done||0)+1;SFX.win();msg(`의뢰 완료! 금화 ${gg}개를 받았다.`);repGain(q);save()}]]);return true}
 msg(`「${qText(q)}… 부탁해! (${qProg(q)}/${q.n})」`);return true}
 const q=QS.of[key];if(!q)return false;
 if(q.kind==='dgm'||q.kind==='dgc'){qsd();q.base=q.kind==='dgm'?QS.dk[q.k]:QS.dc[q.k]}if(q.kind==='hunt'||q.kind==='boss')q.base=q.kind==='hunt'?QS.kc[q.k]:QS.bk[q.k];
-qDialog(`${who}「${qAsk(q)}」<br><small>보상: ${q.g}G${q.bonus?' + '+ITEMS[q.bonus].name:''}</small>`,[['수락',()=>{if(QS.ac.length>=3){msg('의뢰는 동시에 3개까지만 받을 수 있다.');return}delete QS.of[key];QS.ac.push(q);SFX.heal();msg('의뢰를 받았다!');save()}],['거절',()=>{}]]);return true}
+qDialog(`${who}「${qAsk(q)}」<br><small>보상: ${qG(q)}G${q.bonus?' + '+ITEMS[q.bonus].name:''}</small>`,[['수락',()=>{if(QS.ac.length>=qCap(q.k)){msg(`의뢰는 동시에 ${qCap(q.k)}개까지만 받을 수 있다.`);return}delete QS.of[key];QS.ac.push(q);SFX.heal();msg('의뢰를 받았다!');save()}],['거절',()=>{}]]);return true}
 const FOLKN={old:'노인',woman:'아주머니',kid:'아이',guard:'문지기',farmer:'농부',fisher:'어부',miner:'광부',sailor:'선원',dancer:'무희'};
 function qMark(f){const key=qKey(f),a=QS.ac.find(q=>qKey(q)===key);if(a)return qDone(a)?'?':'…';return QS.of[key]?'!':null}
 function drawMark(f,sx,sy){const m=qMark(f);if(!m)return;const b=(performance.now()/300|0)%2,y=sy-11-b;ctx.fillStyle='#08082a';ctx.fillRect(sx+4,y,8,10);ctx.fillStyle=m==='!'?'#ffd84a':m==='?'?'#7dff8a':'#b8b8c8';ctx.fillRect(sx+5,y+1,6,8);ctx.fillStyle='#08082a';
@@ -2991,13 +2991,13 @@ function qTips(q){const L=[],k=q.k,isl=islands[k]?islands[k].name:'';
  else if(q.kind==='boss'){const b=BOSS[k];L.push(`${isl}의 보스 소굴에 밤에만 나타난다. 보스 Lv ${b.lv}.`,'도망칠 수 없는 전투다. 동료를 데려가고 회복약을 챙기자.')}
  else if(q.kind==='dgm'||q.kind==='dgc'){L.push(`${isl}의 동굴 「${DGN[k]}」에 들어가야 한다.`);if(q.kind==='dgc')L.push(((QS.dc&&QS.dc[k])||0)>=2?`최심부의 ${DGB[k].n}${((QS.dc[k])>=3?` · Lv ${DGB[k].lv}`:'')}. 보스방에서는 도망칠 수 없다.`:'동굴 최심부에 무언가 도사리고 있다. 보스방에서는 도망칠 수 없다.');else L.push('동굴 안 몬스터만 센다. 층이 깊을수록 강하다.')}
  return L}
-function renderQuest(el){const A=QS.ac;let h=`<div class="t2">📜 받은 의뢰 <small class="note">${A.length}/3 · 의뢰인에게 말을 걸어 받는다 · 완료 ${QS.done||0}건</small></div>`;
+function renderQuest(el){const A=QS.ac;let h=`<div class="t2">📜 받은 의뢰 <small class="note">${A.length}/${qCap(-1)} · 의뢰인에게 말을 걸어 받는다 · 완료 ${QS.done||0}건</small></div>`;
  if(!A.length)h+='<div class="note">받은 의뢰가 없다. 마을 사람 머리 위의 <b style="color:#ffd84a">!</b> 표시를 찾아 말을 걸어 보자.</div>';
  A.forEach((q,j)=>{const p=qProg(q),dn=p>=q.n,who=FOLKN[q.t]||'주민',tn=towns[q.k]&&towns[q.k].nm||islands[q.k].name;
   h+=`<div class="qcard ${dn?'ok':''}"><div class="qh2">${dn?'✔':'·'} ${qText(q)}</div>
   <div class="qm">의뢰인: <b>${who}</b> · ${tn} <small>(${qDir(q)||'?'})</small></div>
   <div class="qbar"><i style="width:${Math.round(Math.min(1,p/q.n)*100)}%"></i><span>${p}/${q.n}</span></div>
-  <div class="qm">보상: <b>${q.g}G</b>${q.bonus?` + ${ic(q.bonus)}${ITEMS[q.bonus].name}`:''}</div>
+  <div class="qm">보상: <b>${qG(q)}G</b>${q.bonus?` + ${ic(q.bonus)}${ITEMS[q.bonus].name}`:''}</div>
   <div class="qtip">${dn?'<div><b>완료!</b> 의뢰인에게 돌아가 보상을 받자.</div>':''}${qTips(q).map(x=>`<div>${x}</div>`).join('')}</div>
   <div class="qact"><button data-qc="${j}">의뢰 취소</button></div></div>`});
  el.innerHTML=h;el.querySelectorAll('[data-qc]').forEach(b=>b.onclick=()=>{const q=QS.ac[+b.dataset.qc];if(!q)return;
@@ -4970,6 +4970,20 @@ function pfMenu(){const m=sto().pf||0,n=pfN();if(!n){msg('아직 읽을 수 있�
 {const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&!o.pm&&pfN()>=3&&(o.tu==null||o.tu>=9)){o.pm=1;
   stDlg([stSp('marta','「그 계약서… 인장을 보여 주게.」'),stNar('마르타가 조각들을 한참 들여다본다. 손끝이 조금 떨린다.'),stSp('marta','「검은 해의 인장. 백 년 전 왕의 것이야. 계약자는 섬마다 한 명씩이었고, 마지막 서약은 왕이 서 있던 제단에서 끝나겠지.」'),stSp('marta','「자네는 결국 그 제단으로 가게 될 걸세. 각인이 자네를 그리로 끌 테니. …다만 서두르지 말게. 계약자를 하나씩 끊을 때마다 왕의 힘도 줄어드니까.」')]);return}
  return _tk.apply(this,arguments)}}
+
+// ---- 마을 평판: 의뢰를 완료할수록 그 마을의 평판이 오른다 (낯선 손님 0 · 이웃 3건 · 단골 8건 · 은인 15건). 보상 금화 +10/25/40%, 은인은 동시 의뢰 +1, 단계마다 선물 ----
+const REPN=['낯선 손님','이웃','단골','마을의 은인'],REPT=[0,3,8,15],REPM=[1,1.1,1.25,1.4];
+const repA=()=>{QS.rep=QS.rep||[];while(QS.rep.length<10)QS.rep.push(0);QS.repg=QS.repg||[];while(QS.repg.length<10)QS.repg.push(0);return QS.rep};
+const repLv=k=>{if(k==null||k<0)return 0;const n=repA()[k]||0;let l=0;REPT.forEach((t,i)=>{if(n>=t)l=i});return l};
+const qG=q=>Math.round(q.g*REPM[repLv(q.k)]);
+const qCap=k=>3+((k<0?Math.max(...[...Array(10).keys()].map(repLv)):repLv(k))>=3?1:0);
+function repGain(q){const R_=repA(),k=q.k;R_[k]+=(q.kind==='dgc'||q.kind==='boss')?2:1;const l=repLv(k);
+ if(l>QS.repg[k]){QS.repg[k]=l;const G=[null,[['potion',2]],[['hipotion',3],['ether',2]],[['wing',2],['ether',3],['hipotion',3]]][l],nm=towns[k]&&towns[k].nm||islands[k].name;if(G){G.forEach(([id,n])=>add(id,n));
+  setTimeout(()=>msg(`${nm}에서 「${REPN[l]}」이(가) 되었다! 감사의 선물: ${G.map(([id,n])=>ITEMS[id].name+' '+n).join(', ')}`+(l>=3?' · 동시 의뢰 +1':'')),900)}}}
+const QINTRO={farmer:['올해는 일손이 모자라서 말이야.','밭일이 끝이 없네.'],fisher:['오늘은 어망이 텅 비었어.','물때를 놓쳤지 뭔가.'],miner:['갱도에서 막 올라왔는데…','곡괭이 손질할 틈도 없어.'],old:['이 늙은이 부탁 좀 들어주겠나?','옛날 같았으면 직접 갔을 텐데.'],woman:['부엌일이 밀렸어요.','손님이 오는데 재료가 모자라요.'],kid:['엄마한테 혼나기 전에 부탁할게!','나 혼자서는 무서워서…'],guard:['순찰 중에 곤란한 일이 생겼소.','경비대 일손이 부족하오.'],dancer:['오늘 밤 무대에 필요한 게 있어요.','손님들이 기다리고 있어서…'],sailor:['출항 전에 챙길 게 있어서.','바다 사나이한테도 일손이 필요하지.']};
+const QAFTER=['요즘은 항구에 다시 배가 드나드니 다행이야.','늪에 해가 들기 시작했어.','등대 불빛이 한결 환해졌지.','숲에서 새소리가 다시 들려.','수도원 종소리가 한결 부드러워졌네.','샘 이야기는 이제 그만하고, 일이나 하세.','광맥에서 이제 망치 소리가 제대로 울려.','이그니에도 아침이 와서 일손이 필요하네.','요새 위로 눈이 그쳤어.'];
+{const _qa=qAsk;qAsk=function(q){let t=_qa(q);try{const I=QINTRO[q.t];if(I)t=I[(q.k*7+q.n)%I.length]+' '+t;const o=sto();if(q.k<9&&o.s[q.k]>=ST_END[q.k])t+=' '+QAFTER[q.k];}catch(e){}return t}}
+{const _rq=renderQuest;renderQuest=function(el){_rq.apply(this,arguments);try{const R_=repA(),L=R_.map((n,k)=>n>0?`${towns[k]&&towns[k].nm||islands[k].name} ${REPN[repLv(k)]}(${n})`:null).filter(Boolean);if(L.length)el.insertAdjacentHTML('afterbegin',`<div class="note">마을 평판: ${L.join(' · ')}</div>`)}catch(e){}}}
 // 보스 변신 컷신: 던전 보스(흑막) 전투 직전, 보스마다 한 번
 {const _sb=startBattle;startBattle=function(zn,cu){if(cu&&cu.o&&cu.o.dgm&&typeof dg!=='undefined'&&dg&&dg.fm&&dg.fm.boss&&!dg.fm.guard&&dg.k>=0&&dg.k<9){const o=sto(),k=dg.k;if(!((o.cb||0)&1<<k)){o.cb=(o.cb||0)|1<<k;const a=arguments,me=this;csPlay('boss'+k,()=>_sb.apply(me,a));return}}
  return _sb.apply(this,arguments)}}
