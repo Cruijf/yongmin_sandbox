@@ -4759,10 +4759,26 @@ a2Note=function(){const h=$('hud');if(!h||!hero||!QS||uiOpen)return;const o=s3()
 {const _ld=load;load=function(){const r=_ld.apply(this,arguments);if(r&&QS){s3();stSpawn()}return r}}
 setInterval(()=>{try{if(!QS||!hero)return;if(QS.sto)s3();const F=QS.sto&&QS.sto.f;if(F&&F.h8==='A'&&isTier()>=4&&!disc.includes(9)){disc.push(9);const l=islands[9];reveal(l.x|0,l.y|0,l.r+14);save();msg('흑일의 해도가 빛난다! 고대 섬까지의 바닷길이 해도에 새겨졌다. (항구에서 바로 갈 수 있다)')}}catch(e){console.error(e)}},1000);
 
-// 초반 몬스터 약화: 적 레벨 Lv1 45% → Lv40 100%(선형), 체력·공격·방어·주문 피해에 적용. 경험치·금화는 그대로
-const lvScale=lv=>lv>=40?1:.45+.55*(Math.max(1,lv||1)-1)/39;
-{const _hf=hpFix;hpFix=function(e){_hf(e);if(e._ls)return;e._ls=1;const m=lvScale(e.lv);if(m>=1)return;
- e.hp=e.maxhp=Math.max(1,Math.round(e.maxhp*m));e.atk=Math.max(1,Math.round(e.atk*m));e.df=Math.max(0,Math.round(e.df*m));if(Array.isArray(e.sp))e.sp=e.sp.map(v=>Math.max(1,Math.round(v*m)))}}
+// 전투 밸런스 보정(시뮬레이터 산출, 14_밸런스_분석): 같은 레벨 기준 일반 사망률≈5%·깊은 곳≈15%·보스 승률≈80%
+// BALT [적Lv, 강인함T(체력·방어), 위력P(공격·주문)] / BALD 섬별 깊은 곳 공격 배율 / BALB 보스 [Lv,T,P]
+const BALT=[[3,.39,.96],[14,.92,1.3],[24,.88,1.35],[34,1.08,1.44],[44,1.18,1.64],[54,1.13,1.59],[64,1.3,1.53],[74,1.07,1.73],[84,.92,1.48],[94,1.17,1.51]];
+const BALD=[2.17,1.15,1.18,1.23,1.11,1.32,1.24,1.13,1.17,1.26];
+const BALB=[[10,.97,1.9],[24,.88,1.36],[34,.79,1.74],[44,1.48,1.45],[54,1.63,1.48],[64,1.47,2.08],[74,1.64,1.95],[84,1.74,1.62],[94,1.52,1.84],[98,1.55,2.21]];
+const balI=(A,lv)=>{lv=lv||1;if(lv<=A[0][0])return A[0];for(let j=1;j<A.length;j++)if(lv<=A[j][0]){const x=A[j-1],y=A[j],t=(lv-x[0])/(y[0]-x[0]);return x.map((v,q)=>v+(y[q]-v)*t)}return A[A.length-1]};
+const balM=(e,t,p)=>{e.hp=e.maxhp=Math.max(1,Math.round(e.maxhp*t));e.df=Math.max(0,Math.round(e.df*t));e.atk=Math.max(1,Math.round(e.atk*p));if(Array.isArray(e.sp))e.sp=e.sp.map(v=>Math.max(1,Math.round(v*p)))};
+{const _hf=hpFix;hpFix=function(e){_hf(e);if(e._ls)return;e._ls=1;const[,t,p]=balI(e.boss?BALB:BALT,e.lv);balM(e,t,p)}}
+// 최소 피해 보장: 방어가 높아도 공격력의 1/8은 들어간다
+dmg=function(a,d,crit,cr,cd){if(crit&&R()<(cr==null?1/32:cr))return[Math.max(1,Math.round(a/2*(cd||1.5)*rnd(.95,1.05))),true];const x=Math.max(a/8,a/2-d/4)*rnd(.875,1.125);return[Math.max(Math.round(x),R()<.5?1:0),false]};
+// 전사·성기사 생존력 보정: 최대 HP ×1.15, 방어 ×1.2
+{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);if(hero&&hero.job==='war'){u.maxhp=Math.round(u.maxhp*1.15);u.df=Math.round(u.df*1.2)}return u}}
+// 필드 전투: 섬1 전직 전엔 주인공 Lv+1 이하만 출현 / 무리 수 보정(많을수록 개체 약화, 지수 .5) / 깊은 곳(z3) 공격 배율
+{const _sb=startBattle;startBattle=function(zn,cu){const fld=!cu&&zn&&zn.k!=null;
+ if(fld&&zn.k===0&&hero&&hero.job==='wan'){const P=fieldPool(0,zn.z),ix=P.map((d,i)=>i);let ok=ix.filter(i=>P[i][2]<=hero.lv+1);if(!ok.length){const m=Math.min(...P.map(d=>d[2]));ok=ix.filter(i=>P[i][2]===m)}
+  if(ok.length<P.length){const cap=encCap(),n=ri(1,Math.min(3,cap));cu={en:Array.from({length:n},()=>{const i=ok[ri(0,ok.length-1)],d=P[i];return{base:d[0],type:d[1],lv:d[2],hp:d[3],maxhp:d[3],atk:d[4],df:d[5],agi:d[6],xp:d[7],g:d[8],sp:d[9],luk:MLUK[d[1]],k:0,i,spr:msprite(d[1],0,i)}})}}}
+ const r=_sb.call(this,zn,cu);
+ if(fld&&B&&B.en&&B.en.length){const gs=[[1,3],[2,4],[2,5]][Math.min(2,zn.k)],cap=encCap(),lo=Math.min(gs[0],cap),hi=Math.min(gs[1],cap),g=Math.pow((lo+hi)/2/B.en.length,.5),D=zn.z===3?BALD[Math.min(9,zn.k)]:1;
+  if(g!==1||D!==1)B.en.forEach(e=>{if(!e.boss)balM(e,g,g*D)})}
+ return r}}
 // 튜토리얼 진행 중(완료 전)에는 랜덤 인카운터 1마리
 {const _ec=encCap;encCap=function(){const o=QS&&QS.sto;return o&&o.tu!=null&&o.tu<9?1:_ec()}}
 // ---------- start ----------
