@@ -188,7 +188,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 <div id="jobs" class="win"><div class="t">시작의 섬에서 나아갈 길을 고르자</div><div id="joblist"></div></div>
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="audio.js"></script><script src="music.js"></script>
+<script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script>
 <script>
 (()=>{
 const W=192,H=192,T=16,KEY='sbx_mvp_v1';let NSLOT=20;
@@ -3322,6 +3322,80 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #bstage.sv.won .al:not(.dead) canvas{animation:hop .36s infinite alternate}@keyframes hop{to{transform:translateY(calc(var(--k) * -4px))}}
 #bstage.sv .en:before,#bstage.sv .al:before{height:calc(var(--k) * 3px);bottom:calc(var(--k) * -1px);width:70%}
 #bstage.sv .en.tcur:before{content:'▼';top:calc(var(--k) * -5px);bottom:auto;width:auto;height:auto;background:none;border-radius:0;color:#ffd84a;font-size:14px;text-shadow:0 1px 0 #000}
+</style>`);
+
+// ---------- 전투 무대 v2: battle_stage/bg/fx.js(저해상도 캔버스) 연결 ----------
+// 게임 로직은 그대로 두고, 연출 함수(fxOn·popNum·pmFx·flash)만 새 무대로 보낸다.
+// 연출은 큐(VQ)에 순서대로 쌓이고, 다음 대사(say)는 큐가 빌 때까지 기다린다 → 메시지와 화면이 맞물린다.
+let BS=null,VQ=Promise.resolve(),VA=null,LSAY='';
+const vq=f=>VQ=VQ.then(()=>Promise.race([Promise.resolve().then(f),new Promise(r=>setTimeout(r,4000))])).catch(e=>console.error('vfx',e));
+const BEL={fire:'fire',blaze:'fire',holy:'holy',curse:'dark',tide:'ice'},BX=()=>BFX._;
+function bTheme(){if(dg)return'cave';if(B.en.some(e=>e.sea))return'sea';return['plain','swamp','beach'][B.en[0].k]||'forest'}
+function cardFx(m,cls){const d=m.el;if(!d)return;d.classList.remove(cls);void d.offsetWidth;d.classList.add(cls);setTimeout(()=>d.classList.remove(cls),500)}
+renderStage=function(){const st=$('bstage');st.className='btl';st.innerHTML='';st.style.backgroundImage='none';if(BS)BS.destroy();VQ=Promise.resolve();VA=null;
+ BS=BTL.create(st,{theme:bTheme(),night:isNight()&&!dg});
+ B.en.forEach(e=>{let img,big=1;if(e.boss){img=artSpr(e)||e.spr;big=img.width<=40?2:1}else img=eMini(e);
+  e.el=document.createElement('div');e.el._e=e;e._u=BS.add({side:'E',img,big,name:e.name});if(e.hp<=0)e._u.gone=true});
+ B.party.forEach(m=>{m._u=BS.add({side:'P',frames:bMini(m),name:m.name});m._shp=m.hp;m._smp=m.mp;m._u.dead=m.hp<=0});
+ BS.onFrame=bSync;const C=BS.D;C.onclick=ev=>{const u=BS.pick(ev.clientX,ev.clientY),e=u&&B.en.find(x=>x._u===u);if(e&&e.el.onclick)e.el.onclick()};
+ C.onmousemove=ev=>{const u=BS.pick(ev.clientX,ev.clientY),e=u&&B.en.find(x=>x._u===u);C.style.cursor=e&&e.el.onclick?'pointer':'';if(e&&e.el.onmouseenter&&!e.el.classList.contains('tcur'))e.el.onmouseenter()};
+ BFX.intro(BS)};
+function bSync(){if(!B||!BS)return;if($('battle').style.display!=='flex'){BS.destroy();BS=null;return}
+ for(const e of B.en){const u=e._u;if(!u)continue;u.cur=e.el.classList.contains('tcur');if(e.hp<=0&&!u.gone&&!u.dying&&!VA){u.dying=1;BFX.die(BS,u)}}
+ B.party.forEach((m,i)=>{const u=m._u;if(!u)return;u.hp=Math.max(0,m.hp)/m.maxhp;if(m.hp>0&&u.dead&&!VA)u.dead=false;if(m.hp<=0&&!u.dead&&!VA)u.dead=true;
+  u.act=VA?VA.u===u:B.cur===i&&m.hp>0&&!B.done;m._shp=m.hp;m._smp=m.mp})}
+// 아군 행동: 끝나면 제자리로
+{const _pa5=partyAct;partyAct=async function(m,c){VA={u:m._u,m,c};try{return await _pa5.apply(this,arguments)}finally{const v=VA;
+ vq(async()=>{if(!BS||!v.u)return;if(v.dashed)await BX().jumpBack(BS,v.u);v.u.aura=null;BS.tw(v.u,{ox:0,oy:0},180);BS.camReset();BS.dimTo(0,180)});await VQ;VA=null}}}
+// 적 행동: 깜빡임 → (돌진) → 복귀
+{const _ea5=enemyAct;enemyAct=async function(e){VA={u:e._u,e,en:1};if(e._u)vq(()=>BS&&BFX.blink(BS,e._u));try{return await _ea5.apply(this,arguments)}finally{const v=VA;
+ vq(async()=>{if(!BS||!v.u)return;if(v.dashed)await BX().jumpBack(BS,v.u,220);v.u.aura=null;BS.camReset();BS.dimTo(0,150)});await VQ;VA=null}}}
+{const _sy5=say;say=async function(t){LSAY=t;await VQ;return _sy5.apply(this,arguments)}}
+flash=function(c){lastFl={c,t:performance.now()};const v=VA;if(!BS||!v)return;
+ if(!v.en&&c==='#fff'){v.crit=1;const a=v.u;vq(async()=>{BS.dimTo(.55,120);a.aura='#ffd84a';await BS.cutin(a,'#ffd84a','회심의 일격!',620);a.aura=null})}
+ else if(v.en&&v.e.boss&&/의 .+!$/.test(LSAY)&&!/의 공격!$/.test(LSAY)){v.bsk=c;const nm=LSAY.split('의 ').pop();vq(()=>BFX.bossCharge(BS,v.u,nm,c==='#a040ff'?'#b060ff':'#ff3030'))}
+ else if(v.en&&c==='#a040ff'){v.spell=1;vq(()=>BX().castUp(BS,v.u,'dark'))}};
+// 아군 → 적: 이펙트(돌진·베기·마법)
+fxOn=function(el,cls){const e=el&&el._e,v=VA;if(!e||!BS||!e._u)return;vq(()=>bStrike(v,e._u,cls))};
+async function bStrike(v,t,cls){const S=BS,X=BX(),a=v&&!v.en&&v.u;if(!S)return;
+ if(cls==='fire'){const sid=v&&v.c&&v.c.s,el=BEL[sid]||'fire';if(a&&!v.cast){v.cast=1;await X.castUp(S,a,el);S.focus(S.at(t).x,S.H*.6,1.08)}await X.EL[el](S,a||t,t,null);return}
+ if(a&&(!v.dashed||v.tgt!==t)){if(!v.dashed)await S.tw(a,{ox:5,sx:.86,sy:1.12},100,'out');const f=X.frontOf(S,a,t);const T=S.at(t);S.focus((S.at(a).x+T.x)/2,T.y,1.08);
+  await X.dashTo(S,a,f.dx,f.dy,v.dashed?110:140,v.crit?'#ffd84a':cls==='heavy'?'#ffb040':'#7fd8ff');v.dashed=1;v.tgt=t}
+ const T=S.at(t);
+ if(cls==='whiff'){S.fx(160,(fa,fn,p)=>{for(let i=0;i<3;i++){const y=T.y-6+i*4,x=T.x+14-p*36;S.G.line(fa,x,y,x+12,y,i===1?'#ffffff':'#a0b0c8')}});
+  await S.tw(t,{ox:-12,oy:-3},120,'out');S.txt(T.x,T.top-4,'MISS','#c8d0e0',800,.8);await S.wait(220);S.tw(t,{ox:0,oy:0},200);return}
+ if(v&&v.crit){S.focus(T.x,T.y,1.26,.3);X.xSlash(S,t);await S.wait(110)}
+ else{const dir=Math.random()<.5?1:-1;X.slashArc(S,t,dir,cls==='heavy'?['#ff6a10','#ffd84a','#ffffff']:undefined,cls==='heavy'?240:200,cls==='heavy'?1.3:1);await S.wait(70)}}
+popNum=function(el,n,cls){if(!BS||!B)return;const e=el&&el._e,v=VA;if(e&&e._u){vq(()=>bHitE(v,e,n));return}
+ const m=B.party.find(p=>p.el===el);if(m&&m._u)vq(()=>{BS&&BS.num(m._u,n,'hurt')})};
+async function bHitE(v,e,n){const S=BS,X=BX(),t=e._u;if(!S)return;const T=S.at(t),crit=v&&v.crit;
+ X.impact(S,t,n,{stop:crit?170:70,shake:crit?7:2.5,flash:crit?'#ffffff':null,fa:.7,kind:crit?'crit':'dmg',kb:crit?9:5});
+ if(crit){X.burst(S,T.x,T.y,30,X.COL.gold,4,{ln:2});X.ringFx(S,T.x,T.y,26,X.COL.gold,320,.5,2);X.star(S,T.x,T.y,18,'#ffd84a',220)}
+ else{X.burst(S,T.x,T.y,12,X.COL.spark,3);X.star(S,T.x,T.y,9,'#bfe8ff');X.ringFx(S,T.x,T.y,12,['#ffffff','#7fd8ff'])}
+ if(e.hp<=0&&!t.dying){t.dying=1;S.wait(140).then(()=>BS&&BFX.die(S,t))}await S.wait(crit?260:140)}
+// 적 → 아군 / 회복
+pmFx=function(m,cls){if(!m)return;const v=VA;if(!BS||!m._u){cardFx(m,cls);return}
+ if(cls==='hurt')vq(()=>bHurt(v,m));
+ else if(cls==='healfx'){const h=Math.max(0,m.hp-(m._shp??m.hp)),mp=Math.max(0,m.mp-(m._smp??m.mp));m._shp=m.hp;m._smp=m.mp;vq(()=>bHeal(v,m,h,mp))}
+ else cardFx(m,cls)};
+async function bHurt(v,m){const S=BS,X=BX(),t=m._u;if(!S)return;cardFx(m,'hurt');const e=v&&v.en&&v.u;
+ if(e&&v.bsk)await BFX.bossHit(S,t,v.bsk==='#a040ff'?'#b060ff':'#ff3030');
+ else if(e&&v.spell)await X.EL.dark(S,e,t,null);
+ else{if(e&&(!v.dashed||v.tgt!==t)){const f=X.frontOf(S,e,t,4),k=e.big>1?.25:1;await X.dashTo(S,e,f.dx*k,f.dy*k,v.dashed?110:140,'#ff5050');v.dashed=1;v.tgt=t}
+  const T=S.at(t);S.fx(200,(fa,fn,p)=>{const q=BTL.EZ.out(Math.min(1,p*2));for(const o of[-4,0,4]){const x0=T.x+8+o,y0=T.y-10;S.G.line(fa,x0,y0,x0-14*q,y0+20*q,p<.5?'#ffffff':'#ff4040',2)}});
+  await S.wait(60);X.impact(S,t,null,{stop:80,shake:e&&e.big>1?7:4,flash:'#ff2020',fa:.25,tint:'#ff3030',kb:7});X.burst(S,T.x,T.y,10,X.COL.blood,2.5,{a:2.2,spread:.8});await S.wait(120)}
+ if(m.hp<=0)S.wait(200).then(()=>BS&&BFX.down(S,t))}
+async function bHeal(v,m,h,mp){const S=BS,X=BX(),t=m._u;if(!S)return;cardFx(m,'healfx');const a=v&&!v.en&&v.u,sk=v&&v.c&&v.c.k==='sk'&&SK[v.c.s];
+ if(a&&sk&&(sk.kind==='heal'||sk.kind==='rev')&&!v.cast){v.cast=1;if(a!==t)await X.castUp(S,a,'heal');else{a.aura=X.AURA.heal;S.dimTo(.25,150)}}
+ await BFX.healAt(S,t,h||mp,{rev:t.dead&&m.hp>0,mp:!h&&mp>0})}
+// 승리·도주
+{const _v5=victory;victory=async function(){await VQ;if(BS)BFX.victory(BS);return _v5.apply(this,arguments)}}
+{const _eb5=endBattle;endBattle=function(r){if(r==='flee'&&BS)B.party.forEach(m=>m._u&&!m._u.dead&&BS.tw(m._u,{ox:BS.W},500,'in'));return _eb5.apply(this,arguments)}}
+fxAdd=()=>Promise.resolve();// 구 이펙트 오버레이(#fxc) 비활성화
+document.head.insertAdjacentHTML('beforeend',`<style>
+#bstage.btl{background:#000!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden;gap:0!important}
+#bstage .btl-cv{image-rendering:pixelated;display:block;touch-action:manipulation}
+@media(max-width:600px){#bstage{height:clamp(190px,calc(100vh - 470px),300px)!important}}
 </style>`);
 
 // ---------- start ----------

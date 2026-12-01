@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>전투 연출 시연</title>
+<style>
+body{margin:0;background:#000;color:#fff;font-family:sans-serif;font-weight:bold;letter-spacing:1px}
+#wrap{max-width:780px;margin:0 auto;padding:8px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.bw{background:#08082a;border:3px solid #f4f4f4;border-radius:6px;padding:6px 10px;box-sizing:border-box}
+#party{display:flex;gap:6px}.pm{flex:1;font-size:13px;line-height:1.5;min-width:0}.pm .nm{border-bottom:2px solid #fff;white-space:nowrap;overflow:hidden}.pm.low{color:#ffb040}.pm.dead{color:#e04040}
+.hpb{height:6px;border:1px solid #666;margin-top:2px}.hpb i{display:block;height:100%;background:#4ad04a;transition:width .3s}
+#stage{height:clamp(220px,46vh,400px);border:3px solid #f4f4f4;border-radius:6px;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.btl-cv{image-rendering:pixelated;display:block}
+#bottom{display:flex;gap:8px}#log{flex:1;min-height:86px;font-size:14px;line-height:1.7}#cmd{flex:1.3;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+button{background:#08082a;color:#fff;border:2px solid #fff;border-radius:4px;font:inherit;font-size:12px;padding:5px 4px;cursor:pointer}button:hover{color:#ffd84a;border-color:#ffd84a}button:disabled{opacity:.35}
+button.e{color:#ff9a9a}button.on{background:#3a3a8a}
+#ctrl{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;align-items:center}select{background:#08082a;color:#fff;border:2px solid #fff;font:inherit;padding:3px}
+@media(max-width:600px){#bottom{flex-direction:column}#stage{height:300px}.pm{font-size:11px}#log{min-height:60px}}
+</style></head><body>
+<div id="wrap">
+ <div id="party"></div>
+ <div id="stage"></div>
+ <div id="bottom"><div id="log" class="bw"></div><div id="cmd" class="bw"></div></div>
+ <div id="ctrl" class="bw">
+  배경 <select id="th"><option value="swamp">늪(섬2)</option><option value="plain">초원(섬1)</option><option value="forest">숲</option><option value="beach">해변(섬3)</option><option value="sea">바다(갑판)</option><option value="cave">동굴(던전)</option></select>
+  <label><input type="checkbox" id="nt"> 밤</label>
+  적 <select id="grp"><option value="1">섬2 몹</option><option value="0">섬1 몹</option><option value="2">섬3 몹</option><option value="sea">바다 몹</option><option value="b0">보스: 킹 슬라임</option><option value="b1">보스: 히드라</option><option value="b2">보스: 킹 크랩</option></select>
+  수 <select id="cnt"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+  직업 <select id="job"><option value="war">전사</option><option value="mag">마법사</option><option value="pri">사제</option><option value="thf">도적</option></select>
+  <button id="re">다시 배치</button>
+ </div>
+</div>
+<script src="battle_demo_sprites.js"></script>
+<script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id),R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[ri(0,a.length-1)];
+const IMG={};await Promise.all(Object.entries(DEMO_SPR).map(([k,v])=>Promise.all([].concat(v).map((u,i)=>new Promise(r=>{const im=new Image();im.onload=r;im.src=u;(IMG[k]=IMG[k]||[])[i]=im})))));
+const GRP={0:['슬라임','자이언트 래트','포이즌 머시룸'],1:['리자드맨','와일드 하운드','픽시'],2:['킬러 크랩','하피','아머 셸'],sea:['젤리피시','플라잉 피시','시 서펜트','머맨 주술사','킬러 샤크','자이언트 옥토퍼스']};
+const BOSS=['킹 슬라임','히드라','킹 크랩'],BTH={0:'plain',1:'swamp',2:'beach',sea:'sea'};
+const S=BTL.create($('stage'),{theme:'swamp'});let busy=false,auto=false,party=[],foes=[];
+const log=s=>{const l=$('log');l.innerHTML=(l.innerHTML.split('<br>').slice(-2).concat(s)).join('<br>')};
+function renderParty(){$('party').innerHTML=party.map(m=>`<div class="pm bw ${m.hp<=0?'dead':m.hp<m.max/4?'low':''}"><div class="nm">${m.name}</div>Lv${m.lv} HP ${m.hp}/${m.max}<div class="hpb"><i style="width:${m.hp/m.max*100}%"></i></div></div>`).join('');
+ party.forEach(m=>{m.u.hp=m.hp/m.max;m.u.dead=m.hp<=0})}
+async function setup(intro=true){S.clear();const g=$('grp').value,boss=g[0]==='b';S.setBg($('th').value,$('nt').checked);
+ party=[{name:'주인공',lv:12,max:57,fr:IMG['hero_'+$('job').value]},{name:'와일드 하운드',lv:10,max:82,fr:IMG['m_와일드 하운드']},{name:'픽시',lv:9,max:48,fr:IMG['m_픽시']}];
+ party.forEach((m,i)=>{m.hp=m.max;m.u=S.add({id:'p'+i,side:'P',frames:m.fr,name:m.name})});
+ const names=boss?[BOSS[+g[1]]]:Array.from({length:+$('cnt').value},()=>pick(GRP[g]));
+ foes=names.map((n,i)=>({name:n,hp:boss?300:28,u:S.add({id:'e'+i,side:'E',img:(boss?IMG['b_'+n]:IMG['m_'+n])[0],big:boss?2:1,name:n})}));
+ renderParty();log(boss?`${names[0]}${'이(가)'} 앞을 가로막았다!`:`${[...new Set(names)].join(', ')}${names.length>1?' 무리':''}가 나타났다!`);if(intro)await BFX.intro(S)}
+const liveF=()=>foes.filter(f=>f.hp>0),liveP=()=>party.filter(m=>m.hp>0);
+function hurtF(f,n){f.hp=Math.max(0,f.hp-n);return f.hp<=0}
+async function run(fn){if(busy)return;busy=true;[...document.querySelectorAll('#cmd button')].forEach(b=>b.id!=='auto'&&(b.disabled=true));
+ try{await fn()}finally{busy=false;[...document.querySelectorAll('#cmd button')].forEach(b=>b.disabled=false);renderParty();
+  if(!liveF().length){log('몬스터를 물리쳤다!');await BFX.victory(S);await new Promise(r=>setTimeout(r,500));await setup()}
+  else if(!liveP().length){log('주인공 일행은 전멸했다…');await new Promise(r=>setTimeout(r,1200));await setup()}}}
+const hero=()=>party[0],P=m=>m.u;
+const ACT={
+ '공격':async()=>{const a=liveP()[0],f=pick(liveF()),miss=R()<.15,d=ri(9,14);BFX.act(S,P(a));BFX.target(S,f.u);log(`${a.name}의 공격!`);await S.wait(250);BFX.target(S,null);
+  await BFX.slash(S,P(a),f.u,{dmg:d,miss,kill:!miss&&hurtF(f,d)});log(miss?'미스!':`${f.name}에게 ${d}의 데미지!`);BFX.act(S,null)},
+ '회심':async()=>{const a=hero(),f=pick(liveF()),d=ri(30,42);BFX.act(S,P(a));log('주인공의 공격!');await BFX.slash(S,P(a),f.u,{dmg:d,crit:1,kill:hurtF(f,d)});log(`회심의 일격!! ${f.name}에게 ${d}의 데미지!`);BFX.act(S,null)},
+ '연속 베기':async()=>{const a=hero(),f=pick(liveF()),h=[ri(5,7),ri(5,7),ri(10,14)],t=h.reduce((x,y)=>x+y);BFX.act(S,P(a));log('주인공은 연속 베기를 펼쳤다!');await BFX.combo(S,P(a),f.u,{hits:h,kill:hurtF(f,t)});BFX.act(S,null)},
+ ...Object.fromEntries(['fire','ice','bolt','wind','holy'].map((el,i)=>[['불꽃','얼음','번개','바람','빛'][i],async()=>{
+  const a=hero(),f=pick(liveF()),d=ri(14,22);BFX.act(S,P(a));log(`주인공은 ${['파이어','아이스','썬더','윈드','홀리'][i]}를 외쳤다!`);await BFX.spell(S,P(a),[f.u],el,{dmgs:[d],kills:[hurtF(f,d)]});BFX.act(S,null)}])),
+ '전체 불꽃':async()=>{const a=hero(),fs=liveF(),ds=fs.map(()=>ri(10,16));BFX.act(S,P(a));log('주인공은 파이어스톰을 외쳤다!');await BFX.spell(S,P(a),fs.map(f=>f.u),'fire',{dmgs:ds,kills:fs.map((f,i)=>hurtF(f,ds[i]))});BFX.act(S,null)},
+ '회복':async()=>{const a=liveP().find(m=>m!==hero())||hero(),t=liveP().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0],dead=party.find(m=>m.hp<=0);BFX.act(S,P(a));
+  if(dead){log(`${a.name}은(는) 소생 주문을 외쳤다!`);dead.hp=Math.round(dead.max/2);await BFX.heal(S,P(a),P(dead),dead.hp,{rev:1})}
+  else{const h=Math.min(t.max-t.hp,ri(25,35));t.hp+=h;log(`${a.name}은(는) 회복 주문을 외쳤다!`);await BFX.heal(S,P(a),P(t),h)}BFX.act(S,null)},
+ '적 공격':async()=>{const f=pick(liveF()),t=pick(liveP()),miss=R()<.15,d=ri(6,12)*(f.u.big>1?2:1);log(`${f.name}의 공격!`);if(!miss)t.hp=Math.max(0,t.hp-d);renderParty();
+  await BFX.eAtk(S,f.u,P(t),{dmg:d,miss,kill:!miss&&t.hp<=0});log(miss?`${t.name}은(는) 재빨리 몸을 피했다!`:`${t.name}은(는) ${d}의 데미지를 입었다!`)},
+ '적 주문':async()=>{const f=pick(liveF()),ts=liveP(),ds=ts.map(()=>ri(5,10));log(`${f.name}은(는) 주문을 외쳤다!`);ts.forEach((t,i)=>t.hp=Math.max(0,t.hp-ds[i]));
+  await BFX.eSpell(S,f.u,ts.map(P),{dmgs:ds,kills:ts.map(t=>t.hp<=0)})},
+ '보스 필살':async()=>{const f=liveF()[0],ts=liveP(),ds=ts.map(()=>ri(12,20));if(f.u.big<2){log('(보스 전투에서 더 어울림 — 적 선택에서 보스를 골라보세요)')}log(`${f.name}의 필살기!`);ts.forEach((t,i)=>t.hp=Math.max(0,t.hp-ds[i]));
+  await BFX.boss(S,f.u,ts.map(P),{dmgs:ds,kills:ts.map(t=>t.hp<=0),name:f.u.big>1?'대지 분쇄!!':'돌진!!'})},
+};
+$('cmd').innerHTML=Object.keys(ACT).map(k=>`<button class="${k.startsWith('적')||k.startsWith('보스')?'e':''}">${k}</button>`).join('')+'<button id="auto">자동 시연</button>';
+[...$('cmd').children].forEach(b=>{if(b.id==='auto')b.onclick=()=>{auto=!auto;b.classList.toggle('on',auto);if(auto)loop()};else b.onclick=()=>run(ACT[b.textContent])});
+async function loop(){while(auto){if(!busy){const ks=Object.keys(ACT).filter(k=>k!=='보스 필살'||foes[0]?.u.big>1);await run(ACT[pick(ks)])}await new Promise(r=>setTimeout(r,450))}}
+['th','nt','job','re'].forEach(id=>$(id)[id==='re'?'onclick':'onchange']=()=>!busy&&setup());
+$('grp').onchange=()=>{const g=$('grp').value;if(BTH[g])$('th').value=BTH[g];if(g[0]==='b')$('th').value=['plain','swamp','beach'][+g[1]];if(!busy)setup()};$('cnt').onchange=()=>!busy&&setup();
+window.__demo={S,ACT,run,setup,get busy(){return busy}};
+await setup();
+})();
+</script></body></html>
