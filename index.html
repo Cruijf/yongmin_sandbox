@@ -494,7 +494,7 @@ const glow=(x,y,r,s)=>{const gr=dctx.createRadialGradient(x,y,0,x,y,r);gr.addCol
 torches.push(...XL);torches.forEach(([x,y])=>glow(x,y,56+tf*2,1));glow(player.x-camX,player.y-camY-6,22,.5);ctx.drawImage(dark,0,0);
 ctx.globalCompositeOperation='lighter';torches.forEach(([x,y])=>{const gr=ctx.createRadialGradient(x,y,0,x,y,40);gr.addColorStop(0,`rgba(120,60,0,${.35*a})`);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(x-40,y-40,80,80)});ctx.globalCompositeOperation='source-over'}drawWeather(now);
 mapTick(now);renderHud()}
-function bgmWant(){if(!player)return null;if(B&&$('battle').style.display==='flex')return B.done?null:B.en&&B.en.some(e=>e.boss)?'boss':'battle';if(dg)return'dungeon';if(player.boat)return'sea';if(isNight())return'night';
+function bgmWant(){if(!player)return null;if(B&&$('battle').style.display==='flex')return B.done?null:'battle';if(dg)return'night';if(player.boat)return'sea';if(isNight())return'night';
 const k=nearIsle(player.x/T,player.y/T);return k<0?'sea':['meadow','swamp','coral'][k]||'meadow'}
 function audioTick(){if(!window.SND)return;SND.bgm(bgmWant());SND.rain(wx.on&&!dg)}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(now);audioTick();requestAnimationFrame(loop)}
@@ -1709,7 +1709,7 @@ const _rs0=renderStage;renderStage=function(){_rs0();$('bstage').classList.toggl
 
 // 설정 > 소리: 켜기/끄기 + 미리듣기
 function sndRender(d){if(!window.SND){d.innerHTML='<div class="note">사운드를 불러오지 못했다.</div>';return}const o=SND.get(),S=SND.songs,
-SN={meadow:'초원',swamp:'늪지',coral:'산호',night:'밤',dungeon:'던전',battle:'전투',boss:'보스',sea:'항해',fanfare:'승리',levelup:'레벨업'},XN={slash:'베기',hit:'타격',crit:'회심',ehit:'피격',miss:'빗나감',magic:'주문',heal:'회복',enc:'조우',craft:'제작',win:'획득',chop:'도끼',mine:'곡괭이',dig:'땅 파기',grass:'풀 베기',water:'물 주기',plant:'심기',harvest:'수확',place:'설치',pickup:'회수',coin:'금화',chest:'보물상자',splash:'물보라',bite:'입질',sleep:'잠',discover:'섬 발견',wipe:'전멸',menu:'메뉴 열기',close:'메뉴 닫기',cursor:'커서',thunder:'천둥'};
+SN={meadow:'초원',swamp:'늪지',coral:'산호',night:'밤·던전',battle:'전투',sea:'항해',fanfare:'승리',levelup:'레벨업'},XN={slash:'베기',hit:'타격',crit:'회심',ehit:'피격',miss:'빗나감',magic:'주문',heal:'회복',enc:'조우',craft:'제작',win:'획득',chop:'도끼',mine:'곡괭이',dig:'땅 파기',grass:'풀 베기',water:'물 주기',plant:'심기',harvest:'수확',place:'설치',pickup:'회수',coin:'금화',chest:'보물상자',splash:'물보라',bite:'입질',sleep:'잠',discover:'섬 발견',wipe:'전멸',menu:'메뉴 열기',close:'메뉴 닫기',cursor:'커서',thunder:'천둥'};
 d.innerHTML=`<div><button data-o="b">배경음악: ${o.b?'켜짐':'꺼짐'}</button> <button data-o="s">효과음: ${o.s?'켜짐':'꺼짐'}</button></div>`+
 `<div class="note">곡 미리듣기 (메뉴를 닫으면 원래 곡으로)</div><div>${Object.keys(S).map(k=>`<button data-m="${k}">${SN[k]||k}</button>`).join(' ')}</div>`+
 `<div class="note">효과음 미리듣기</div><div>${SND.sfx.filter(k=>k!=='lvl').map(k=>`<button data-x="${k}">${XN[k]||k}</button>`).join(' ')}</div>`;
@@ -3215,6 +3215,113 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #bstage.pk .en span{position:absolute;left:50%;top:100%;translate:-50% 2px;z-index:2}
 #bstage.pk .en:before,#bstage.pk .al:before{content:'';position:absolute;left:50%;bottom:-3px;translate:-50% 0;width:72%;height:clamp(5px,calc(var(--s) * .1),12px);border-radius:50%;background:rgba(0,0,0,.38);z-index:-1}
 #bstage.pk .en.dead:before{opacity:0}
+</style>`);
+
+// ---------- 전투 보상: 가방이 가득 차면 버릴 물건을 골라 넣는다 (전에는 조용히 사라졌음) ----------
+let LOOTQ=null;
+// 전투 밖(보물상자·표류물·수확 등)도 가방이 가득 차면 버릴 물건을 고르게 한다
+let FULLQ=[],fullT=0;
+async function fullFlush(){fullT=0;const q=FULLQ;FULLQ=[];const was=uiOpen;uiOpen=true;for(const k in keys)keys[k]=false;jx=jy=0;
+ for(const[id,n]of q){if(canAdd(id)){add(id,n);continue}const nm=ITEMS[id].name;const[old,ok]=await lootPick(id,n);
+  msg(ok?`${ITEMS[old.id].name}${josa(ITEMS[old.id].name,'을','를')} 버리고 ${nm}${josa(nm,'을','를')} 가방에 넣었다.`:`${nm}${josa(nm,'은','는')} 두고 가기로 했다.`)}
+ uiOpen=was;try{renderBar()}catch(e){}save()}
+{const _add=add;add=function(id,n){if(!LOOTQ&&hero&&id!=='gold'&&!isTool(id)&&ITEMS[id]&&!canAdd(id)){const q=FULLQ.find(x=>x[0]===id&&!ITEMS[id].gear);if(q)q[1]+=n;else FULLQ.push([id,n]);if(!fullT)fullT=setTimeout(fullFlush,0);return}
+ if(LOOTQ&&id!=='gold'&&!isTool(id)&&!canAdd(id)){const q=LOOTQ.find(x=>x[0]===id&&!ITEMS[id].gear);if(q)q[1]+=n;else LOOTQ.push([id,n]);LOOTQ.fresh=1;return}return _add.apply(this,arguments)}}
+{const _sy=say;say=function(t){if(LOOTQ&&LOOTQ.fresh&&/손에 넣었다|떨어뜨렸다/.test(t)){LOOTQ.fresh=0;t+=' …그런데 가방이 가득 찼다!'}return _sy.apply(this,arguments)}}
+function lootPick(id,n){return new Promise(res=>{const ov=document.createElement('div');ov.id='lpk';ov.className='win';let sel=-1,sure=0;const nm=ITEMS[id].name;
+ const draw=()=>{ov.innerHTML=`<div class="t">가방이 가득 찼다!</div><div class="note">${ic2(id)}<span><b>${nm}${n>1?' ×'+n:''}</b>${josa(nm,'을','를')} 넣으려면 버릴 물건을 고르자.</span></div>
+ <div class="lpg">${inv.map((it,k)=>it?`<button data-k="${k}" class="${k===sel?'sel':''}">${ic2(it.id)}<span>${ITEMS[it.id].name}${it.n>1?' ×'+it.n:''}</span></button>`:'').join('')}</div>
+ <div class="lpb"><button class="lpo" ${sel<0?'disabled':''}>${sel<0?'버릴 물건을 고르세요':ITEMS[inv[sel].id].name+' 버리고 넣기'}</button><button class="lpx">${sure?'정말 줍지 않는다':'줍지 않는다'}</button></div>`;
+ ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sel=+b.dataset.k;sure=0;draw()});
+ ov.querySelector('.lpo').onclick=()=>{if(sel<0||!inv[sel])return;const old=inv[sel];inv[sel]=null;LOOTQ=null;add(id,n);ov.remove();res([old,1])};
+ ov.querySelector('.lpx').onclick=()=>{if(!sure){sure=1;draw();return}ov.remove();res([null,0])}};
+ draw();document.body.appendChild(ov)})}
+async function lootFlush(q){for(const[id,n]of q){if(canAdd(id)){add(id,n);continue}const nm=ITEMS[id].name;
+ const[old,ok]=await lootPick(id,n);if(ok)await say(`${ITEMS[old.id].name}${old.n>1?' '+old.n+'개':''}${josa(ITEMS[old.id].name,'을','를')} 버리고 ${nm}${josa(nm,'을','를')} 가방에 넣었다.`);else await say(`${nm}${josa(nm,'은','는')} 그 자리에 두고 왔다.`)}
+ try{renderBar()}catch(e){}save()}
+{const _v=victory;victory=async function(){LOOTQ=[];try{return await _v.apply(this,arguments)}finally{LOOTQ=null}}}
+{const _eb=endBattle;endBattle=function(r){if(r==='win'&&LOOTQ&&LOOTQ.length){const q=LOOTQ;LOOTQ=null;return lootFlush(q).then(()=>_eb.call(this,r))}return _eb.apply(this,arguments)}}
+// 보스 주문서: 가지고 있지도·배우지도 않았으면 다음 처치에 다시 확정 (가득 찬 가방으로 잃은 경우 복구)
+function scrHad(k){const id='scr_'+k,has=a=>a&&a.some(x=>x&&x.id===id);if(countInv(id)||(hero.lsk||[]).includes(k)||pets.some(p=>(p.lsk||[]).includes(k)))return true;for(const v of stash.values())if(has(v))return true;return false}
+{const _ow2=onWin;onWin=async function(){if(hero.bsd)for(const e of B.en){const k=e.boss&&BSK[e.base];if(k&&hero.bsd[k]&&!scrHad(k))delete hero.bsd[k]}return _ow2.apply(this,arguments)}}
+document.head.insertAdjacentHTML('beforeend',`<style>
+#lpk{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(440px,94vw);max-height:88vh;overflow:auto}
+#lpk .note{margin:6px 0 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}#lpk img{width:24px;height:24px;image-rendering:pixelated}
+#lpk .lpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px}
+#lpk .lpg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;font-size:11px}#lpk .lpg button.sel{outline:2px solid #ffd84a;background:#4a3a10}
+#lpk .lpb{display:flex;gap:6px;margin-top:8px}#lpk .lpb button{flex:1;padding:8px}#lpk .lpo:not([disabled]){background:#2a5a2a}
+</style>`);
+
+// ---------- 전투 빈도: DQ식 안전 걸음 ----------
+// 전투가 끝나면 16칸은 전투 없음. 이후 한 칸마다 1/40에서 시작해 걸을수록 조금씩 오름(평균 약 45칸에 한 번).
+// 풀숲 ×1.25 · 깊은 곳 ×1.15 · 밤 ×1.2 · 고레벨 감소는 기존과 같음.
+let encS=0;const ENC_SAFE=16;
+stepCheck=function(){if(player.boat||!hero)return;const tx=Math.floor(player.x/T),ty=Math.floor((player.y-3)/T),t=idx(tx,ty);if(t===lastTile)return;lastTile=t;
+ if(grace>0){grace--;return}if(performance.now()<repelUntil)return;if(safeAt(tx,ty))return;const zn=zoneAt(tx,ty);if(!zn)return;
+ encS++;if(encS<=ENC_SAFE)return;
+ const pool=MONS[zn.k].slice(0,zn.z),zmax=Math.max(...pool.map(m=>m[2]));
+ let p=1/40*(1+(encS-ENC_SAFE)/40)*(obj[t]===O.TALL?1.25:1)*(zn.z===3?1.15:1)*(isNight()?1.2:1);
+ if(hero.lv>=zmax+15)p*=.25;else if(hero.lv>=zmax+5)p*=.5;if(R()<p)startBattle(zn)};
+{const _sb=startBattle;startBattle=function(){encS=0;return _sb.apply(this,arguments)}}
+
+// ---------- 전투 화면: FF6식 사이드뷰 + 필드 미니미 ----------
+// 적은 왼쪽(오른쪽을 바라보게 반전), 아군은 오른쪽에서 필드와 같은 미니미 도트로 왼쪽을 바라봄.
+// 모든 도트는 같은 정수 배율(K)로 그려 픽셀 크기를 통일. 발은 지면 띠(하단 30%) 안에서 정렬.
+let BK=3,BANI=0;
+function bMini(m){if(!m.pet){try{dqHeroUpd()}catch(e){}return[PS[2][0],PS[2][1]]}
+ const s=petMap(m.ref);return[mk(s.width,s.height+1,g=>g.drawImage(s,0,1)),mk(s.width,s.height+1,g=>g.drawImage(s,0,0))]}
+// 일반 몹도 필드와 같은 미니미(18px)로, 보스만 원래 큰 도트
+function eMini(e){const el=/^정예 /.test(e.base||''),nm=(e.base||'').replace(/^정예 /,''),m=artMini(nm);
+ return mk(18,18,g=>{g.imageSmoothingEnabled=false;if(m)g.drawImage(m,1,2);else g.drawImage(artSpr(e)||e.spr,0,0,18,18);if(el){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(170,0,30,.35)';g.fillRect(0,0,18,18)}})}
+function bFlip(c){const cp=cpSpr(c),g=c.getContext('2d');g.save();g.clearRect(0,0,c.width,c.height);g.translate(c.width,0);g.scale(-1,1);g.drawImage(cp,0,0);g.restore()}
+const ESLOT={1:[[.5,12]],2:[[.3,22],[.7,8]],3:[[.28,25],[.72,15],[.36,3]],4:[[.22,26],[.66,24],[.36,8],[.8,5]],5:[[.2,27],[.62,26],[.42,15],[.85,13],[.24,2]]};
+const PSLOT={1:[12],2:[20,6],3:[24,14,4],4:[26,18,10,2]};
+pkLayout=function(){const st=$('bstage');if(!st||!B)return;const W=st.clientWidth,H=st.clientHeight,mob=W<520;
+ BK=Math.max(2,Math.floor(H/75));st.style.setProperty('--k',BK);
+ const en=B.en,n=en.length,sl=ESLOT[Math.min(n,5)],ex0=.02,ex1=mob?.56:.53;
+ en.forEach((e,i)=>{const d=e.el;if(!d)return;const c=d.querySelector('canvas');const cw=c?c.width:32;let k=BK;while(k>1&&cw*k>H*.66)k--;const s=cw*k;
+  const[fx,fb]=i<5?sl[i]:[(i%3)/3+.15,(i%2)*14+4];const lo=ex0+s/2/W,hi=ex1-s/2/W,cx=Math.min(hi,Math.max(lo,ex0+(ex1-ex0)*fx));
+  d.style.setProperty('--s',s+'px');d.style.left=(cx*100)+'%';d.style.bottom=fb+'%';d.style.zIndex=100-fb;d.classList.remove('far')});
+ const P_=B.party,m=P_.length,ps=PSLOT[Math.min(m,4)]||PSLOT[4],ax0=mob?.6:.62,ax1=.97;
+ P_.forEach((a,i)=>{const d=a.sp;if(!d)return;const c=d.querySelector('canvas'),s=(c?c.width:16)*BK;const fx=.35+(i%2?.3:0)+i*.06,lo=ax0+s/2/W,hi=ax1-s/2/W,cx=Math.min(hi,Math.max(lo,ax0+(ax1-ax0)*fx));
+  d.style.setProperty('--s',s+'px');d.style.left=(cx*100)+'%';d.style.bottom=(ps[i]??2)+'%';d.style.zIndex=200-(ps[i]??2)})};
+{const _rs4=renderStage;renderStage=function(){const fresh=!B._ent;B._ent=1;_rs4.apply(this,arguments);const st=$('bstage');st.classList.add('sv');
+ B.en.forEach(e=>{let c=e.el&&e.el.querySelector('canvas');if(c&&!e.boss){const n=eMini(e);c.replaceWith(n);c=n}if(c){bFlip(c);c.classList.add('ec')}if(fresh&&e.el)e.el.classList.add('ent')});
+ B.party.forEach((m,i)=>{const d=m.sp;if(!d)return;d.innerHTML='';const[f0,f1]=bMini(m);[f0,f1].forEach((c,j)=>{const x=cpSpr(c);x.className='f'+j;d.appendChild(x)});
+  if(fresh){d.classList.add('ent');d.style.animationDelay=(i*.08)+'s'}});
+ if(fresh)setTimeout(()=>{st.querySelectorAll('.ent').forEach(x=>x.classList.remove('ent'))},900);
+ pkLayout();requestAnimationFrame(pkLayout)}}
+// 걷기 2프레임(필드와 같은 템포)
+setInterval(()=>{const st=$('bstage');if(st&&B)st.classList.toggle('f1',(BANI^=1)===1)},330);
+// 아군 행동: 물리 = 적 쪽으로 돌진 후 복귀, 주문 = 앞으로 한 걸음 + 시전 빛
+{const _pa4=partyAct;partyAct=async function(m,c){const d=m&&m.sp;let cls='';if(d&&m.hp>0){const s=c.k==='skill'||c.s?SK[c.s]:null;
+ cls=c.k==='atk'||(s&&!['heal','rev','mag'].includes(s.kind))?'dash':c.k==='item'?'use':'cast';d.classList.add(cls);if(cls==='cast')try{fxCast(d)}catch(e){}await wait(cls==='dash'?180:120)}
+ try{return await _pa4.apply(this,arguments)}finally{if(d&&cls){d.classList.remove(cls)}}}}
+function fxCast(el){const[cx,cy,rw,rh]=fxAt(el);return fxAdd(420,(g,p)=>{for(let k=0;k<10;k++){const a=k/10*Math.PI*2+p*4,r=rw*(1.4-p);fpx(g,cx+Math.cos(a)*r,cy+rh*.3+Math.sin(a)*r*.4-p*rh*.8,k%2?'#fff6a0':'#9ad8ff',2)}})}
+// 승리 포즈
+{const _v4=victory;victory=async function(){const st=$('bstage');if(st)st.classList.add('won');return _v4.apply(this,arguments)}}
+document.head.insertAdjacentHTML('beforeend',`<style>
+#bstage.sv .en span{display:none}#bstage.sv .en.tcur span,#bstage.sv .en.tgt:hover span{display:block}
+#bstage.sv .en canvas,#bstage.sv .al canvas{width:var(--s)!important;height:var(--s)!important;image-rendering:pixelated}
+#bstage.sv .al canvas{height:auto!important}
+#bstage.sv .al canvas.f1{display:none}#bstage.sv.f1 .al:not(.dead) canvas.f0{display:none}#bstage.sv.f1 .al:not(.dead) canvas.f1{display:block}
+#bstage.sv .al.dead canvas.f1{display:none}
+#bstage.sv.f1 .en:not(.dead) canvas{translate:0 calc(var(--k) * -1px)}
+#bstage.sv .al{translate:calc(-50% + var(--dx,0px)) 0;transition:translate .18s ease-out}
+#bstage.sv .al.act{--dx:calc(var(--k) * -8px)}
+#bstage.sv .al.act canvas{animation:none}
+#bstage.sv .al.act:after{content:'▼';position:absolute;left:50%;top:calc(var(--k) * -6px);bottom:auto;translate:-50% 0;width:auto;height:auto;background:none;color:#ffd84a;font-size:12px;text-shadow:0 1px 0 #000;animation:bcur .5s infinite alternate;opacity:1}
+@keyframes bcur{to{translate:-50% -3px}}
+#bstage.sv .al.dash{--dx:calc(var(--k) * -34px);transition:translate .16s ease-in}
+#bstage.sv .al.cast,#bstage.sv .al.use{--dx:calc(var(--k) * -12px)}
+#bstage.sv .al.cast canvas{filter:drop-shadow(0 0 4px #9ad8ff) brightness(1.2)}
+#bstage.sv .al.dead canvas{transform:rotate(-90deg) translate(-25%,0);transform-origin:50% 100%;filter:grayscale(1);opacity:.6}
+#bstage.sv .en.lunge canvas{animation:lu4 .42s}@keyframes lu4{0%{filter:brightness(2.2)}20%{filter:none;transform:none}45%{transform:translateX(calc(var(--k) * 14px))}100%{transform:none}}
+#bstage.sv .en.ent canvas{animation:enin .5s backwards}@keyframes enin{0%{opacity:0;filter:brightness(4)}50%{opacity:1;filter:brightness(3)}100%{filter:none}}
+#bstage.sv .al.ent{animation:alin .55s backwards}@keyframes alin{0%{transform:translateX(160%)}100%{transform:none}}
+#bstage.sv.won .al:not(.dead) canvas{animation:hop .36s infinite alternate}@keyframes hop{to{transform:translateY(calc(var(--k) * -4px))}}
+#bstage.sv .en:before,#bstage.sv .al:before{height:calc(var(--k) * 3px);bottom:calc(var(--k) * -1px);width:70%}
+#bstage.sv .en.tcur:before{content:'▼';top:calc(var(--k) * -5px);bottom:auto;width:auto;height:auto;background:none;border-radius:0;color:#ffd84a;font-size:14px;text-shadow:0 1px 0 #000}
 </style>`);
 
 // ---------- start ----------
