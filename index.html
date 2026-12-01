@@ -494,7 +494,7 @@ const glow=(x,y,r,s)=>{const gr=dctx.createRadialGradient(x,y,0,x,y,r);gr.addCol
 torches.push(...XL);torches.forEach(([x,y])=>glow(x,y,56+tf*2,1));glow(player.x-camX,player.y-camY-6,22,.5);ctx.drawImage(dark,0,0);
 ctx.globalCompositeOperation='lighter';torches.forEach(([x,y])=>{const gr=ctx.createRadialGradient(x,y,0,x,y,40);gr.addColorStop(0,`rgba(120,60,0,${.35*a})`);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(x-40,y-40,80,80)});ctx.globalCompositeOperation='source-over'}drawWeather(now);
 mapTick(now);renderHud()}
-function bgmWant(){if(!player)return null;if(B&&$('battle').style.display==='flex')return B.done?null:'battle';if(dg)return'night';if(player.boat)return'sea';if(isNight())return'night';
+function bgmWant(){if(!player)return null;if(B&&$('battle').style.display==='flex')return B.done?null:B.en&&B.en.some(e=>e.boss)?'boss':'battle';if(dg)return'dungeon';if(player.boat)return'sea';if(isNight())return'night';
 const k=nearIsle(player.x/T,player.y/T);return k<0?'sea':['meadow','swamp','coral'][k]||'meadow'}
 function audioTick(){if(!window.SND)return;SND.bgm(bgmWant());SND.rain(wx.on&&!dg)}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(now);audioTick();requestAnimationFrame(loop)}
@@ -1709,7 +1709,7 @@ const _rs0=renderStage;renderStage=function(){_rs0();$('bstage').classList.toggl
 
 // 설정 > 소리: 켜기/끄기 + 미리듣기
 function sndRender(d){if(!window.SND){d.innerHTML='<div class="note">사운드를 불러오지 못했다.</div>';return}const o=SND.get(),S=SND.songs,
-SN={meadow:'초원',swamp:'늪지',coral:'산호',night:'밤·던전',battle:'전투',sea:'항해',fanfare:'승리',levelup:'레벨업'},XN={slash:'베기',hit:'타격',crit:'회심',ehit:'피격',miss:'빗나감',magic:'주문',heal:'회복',enc:'조우',craft:'제작',win:'획득',chop:'도끼',mine:'곡괭이',dig:'땅 파기',grass:'풀 베기',water:'물 주기',plant:'심기',harvest:'수확',place:'설치',pickup:'회수',coin:'금화',chest:'보물상자',splash:'물보라',bite:'입질',sleep:'잠',discover:'섬 발견',wipe:'전멸',menu:'메뉴 열기',close:'메뉴 닫기',cursor:'커서',thunder:'천둥'};
+SN={meadow:'초원',swamp:'늪지',coral:'산호',night:'밤',dungeon:'던전',battle:'전투',boss:'보스',sea:'항해',fanfare:'승리',levelup:'레벨업'},XN={slash:'베기',hit:'타격',crit:'회심',ehit:'피격',miss:'빗나감',magic:'주문',heal:'회복',enc:'조우',craft:'제작',win:'획득',chop:'도끼',mine:'곡괭이',dig:'땅 파기',grass:'풀 베기',water:'물 주기',plant:'심기',harvest:'수확',place:'설치',pickup:'회수',coin:'금화',chest:'보물상자',splash:'물보라',bite:'입질',sleep:'잠',discover:'섬 발견',wipe:'전멸',menu:'메뉴 열기',close:'메뉴 닫기',cursor:'커서',thunder:'천둥'};
 d.innerHTML=`<div><button data-o="b">배경음악: ${o.b?'켜짐':'꺼짐'}</button> <button data-o="s">효과음: ${o.s?'켜짐':'꺼짐'}</button></div>`+
 `<div class="note">곡 미리듣기 (메뉴를 닫으면 원래 곡으로)</div><div>${Object.keys(S).map(k=>`<button data-m="${k}">${SN[k]||k}</button>`).join(' ')}</div>`+
 `<div class="note">효과음 미리듣기</div><div>${SND.sfx.filter(k=>k!=='lvl').map(k=>`<button data-x="${k}">${XN[k]||k}</button>`).join(' ')}</div>`;
