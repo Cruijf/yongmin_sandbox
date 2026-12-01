@@ -187,7 +187,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 <div id="pad"><div class="u"></div><div class="d"></div><div class="l"></div><div class="r"></div><div class="c"></div></div>
 <div id="btns"><div class="a" id="abtn">A<br>사용</div><div class="b" id="bbtn">B<br>제작</div><div class="m" id="mbtn">메뉴</div></div>
 <div id="menu" class="win"><div id="mtabs"><button data-t="inv">가방</button><button data-t="eq">장비</button><button data-t="en">강화</button><button data-t="st">능력치</button><button data-t="pet">동료</button><button data-t="key">단축키</button><button data-t="sv">저장</button><button id="mclose">닫기</button></div><div id="mbody"></div></div>
-<div id="jobs" class="win"><div class="t">시작의 섬에서 나아갈 길을 고르자</div><div id="joblist"></div></div>
+
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
 <script src="audio.js"></script><script src="music.js"></script><script src="battle_stage.js"></script><script src="battle_bg.js"></script><script src="battle_fx.js"></script><script src="field_gfx.js"></script><script src="mon_data.js"></script><script src="mon_art.js"></script><script src="mon_skill.js"></script><script src="dex.js"></script>
@@ -694,9 +694,8 @@ $('imp').onclick=()=>{const t=$('sv').value.trim();try{const o=JSON.parse(t);if(
 $('nw').onclick=()=>{if(!YES){askYN('지금 세계를 지우고 새로 시작할까?',()=>{YES=1;$('nw').onclick()});return}{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}}}
 function addPt(i,n,quiet){n=Math.min(n,hero.pts);if(!n)return;const b=heroU();hero.st[i]+=n;hero.pts-=n;const a=heroU();hero.hp+=a.maxhp-b.maxhp;hero.mp+=a.maxmp-b.maxmp;if(!quiet)renderMenu()}
 document.querySelectorAll('#mtabs button').forEach(b=>b.onclick=()=>{mtab=b.dataset.t;renderMenu()});$('mclose').onclick=closeMenu;
-function chooseJob(){uiOpen=true;const el=$('jobs');el.style.display='block';const l=$('joblist');l.innerHTML='';
-Object.entries(JOBS).forEach(([k,j])=>{const b=document.createElement('button');b.innerHTML=`<b>${j.n}</b><br><small>${j.d}<br>힘${j.st[0]} 민첩${j.st[1]} 지혜${j.st[2]} 행운${j.st[3]}</small>`;
-b.onclick=()=>{hero={job:k,lv:1,xp:0,st:j.st.slice(),pts:0,gear:{w:'club',a:'cloth'}};fullHeal();el.style.display='none';uiOpen=false;save();msg(`${j.n}의 길을 걷기로 했다! 풀숲에는 몬스터가 숨어 있다.`)};l.appendChild(b)})}
+// 직업 선택 없음: 항상 방랑자로 시작 (1차 전직은 Lv10 하젤 항 NPC 시험)
+function chooseJob(){const j=JOBS.wan;hero={job:'wan',lv:1,xp:0,st:j.st.slice(),pts:0,gear:{w:'club',a:'cloth'}};fullHeal();uiOpen=false;save()}
 $('blog').onclick=()=>skip&&skip();
 addEventListener('keydown',e=>{if(!B||$('battle').style.display!=='flex')return;const k=e.code,up=k==='ArrowUp'||k==='KeyW',dn=k==='ArrowDown'||k==='KeyS',lf=k==='ArrowLeft'||k==='KeyA',rt=k==='ArrowRight'||k==='KeyD',ok=k==='Enter'||k==='Space'||k==='KeyZ',bk=k==='Escape'||k==='KeyX'||k==='Backspace';
 if(B.tg){const n=B.tg.L.length;if(lf||up)tgCur((B.tg.i+n-1)%n);else if(rt||dn)tgCur((B.tg.i+1)%n);else if(ok)tgPick(B.tg.L[B.tg.i]);else if(bk&&B.back)B.back.click();e.preventDefault();return}
@@ -4063,7 +4062,7 @@ JOBS.wan={n:'방랑자',d:'정해진 길이 없는 표류자. Lv10에 전사·�
 SK.mbolt={n:'마력탄',cost:L=>3+(L/10|0),tgt:'enemy',kind:'mag',base:L=>5+2.7*L};BEL.mbolt='dark';  // 무속성(상성 무시) · 불씨의 약 85% 위력
 JOBS.mag.sk=[['blaze',15]];JOBS.mag.d='몸은 약하지만 주문이 강력하다. 불씨·마력탄(전직 시)·화염';
 const CLSK2={war:['whirl'],mag:['fire','mbolt'],pri:['bless'],thf:['shadow']};
-chooseJob=function(){const j=JOBS.wan;hero={job:'wan',lv:1,xp:0,st:j.st.slice(),pts:0,gear:{w:'club',a:'cloth'}};fullHeal();$('jobs').style.display='none';uiOpen=false;save();msg('정처 없는 방랑자로 눈을 떴다. 풀숲에는 몬스터가 숨어 있다.')};
+{const _cj=chooseJob;chooseJob=function(){_cj();msg('정처 없는 방랑자로 눈을 떴다.')}}
 {const _jt=jqTalk;jqTalk=function(id){const o=sto();if(!hero||hero.job!=='wan')return _jt(id);const J=Object.keys(JQG).find(k=>JQG[k]===id);
  if(o.jq>=1&&o.jt&&o.jt!==J){stDlg([stSp(id,'다른 사람의 시험을 받고 있다면서? 한 번에 한 길만 걸을 수 있다.'),{t:stNar(`${JOBN0[o.jt]} 시험을 그만두고 ${JOBN0[J]}의 길을 택할까?`),
   c:[['그만두고 이 길로',()=>{o.jq=0;o.jk=0;o.jt=J;if(countInv('ledger'))removeItem('ledger',1);stSpawn();_jt(id)}],['지금 시험을 계속한다',()=>{}]]}]);return}
@@ -4080,6 +4079,10 @@ jqPromote=function(clue){const j=jqJ(),o=sto(),ks=CLSK2[j],nm=ks.map(k=>`「${SK
 
 // 새 게임 초반 무음: 마르타 첫 대화 전에는 필드 배경음악 없음 (전투 음악은 재생, 기존 세이브 제외)
 {const _bw=bgmWant;bgmWant=function(){const w=_bw.apply(this,arguments);try{const o=QS&&QS.sto;if(o&&o.pro!==2&&o.s&&o.s[0]===0&&!(B&&$('battle').style.display==='flex'))return null}catch(e){}return w}}
+// 새 게임 초반(마르타 첫 대화 전·배경음악 무음 구간)에는 필드·바다 인카운터 없음
+const earlyQ=()=>{try{const o=QS&&QS.sto;return!!(o&&o.pro!==2&&o.s&&o.s[0]===0)}catch(e){return false}};
+{const _sc=stepCheck;stepCheck=function(){if(earlyQ())return;return _sc.apply(this,arguments)}}
+{const _st=seaTick;seaTick=function(){if(earlyQ())grace=Math.max(grace,5);return _st.apply(this,arguments)}}
 // ---------- start ----------
 resize();
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
