@@ -3295,6 +3295,20 @@ pkLayout=function(){const st=$('bstage');if(!st||!B)return;const W=st.clientWidt
 // 걷기 2프레임(필드와 같은 템포)
 setInterval(()=>{const st=$('bstage');if(st&&B)st.classList.toggle('f1',(BANI^=1)===1)},330);
 // 아군 행동: 물리 = 적 쪽으로 돌진 후 복귀, 주문 = 앞으로 한 걸음 + 시전 빛
+// 전직 고유 스킬: 저주의 낙인(brand) · 축복(bless) · 그림자 일격(shadow) — 회전베기는 physall 재사용
+Object.assign(SK,{
+ whirl:{n:'회전베기',cost:L=>4+(L/10|0),tgt:'all',kind:'physall',mul:.8},
+ brand:{n:'저주의 낙인',cost:L=>5+(L/10|0),tgt:'enemy',kind:'brand'},
+ bless:{n:'축복',cost:L=>6+(L/10|0),tgt:'all',kind:'bless'},
+ shadow:{n:'그림자 일격',cost:L=>4+(L/10|0),tgt:'enemy',kind:'shadow',mul:1.3}});
+{const _pa=partyAct;partyAct=async function(m,c){const s=c&&c.k==='sk'&&SK[c.s];if(!s||!['brand','bless','shadow'].includes(s.kind))return _pa(m,c);
+ B.tone='cp';const cost=s.cost(m.lv);if(m.mp<cost){await say('MP가 모자라다!');return}m.mp-=cost;await say(`${m.name}의 ${s.n}!`);
+ const pick=t=>t&&t.hp>0?t:liveE()[ri(0,liveE().length-1)];
+ if(s.kind==='brand'){const t=pick(c.t);flash('#a040ff');SFX.magic();t.vul=3;await say(`${t.name}에게 저주의 낙인이 새겨졌다! (받는 피해 +25%, 3턴)`)}
+ else if(s.kind==='bless'){B.tone='ch';SFX.heal();for(const p of B.party.filter(p=>p.hp>0)){if(!p._bl){p._df0=p.df;p.df=Math.round(p.df*1.2)}p._bl=3;p.hp=Math.min(p.maxhp,p.hp+Math.max(1,Math.round(p.maxhp*.08)));pmFx(p,'healfx')}
+  await say('빛이 아군을 감싼다! (방어 +20%, 3턴 · HP 조금 회복)')}
+ else{const t=pick(c.t);if(!hitChk(m,t)){SFX.miss();await say(`미스! ${t.name}${josa(t.name,'은','는')} 공격을 피했다.`);return}
+  const[n,cr]=dmg(m.atk*s.mul,t.df,true,.5,m.cd);if(cr){flash('#fff');SFX.crit();await say('그림자 속에서 급소를 꿰뚫었다!!')}await hitE(t,Math.max(1,n),'heavy')}}}
 {const _pa4=partyAct;partyAct=async function(m,c){const d=m&&m.sp;let cls='';if(d&&m.hp>0){const s=c.k==='skill'||c.s?SK[c.s]:null;
  cls=c.k==='atk'||(s&&!['heal','rev','mag'].includes(s.kind))?'dash':c.k==='item'?'use':'cast';d.classList.add(cls);if(cls==='cast')try{fxCast(d)}catch(e){}await wait(cls==='dash'?180:120)}
  try{return await _pa4.apply(this,arguments)}finally{if(d&&cls){d.classList.remove(cls)}}}}
@@ -3905,6 +3919,118 @@ function wvPad(s){const O1=496,N=W,rm=k=>(k%O1)+((k/O1)|0)*N,g=new Array(N*N).fi
 {const _ld=load;load=function(){try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);wvSet((s&&s.qs&&s.qs.wv)||1);
  if(s&&s.g&&s.g.length===496*496){wvPad(s);localStorage.setItem(KEY,JSON.stringify(s))}}}catch(e){console.error('wv',e)}
  return _ld.apply(this,arguments)}}
+
+// ---------- 섬1 튜토리얼 · 1차 전직(Lv10) ----------
+// sto().tu: 0 제안 대기 · 1~5 단계 · 9 완료 / sto().jq: 0 미수락 · 1 과제 · 2 보고 대기(주술사: 정화 전투) · 3 완료 보고 / hero.cls: 0 기본 · 1 1차 · 2 2차
+const CLS={war:['검사','성기사'],mag:['주술사','대마도사'],pri:['사제','대주교'],thf:['암살자','그림자']};
+const CLSK={war:'whirl',mag:'brand',pri:'bless',thf:'shadow'};
+const JOBN0={};for(const k in JOBS)JOBN0[k]=JOBS[k].n;
+function clsApply(){for(const k in JOBS)JOBS[k].n=hero&&hero.job===k&&hero.cls?CLS[k][hero.cls-1]:JOBN0[k]}
+{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments),c=hero&&hero.cls||0;if(c){const m=1+.1*c;['maxhp','maxmp','atk','df','mat'].forEach(a=>{if(u[a]!=null)u[a]=Math.round(u[a]*m)})}return u}}
+{const _st=skTxt;skTxt=function(id,u,L){const s=SK[id];if(s&&s.kind==='brand')return'적 1체가 받는 피해 +25% (3턴)';if(s&&s.kind==='bless')return'아군 전체 방어 +20% (3턴) · HP 조금 회복';
+ if(s&&s.kind==='shadow')return'공격력 ×1.3 · 회심 확률 50%';return _st.apply(this,arguments)}}
+{const _hi=hitE;hitE=function(e,n,k){if(e&&e.vul>0)n=Math.round(n*1.25);return _hi.call(this,e,n,k)}}
+{const _at=afterTurn;afterTurn=function(){try{if(B){B.en.forEach(e=>{if(e.vul>0)e.vul--});B.party.forEach(p=>{if(p._bl>0&&--p._bl===0)p.df=p._df0})}}catch(e){}return _at.apply(this,arguments)}}
+// 1:1 결투: 전투 시작 순간에만 펫 제외
+let SOLO=false;{const _pp=ptyPets;ptyPets=function(){return SOLO?[]:_pp.apply(this,arguments)}}
+
+// ---- NPC ----
+Object.assign(FOLKT,{garde:{hair:'#4a3a2a',cap:'#8a8a9a',body:'#5a6a8a',dark:'#2a3a5a',beard:1},sera:{hair:'#d8d8f0',scarf:'#6a3a9a',body:'#3a2a5a',dark:'#1a1030',robe:1},
+ eve:{hair:'#8a5a3a',scarf:'#f0f0f0',body:'#e8e8f0',dark:'#a0a0b8',robe:1},nix:{hair:'#2a2a2a',scarf:'#3a3a3a',body:'#4a4a3a',dark:'#22221a'},whg:{hair:'#3a2a1a',cap:'#5a5a6a',body:'#6a3a2a',dark:'#3a1a10'}});
+['garde','sera','eve','nix','whg'].forEach(t=>{const s=[0,1,2].map(d=>[0,1].map(f=>{const c=folkSprite(t,d,f);return mk(16,16,h=>{h.fillStyle='rgba(0,0,0,.25)';h.fillRect(4,14,8,2);h.drawImage(c,0,0)})}));s[3]=s[2].map(flip);FOLKS[t]=s});
+Object.assign(SPK,{garde:'경비대장 가르드',sera:'점술사 세라',eve:'의원 이브',nix:'밀수꾼 닉스',whg:'창고 경비병'});
+ACACHE['경비대장 가르드']=stHuman('garde');ACACHE['볼크의 경비병']=artGet('해적 졸개');ACACHE['원념의 뱃사람']=artGet('스켈레톤');
+const JQG={war:'garde',mag:'sera',pri:'eve',thf:'nix'};
+STNPC.push(['garde',0],['sera',0],['eve',0],['nix',0],['whg',0]);
+{const _al=stAlive;stAlive=function(id){if(id==='whg')return!!hero&&hero.job==='thf'&&(hero.cls||0)<1&&sto().jq<2;
+ for(const j in JQG)if(JQG[j]===id)return!!hero&&hero.job===j&&sto().tu===9;return _al.apply(this,arguments)}}
+// 전직 관문: 전직 전에는 리네가 의뢰를 꺼내지 않음
+const jobOK=()=>!!hero&&(hero.cls||0)>=1;
+{const _sw=stWant;stWant=function(id){const o=sto();if(id==='marta'&&o.s[0]>=1&&o.tu===0)return true;if(id==='rine'&&o.s[0]===1&&!jobOK())return false;
+ if(id===JQG[hero&&hero.job]&&!jobOK())return o.jq===0?hero.lv>=10:o.jq>=2||(hero.job==='war'&&o.jq===1);return _sw.apply(this,arguments)}}
+
+// ---- 튜토리얼 ----
+const TU=[null,
+ ['밭 일구기','괭이로 풀밭을 갈아 밭을 만들고, 씨앗을 심은 뒤 물뿌리개로 물을 주자.',[['seed',5]]],
+ ['제작','제작 메뉴에서 <b>작업대</b>(목재 4)를 만들어 바닥에 설치하자. 작업대 근처에서만 만들 수 있는 물건이 많다.',[['torch',3],['wood',6]]],
+ ['낚시','낚싯대를 들고 물가에서 사용해 물고기를 낚자.',[['potion',2]]],
+ ['전투','마을 밖 풀숲에서 몬스터와 싸워 이기자. 이긴 몬스터가 동료가 되고 싶어 할 때도 있다.',[['gold',100]]],
+ ['잠','집의 침대에서 자고 하루를 마치자. 침대에서 자면 저장되고, 쓰러지면 침대에서 깨어난다.',[['wing',1]]]];
+const FISHID=['fish','mackerel','eel','coralfish','squid','bream','tuna','marlin','gfish'];
+const tuCnt=o=>{let n=0;for(let i=0;i<obj.length;i++)if(obj[i]===o)n++;return n};
+function tuBase(o){const t=o.tu;o.tb=t===2?tuCnt(O.BENCH):t===4?(QS.kc||[]).reduce((a,b)=>a+b,0):t===5?day:0}
+function tuDone(o){switch(o.tu){case 1:for(const[i]of crops)if(wet[i])return true;return false;case 2:return tuCnt(O.BENCH)>o.tb;
+ case 3:return FISHID.some(id=>ITEMS[id]&&countInv(id)>0);case 4:return(QS.kc||[]).reduce((a,b)=>a+b,0)>o.tb;case 5:return day>o.tb}return false}
+function tuGive(L){L.forEach(([id,n])=>{if(ITEMS[id])add(id,n)})}
+function tuStart(n){const o=sto();o.tu=n;if(n>=1&&n<=5){tuBase(o);msg(`튜토리얼 ${n}/5 · ${TU[n][0]}: ${TU[n][1].replace(/<[^>]+>/g,'')}`)}}
+function tuFinish(){const o=sto();o.tu=9;stSpawn();stDlg([stSp('marta','이제 이 섬에서 살아갈 방법은 알겠군.'),
+ stSp('marta',`하지만 그 각인을 달고 묘지에 얽힌 일을 캐려면 지금 솜씨로는 모자라네. 몸을 단련해 <b>Lv10</b>이 되면 ${SPK[JQG[hero.job]]||'마을 사람'}을 찾아가게. 자네 같은 ${JOBN0[hero.job]}에게 길을 열어 줄 걸세.`)])}
+function tuOffer(){stDlg([stSp('marta','표류해 온 몸으로는 하루도 버티기 어려울 걸세. 이 섬에서 먹고사는 법부터 알려 주지.'),
+ {t:stSp('marta','밭일, 제작, 낚시, 싸움, 잠자리까지. 차근차근 배워 보겠나?'),c:[['배워 보겠다',()=>{stDlg([stSp('marta','좋아. 먼저 밭부터 일궈 보게.')],()=>tuStart(1))}],
+  ['이미 알고 있다',()=>{for(let k=1;k<=5;k++)tuGive(TU[k][2]);msg('튜토리얼 보상을 한꺼번에 받았다.');tuFinish()}]]}])}
+function tuCheck(){const o=sto();if(!hero||o.tu==null)return;
+ if(o.tu===0&&o.s[0]>=1&&!uiOpen&&!busy&&$('qdlg').style.display!=='block'&&$('battle').style.display!=='flex'){tuOffer();o.tu=0.5;return}
+ if(o.tu>=1&&o.tu<=5&&tuDone(o)){const n=o.tu;tuGive(TU[n][2]);try{SFX.heal()}catch(e){}msg(`✔ 튜토리얼 「${TU[n][0]}」 완료! 보상: ${TU[n][2].map(([id,c])=>(ITEMS[id]?ITEMS[id].name:id)+' '+c).join(', ')}`);
+  if(n<5)tuStart(n+1);else tuFinish()}}
+
+// ---- 1차 전직 퀘스트 ----
+const JQT={war:'경비대장 가르드와 1:1 대련 (가르드에게 말을 걸기)',mag:['밤(20시 이후)에 몬스터를 쓰러뜨려 원념을 모으자','세라에게 돌아가 저주받은 화물을 정화하자','세라에게 보고하자'],
+ pri:'순무 스튜 2개와 나무열매 5개를 이브에게 가져가자',thf:['밤에 볼크의 창고에 숨어들어 장부를 훔치자 (창고 경비병)','장부를 닉스에게 가져가자']};
+function jqLine(){const o=sto(),j=hero.job,g=SPK[JQG[j]];if(o.jq===0)return hero.lv<10?`Lv10까지 단련하자 (지금 Lv${hero.lv}) · 전직 시험이 기다린다`:`하젤 항의 ${g}에게 전직 시험을 받자`;
+ if(j==='war')return o.jq>=3?`${g}에게 보고하자`:JQT.war;if(j==='pri')return JQT.pri;if(j==='mag')return o.jq===1?`${JQT.mag[0]} (${o.jk||0}/5)`:JQT.mag[o.jq===2?1:2];return JQT.thf[o.jq===1?0:1]}
+function mkFoe(nm,lv,mul,o){const P=fieldPool(0,3),d=P.reduce((a,b)=>b[2]>a[2]?b:a,P[0]),e={base:nm,type:'일반',lv,hp:1,maxhp:1,atk:Math.round(d[4]*mul),df:Math.round(d[5]*mul),agi:d[6],xp:Math.round(d[7]*1.5),g:Math.round(d[8]*1.5),sp:null,luk:MLUK['일반'],k:0,i:0,spr:ACACHE[nm],notame:1,_hf:1,...o};
+ e.hp=e.maxhp=Math.round(refHP(lv)*(o&&o.hm||1.2));return e}
+function jqFight(en,sty,solo){SOLO=!!solo;try{startBattle({k:0,z:3},{en,o:{sty}})}finally{SOLO=false}}
+function jqPromote(clue){const j=hero.job,o=sto();stDlg([...clue,stNar(`<b>${CLS[j][0]}</b>${josa(CLS[j][0],'으로','로')} 전직했다! 모든 능력치 효과 +10% · 새 기술 「${SK[CLSK[j]].n}」`)],()=>{hero.cls=1;hero.lsk=hero.lsk||[];if(!hero.lsk.includes(CLSK[j]))hero.lsk.push(CLSK[j]);
+ o.jq=9;clsApply();const u=heroU();hero.hp=u.maxhp;hero.mp=u.maxmp;try{SND.jingle('fanfare')}catch(e){}stSpawn();msg('이제 하젤 항의 소녀 리네의 이야기를 들어 보자.')})}
+const VCLUE='<b>붉은 통행증</b>';
+function jqTalk(id){const o=sto(),j=hero.job;
+ if(jobOK()){stDlg([stSp(id,{garde:'검사의 검은 지키기 위해 있는 거다. 잊지 마라.',sera:'낙인은 저주이자 길잡이란다. 네 목덜미의 것처럼.',eve:'사제님, 아픈 사람들 곁에 있어 줘서 고마워요.',nix:'장부는 잘 숨겨 둬. 언젠가 쓸모가 있을 거야.'}[id])]);return}
+ if(hero.lv<10&&o.jq===0){stDlg([stSp(id,{garde:'경비대에 들어오고 싶다고? 그 팔로는 아직 이르다. 더 단련하고 와라. (Lv10)',sera:'네 별은 아직 흐릿하구나. 좀 더 강해지면 다시 오렴. (Lv10)',eve:'도와주시려고요? 마음은 고맙지만… 먼저 몸부터 단련하세요. (Lv10)',nix:'풋내기 손놀림으론 안 돼. 좀 더 굴러먹고 와. (Lv10)'}[id])]);return}
+ if(j==='war'){if(o.jq===0){stDlg([stSp('garde','그 눈빛, 검을 쥘 줄 아는군. 요즘 항구엔 믿을 만한 칼잡이가 없어. 볼크 놈이 경비대를 다 묘지 반대편으로 돌려 버렸거든.'),
+   {t:stSp('garde','검사가 되고 싶다면 나와 1:1로 겨뤄 보자. 짐승 친구들은 빼고.'),c:[['대련한다',()=>{o.jq=1;jqFight([mkFoe('경비대장 가르드',12,1.15,{hm:1.6})],'jwar',1)}],['나중에',()=>{}]]}])}
+  else if(o.jq===1)stDlg([{t:stSp('garde','준비됐나?'),c:[['대련한다',()=>jqFight([mkFoe('경비대장 가르드',12,1.15,{hm:1.6})],'jwar',1)],['나중에',()=>{}]]}]);
+  else jqPromote([stSp('garde','…좋은 검이다. 오늘부터 너는 검사다.'),stSp('garde',`하나만 말해 두지. 볼크가 굶은 사람들에게 나눠 주는 ${VCLUE}… 그걸 받은 사람 중 돌아온 자가 없다. 경비대가 묘지 쪽을 못 돌게 막은 것도 볼크다.`)]);return}
+ if(j==='mag'){if(o.jq===0)stDlg([stSp('sera','…그 각인. 밤마다 괴물이 몰려오지? 그것들은 바다에 버려진 원념을 먹고 자란단다.'),
+   {t:stSp('sera','밤에 괴물 다섯을 쓰러뜨려 원념을 모아 오렴. 주술사의 첫걸음은 저주를 보는 눈이야.'),c:[['해 보겠다',()=>{o.jq=1;o.jk=0;msg(JQT.mag[0])}],['나중에',()=>{}]]}]);
+  else if(o.jq===1)stDlg([stSp('sera',`아직 원념이 모자라. (${o.jk||0}/5) 해가 진 뒤에 싸워야 한단다.`)]);
+  else if(o.jq===2)stDlg([stSp('sera','충분해. 이제 부두의 저주받은 화물을 열어 보자. 불씨로 원념을 태워야 해.'),{t:stNar('화물 상자에서 흐릿한 형체들이 기어 나온다…'),c:[['정화한다',()=>jqFight([mkFoe('원념의 뱃사람',11,1,{hm:1}),mkFoe('원념의 뱃사람',11,1,{hm:1})],'jmag')],['나중에',()=>{}]]}]);
+  else jqPromote([stSp('sera','잘했다. 불길 속에서 그들이 뭐라고 했는지 들었니?'),stSp('sera',`"${VCLUE}… 배급… 묘지 아래…" 볼크에게 속아 묘지로 간 사람들이야. 그 원념이 바다까지 흘러온 거지.`),stSp('sera','이제 너는 주술사다. 저주를 새기는 법을 알려 주마.')]);return}
+ if(j==='pri'){if(o.jq===0)stDlg([stSp('eve','흉년이라 다들 굶고 있어요. 볼크 항만장은 배급을 준다며 묘지로 보내기만 하고…'),
+   {t:stSp('eve','<b>순무 스튜 2개</b>와 <b>나무열매 5개</b>만 있으면 앓는 사람들을 살릴 수 있어요. 구해 주시겠어요?'),c:[['돕겠다',()=>{o.jq=1;msg(JQT.pri+' (스튜 = 순무·약초풀·순무)')}],['나중에',()=>{}]]}]);
+  else if(countInv('stew')>=2&&countInv('berry')>=5){removeItem('stew',2);removeItem('berry',5);renderBar();
+   jqPromote([stNar('따뜻한 스튜를 나누자 앓던 사람들의 얼굴에 핏기가 돌아왔다.'),stSp('eve',`한 할아버지가 이걸 쥐고 있었어요. ${VCLUE}… 손자에게 이걸 주고 묘지로 보냈대요. 손자는 돌아오지 않았고요.`),stSp('eve','당신은 이미 사제예요. 사람을 살리는 손을 가졌으니까요.')])}
+  else stDlg([stSp('eve',`순무 스튜 ${countInv('stew')}/2, 나무열매 ${countInv('berry')}/5… 부탁드려요.`)]);return}
+ if(j==='thf'){if(o.jq===0)stDlg([stSp('nix','볼크 창고에 뭐가 있는지 궁금하지 않아? 굶는 항구에 그 창고만 늘 꽉 차 있거든.'),
+   {t:stSp('nix','밤에 경비병이 졸 때 숨어들어 <b>장부</b>를 가져와. 해내면 진짜 암살자로 인정해 주지.'),c:[['맡겠다',()=>{o.jq=1;stSpawn();msg(JQT.thf[0])}],['나중에',()=>{}]]}]);
+  else if(countInv('ledger')>0){removeItem('ledger',1);renderBar();jqPromote([stSp('nix','어디 보자…'),stNar('장부에는 사람 이름이 빼곡했다. 이름 옆마다 붉은 도장과 한 단어 — <b>「바침」</b>.'),
+   stSp('nix',`${VCLUE}를 받은 사람들 명단이군. 배급이 아니라 제물 명단이었어.`),stSp('nix','좋아, 넌 이제 암살자다. 그림자 속에서 급소를 노리는 법을 알려 주지.')])}
+  else stDlg([stSp('nix','장부는? 밤에 경비병이 졸 때를 노려.')]);return}}
+function whgTalk(){const o=sto();if(o.jq!==1){stDlg([stSp('whg','볼크 나리의 창고다. 꺼져.')]);return}
+ if(nightA()<.3){stDlg([stSp('whg','볼크 나리의 창고다. 얼씬거리지 마라.'),stNar('경비병이 눈을 부릅뜨고 있다. 밤이 깊어지면 졸지도 모른다.')]);return}
+ stDlg([stNar('경비병이 창에 기댄 채 꾸벅꾸벅 졸고 있다.'),{t:stNar('뒤쪽 문으로 숨어들까?'),c:[['숨어든다',()=>{const ok=Math.random()<Math.min(.85,.45+heroU().luk/200);
+  if(ok){add('ledger',1);o.jq=2;stGone('whg');stDlg([stNar('소리 없이 창고에 들어가 두꺼운 장부를 품에 넣었다. 경비병은 끝내 깨지 않았다.')])}
+  else stDlg([stSp('whg','누구냐!'),stNar('발소리에 경비병이 깨어났다! 동료를 부른다!')],()=>jqFight([mkFoe('볼크의 경비병',10,.95,{hm:1}),mkFoe('볼크의 경비병',10,.95,{hm:1})],'jthf'))}],['그만둔다',()=>{}]]}])}
+{const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&o.s[0]>=1&&o.tu<9&&o.tu!=null){if(o.tu<1){tuOffer();return}
+  stDlg([stSp('marta',`지금은 「${TU[o.tu][0]}」 차례일세. ${TU[o.tu][1]}`),{t:stSp('marta','아니면 이미 다 아는 건가?'),c:[['계속 배운다',()=>{}],['이미 알고 있다 (건너뛰기)',()=>{for(let k=o.tu;k<=5;k++)tuGive(TU[k][2]);tuFinish()}]]}]);return}
+ if(id==='whg'){whgTalk();return}for(const j in JQG)if(JQG[j]===id){jqTalk(id);return}
+ if(id==='rine'&&o.s[0]===1&&!jobOK()){stDlg([stSp('rine','…아저씨는 누구야? 오빠를 찾는 걸 도와줄 수 있을 만큼 강해?'),stNar('아직은 이 아이의 부탁을 들어줄 힘이 없다. (1차 전직 후 진행)')]);return}
+ return _tk.apply(this,arguments)}}
+// 전투 결과
+{const _ow=onWin;onWin=async function(){const ty=B&&B.sty,o=sto(),night=nightA()>=.3,n=B?B.en.length:0;await _ow.apply(this,arguments);
+ if(ty==='jwar'){o.jq=3;await say('가르드가 검을 거두었다. "…됐다. 이야기 좀 하지."')}
+ else if(ty==='jmag'){o.jq=3;await say('불길 속에서 원념들이 흩어지며 무언가를 속삭였다…')}
+ else if(ty==='jthf'){add('ledger',1);o.jq=2;stGone('whg');await say('경비병들을 쓰러뜨리고 장부를 손에 넣었다!')}
+ else if(!ty&&hero&&hero.job==='mag'&&o.jq===1&&night&&!jobOK()){o.jk=Math.min(5,(o.jk||0)+n);await say(`원념을 모았다. (${o.jk}/5)`);if(o.jk>=5){o.jq=2;await say('원념이 충분히 모였다. 세라에게 돌아가자.')}}}}
+// 장부 아이템
+ITEMS.ledger={name:'볼크의 장부'};ICON.ledger=outline(mk(16,16,g=>{P(g,'#5a2a1a',3,2,10,12);P(g,'#7a3a2a',4,3,8,10);P(g,'#e8dcc0',5,4,6,8);P(g,'#c83030',6,9,2,2);P(g,'#8a7a5a',6,5,4,1);P(g,'#8a7a5a',6,7,3,1)}),'#101018');ICONURL.ledger=ICON.ledger.toDataURL();DESC.ledger='볼크의 창고에서 훔친 두꺼운 장부.';
+// 진행 표시 (섬1 1단계 문구를 상황에 맞게)
+const ST1=ST_TXT[0][1];
+{const _sn=stNote;stNote=function(){try{const o=sto();if(hero&&o.s[0]===1){ST_TXT[0][1]=o.tu>=1&&o.tu<=5?`튜토리얼 ${o.tu}/5 · ${TU[o.tu][1].replace(/<[^>]+>/g,'')}`:o.tu<1?'마르타에게 말을 걸자':!jobOK()?jqLine():ST1}else ST_TXT[0][1]=ST1}catch(e){}return _sn.apply(this,arguments)}}
+// 새 게임 / 불러오기
+{const _gn=gen;gen=function(){const r=_gn.apply(this,arguments);const o=sto();o.tu=0;o.jq=0;return r}}
+{const _ld=load;load=function(){const r=_ld.apply(this,arguments);if(r&&QS){const o=sto();if(o.tu==null)o.tu=9;if(o.jq==null)o.jq=0;if(o.tu===.5)o.tu=0;clsApply();stSpawn()}return r}}
+let jqSp=-1;setInterval(()=>{try{clsApply();tuCheck();if(hero&&sto().tu===9&&jqSp!==day&&!folk.some(f=>f.sid===JQG[hero.job])&&towns){jqSp=day;stSpawn()}}catch(e){console.error(e)}},500);
 
 // ---------- start ----------
 resize();
