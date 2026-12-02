@@ -683,7 +683,14 @@ const DESC={hoe:'땅을 갈고 풀숲을 벤다.',can:'밭에 물을 준다.',ax
 turnip:'먹이로 쓰면 다음 전투의 동료 확률 2배.',bench:'근처에서 3×3 제작.',bed:'잠자기·저장·리스폰 지점.',torch:'밤을 밝히고 주변 몬스터를 막는다.',path:'깔면 안전한 길.',boat:'물가에 띄워 바다로.',gold:'돈.',pearl:'보물. 쓸모는 나중에.',
 herb:'약초의 재료 (2개 가로).',berry:'HP 15% 회복 (주인공+동료).',potion:'HP 30% 회복 (주인공+동료).',wing:'마지막으로 묵은 곳으로 순간이동.',hide:'시작의 섬 몬스터 재료. 돌 검·가죽 갑옷·날개.',scale:'늪지 섬 몬스터 재료. 비늘 창·비늘 갑옷.',coral:'산호 섬 몬스터 재료.',
 floor:'깔면 안전지대.',wall:'지나갈 수 없는 벽.',door:'지나갈 수 있는 문.'};
-function useItem(k){const it=inv[k];if(!it)return;if(FOOD[it.id]){eatFood(k);return}const id=it.id,heal=v=>{const h=heroU();hero.hp=Math.min(h.maxhp,hero.hp+Math.round(h.maxhp*v));ptyPets().forEach(p=>{const u=petU(p);p.hp=Math.min(u.maxhp,p.hp+Math.round(u.maxhp*v))})};
+function qWaste(id){if(!hero)return null;const u=heroU(),pp=ptyPets(),hpFull=()=>hero.hp>=u.maxhp&&pp.every(p=>p.hp>=petU(p).maxhp),mpFull=()=>hero.mp>=u.maxmp&&pp.every(p=>(p.mp||0)>=petU(p).maxmp);
+if(['potion','berry','hipotion','stew'].includes(id))return hpFull()?'HP가 이미 가득 차 있다.':null;
+if(id==='ether')return mpFull()?'MP가 이미 가득 차 있다.':null;
+if(id==='incense')return repelUntil>performance.now()?'퇴치향 효과가 아직 남아 있다.':null;
+if(id==='turnip')return food>=2?'이미 먹이를 챙겨 두었다.':null;
+const f=FOOD[id];if(f){const now=Date.now(),act=!f.b||[...f.b].every(b=>hero.bf&&hero.bf[b]-now>f.s*500);if((!f.hp||hero.hp>=u.maxhp)&&(!f.mp||hero.mp>=u.maxmp)&&act)return f.b?'HP가 가득 차 있고 효과도 아직 충분히 남아 있다.':(f.hp&&f.mp?'HP·MP가 이미 가득 차 있다.':f.hp?'HP가 이미 가득 차 있다.':'MP가 이미 가득 차 있다.')}
+return null}
+function useItem(k){const it=inv[k];if(!it)return;const _w=qWaste(it.id);if(_w){msg(_w);return}if(FOOD[it.id]){eatFood(k);return}const id=it.id,heal=v=>{const h=heroU();hero.hp=Math.min(h.maxhp,hero.hp+Math.round(h.maxhp*v));ptyPets().forEach(p=>{const u=petU(p);p.hp=Math.min(u.maxhp,p.hp+Math.round(u.maxhp*v))})};
 const use1=()=>{it.n--;if(it.n<=0)inv[k]=null};
 if(ITEMS[id].gear){const sl=ITEMS[id].gear,old=hero.gear[sl],b=heroU();hero.gear[sl]=id;inv[k]=old?{id:old,n:1}:null;const a=heroU();msg(`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 장비했다! (공격 ${b.atk}→${a.atk}, 방어 ${b.df}→${a.df})`)}
 else if(id==='potion'){heal(.3);use1();msg('약초를 썼다. HP가 회복되었다.')}
