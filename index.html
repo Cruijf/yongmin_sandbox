@@ -3526,7 +3526,7 @@ function bTheme(){if(dg)return'cave';if(B.en.some(e=>e.sea))return'sea';return['
 function cardFx(m,cls){const d=m.el;if(!d)return;d.classList.remove(cls);void d.offsetWidth;d.classList.add(cls);setTimeout(()=>d.classList.remove(cls),500)}
 renderStage=function(){const st=$('bstage');st.className='btl';st.innerHTML='';st.style.backgroundImage='none';if(BS)BS.destroy();VQ=Promise.resolve();VA=null;
  BS=BTL.create(st,{theme:bTheme(),night:isNight()&&!dg});
- B.en.forEach(e=>{let img,big=1;if(e.boss){img=artSpr(e)||e.spr;big=img.width<=40?2:1}else img=eMini(e);
+ B.en.forEach(e=>{let img,big=1;if(e.boss){img=artSpr(e)||e.spr;big=img.width<=40?2:1}else if(e.base==='경비대장 가르드'){img=ART['경비대장 가르드'](20)}else if(e._hf&&e.spr&&e.spr.width===20){const q=e.spr;img=mk(26,26,g=>{g.imageSmoothingEnabled=false;g.drawImage(q,0,0,26,26)})}else img=eMini(e);
   e.el=document.createElement('div');e.el._e=e;e._u=BS.add({side:'E',img,big,name:e.name});if(e.hp<=0)e._u.gone=true});
  B.party.forEach(m=>{m._u=BS.add({side:'P',frames:bMini(m),name:m.name});m._shp=m.hp;m._smp=m.mp;m._u.dead=m.hp<=0});
  BS.onFrame=bSync;const C=BS.D;C.onclick=ev=>{const u=BS.pick(ev.clientX,ev.clientY),e=u&&B.en.find(x=>x._u===u);if(e&&e.el.onclick)e.el.onclick()};
@@ -4146,7 +4146,28 @@ Object.assign(FOLKT,{garde:{hair:'#4a3a2a',cap:'#8a8a9a',body:'#5a6a8a',dark:'#2
  eve:{hair:'#8a5a3a',scarf:'#f0f0f0',body:'#e8e8f0',dark:'#a0a0b8',robe:1},nix:{hair:'#2a2a2a',scarf:'#3a3a3a',body:'#4a4a3a',dark:'#22221a'},whg:{hair:'#3a2a1a',cap:'#5a5a6a',body:'#6a3a2a',dark:'#3a1a10'}});
 ['garde','sera','eve','nix','whg'].forEach(t=>{const s=[0,1,2].map(d=>[0,1].map(f=>{const c=folkSprite(t,d,f);return mk(16,16,h=>{h.fillStyle='rgba(0,0,0,.25)';h.fillRect(4,14,8,2);h.drawImage(c,0,0)})}));s[3]=s[2].map(flip);FOLKS[t]=s});
 Object.assign(SPK,{garde:'경비대장 가르드',sera:'점술사 세라',eve:'의원 이브',nix:'밀수꾼 닉스',whg:'창고 경비병'});
-ACACHE['경비대장 가르드']=stHuman('garde');ACACHE['볼크의 경비병']=artGet('해적 졸개');ACACHE['원념의 뱃사람']=artGet('스켈레톤');
+// 경비대장 가르드 전용 전투 도트(32px, 강철 갑옷·깃털 투구·방패·장검)
+ART['경비대장 가르드']=(N=32)=>{const f=N/32,s0=SP(N),X=v=>v*f,PT=a=>a.map(([x,y])=>[x*f,y*f]),s=f===1?s0:{E:(cx,cy,rx,ry,rp,o)=>s0.E(cx*f,cy*f,Math.max(.8,rx*f),Math.max(.8,ry*f),rp,{...o,ne:1,...(o&&o.clip?{clip:(x,y)=>o.clip(x/f,y/f)}:{})}),C:(q,r1,r2,rp,o)=>s0.C(PT(q),Math.max(.7,r1*f),Math.max(.6,r2*f),rp,{...o,ne:1}),P:(q,rp,o)=>s0.P(PT(q),rp,o),r:(x,y,w,h,c)=>s0.r(Math.round(x*f),Math.round(y*f),Math.max(1,Math.round(w*f)),Math.max(1,Math.round(h*f)),c),l:(x0,y0,x1,y1,c)=>s0.l(x0*f,y0*f,x1*f,y1*f,c),p:(x,y,c)=>s0.p(x*f,y*f,c),cv:sh=>s0.cv(sh&&sh*f)},lt=RP(28,38,40),lt2=RP(24,34,27),wd=RP(30,48,42),wd2=RP(26,44,30),cl=RP(40,22,62),sash=RP(355,60,38),sk=K.sk,gd=K.gold;
+ s.C([[13,22],[13,28]],2.3,2,lt2);s.C([[19,22],[19,28]],2.3,2,lt2);s.E(12.5,29.3,2.8,1.4,RP(25,30,22),{ne:1});s.E(19.5,29.3,2.8,1.4,RP(25,30,22),{ne:1});
+ s.r(11,26,4,1,lt[3]);s.r(17,26,4,1,lt[3]);
+ s.P([[10,12],[22,12],[22.5,24],[9.5,24]],lt);
+ s.P([[14,12],[18,12],[18.5,22],[13.5,22]],cl);s.l(16,13,16,21,cl[3]);
+ s.l(10,14,22,23,lt2[1]);s.l(11,14,22,22,lt2[1]);s.p(15,18,lt2[0]);s.p(17,20,lt2[0]);
+ s.r(10,23,12,2,sash[2]);s.r(15,23,3,2,gd[1]);s.p(16,24,gd[3]);s.l(20,24,22,28,sash[1]);
+ s.E(8.5,13.5,3.2,2.4,lt2,{});s.E(23.5,13.5,3.2,2.4,lt2,{});s.l(6,14,10,14,lt[4]);s.l(22,14,26,14,lt[4]);
+ s.C([[8,15],[6.5,19],[7.5,22]],1.7,1.4,cl,{});s.C([[24,15],[25.5,19],[25,22]],1.7,1.4,cl,{});s.r(6,21,3,2,lt[1]);s.r(24,20,3,2,lt[1]);
+ s.E(7.5,23,1.5,1.5,sk,{ne:1});s.E(25,22.5,1.5,1.5,sk,{ne:1});
+ // 나무 방패: 둥근 판자 + 철띠 없이 나무 테두리와 가운데 혹
+ s.E(5.5,22,5.2,6.2,wd2);s.E(5.5,22,4.2,5.2,wd);s.l(3,18,3,26,wd2[1]);s.l(5,17,5,27,wd2[1]);s.l(8,18,8,26,wd2[1]);s.E(5.5,22,1.5,1.5,wd[4],{ne:1});s.p(5,22,wd2[0]);
+ s.l(26,20,27,5,'#8a96a8');s.l(27,20,28,5,'#e8f0f8');s.l(28,20,28,6,'#c4cedc');s.p(28,4,WHT);s.p(27,4,'#8a96a8');
+ s.r(24,20,6,1,gd[2]);s.p(24,19,gd[3]);s.p(29,19,gd[3]);s.r(26,21,2,3,lt[2]);s.E(27,25,1.2,1.2,gd,{ne:1});
+ s.E(16,9,3.9,4.3,sk);
+ s.E(16,12.8,3.1,1.6,RP(28,38,28),{clip:(x,y)=>y>=12.5,ne:1});
+ s.E(16,7,4.8,4.2,lt2,{clip:(x,y)=>y<=7.5});s.r(11,7,2,4,lt2[2]);s.r(19,7,2,4,lt2[2]);
+ s.l(11,8,21,8,sash[2]);s.r(21,8,1,3,sash[1]);
+ s.r(13,9,2,1,EYE);s.r(18,9,2,1,EYE);s.p(13,10,WHT);s.p(19,10,WHT);s.l(14,11,18,11,sk[0]);
+ return s.cv(11)};
+ACACHE['경비대장 가르드']=artGet('경비대장 가르드');ACACHE['볼크의 경비병']=artGet('해적 졸개');ACACHE['원념의 뱃사람']=artGet('스켈레톤');
 const JQG={war:'garde',mag:'sera',pri:'eve',thf:'nix'};
 STNPC.push(['garde',0],['sera',0],['eve',0],['nix',0],['whg',0]);
 {const _al=stAlive;stAlive=function(id){if(id==='whg')return!!hero&&jqJ()==='thf'&&(hero.cls||0)<1&&sto().jq<2;
