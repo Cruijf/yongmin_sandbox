@@ -279,7 +279,7 @@ init(A){const{SK,PET_SK,R,ri,rnd,cl,josa}=A,gB=()=>A.B(),V=(...x)=>{try{A.vfx&&A
  TY.forEach(t=>TSK[t].forEach((a,i)=>reg(TID(t,i),a,t,L=>COST[i]+(L/10|0))));
  const LIST={},FM=window.SKFX&&SKFX.MAP;
  const pick=(n,t,i)=>{const o=TSK[t][i],f=(FIX[n]||{})[o[0]];if(f==='-')return null;if(!f)return TID(t,i);
-  const id=TID(t,i)+'~'+n;if(!SK[id]){reg(id,[f,...o.slice(1)],t,L=>COST[i]+(L/10|0));if(FM&&FM[o[0]])FM[f]=FM[o[0]]}return id};
+  const id=TID(t,i)+'~'+n;if(!SK[id]){reg(id,[f,...o.slice(1)],t,L=>COST[i]+(L/10|0));if(FM&&FM[o[0]]&&!FM[f])FM[f]=FM[o[0]]}return id};
  for(const n in MON){const[p,s,g]=MON[n],sid='ms_'+n;
   reg(sid,[g[0],g[2],g[3],g[4],g[5]],g[1],L=>6+(L/10|0));
   const L=[[sid,1],...PL.map((l,i)=>[pick(n,p,i),l])];if(s)SL.forEach((l,i)=>L.push([pick(n,s,i),l]));
