@@ -4279,9 +4279,10 @@ const CLSK2={war:['whirl'],mag:['fire','mbolt'],pri:['bless'],thf:['shadow']};
   c:[['그만두고 이 길로',()=>{o.jq=0;o.jk=0;o.jt=J;if(countInv('ledger'))removeItem('ledger',1);stSpawn();_jt(id)}],['지금 시험을 계속한다',()=>{}]]}]);return}
  if(o.jq===0)o.jt=J;return _jt(id)}}
 jqPromote=function(clue){const j=jqJ(),o=sto(),ks=CLSK2[j],nm=ks.map(k=>`「${SK[k].n}」`).join('·');
- stDlg([...clue,stNar(`<b>${CLS[j][0]}</b>${josa(CLS[j][0],'으로','로')} 전직했다! 모든 능력치 효과 +10% · 새 기술 ${nm}`)],()=>{
+ stDlg([...clue,stNar(`<b>${CLS[j][0]}</b>${josa(CLS[j][0],'으로','로')} 전직했다! 모든 능력치 효과 +10% · 새 기술 ${nm} · 능력치 초기화(포인트 반환)`)],()=>{
   const keep=JOBS.wan.sk.filter(x=>hero.lv>=x[1]).map(x=>x[0]);hero.job=j;hero.cls=1;hero.lsk=hero.lsk||[];[...keep,...ks].forEach(k=>{if(!hero.lsk.includes(k))hero.lsk.push(k)});
-  o.jq=9;o.jt=j;clsApply();const u=heroU();hero.hp=u.maxhp;hero.mp=u.maxmp;try{SND.jingle('fanfare')}catch(e){}stSpawn();save();msg('이제 하젤 항의 소녀 리네의 이야기를 들어 보자.')})};
+  const sp=hero.st.reduce((x,y)=>x+y,0)-JOBS.wan.st.reduce((x,y)=>x+y,0);hero.st=JOBS[j].st.slice();hero.pts+=Math.max(0,sp); // 1차 전직: 능력치 초기화·포인트 반환
+  o.jq=9;o.jt=j;clsApply();const u=heroU();hero.hp=u.maxhp;hero.mp=u.maxmp;try{SND.jingle('fanfare')}catch(e){}stSpawn();save();msg(`능력치가 ${CLS[j][0]}의 기본값으로 초기화됐다! 남은 포인트 ${hero.pts} → 메뉴(K)에서 다시 분배하자. 이제 하젤 항의 소녀 리네의 이야기를 들어 보자.`)})};
 // 기존 세이브: 이미 고른 직업 = 1차 전직 완료로 변환 (저주의 낙인 → 불씨·마력탄)
 {const _ld=load;load=function(){const r=_ld.apply(this,arguments);try{if(r&&hero&&hero.job!=='wan'){const o=sto();hero.lsk=hero.lsk||[];
   if(!hero.cls){hero.cls=1;o.jq=9;o.jt=hero.job;CLSK2[hero.job].forEach(k=>{if(!hero.lsk.includes(k))hero.lsk.push(k)})}
