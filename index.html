@@ -195,7 +195,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="cutscene.js?v=20261202a"></script><script src="town_data.js?v=20261202a"></script><script src="town_gfx.js?v=20261202a"></script><script src="audio.js?v=20261202a"></script><script src="music.js?v=20261202a"></script><script src="battle_stage.js?v=20261202a"></script><script src="battle_bg.js?v=20261202a"></script><script src="battle_fx.js?v=20261202a"></script><script src="skill_fx.js?v=20261202a"></script><script src="skill_fx2.js?v=20261202a"></script><script src="skill_fx_map.js?v=20261202a"></script><script src="field_gfx.js?v=20261202a"></script><script src="hero_gfx.js?v=20261202b"></script><script src="mon_data.js?v=20261202a"></script><script src="mon_art.js?v=20261202a"></script><script src="mon_skill.js?v=20261202a"></script><script src="dex.js?v=20261202a"></script>
+<script src="cutscene.js?v=20261202b"></script><script src="town_data.js?v=20261202b"></script><script src="town_gfx.js?v=20261202b"></script><script src="room_gfx.js?v=20261202b"></script><script src="audio.js?v=20261202b"></script><script src="music.js?v=20261202b"></script><script src="battle_stage.js?v=20261202b"></script><script src="battle_bg.js?v=20261202b"></script><script src="battle_fx.js?v=20261202b"></script><script src="skill_fx.js?v=20261202b"></script><script src="skill_fx2.js?v=20261202b"></script><script src="skill_fx_map.js?v=20261202b"></script><script src="field_gfx.js?v=20261202b"></script><script src="hero_gfx.js?v=20261202b"></script><script src="mon_data.js?v=20261202b"></script><script src="mon_art.js?v=20261202b"></script><script src="mon_skill.js?v=20261202b"></script><script src="dex.js?v=20261202b"></script>
 <script>
 (()=>{
 const W=560,H=560,T=16,KEY='sbx_mvp_v1';let NSLOT=20;
@@ -3268,23 +3268,7 @@ function roomUpdate(dt){let mx=Math.max(-1,Math.min(1,(keys.KeyD||keys.ArrowRigh
 const RF={fl:['#a8743c','#966434'],wall:'#c8a878',wd:'#8a5a2b'};
 function roomDraw(now){const D2=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};const W_=room.w*T,H_=room.h*T;camX=Math.round(W_<VW?(W_-VW)/2:Math.max(0,Math.min(W_-VW,player.x-VW/2)));camY=Math.round(H_<VH?(H_-VH)/2:Math.max(0,Math.min(H_-VH,player.y-VH/2)));
  ctx.fillStyle='#0a0608';ctx.fillRect(0,0,VW,VH);const fx=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},tf=(now/160|0)%3;
- for(let y=0;y<room.h;y++)for(let x=0;x<room.w;x++){const c=room.L[y][x],sx=x*T-camX,sy=y*T-camY;
-  if(c!=='#'){fx(sx,sy,16,16,(room.pal||RF).fl[(x+y)&1]);fx(sx,sy+7,16,1,'#7a4a24');if((x*3+y)%4===0)fx(sx+5,sy,1,7,'#7a4a24');else fx(sx+11,sy+8,1,8,'#7a4a24')}
-  if(c==='#'){if(y===0){fx(sx,sy,16,16,(room.pal||RF).wall);fx(sx,sy+12,16,4,(room.pal||RF).wd);fx(sx,sy,16,2,'#e8d0a0');if(x%4===2){fx(sx+3,sy+3,10,7,'#2a3a6a');fx(sx+4,sy+4,3,3,now/1000%120<60?'#ffd070':'#9ab8ff');fx(sx+7,sy+3,2,7,'#6b4226')}}
-   else if(y===room.h-1){fx(sx,sy,16,16,'#3a2414');fx(sx,sy,16,3,'#6b4226')}else fx(sx,sy,16,16,'#3a2414')}
-  else if(c==='D'){fx(sx,sy,16,16,'#5a3a1a');fx(sx+2,sy+2,12,14,'#2a1a10')}
-  else if(c==='r'){fx(sx,sy+2,16,12,'#a02838');fx(sx,sy+4,16,8,'#c84050');if(x%2)fx(sx+6,sy+6,4,4,'#f0d060')}
-  else if(c==='H'){fx(sx,sy,16,16,'#5a3a1a');fx(sx+1,sy+1,14,14,'#7a4a24');fx(sx+1,sy+7,14,1,'#3a2414');if(room.kind==='shop'&&room.b===7){fx(sx+3,sy+2,2,11,'#c8c8d4');fx(sx+2,sy+10,4,1,'#8a5a2b');D2(sx+11,sy+7,4,x%2?'#3a6ab0':'#a03030')}else if(room.kind==='shop'&&room.b===1){fx(sx+2,sy+2,12,5,'#a8743c');fx(sx+2,sy+9,12,5,'#8a5a2b');fx(sx+7,sy+3,2,3,'#f0d060')}else[[3,'#3a8a3a'],[7,'#a03030'],[11,'#d8d0c0']].forEach(([o,cc])=>{fx(sx+o,sy+2,2,5,cc);fx(sx+o,sy+9,2,5,cc)})}
-  else if(c==='X'){if(room.b===8){fx(sx+3,sy+1,10,15,'#c8a030');fx(sx+4,sy+2,8,5,'#2a1a30');[0,1,2].forEach(q=>fx(sx+5+q*2,sy+3,1,3,['#ff5a5a','#ffd84a','#5ad0ff'][(q+(now/200|0))%3]));fx(sx+4,sy+9,8,2,'#a01828');fx(sx+13,sy+3,1,5,'#d8d8e4');fx(sx+12,sy+2,3,2,'#c83a3a')}else if(room.b===7){fx(sx+6,sy+2,4,4,'#c8c8d4');fx(sx+4,sy+6,8,6,'#8a8a96');fx(sx+7,sy+12,2,4,'#5a3a1a')}else if(room.b===1){fx(sx+1,sy+4,14,11,'#8a5a2b');fx(sx+1,sy+4,14,2,'#c08850');fx(sx+7,sy+4,2,11,'#5a3a1a')}else{fx(sx+3,sy+3,10,12,'#8a5a2b');fx(sx+3,sy+5,10,1,'#5a5a66');fx(sx+3,sy+11,10,1,'#5a5a66');fx(sx+4,sy+2,8,2,'#6b4226')}}
-  else if(c==='J'){fx(sx+4,sy+3,8,12,'#8a4a2a');fx(sx+3,sy+5,10,8,'#a85a32');fx(sx+5,sy+2,6,2,'#6a3a1a');fx(sx+5,sy+6,2,4,'#d08050');fx(sx+3,sy+14,10,2,'rgba(0,0,0,.3)')}
-  else if(c==='K'){fx(sx+1,sy,14,16,'#6b4226');fx(sx+2,sy+1,12,4,'#8a5a2b');fx(sx+2,sy+6,12,4,'#8a5a2b');fx(sx+2,sy+11,12,4,'#8a5a2b');fx(sx+7,sy+2,2,1,'#f0d060');fx(sx+7,sy+7,2,1,'#f0d060');fx(sx+7,sy+12,2,1,'#f0d060')}
-  else if(c==='A'){fx(sx+2,sy+6,12,4,'#4a4a56');fx(sx+5,sy+10,6,5,'#3a3a46');fx(sx+1,sy+6,3,2,'#4a4a56');fx(sx+3,sy+6,8,1,'#8a8a96')}
-  else if(c==='C'){fx(sx,sy+2,16,14,'#6b4226');fx(sx,sy+2,16,3,'#c08850');fx(sx,sy+5,16,1,'#3a2414')}
-  else if(c==='B'){fx(sx+1,sy,14,16,'#6b4226');fx(sx+2,sy+1,12,4,'#f4f0e8');fx(sx+2,sy+5,12,10,'#3a6ab0');fx(sx+2,sy+5,12,1,'#5a8ad0')}
-  else if(c==='F'){fx(sx,sy,16,16,'#7a6a6a');fx(sx+2,sy+6,12,10,'#2a1a14');fx(sx+4,sy+10-tf,8,6+tf,'#ff8a20');fx(sx+6,sy+12-tf,4,4+tf,'#ffd84a');fx(sx,sy,16,3,'#9a8a8a')}
-  else if(c==='T'){fx(sx+1,sy+4,14,9,'#8a5a2b');fx(sx+1,sy+4,14,2,'#c08850');fx(sx+3,sy+13,2,3,'#5a3a1a');fx(sx+11,sy+13,2,3,'#5a3a1a');fx(sx+6,sy+5,4,3,'#f4f0e8');fx(sx+7,sy+4,2,1,'#ffd070')}
-  else if(c==='c'){fx(sx+4,sy+6,8,8,'#7a4a24');fx(sx+4,sy+6,8,2,'#a8743c')}
-  else if(c==='P'||c==='p'){fx(sx+5,sy+10,6,6,'#a0522d');ctx.fillStyle='#2f8a2a';ctx.beginPath();ctx.arc(sx+8,sy+7,5,0,7);ctx.fill();fx(sx+6,sy+4,2,2,'#4ab040')}}
+ for(let y=0;y<room.h;y++)for(let x=0;x<room.w;x++){const sx=x*T-camX,sy=y*T-camY;if(sx<-16||sy<-16||sx>VW||sy>VH)continue;r3Tile(ctx,room,room.L[y][x],x,y,sx,sy,now)}
  const ents=[[room.kp[1]*T+12,'k'],...room.pat.map(p=>[p.y*T+12,p]),[player.y,null]].sort((a,b)=>a[0]-b[0]);
  for(const[,e]of ents){if(e===null){ctx.drawImage(PS[player.dir][player.f],Math.round(player.x-camX-8),Math.round(player.y-camY)-15);continue}
   if(e==='k'){const s=(FOLKS.inn||FOLKS.woman)[0][(now/700|0)%2];ctx.drawImage(room.ks?room.ks[0][(now/700|0)%2]:room.kind==='inn'?s:(KEEP[tob(room.b)]||s),room.kp[0]*T-camX,room.kp[1]*T-camY-4);continue}
