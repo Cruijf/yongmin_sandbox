@@ -3129,7 +3129,7 @@ function qTips(q){const L=[],k=q.k,isl=islands[k]?islands[k].name:'';
   const sh=Object.keys(SHOPS||{}).filter(j=>(SHOPS[j]||[]).some(x=>x[0]===id)).map(j=>towns[j]&&towns[j].nm||islands[j].name);if(sh.length)L.push('🛒 '+[...new Set(sh)].join(', ')+' 상점에서 판다.');
   if(q.kind==='get')L.push(`가방에 ${q.n}개를 넣고 의뢰인에게 말을 걸면 건네준다.`)}
  else if(q.kind==='hunt'){const M=MONS[k]||[];L.push(`${isl}의 풀숲에서 싸우면 된다. 출현 몬스터 Lv ${M[0][2]}~${M[M.length-1][2]}.`,'섬 안쪽 깊은 곳일수록 강한 몬스터가 나온다. 수락한 뒤 쓰러뜨린 수만 센다.')}
- else if(q.kind==='boss'){const b=BOSS[k];L.push(`${isl}의 보스 소굴에 밤에만 나타난다. 보스 Lv ${MLV(b.lv)}.`,'도망칠 수 없는 전투다. 동료를 데려가고 회복약을 챙기자.')}
+ else if(q.kind==='boss'){const b=BOSS[k];L.push(`${isl}의 제단에 밤에만 나타난다. 보스 Lv ${MLV(b.lv)}.`,'도망칠 수 없는 전투다. 동료를 데려가고 회복약을 챙기자.')}
  else if(q.kind==='dgm'||q.kind==='dgc'){L.push(`${isl}의 동굴 「${DGN[k]}」에 들어가야 한다.`);if(q.kind==='dgc')L.push(((QS.dc&&QS.dc[k])||0)>=2?`최심부의 ${DGB[k].n}${((QS.dc[k])>=3?` · Lv ${DGB[k].lv}`:'')}. 보스방에서는 도망칠 수 없다.`:'동굴 최심부에 무언가 도사리고 있다. 보스방에서는 도망칠 수 없다.');else L.push('동굴 안 몬스터만 센다. 층이 깊을수록 강하다.')}
  return L}
 function renderQuest(el){const A=QS.ac;let h=`<div class="t2">📜 받은 의뢰 <small class="note">${A.length}/${qCap(-1)} · 의뢰인에게 말을 걸어 받는다 · 완료 ${QS.done||0}건</small></div>`;
