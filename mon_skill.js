@@ -320,7 +320,7 @@ init(A){const{SK,PET_SK,R,ri,rnd,cl,josa}=A,gB=()=>A.B(),V=(...x)=>{try{A.vfx&&A
  async function hurt(t,n){const B=gB();if(t.hp<=0)return;
   if(!P(t)){await A.hitE(t,n,'heavy');return}
   t.hp=Math.max(0,t.hp-n);A.SFX.ehit();A.pmFx(t,'hurt');A.popNum(t.el,n,'red');A.shake();
-  await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);if(t.hp<=0)await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`)}
+  await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);if(t.hp<=0){await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`);if(window.nbrRev)await window.nbrRev(t)}}
  async function tickHurt(t,n,why){if(t.hp<=0)return;const B0=gB(),ms0=B0._ms;B0._ms=null;try{n=Math.max(1,Math.min(Math.round(n),t.hp));t.hp-=n;
   if(P(t)){A.pmFx(t,'hurt');A.popNum(t.el,n,'red')}else{A.popNum(t.el,n);if(t.hp<=0){gB().last=t;t.el&&t.el.classList.add('dead');try{A.fxDissolve(t)}catch(e){}}}
   await say(`${t.name}${josa(t.name,'은','는')} ${why} ${n}의 데미지를 입었다!`);if(t.hp<=0)await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`)}finally{B0._ms=ms0}}
