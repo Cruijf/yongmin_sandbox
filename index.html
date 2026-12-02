@@ -400,8 +400,8 @@ if(USABLE.includes(it.id)||ITEMS[it.id].gear){useItem(sel);return}
 switch(it.id){
 case'hoe':if(o===O.TALL){SFX.grass();obj[i]=0;const fn=1+Math.ceil(tlv('hoe')/2);add('fiber',fn);let s='';if(Math.random()<.2+.05*tlv('hoe')){add('seed',1);s=' 씨앗도 나왔다!'}if(Math.random()<.2){add('herb',1);s+=' 약초풀도 얻었다!'}msg(`섬유 ${fn}개를 얻었다!`+s)}else if(!o&&ground[i]===G.GRASS){SFX.dig();ground[i]=G.SOIL;areaDo(tx,ty,tlv('hoe'),j=>{if(!obj[j]&&ground[j]===G.GRASS)ground[j]=G.SOIL})}break;
 case'can':if(ground[i]===G.SOIL){SFX.water();wet[i]=1;areaDo(tx,ty,tlv('can'),j=>{if(ground[j]===G.SOIL)wet[j]=1})}break;
-case'axe':case'axe2':if(o===O.TREE){SFX.chop();const v=tvar(tx,ty);if(hit(i,Math.max(1,(v===1?4:3)-(it.id==='axe2'?2:0)-Math.ceil(tlv(it.id)/2)),'wood',(v===1?ri(2,3):ri(1,2))+(tlv(it.id)>>1),'목재')){obj[i]=O.STUMP;stumps.set(i,day+5);const f=v===2?ri(1,2):R()<.15?1:0;if(f){add('berry',f);msg(`목재와 함께 나무열매 ${f}개가 떨어졌다!`)}}}break;
-case'pick':case'pick2':if(ground[i]===G.TOWN||ground[i]===G.DOCK)msg('마을 시설은 가져갈 수 없다.');else if(o===O.ROCK){SFX.mine();if(hit(i,Math.max(1,(it.id==='pick2'?1:2)-Math.ceil(tlv(it.id)/2)),'stone',ri(1,2)+(it.id==='pick2'?1:0),'돌')&&Math.random()<(it.id==='pick2'?.4:.25)+.04*tlv(it.id)){add('ore',1);msg('돌과 함께 철광석을 캐냈다!')}}
+case'axe':case'axe2':if(o===O.TREE){const hw=treeHi(i);if(hw&&gT('axe')<hw[1]){gateMsg(hw[0],hw[1],'도끼');break}SFX.chop();const v=tvar(tx,ty);if(hit(i,gNeed('axe',hw?hw[2]:3),hw?hw[0]:'wood',v===1?ri(2,3):ri(1,2),hw?ITEMS[hw[0]].name:'목재')){obj[i]=O.STUMP;stumps.set(i,day+5);const f=v===2?ri(1,2):R()<.15?1:0;if(f){add('berry',f);msg(`목재와 함께 나무열매 ${f}개가 떨어졌다!`)}}}break;
+case'pick':case'pick2':if(ground[i]===G.TOWN||ground[i]===G.DOCK)msg('마을 시설은 가져갈 수 없다.');else if(o===O.ROCK){SFX.mine();if(hit(i,gNeed('pick',3),'stone',ri(1,2),'돌')&&Math.random()<.25)rockOre(i)}
 else if(o===O.BOX&&stash.get(i)&&stash.get(i).some(x=>x))msg('상자를 비워야 회수할 수 있다.');
 else if(o===O.BENCH||o===O.BED||o===O.TORCH||o===O.WALL||o===O.DOOR||o===O.BOX||o===O.FENCE||o===O.SWALL){const id={4:'bench',5:'bed',6:'torch',10:'boat',12:'wall',13:'door',14:'box',15:'fence',16:'swall'}[o];if(o===O.BOX)stash.delete(i);SFX.pickup();obj[i]=0;add(id,1);msg(`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 회수했다.`)}
 else if(ground[i]===G.PATH){SFX.dig();ground[i]=G.GRASS;add('path',1)}else if(ground[i]===G.FLOOR){SFX.dig();ground[i]=G.GRASS;add('floor',1)}break;
@@ -868,7 +868,7 @@ Object.assign(DESC,{honey:'시작의 섬 특산물. 다른 섬 교역소에서 �
 USABLE.push('reset');
 const VAL={wood:2,stone:2,fiber:1,seed:2,herb:4,berry:3,turnip:18,hide:10,scale:20,coral:30,pearl:150,potion:6,hipotion:18,ether:25,stew:20,incense:10,wing:15,torch:3,path:1,floor:1,wall:1,door:4,fence:1,swall:1,bench:6,bed:15,box:10,boat:30,pack:120,
 hoe:5,can:5,axe:5,pick:5,axe2:20,pick2:20,club:5,sword:50,spear:150,csword:300,cloth:3,leather:60,scalemail:170,cmail:280,charm:200,necklace:450,honey:12,mosstea:18,salt:24,reset:200};
-const SHOPS=[[['seed',6],['potion',15],['berry',6],['torch',10],['wing',40],['incense',30],['pack',400]],
+const SHOPS=[[['seed',6],['potion',15],['torch',10],['wing',40],['incense',30],['pack',400]],
 [['seed',6],['potion',15],['hipotion',45],['ether',60],['wing',40],['sword',150],['leather',180],['reset',800]],
 [['potion',15],['hipotion',45],['ether',60],['wing',40],['incense',30],['spear',400],['scalemail',450],['pack',400]]];
 const gold=()=>countInv('gold');
@@ -954,14 +954,14 @@ mine:{nm:['쇠망치 마을','검은바위 마을'],roof:['#4a4a58','#6a6a7a'],r
 bazaar:{nm:['모래바람 시장','황금 시장'],roof:['#c83a3a','#f0e4c8'],rs:'tent',ws:'tent',wall:O.TWALL,gr:['#c8a868','#e8d098','#f4e4b8','#d0b478'],deco:[O.PALM,O.BARREL],mid:O.WELL,blds:[8,1,0],folk:['dancer','woman','old','kid','fisher']},
 camp:{gr:'dirt'}};
 const THK=Object.keys(THEMES);
-const STOCK={farm:[['seed',5],['berry',6],['stew',50],['potion',15],['torch',10],['incense',30],['pack',400]],
+const STOCK={farm:[['seed',5],['stew',50],['potion',15],['torch',10],['incense',30],['pack',400]],
 fish:[['potion',15],['hipotion',45],['wing',40],['boat',150],['incense',30],['pack',400]],
-mine:[['ore',40],['potion',15],['sword',150],['leather',180],['spear',400]],
+mine:[['potion',15],['sword',150],['leather',180],['spear',400]],
 bazaar:[['hipotion',45],['ether',60],['wing',40],['scalemail',450],['charm',700],['reset',800],['pack',400]]};
-const CAMPPOOL=[['seed',7],['potion',18],['hipotion',50],['wing',45],['incense',35],['ore',50],['torch',12],['ether',70],['berry',8]];
+const CAMPPOOL=[['seed',7],['potion',18],['hipotion',50],['wing',45],['incense',35],['torch',12],['ether',70]];
 // ore item
 ICON.ore=mk(16,16,g=>{D(g,8,9,5,'#5a5a66');D(g,7,8,4,'#7a7a88');P(g,'#e08a3a',5,7,2,2);P(g,'#c86a2a',9,9,2,2);P(g,'#f0b070',8,6,1,1);P(g,'#e08a3a',6,11,2,1)});ICONURL.ore=mk(16,16,g=>g.drawImage(ICON.ore,0,0)).toDataURL();
-ITEMS.ore={name:'철광석'};DESC.ore='바위를 캐면 가끔 나온다. 대장간 강화 재료.';VAL.ore=15;
+ITEMS.ore={name:'철광석'};DESC.ore='철 광맥(섬 5·6)에서 캔다. 철 도구 승급·배 개조·방어구 재료.';VAL.ore=12;
 // ---- tiles & sprites ----
 const cob=(c)=>[0,1].map(v=>mk(16,16,g=>{if(c==='dirt'){P(g,'#a88858',0,0,16,16);for(let k=0;k<14;k++){const x=(k*7+v*5)%16,y=(k*11+v*3)%16;P(g,k%2?'#8a6a40':'#c8a870',x,y,k%3?1:2,1)}return}
 P(g,c[0],0,0,16,16);for(let r=0;r<4;r++){const off=(r+v)%2?0:4;for(let x=-8;x<16;x+=8){P(g,c[1],x+off+1,r*4+1,7,3);P(g,c[2],x+off+1,r*4+1,6,1);P(g,c[3],x+off+1,r*4+3,7,1)}}}));
@@ -1066,7 +1066,7 @@ kid:['우와, 모험가다! 멋지다~','풀숲을 걸으면 몬스터가 튀어
 guard:['마을 안에는 몬스터가 들어오지 못하네.','항구는 해안 부두에 있다네. 뱃삯을 내면 발견한 섬으로 바로 갈 수 있지.','이 근처 몬스터가 버겁다면 장비를 강화해 보게.'],
 farmer:['순무는 물을 주면 쑥쑥 자라지. 매일 물 주는 걸 잊지 말게!','풀을 베면 씨앗이 나오기도 해.','우리 마을 스튜는 체력을 확 채워 준다네.'],
 fisher:['바다는 넓어. 나침반 대신 지도(N)를 자주 보라고.','배는 잡화점에서도 팔아. 직접 만들어도 되고.','바다 위에 떠다니는 짐은 놓치지 마!'],
-miner:['바위를 캐다 보면 철광석이 나와. 대장간에 가져가 봐.','바위를 캐면 가끔 철광석이 섞여 나와.','+4부터는 실패하면 한 단계 떨어져. 조심하라고.'],
+miner:['섬마다 나오는 광석이 달라. 단단한 광석은 좋은 곡괭이가 있어야 캘 수 있지.','마을 무기·방어구점에서 도구를 승급해 봐. 광석이 있으면 된다네.','광맥은 매일 새로 생기니까, 부지런히 돌아다녀 봐.'],
 sailor:['어서 오게! 부두 끝의 항구 관리인에게 말하면 배를 태워 주지.','처음 가는 섬은 직접 배를 몰아 찾아야 해.','바닷바람이 좋구먼.'],
 dancer:['시장에는 먼 섬의 물건이 다 모인답니다~','교역은 싸게 사서 비싸게! 간단하죠?','대장간 망치 소리가 음악 같아요.']};
 function talk(f){const[px,py]=ptile();f.dir=px<f.tx?2:px>f.tx?3:py<f.ty?1:0;f.wait=3;if(f.t==='mayor'){mayorTalk(f.k);return}if(qTalk(f))return;if(f.t==='sailor'&&Math.random()<.7&&krRumor())return;const L=LINES[f.t],t=towns[f.k];let s=L[f.li%L.length];if(f.t==='guard'&&f.li%3===0)s=`여기는 ${t.nm}. `+s;msg(`「${s}」`);f.li++}
@@ -1182,7 +1182,7 @@ RECIPES.push({out:'stove',n:1,p:[['stone','stone'],['stone','wood']]});
 // fishing
 const FISHT=[['fish',40,.34,()=>true],['kelp',18,.5,()=>true],['mackerel',25,.28,k=>k===0],['eel',25,.24,k=>k===1],['coralfish',25,.24,k=>k===2],['squid',22,.26,()=>isNight()],['bream',6,.16,k=>k===0||k===1],['tuna',7,.14,k=>k===2||k<0],['marlin',8,.1,()=>wx.on]];
 const fui=document.createElement('div');fui.id='fishui';fui.className='win';document.body.appendChild(fui);
-function startFish(tx,ty){if(fishing)return;uiOpen=true;for(const k in keys)keys[k]=false;jx=jy=0;const k=nearIsle(tx,ty);const pool=FISHT.filter(f=>f[3](k)),sum=pool.reduce((a,f)=>a+f[1],0);let r=Math.random()*sum,pick=pool[0];for(const f of pool){r-=f[1];if(r<0){pick=f;break}}
+function startFish(tx,ty){if(fishing)return;uiOpen=true;for(const k in keys)keys[k]=false;jx=jy=0;const k=nearIsle(tx,ty);const pool=FISHT.filter(f=>f[3](k)),sum=pool.reduce((a,f)=>a+fW(f),0);let r=Math.random()*sum,pick=pool[0];for(const f of pool){r-=fW(f);if(r<0){pick=f;break}}
 fishing={tx,ty,st:'wait',t:performance.now()+1500+Math.random()*2500,f:pick,pos:0,dir:1};fui.innerHTML='<div class="ft">찌를 던졌다… 입질을 기다리자.</div><div class="fh">(Space: 거두기)</div>';fui.style.display='block';SFX.slash()}
 function fishPress(){if(!fishing)return;if(fishing.st==='wait'){endFish('아직 입질이 없었다. 낚싯대를 거두었다.');return}
 if(fishing.st==='bite'){const z=fZ(),c=.5-z/2;if(fishing.pos>=c&&fishing.pos<=c+z){const id=fishing.f[0];add(id,1);SFX.win();gemRoll(player.x,player.y,1,GEM_G);endFish(`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 낚았다!`);if(window.qNote)qNote()}else{SFX.hit();endFish('놓쳤다… 타이밍이 어긋났다.')}}}
@@ -1211,7 +1211,7 @@ const FORI={[O.MUSH]:mk(16,16,g=>{D(g,6,9,3,'#c84030');P(g,'#fff',5,8);P(g,'#f0e
 [O.ORE]:outline(mk(16,16,g=>{D(g,8,9,6,'#6a6a78');D(g,7,8,5,'#8a8a96');P(g,'#e08a3a',5,7,2,2);P(g,'#e08a3a',9,10,3,2);P(g,'#ffd070',10,10,1,1);P(g,'#c86a2a',7,12,2,1)})),
 [O.STUMP]:outline(mk(16,16,g=>{P(g,'#6b4226',4,8,8,6);D(g,8,8,4,'#c9925a');D(g,8,8,2,'#a8743c');P(g,'#3fa03a',11,6,2,2)})),
 [O.STOVE]:outline(mk(16,16,g=>{P(g,'#6a6a78',1,5,14,10);P(g,'#9a9aa8',1,5,14,2);P(g,'#2a1a10',4,8,8,6);P(g,'#ff9a30',5,10,6,4);P(g,'#ffd84a',6,11,3,3);P(g,'#5a5a66',6,1,4,4)}))};
-const FCAP=[[O.MUSH,6],[O.SHELL,5],[O.WFLOW,5],[O.ORE,4]];
+const FCAP=[[O.MUSH,6],[O.SHELL,5],[O.WFLOW,5],[O.ORE,8]];
 function forageOk(o,x,y){if(!inb(x,y))return false;const i=idx(x,y);if(obj[i])return false;const g=ground[i];if(Math.abs(x-spawn.x)<4&&Math.abs(y-spawn.y)<4)return false;
 if(o===O.SHELL)return g===G.SAND;if(g!==G.GRASS)return false;if(o===O.WFLOW)return islands[imap[i]]&&islands[imap[i]].s!==3;if(o===O.MUSH){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(x+dx,y+dy)&&obj[idx(x+dx,y+dy)]===O.TREE)return true;return false}return true}
 function spawnForage(){const cnt=islands.map(()=>({}));for(let i=0;i<W*H;i++){const o=obj[i];if(o>=31&&o<=34&&imap[i]<255)cnt[imap[i]][o]=(cnt[imap[i]][o]||0)+1}
@@ -1219,7 +1219,7 @@ islands.forEach((l,k)=>{for(const[o,cap]of FCAP){let n=cnt[k][o]||0;for(let q=0;
 function lifeDay(){for(const[i,d]of stumps)if(day>=d){if(obj[i]===O.STUMP)obj[i]=O.TREE;stumps.delete(i)}spawnForage()}
 const FNM={[O.MUSH]:'mushroom',[O.SHELL]:'shell',[O.WFLOW]:'wflower'};
 function lifeAct(tx,ty,i,o,it){if(decoAct(i,o,it))return true;if(o===O.CAVE){caveAct(i);return true}if(FNM[o]){const id=FNM[o];if(!canAdd(id)){msg(ITEMS[id].tool?'이미 가진 도구다.':'가방이 가득 찼다!');return true}obj[i]=0;const n=o===O.SHELL&&Math.random()<.08?0:1;if(n)add(id,1);else{add('pearl',1)}SFX.heal();msg(n?`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 주웠다!`:'조개 속에서 진주가 나왔다!');return true}
-if(o===O.ORE){if(it&&(it.id==='pick'||it.id==='pick2')){if(hit(i,it.id==='pick2'?1:2,'ore',ri(1,2)+(it.id==='pick2'?1:0),'철광석'))add('stone',ri(1,2))}else msg('철광맥이다. 곡괭이로 캐자.');return true}
+if(o===O.ORE){if(it&&it.id==='pick'){const d=veinOre(i);if(gT('pick')<d[1]){gateMsg(d[0],d[1],'곡괭이');return true}if(hit(i,gNeed('pick',d[2]),d[0],ri(2,3),ITEMS[d[0]].name))add('stone',ri(1,2))}else msg(`${ITEMS[veinOre(i)[0]].name} 광맥이다. 손에 든 것을 내려놓고 맨손으로 캐자.`);return true}
 if(o===O.STUMP){msg('그루터기다. 며칠 지나면 다시 나무가 자란다.');return true}
 if(o===O.STOVE){openCook();return true}
 if(o===O.LAIR){lairAct(tx,ty,i);return true}
@@ -1273,7 +1273,7 @@ miner:[['get','ore',2,4],['get','stone',10,20],['dgm',null,5,8],['get','obsid',2
 woman:[['cook','gfish',1,2],['cook','kelpsoup',1,1],['get','shell',3,5],['get','wflower',3,4]],kid:[['get','shell',2,4],['get','berry',3,5],['get','wflower',2,3]],
 guard:[['hunt',null,5,10],['boss',null,1,1],['dgc',null,1,1],['dgm',null,6,10]],dancer:[['get','coralfish',1,2],['get','eel',1,2],['cook','sashimi',1,1],['get','pearl',1,1]],sailor:[['get','fish',4,6],['get','tuna',1,1],['hunt',null,4,6]]};
 const qKey=f=>f.k+':'+f.fi;
-function genQuest(f){const P_=QPOOL[f.t];if(!P_)return null;const[kind,id,a,b]=P_[Math.random()*P_.length|0],n=ri(a,b),k=f.k;
+function genQuest(f){const P_=QPOOL[f.t];if(!P_)return null;const[kind,id0,a,b]=P_[Math.random()*P_.length|0],n=ri(a,b),k=f.k,id=id0==='ore'?islOreId(k):id0;
 const g=kind==='dgm'?45*n*(k+1)+60:kind==='dgc'?700*(k+1):kind==='hunt'?25*n*(k+1)+40:kind==='boss'?400*(k+1):Math.round((VAL[id]||5)*n*2.2+30);return{k,fi:f.fi,t:f.t,kind,id,n,g,bonus:Math.random()<.3?['potion','hipotion','ether','incense','wing'][Math.random()*5|0]:null}}
 function qProg(q){if(q.kind==='dgm'||q.kind==='dgc'){qsd();return q.kind==='dgm'?Math.min(q.n,QS.dk[q.k]-q.base):Math.min(1,QS.dc[q.k]-q.base)}return q.kind==='hunt'?Math.min(q.n,QS.kc[q.k]-q.base):q.kind==='boss'?Math.min(1,QS.bk[q.k]-q.base):Math.min(q.n,countInv(q.id))}
 const qDone=q=>qProg(q)>=q.n;
@@ -1399,7 +1399,7 @@ function decoShop(k){const lv=(towns[k]&&towns[k].lv)||0;return DECO.map(([id,,p
 function decoAct(i,o,it){const id=DECOID[o];if(!id)return false;if(ground[i]===G.TOWN){msg('마을의 장식이다. 아름답다.');return true}rcConfirm(i,id,o===O.D_chair||o===O.D_gbench||o===O.D_sofa?'잠시 앉아 쉬었다. 편안하다.<br>':'');return true}
 // ---- town investment ----
 const INV=[0,1000,3000,8000],LV3={farm:[['necklace',2500]],fish:[['hmail',5000]],mine:[['cblade',8000]],bazaar:[['jcrown',3000],['necklace',2500]]};
-const EXTRA={farm:[['hipotion',45],['ore',45]],fish:[['ether',60],['stew',45]],mine:[['hipotion',45],['scalemail',450]],bazaar:[['spear',400],['csword',900]]};
+const EXTRA={farm:[['hipotion',45]],fish:[['ether',60],['stew',45]],mine:[['hipotion',45],['scalemail',450]],bazaar:[['spear',400],['csword',900]]};
 function shopList(k){const t=towns[k];if(!t||t.kind==='none')return[];if(t.kind==='camp')return t.stock;const lv=t.lv||0,d=lv>=1?.9:1;let L=STOCK[t.th].concat(lv>=1?EXTRA[t.th]:[]).concat(lv>=3?LV3[t.th]:[]);return L.map(([id,p])=>[id,Math.round(p*d)])}
 function investInfo(t){const lv=t.lv||0;if(t.kind==='camp')return{cost:2000,txt:'야영지에 투자하면 <b>새 마을</b>로 성장한다. (테마는 정해지지 않은 것 중에서 무작위)'};
 return{cost:INV[lv+1],txt:['','<b>1단계</b>: 상점 10% 할인 · 상품 추가','<b>2단계</b>: 분수와 가로등 · 주민 증가 · ★고급 장식 판매','<b>3단계</b>: 이 마을 교역 시세 +15% · 특산물 매입 10% 할인 · 전설 장비 판매'][lv+1]}}
@@ -1412,7 +1412,7 @@ t.kind='town';t.th=pool.length?pool[Math.random()*pool.length|0]:'farm';t.nm=THE
 Object.assign(t,placeTown(k,17,13));stampTown(t);ensureVillages()}
 // ---- ship ----
 const SAIL=[[300,{fiber:20,wood:10}],[800,{fiber:30,hide:5}],[2000,{scale:8,fiber:30}],[4500,{coral:8,scale:8}],[9000,{pearl:3,coral:12}]],
-HULL=[[400,{wood:30}],[1000,{wood:40,ore:5}],[2500,{ore:12,stone:40}],[5000,{ore:20,scale:10}],[10000,{ore:30,coral:15}]];
+HULL=[[400,{wood:30}],[1000,{wood:40,stone:30}],[2500,{cuore:8,hwood:10,stone:20}],[5000,{ore:10,hwood:10,scale:10}],[10000,{mithore:10,bwood:10,coral:15}]];
 const shipLv=()=>hero&&hero.sh?hero.sh:{s:0,h:0},boatSpd=()=>Math.round((50+shipLv().s*16)*(1+shEq('spd')));
 function renderYard(){const L=shipLv();let h=`<div class="hint">돛은 배의 속도를, 선체는 폭풍에 밀리는 힘과 적선에게 발견되는 거리를 줄인다. (각 5단계)</div>`;
 for(const[key,nm,T_,eff]of[['s','돛',SAIL,l=>`속도 ${50+l*16}`],['h','선체',HULL,l=>`폭풍 밀림 -${l*15}% · 적선 발견 거리 -${l*10}%`]]){const l=L[key],nx=T_[l];
@@ -1474,7 +1474,7 @@ const gtxt=id=>{const I=ITEMS[id];return I.gear==='w'?`공격 +${gv(id)}${I.mg?`
 function renderEq(el){const u=heroU(),box=sl=>{const id=hero.gear[sl];return`<div class="eqs"><div class="slot">${id?`<img src="${ICONURL[id]}">`:''}</div><div><small>${GL[sl][0]}</small><br>${id?`<b>${gnm(id)}</b> <span class="note">${gtxt(id)}</span>${sl==='r'?' <button id="unr">벗기</button>':''}`:'<span class="note">없음</span>'}</div></div>`};
 const list=inv.map((it,k)=>[it,k]).filter(([it])=>it&&ITEMS[it.id].gear);
 el.innerHTML=`<div class="eqtop">${box('w')}${box('a')}${box('r')}</div><div>공격력 <b class="hl">${u.atk}</b> · 방어력 <b class="hl">${u.df}</b> · 마공 <b class="hl">${u.mat}</b> · 치명 <b class="hl">${pct(u.cr)}</b> · 행운 <b class="hl">${u.luk}</b></div>
-`+tools.map(id=>`<div class="prow"><span><img class="ic" src="${ICONURL[id]}">${gnm(id)} <small class="note">${tfx(id,tlv(id))}</small></span>${id===curTool&&sel<0?'<b class="hl">손에 듦</b>':`<button data-tl="${id}">들기</button>`}</div>`).join('')+
+`+tgRows()+
 `<div class="t2">가방 속 장비</div>`+(list.length?list.map(([it,k])=>{const I=ITEMS[it.id],c=hero.gear[I.gear],d=I.v-(c?ITEMS[c].v:0),dm=I.gear==='w'?(I.mg||0)-(c&&ITEMS[c].mg||0):0;
 return`<div class="prow"><span><img class="ic" src="${ICONURL[it.id]}">${I.name} <small>${GL[I.gear][1]} +${I.v}${I.mg?` · 마공 +${I.mg}`:''}</small> <i class="${d>0?'up':d<0?'dn':''}">${d>0?'▲'+d:d<0?'▼'+(-d):'='}</i>${dm?` <i class="${dm>0?'up':'dn'}">마공${dm>0?'▲'+dm:'▼'+(-dm)}</i>`:''}</span><button data-k="${k}">장비</button></div>`}).join(''):'<div class="note">가방에 다른 장비가 없다. 몬스터 재료로 제작하자.</div>');
 el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{useItem(+b.dataset.k);renderMenu()});el.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{curTool=b.dataset.tl;sel=-1;renderBar();renderMenu()});
@@ -1759,7 +1759,7 @@ const h=Math.floor(time/60)%24,mi=Math.floor(time%60/10)*10;$('mgold').innerHTML
 
 // 도움말: 분류 페이지
 const HELP=[['조작',()=>`<span class="kb"></span><span class="tc"><b>이동</b> 왼쪽 방향 패드<br><b>사용</b> A (누르고 있으면 반복) · <b>제작</b> B<br><b>선택</b> 아래 칸 터치 (한 번 더 누르면 맨손)<br></span>`],
-['생활',()=>`<b>채집</b> 도구 없이 맨손으로 바라보고 사용 → 풀숲 베기·나무 베기·돌 캐기·풀밭 갈기·밭에 물. 선택을 풀려면 ${kName(KB.tool||'KeyR')}<br><b>농사</b> 씨앗을 들고 풀밭을 보고 사용 → 갈아서 심기. 밤 3번 지나면 수확 (물은 매일)<br><b>회수</b> 설치물·길·바닥·장식은 맨손으로 바라보고 사용 → 확인 후 회수<br><b>낚시</b> 물을 바라보고 사용 → 입질 후 막대가 초록 칸(가운데 밝은 칸은 완벽)에 올 때 다시 사용 → 화면의 WASD(방향키)를 순서대로 입력. 틀리거나 시간이 다하면 도망<br><b>제작</b> ${kName(KB.craft||'KeyC')} · ⚒ 표시는 작업대 근처 필요<br><b>집</b> 바닥 → 테두리에 벽 → 문 1칸. 바닥 위는 안전 (잠은 여관·텐트에서)<br><b>여관</b> 마을의 INN 주인 · 전부 회복·저장·부활 지점<br><b>텐트</b> 설치해 하룻밤 묵기 (회복·저장, 한 번 쓰면 사라짐)<br><b>보관</b> 나무 상자 설치 → 20칸 창고`],
+['생활',()=>`<b>채집</b> 맨손으로 바라보고 사용 → 풀숲 베기·나무 베기·돌 캐기·풀밭 갈기·밭에 물. 단단한 광석·나무는 마을 무기·방어구점 '⚒ 승급'으로 도구 등급을 올려야 캔다. 선택을 풀려면 ${kName(KB.tool||'KeyR')}<br><b>농사</b> 씨앗을 들고 풀밭을 보고 사용 → 갈아서 심기. 밤 3번 지나면 수확 (물은 매일)<br><b>회수</b> 설치물·길·바닥·장식은 맨손으로 바라보고 사용 → 확인 후 회수<br><b>낚시</b> 물을 바라보고 사용 → 입질 후 막대가 초록 칸(가운데 밝은 칸은 완벽)에 올 때 다시 사용 → 화면의 WASD(방향키)를 순서대로 입력. 틀리거나 시간이 다하면 도망<br><b>제작</b> ${kName(KB.craft||'KeyC')} · ⚒ 표시는 작업대 근처 필요<br><b>집</b> 바닥 → 테두리에 벽 → 문 1칸. 바닥 위는 안전 (잠은 여관·텐트에서)<br><b>여관</b> 마을의 INN 주인 · 전부 회복·저장·부활 지점<br><b>텐트</b> 설치해 하룻밤 묵기 (회복·저장, 한 번 쓰면 사라짐)<br><b>보관</b> 나무 상자 설치 → 20칸 창고`],
 ['전투·동료',()=>`<b>조우</b> 풀밭을 걸으면 몬스터가 나온다. 길·밭·횃불·집 주변은 안전<br><b>전투</b> 방향키로 고르고 Space 결정 · Esc 뒤로<br><b>동료</b> 이기면 가끔 몬스터가 동료가 된다 (순무 = 먹이)<br><b>동행</b> 최대 3마리가 따라다니며 함께 싸운다. 나머지는 보관<br><b>경험치</b> 살아남은 전원이 전액 받는다<br><b>도감</b> 만난 몬스터는 그림자로, 동료로 삼은 몬스터는 카드로 도감에 남는다 (메뉴 › 도감)`],
 ['성장·장비',()=>`<b>능력치</b> 레벨업마다 포인트 5<br>힘: HP·공격 · 민첩: 명중·순서·치명<br>지혜: MP·마공 · 행운: 회피·치명·드롭·테이밍<br><b>강화</b> +1~4 수정 · +5~7 루비(실패 시 -1) · +8~9 다이아(실패 시 +7로)<br>어디서나 가능, 대장간은 성공률 +15%p·금화 할인 · 보호석: 하락 방지 · 축복석: +10%p<br><b>강화석</b> 사냥(특히 강한 몬스터)과 벌목·채광·수확·낚시에서 드물게 나온다. 빛기둥이 보이면 가서 줍자`],
 ['마을·항해',()=>`<b>마을</b> 잡화점·교역소(특산물 시세 차익)·항구(발견한 섬으로 이동)<br><b>배</b> 작업대 옆에서 제작 → 물을 보고 사용해 띄움 → 탑승/하선<br><b>바다</b> 해적선·유령선이 배를 발견하면 쫓아온다 (빨간 !)<br><b>함선</b> 메뉴 → 함선: 돛·장갑·선수상 장착(작업대에서 제작). 돛·선체 강화는 항구에서<br><b>크라켄</b> 산호 섬 해역의 주인. 위치는 매일 바뀐다. 선원 소문을 듣자`],
@@ -1964,7 +1964,7 @@ else if(sl==='a'){P(g,c1,2,5,12,7);P(g,c2,3,6,10,2);[3,7,11].forEach(x=>P(g,'#33
 else{P(g,c1,5,3,6,6);P(g,c2,6,4,3,2);P(g,'#6a4a2a',7,9,2,6);if(t===2){P(g,'#fff',5,3,6,5);P(g,'#000',6,5,1,1);P(g,'#000',9,5,1,1)}if(t===3)P(g,'#3a9a4a',4,2,8,5)}}),'#000');
 ICONURL[id]=ICON[id].toDataURL();ITEMS[id]={name:n,ship:sl};DESC[id]='함선 장비 · '+shTxt(id);VAL[id]=[0,80,240,600][t]}}
 RECIPES.push({out:'sail1',n:1,p:[['fiber','fiber','fiber'],['fiber','fiber','fiber'],[null,'wood',null]]},{out:'sail2',n:1,p:[['scale','fiber','scale'],['fiber','fiber','fiber'],[null,'wood',null]]},{out:'sail3',n:1,p:[['pearl','fiber','pearl'],['coral','fiber','coral'],[null,'wood',null]]},
-{out:'arm1',n:1,p:[['ore','ore','ore'],['wood','wood','wood'],['wood','wood','wood']]},{out:'arm2',n:1,p:[['coral','ore','coral'],['ore','coral','ore'],['wood','wood','wood']]},{out:'arm3',n:1,p:[['obsid','ore','obsid'],['ore','obsid','ore'],['wood','wood','wood']]},
+{out:'arm1',n:1,p:[['stone','stone','stone'],['wood','wood','wood'],['wood','wood','wood']]},{out:'arm2',n:1,p:[['coral','cuore','coral'],['cuore','coral','cuore'],['wood','wood','wood']]},{out:'arm3',n:1,p:[['obsid','ore','obsid'],['ore','obsid','ore'],['wood','wood','wood']]},
 {out:'fig1',n:1,p:[['pearl',null],['wood','wood'],['wood',null]]},{out:'fig2',n:1,p:[['hide','stone','hide'],[null,'wood',null],[null,'wood',null]]},{out:'fig3',n:1,p:[['scale','mcrys','scale'],[null,'wood',null],[null,'wood',null]]});
 const shq=()=>hero?(hero.sq=hero.sq||{s:null,a:null,f:null}):{s:null,a:null,f:null};
 function shEq(k){let v=0;for(const id of Object.values(shq()))if(id&&SHE[id][2][k])v+=SHE[id][2][k];return v}
@@ -2003,7 +2003,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 const FK={KeyW:'W',ArrowUp:'W',KeyA:'A',ArrowLeft:'A',KeyS:'S',ArrowDown:'S',KeyD:'D',ArrowRight:'D'},FAR={W:'↑',A:'←',S:'↓',D:'→'};
 let fLast=0;
-function startFish(tx,ty){if(fishing)return;uiOpen=true;for(const k in keys)keys[k]=false;jx=jy=0;const k=nearIsle(tx,ty);const pool=FISHT.filter(f=>f[3](k)),sum=pool.reduce((a,f)=>a+f[1],0);let r=Math.random()*sum,pick=pool[0];for(const f of pool){r-=f[1];if(r<0){pick=f;break}}
+function startFish(tx,ty){if(fishing)return;uiOpen=true;for(const k in keys)keys[k]=false;jx=jy=0;const k=nearIsle(tx,ty);const pool=FISHT.filter(f=>f[3](k)),sum=pool.reduce((a,f)=>a+fW(f),0);let r=Math.random()*sum,pick=pool[0];for(const f of pool){r-=fW(f);if(r<0){pick=f;break}}
 fishing={tx,ty,st:'wait',t:performance.now()+1500+Math.random()*2500,f:pick,pos:0,dir:1};fLast=0;fui.innerHTML='<div class="ft">찌를 던졌다… 입질을 기다리자.</div><div class="fh">(Space: 거두기)</div>';fui.style.display='block';SFX.slash()}
 function fishPress(){if(!fishing)return;if(fishing.st==='wait'){endFish('아직 입질이 없었다. 낚싯대를 거두었다.');return}
 if(fishing.st!=='bite')return;const z=fZ(),c=.5-z/2,p=fishing.pos;
@@ -2489,7 +2489,7 @@ if(GBAR){const d=now-GBAR.t,L=GBAR.done?500:1600;if(d>L){GBAR=null;return}if(GBA
  const n=GBAR.need,w=Math.max(12,n*5+1),x=Math.round(GBAR.x-camX-w/2),y=Math.round(GBAR.y-camY-16);
  ctx.fillStyle='#000';ctx.fillRect(x-1,y-1,w+2,6);ctx.fillStyle='#fff';ctx.fillRect(x,y,w,4);ctx.fillStyle='#202040';ctx.fillRect(x+1,y+1,w-2,2);
  const sw=(w-2-(n-1))/n;for(let s=0;s<n;s++){if(s>=GBAR.h)break;ctx.fillStyle=GBAR.done?'#ffd84a':'#5adc6a';ctx.fillRect(Math.round(x+1+s*(sw+1)),y+1,Math.max(1,Math.round(sw)),2)}}}
-const _hitG=hit;hit=function(i,need,id,n,name){const h=(hits.get(i)||0)+1;gHitFx((i%W)*T+8,(i/W|0)*T+8,id==='wood'?'wood':id==='ore'?'ore':'rock',Math.min(h,need),need);return _hitG(i,need,id,n,name)};
+const _hitG=hit;hit=function(i,need,id,n,name){const h=(hits.get(i)||0)+1;gHitFx((i%W)*T+8,(i/W|0)*T+8,/wood$/.test(id)?'wood':/ore$|^orih$/.test(id)?'ore':'rock',Math.min(h,need),need);return _hitG(i,need,id,n,name)};
 const _ddG=drawDrops;drawDrops=function(L){_ddG(L);gDraw()};
 // ---------- 전투 하단 창 고정: 선택지가 늘어도 레이아웃이 움직이지 않게 ----------
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -2690,6 +2690,62 @@ let rcBench=null,rcStove=null;
 {const _ok=openCook;openCook=function(){const t=rcTile();rcStove=inb(...t)&&obj[idx(...t)]===O.STOVE?idx(...t):null;return _ok.apply(this,arguments)}}
 {const _rk=renderCook;renderCook=function(){const r=_rk.apply(this,arguments);rcBtn(ck,'stove',rcStove);return r}}
 {const _rb=renderBox;renderBox=function(){const r=_rb.apply(this,arguments);rcBtn($('box'),'box',boxAt);return r}}
+// === 도구 등급 (T0 맨손 ~ T5 오리하르콘) ===
+// 도구는 아이템이 아니라 hero.tg=[도끼,곡괭이,낚싯대] 등급 숫자. 등급이 오를수록 채집이 빠르고 단단한 채집물을 캘 수 있다.
+// 필요 타격 수 = ceil(경도 H / 속도 배율). 승급은 마을 무기·방어구점 '⚒ 승급' 탭.
+const TGK=['axe','pick','rod'],TGKN=['도끼','곡괭이','낚싯대'],TGT=['맨손','돌','구리','철','미스릴','오리하르콘'],TGM=[1,1.3,1.7,2.2,2.8,3.5],TGIC=['axe','pick','rod'];
+const gT=k=>{const a=hero&&hero.tg;return a?(a[TGK.indexOf(k)]|0):0};
+const gNeed=(k,H)=>Math.max(1,Math.ceil(H/TGM[gT(k)]));
+// 섬(0시작) → 대표 광석 등급, 광석 [아이템, 필요 등급, 경도 H]
+const ISLT=[0,0,1,1,2,2,3,3,4,4],ORED=[['stone',0,3],['cuore',1,4],['ore',2,6],['mithore',3,8],['orih',4,10]];
+const WOODD=[null,null,null,['hwood',2,6],['hwood',2,6],['hwood',2,6],['bwood',3,8],['bwood',3,8],['ewood',4,10],['ewood',4,10]];
+const islOre=i=>ORED[ISLT[imap[i]]|0],islOreId=k=>ORED[ISLT[k]|0][0];
+// 광맥 한 칸의 광석: 섬 대표 80% · 직전 등급 20% (칸 위치로 고정)
+function veinOre(i){const t=ISLT[imap[i]]|0;return ORED[t>0&&hash2(i%W,(i/W)|0,seed+11)<.2?t-1:t]}
+// 고급 나무: 4섬 이후 나무의 30% (칸 위치로 고정)
+const treeHi=i=>{const d=WOODD[imap[i]];return d&&hash2(i%W,(i/W)|0,seed+13)<.3?d:null};
+function gateMsg(id,req,tn){const n=ITEMS[id].name;msg(`${n}${josa(n,'은','는')} ${TGT[req]} ${tn} 이상이 필요하다. (지금: ${TGT[gT(tn==='도끼'?'axe':'pick')]})`)}
+function rockOre(i){const d=islOre(i);if(d[1]>0&&gT('pick')>=d[1]){add(d[0],1);const n=ITEMS[d[0]].name;msg(`돌과 함께 ${n}${josa(n,'을','를')} 캐냈다!`)}}
+// 새 아이템 (광석·고급 목재·전설 어종)
+const IA2={cuore:()=>ic3(s=>{const O=RP(22,22,30),M=RP(20,60,55);s.P([[1.5,13.5],[2.5,8.5],[5.5,5],[9.5,3.5],[13,5.5],[15,10],[14,14],[8,15]],O);s.P([[5.5,5],[9.5,3.5],[10,6.5],[6.5,8]],O,{ne:1});s.l(4,10,7,9,M[4]);s.l(7,9,9,12,M[3]);s.r(10,7,2,2,M[4]);s.p(11,7,'#fff');s.r(5,12,2,1,M[3]);s.p(12,11,M[4]);[[3,11],[9,10],[13,12],[7,6]].forEach(([x,y])=>s.p(x,y,RP(165,55,45)[3]))}),
+mithore:()=>ic3(s=>{const O=RP(215,25,26),M=RP(190,65,72);s.P([[1.5,13.5],[2.5,8.5],[5.5,5],[9.5,3.5],[13,5.5],[15,10],[14,14],[8,15]],O);s.P([[5.5,5],[9.5,3.5],[10,6.5],[6.5,8]],O,{ne:1});s.l(4,10,7,9,M[4]);s.l(7,9,9,12,M[3]);s.r(10,7,2,2,M[4]);s.p(11,7,'#fff');s.r(5,12,2,1,M[3]);s.p(12,11,M[4]);[[3,11],[9,10],[13,12],[7,6]].forEach(([x,y])=>s.p(x,y,RP(205,85,68)[4]))}),
+hwood:()=>{return ic3(s=>{const b=RP(18,55,26),e=RP(26,60,50);s.C([[2,12],[10,6]],2.6,2.6,b);s.E(11.2,5.2,2.3,2.6,e);s.C([[5,14],[13,9]],2.4,2.4,b);s.E(13.8,8.6,2.1,2.4,e);s.p(11,5,e[1]);s.p(14,8,e[1]);s.l(3,11,8,7,b[3])})},
+bwood:()=>{return ic3(s=>{const b=RP(245,14,16),e=RP(225,18,38);s.C([[2,12],[10,6]],2.6,2.6,b);s.E(11.2,5.2,2.3,2.6,e);s.C([[5,14],[13,9]],2.4,2.4,b);s.E(13.8,8.6,2.1,2.4,e);s.p(11,5,e[3]);s.p(14,8,e[3]);s.l(3,11,8,7,b[3])})},
+ewood:()=>{return ic3(s=>{const b=RP(165,40,40),e=RP(160,65,76);s.C([[2,12],[10,6]],2.6,2.6,b);s.E(11.2,5.2,2.3,2.6,e);s.C([[5,14],[13,9]],2.4,2.4,b);s.E(13.8,8.6,2.1,2.4,e);s.p(11,5,'#fff');s.p(14,8,'#fff');s.l(3,11,8,7,b[4])})},
+arowana:()=>ic3(s=>fish3(s,RP(200,12,72),{len:6.5,h:3,fin:RP(185,35,62),tail:RP(185,35,62),f:s=>{s.p(8,6,'#ffffff');s.p(6,7,'#ffffff')}})),
+anglerfish:()=>ic3(s=>{fish3(s,RP(268,25,26),{len:5.5,h:4.4,fin:RP(268,30,20)});s.l(6,4,9,1,RP(268,30,40)[2]);s.p(9,1,'#ffe060');s.p(10,1,'#fff6b0');s.p(5,9,'#ffffff');s.p(7,9,'#ffffff')}),
+sturgeon:()=>ic3(s=>fish3(s,RP(205,22,52),{len:7,h:2.8,fin:RP(205,22,38),f:s=>{[5,7,9,11].forEach(x=>s.p(x,6,RP(205,10,80)[3]))}})),
+shadowray:()=>ic3(s=>{s.P([[7.5,2.5],[14,8],[7.5,13.5],[1.5,8]],RP(275,30,22));s.l(13,8,16,13,RP(275,25,30)[2]);s.p(5,7,'#ff4060');s.p(5,9,'#ff4060');s.p(8,8,RP(275,40,50)[3]);s.p(10,6,RP(275,40,50)[3])})};
+{const N={cuore:['구리광석','구리 광맥(섬 3·4)에서 캔다. 구리 도구 승급·배 개조·방어구 재료. (T1 곡괭이~)',8],mithore:['미스릴 광석','미스릴 광맥(섬 7·8)에서 캔다. 미스릴 도구 승급·배 개조 재료. (T3 곡괭이~)',20],
+hwood:['경목','섬 4~6의 단단한 나무. 배 개조·고급 가구·장비 재료. (T2 도끼~)',6],bwood:['흑철목','섬 7·8의 검은 나무. 배 개조·고급 가구·장비 재료. (T3 도끼~)',10],ewood:['영목','섬 9·10의 푸른빛 나무. 고급 가구·장비 재료. (T4 도끼~)',16],
+arowana:['은빛 용어','초원·늪지 앞바다, 비 오는 밤에만 낚이는 전설의 물고기. (철 낚싯대~)',600],anglerfish:['심연 아귀','먼 바다에서 밤에만 낚이는 전설의 물고기. (철 낚싯대~)',800],sturgeon:['빙하 철갑상어','설원 섬 근해, 낮에 낚이는 전설의 물고기. (미스릴 낚싯대~)',1500],shadowray:['그림자 가오리','고대 섬 근해, 밤에 낚이는 전설의 물고기. (오리하르콘 낚싯대)',3000]};
+for(const id in N){ITEMS[id]={name:N[id][0]};DESC[id]=N[id][1];VAL[id]=N[id][2]}
+for(const id in IA2){try{const c=IA2[id]();ICON[id]=c;ICONURL[id]=c.toDataURL()}catch(e){console.error('icon',id,e)}}}
+// 전설 어종 (필요 낚싯대 등급 + 조건) · 낚싯대 등급이 높을수록 고급·희귀 어종 가중치 ↑
+FISHT.push(['arowana',3,.08,k=>gT('rod')>=3&&(k===0||k===1)&&wx.on&&isNight()],['anglerfish',3,.08,k=>gT('rod')>=3&&k<0&&isNight()],['sturgeon',3,.07,k=>gT('rod')>=4&&k===8&&!isNight()],['shadowray',3,.06,k=>gT('rod')>=5&&k===9&&isNight()]);
+const FTIER={bream:'h',tuna:'h',marlin:'r'};
+const fW=f=>{const t=gT('rod'),r=FTIER[f[0]];return f[1]*(r==='h'?1+.5*t:r==='r'?1+.8*t:1)};
+// 광맥 칸 그림: 광석 등급별 색
+const OREV=[[['#7a7a86','#9a9aa6'],['#d8d8e0','#b8b8c4','#e8e8f0']],[['#6a6a78','#8a8a96'],['#e08a3a','#ffb070','#5ac8a0']],[['#5a5a68','#7a7a88'],['#c8d0e0','#8a96b0','#e8eef8']],[['#4a5a7a','#6a7a9a'],['#7ae8ff','#e8ffff','#3ab0e0']],[['#3a5a58','#5a8a84'],['#7ae8d0','#e8fff8','#3a8a7a']]].map(([b,c])=>outline(mk(16,16,g=>{D(g,8,9,6,b[0]);D(g,7,8,5,b[1]);P(g,c[0],5,7,2,2);P(g,c[0],9,10,3,2);P(g,c[2],10,10,1,1);P(g,c[1],7,12,2,1);P(g,c[2],6,10,1,1)})));
+{const _dl=drawLife;drawLife=function(o,sx,sy){if(o===O.ORE){const i=idx(Math.round((sx+camX)/T),Math.round((sy+camY)/T)),d=veinOre(i);ctx.drawImage(OREV[ORED.indexOf(d)],sx,sy);return true}return _dl.apply(this,arguments)}}
+// 고급 나무 그림: 기본 나무 스프라이트를 등급색으로 물들여 그린다
+{const HTT={hwood:[170,70,55],bwood:[85,75,135],ewood:[90,235,205]},HSP={hwood:'#ffb050',bwood:'#c8a0ff',ewood:'#b0fff0'},HTM={};
+function hiRecolor(im,id){let m=HTM[id];if(!m)m=HTM[id]=new WeakMap();let c=m.get(im);if(c)return c;c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),a=d.data,t=HTT[id];
+for(let q=0;q<a.length;q+=4){if(!a[q+3])continue;const l=Math.min(1.3,(a[q]*.3+a[q+1]*.59+a[q+2]*.11)/150);for(let z=0;z<3;z++)a[q+z]=Math.max(0,Math.min(255,a[q+z]*.3+t[z]*l*.7))}g.putImageData(d,0,0);m.set(im,c);return c}
+const _ft=FGX.tree;FGX.tree=function(ctx_,tx,ty,sx,sy,ss,v){const hw=treeHi(idx(tx,ty));if(!hw)return _ft.apply(this,arguments);return _ft.call(this,{drawImage:(im,x,y)=>{ctx_.drawImage(hiRecolor(im,hw[0]),x,y);ctx_.fillStyle=HSP[hw[0]];for(const[a,b]of[[6,8],[13,11],[9,15]]){ctx_.fillRect(x+a,y+b,2,2);ctx_.fillStyle='#fff';ctx_.fillRect(x+a,y+b,1,1);ctx_.fillStyle=HSP[hw[0]]}}},tx,ty,sx,sy,ss,v)}}
+// 장비 탭: 도구 등급
+const tgRows=()=>`<div class="t2">도구 등급</div>`+TGK.map((kd,j)=>`<div class="prow"><span><img class="ic" src="${ICONURL[TGIC[j]]||''}">${TGKN[j]} <b class="hl">${TGT[gT(kd)]}</b> <small class="note">${gT(kd)>=5?'최대':'T'+gT(kd)}</small></span></div>`).join('')+`<div class="note">승급: 마을 무기·방어구점 '⚒ 승급' 탭</div>`;
+// 무기·방어구점 '⚒ 승급' 탭 (승급 재료·금화는 임시 밸런스)
+const TGUP=[null,{stone:10,wood:5,g:50},{cuore:8,wood:5,g:200},{ore:8,cuore:3,g:800},{mithore:8,ore:3,g:2500},{mithore:6,orih:2,g:6000}];
+const tgEf=(j,n)=>j<2?`채집 속도 ×${TGM[n]}`:`고급 어종 ×${(1+.5*n).toFixed(1)} · 희귀 ×${(1+.8*n).toFixed(1)}`;
+function renderTgUp(k){let h=`<div class="t">${islands[k].name} 무기·방어구점 — 승급<span class="gd">${ic('gold')}${gold()} G</span></div><div class="note">도구는 광석으로 승급한다. 등급이 오를수록 채집이 빨라지고 더 단단한 광석·나무를 캘 수 있다. 낚싯대는 귀한 물고기가 잘 낚인다.</div><div class="slist">`;
+TGK.forEach((kd,j)=>{const g=gT(kd),n=g+1;if(g>=5){h+=`<div class="card"><div class="ci">${ic(TGIC[j])}</div><div class="cm"><b>${TGKN[j]}</b><small>${TGT[g]} · ${tgEf(j,g)}</small></div><div class="cr"><b class="up">최대</b></div></div>`;return}
+const c=TGUP[n],ms=Object.entries(c).filter(([m])=>m!=='g'),ok=ms.every(([m,q])=>countInv(m)>=q)&&gold()>=c.g;
+h+=`<div class="card"><div class="ci">${ic(TGIC[j])}</div><div class="cm"><b>${TGKN[j]}</b><small>${TGT[g]} → <b class="up">${TGT[n]}</b> · ${tgEf(j,n)}</small></div><div class="cr">${ms.map(([m,q])=>`<small class="${countInv(m)<q?'dn':''}">${ic(m)}${ITEMS[m].name} ${countInv(m)}/${q}</small>`).join('')}<small class="${gold()<c.g?'dn':''}">${c.g}G</small><button class="big" data-tgu="${j}" ${ok?'':'disabled'}>승급</button></div></div>`});
+h+=`</div><button id="spc">닫기 (Esc)</button>`;sp.innerHTML=h;$('spc').onclick=closeNpc;sp.querySelectorAll('[data-tgu]').forEach(b=>b.onclick=()=>tgUp(k,+b.dataset.tgu));renderBar()}
+function tgUp(k,j){const kd=TGK[j],g=gT(kd);if(g>=5||!hero)return;const c=TGUP[g+1],ms=Object.entries(c).filter(([m])=>m!=='g');if(gold()<c.g||!ms.every(([m,q])=>countInv(m)>=q))return;
+removeItem('gold',c.g);for(const[m,q]of ms)removeItem(m,q);hero.tg=hero.tg||[0,0,0];hero.tg[j]=g+1;SFX.win();msg(`${TGKN[j]}${josa(TGKN[j],'이','가')} ${TGT[g+1]} 등급이 되었다!`);save();renderNpc()}
+
 // === 가방: 종류별 바로 사용·장착 ===
 function pAct(id){const I=ITEMS[id];if(I.gear)return['장착하기','eq'];if(FOOD[id]||['berry','stew'].includes(id))return['먹기','use'];if(id==='ether')return['마시기','use'];if(id==='turnip')return['먹이로 챙기기','use'];
 if(USABLE.includes(id))return['사용하기','use'];if(id==='seed')return['심으러 들기','hold'];if(I.place!==undefined)return['설치하러 들기','hold'];return null}
@@ -2986,7 +3042,7 @@ function learnScroll(id){const k=id.slice(4),s=SK[k];if(!s)return;
 (()=>{const t=$('mtabs'),sh=t.querySelector('[data-t="ship"]'),b=document.createElement('button');b.dataset.t='quest';b.textContent='의뢰';t.insertBefore(b,sh);
  b.onclick=()=>{mtab='quest';renderMenu()}})();
 const FTIP={mackerel:'시작의 섬 앞바다에서 낚인다.',eel:'늪지 섬 근처 물가에서 낚인다.',coralfish:'산호 섬 근처 바다에서 낚인다.',squid:'밤에만 낚인다.',
- bream:'시작의 섬·늪지 섬 근처에서 가끔 낚인다.',tuna:'산호 섬 근처나 먼바다에서 낚인다.',marlin:'폭풍이 칠 때만 낚인다.',fish:'아무 물가에서나 물가에서 낚는다.',kelp:'아무 물가에서나 물가에서 건진다.'};
+ bream:'시작의 섬·늪지 섬 근처에서 가끔 낚인다.',tuna:'산호 섬 근처나 먼바다에서 낚인다.',marlin:'폭풍이 칠 때만 낚인다.',arowana:'초원·늪지 섬 앞바다, 비 오는 밤. 철 낚싯대(T3) 이상.',anglerfish:'섬에서 먼 바다, 밤. 철 낚싯대(T3) 이상.',sturgeon:'설원 섬(9) 근해, 낮. 미스릴 낚싯대(T4) 이상.',shadowray:'고대 섬(10) 근해, 밤. 오리하르콘 낚싯대(T5).',fish:'아무 물가에서나 물가에서 낚는다.',kelp:'아무 물가에서나 물가에서 건진다.'};
 function qDir(q){const f=folk.find(x=>qKey(x)===qKey(q));if(!f||!player)return'';const dx=f.x-player.x,dy=f.y-player.y,d=Math.round(Math.hypot(dx,dy)/T);
  if(d<3)return'바로 근처';const a=Math.atan2(-dy,dx)*180/Math.PI,D=['동','북동','북','북서','서','남서','남','남동'][((Math.round(a/45)%8)+8)%8];return`${D}쪽 ${d}칸`}
 function qTips(q){const L=[],k=q.k,isl=islands[k]?islands[k].name:'';
@@ -3062,10 +3118,11 @@ function wpnList(k){const t=towns[k];if(!t||t.kind!=='town')return[];const lv=t.
  if(!t||t.kind!=='town')return _rn.apply(this,arguments);
  if(shopTab==='deco')shopTab='buy';
  if(shopTab==='smith')renderSmith(k);
+ else if(shopTab==='up')renderTgUp(k);
  else{const keep=SHOPS[k];SHOPS[k]=wpnList(k);npcOpen.t=0;try{_rn.apply(this,arguments)}finally{npcOpen.t=7;SHOPS[k]=keep}
   const tt=sp.querySelector('.t');if(tt&&tt.firstChild)tt.firstChild.textContent=`${islands[k].name} 무기·방어구점`;const d=sp.querySelector('[data-st="deco"]');if(d)d.remove()}
  let tb=sp.querySelector('.stabs');if(!tb){tb=document.createElement('div');tb.className='stabs';const t0=sp.querySelector('.t');t0?t0.after(tb):sp.prepend(tb)}
- tb.innerHTML=[['buy','사기'],['sell','팔기'],['smith','⚒ 강화']].map(([v,n])=>`<button data-st2="${v}" class="${shopTab===v?'on':''}">${n}</button>`).join('');
+ tb.innerHTML=[['buy','사기'],['sell','팔기'],['smith','⚒ 강화'],['up','⚒ 승급']].map(([v,n])=>`<button data-st2="${v}" class="${shopTab===v?'on':''}">${n}</button>`).join('');
  tb.querySelectorAll('[data-st2]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.st2;shopSel=-1;shopQty=1;renderNpc()});
  if(shopTab==='smith'){const tt=sp.querySelector('.t');if(tt&&tt.firstChild)tt.firstChild.textContent=`${islands[k].name} 무기·방어구점 — 강화`}}}
 
@@ -3635,8 +3692,8 @@ const IONM={[IO.DEAD]:'마른 나무',[IO.GRAVE]:'묘비',[IO.CACTUS]:'선인장
 for(const o in IOI){DOBJ[o]=IOI[o]}DLIGHT.add(IO.LAVA);
 {const _la=lifeAct;lifeAct=function(tx,ty,i,o,it){if(IOI[o]){if(o===IO.LAVA){msg('부글부글 끓는 용암이다. 가까이 가면 위험하다!');return true}
   const[tool,dr]=IODROP[o],ok=it&&String(it.id).startsWith(tool);if(!ok){msg(`${IONM[o]}. (${tool==='axe'?'도끼':'곡괭이'}가 필요하다)`);return true}
-  const h=(hits.get(i)||0)+1;tool==='axe'?SFX.chop():SFX.mine();if(h<2){hits.set(i,h);return true}hits.delete(i);obj[i]=0;
-  for(const[id,n,p]of dr)if(ITEMS[id]&&(p==null||Math.random()<p)){if(canAdd(id))add(id,n);else msg('가방이 가득 찼다!')}renderBar();return true}
+  const h=(hits.get(i)||0)+1;tool==='axe'?SFX.chop():SFX.mine();if(h<gNeed(tool,3)){hits.set(i,h);return true}hits.delete(i);obj[i]=0;
+  for(const[id0,n,p]of dr){let id=id0;if(id0==='ore'){const d=ORED[ISLT[imap[i]]|0];if(!d||d[1]===0||gT('pick')<d[1])continue;id=d[0]}if(ITEMS[id]&&(p==null||Math.random()<p)){if(canAdd(id))add(id,n);else msg('가방이 가득 찼다!')}}renderBar();return true}
  return _la.apply(this,arguments)}}
 {const _tc=tileCol;tileCol=function(i){const o=obj[i];if(o===IO.DEAD||o===IO.CACTUS)return MC.tree;if(o===IO.LAVA)return MC.lava||(MC.lava=hexC('#ff5a20'));if(IOI[o])return MC.rock;
  const g=ground[i];if(g===G.GRASS||g===G.SAND){const th=ISTH[imap[i]];if(th==='volcano')return MC.ash||(MC.ash=hexC('#4a4044'));if(th==='grave'&&g===G.GRASS)return MC.grv||(MC.grv=hexC('#5a6a5a'))}return _tc.apply(this,arguments)}}
@@ -4028,7 +4085,7 @@ const TU=[null,
  ['낚시','물가에서 <b>물을 바라보고 사용</b>하면 낚시를 한다. 물고기를 한 마리 낚자.',[['potion',2]]],
  ['전투','마을 밖 풀숲에서 몬스터와 싸워 이기자. 이긴 몬스터가 동료가 되고 싶어 할 때도 있다.',[['gold',100]]],
  ['잠','하젤 항 <b>여관</b>(하룻밤 10G)에 묵거나 <b>텐트</b>를 만들어 쳐서 자자. 자면 회복·기록되고, 그곳이 깨어나는 자리가 된다.',[['wing',1]]]];
-const FISHID=['fish','mackerel','eel','coralfish','squid','bream','tuna','marlin','gfish'];
+const FISHID=['fish','mackerel','eel','coralfish','squid','bream','tuna','marlin','arowana','anglerfish','sturgeon','shadowray','gfish'];
 const tuCnt=o=>{let n=0;for(let i=0;i<obj.length;i++)if(obj[i]===o)n++;return n};
 const tuGat=()=>countInv('fiber')+countInv('wood')+countInv('stone');
 // 예전 5단계 저장은 새 6단계(채집 추가) 번호로 한 칸씩 민다
@@ -5018,9 +5075,9 @@ const SS=[
  {id:'hamil',nm:'낙타상인 하밀',k:5,look:{hair:'#2a1a10',scarf:'#d8c8a8',body:'#b88a4a',dark:'#5a3a1a'},kind:'hunt',n:8,rw:[['ether',4],['ruby',1]],
   a:['샘물 앞에서 돌아오지 않는 대상이 열 팀이 넘소. 아내도 거기서 행복한 날만 보다가 사막으로 걸어 나갔지.','길이 열리면 누군가 아내를 찾으러 갈 수 있소. 사막의 몬스터 8마리만 쓰러뜨려 대상로를 터 주시오.'],
   w:'사막의 몬스터 8마리를 쓰러뜨리자 (하밀)',c:['…길이 보이오. 아내가 갔을 모래 언덕까지 낙타를 끌고 갈 수 있겠소.','못 찾더라도 행복한 날만 보는 것보단 낫지. 이건 길값이오, 사양 말고 받으시오.'],d:'하밀의 낙타가 사막 쪽을 향해 서 있다. 짐은 이미 꾸려져 있다.'},
- {id:'elsa',nm:'광부의 아내 엘사',k:6,look:{hair:'#4a2a1a',cap:'#c8a888',body:'#7a5a4a',dark:'#3a2418'},kind:'get',item:'ore',n:5,rw:[['ruby',2],['hipotion',3]],
-  a:['남편은 눈을 바치고 흑광석을 보게 됐어요. 이제 저를 못 봐요. 제 목소리로만 알아요.','손으로 만져 알 수 있는 걸 선물하고 싶어요. 철광석 5개만 구해 주세요. 눈 없이도 알아볼 반지를 만들어 줄게요.'],
-  w:'철광석 5개를 구해 오자 (엘사)',c:['묵직하네요. 이 무게를 손가락에 끼고 있으면, 제가 곁에 없어도 곁에 있다고 알 거예요.','남편이 그러더군요. 당신 발소리는 알겠다고. 이건 고마워서요, 광산에서 나온 거예요.'],d:'엘사의 남편이 손가락의 투박한 반지를 계속 만진다. 웃고 있다.'},
+ {id:'elsa',nm:'광부의 아내 엘사',k:6,look:{hair:'#4a2a1a',cap:'#c8a888',body:'#7a5a4a',dark:'#3a2418'},kind:'get',item:'mithore',n:5,rw:[['ruby',2],['hipotion',3]],
+  a:['남편은 눈을 바치고 흑광석을 보게 됐어요. 이제 저를 못 봐요. 제 목소리로만 알아요.','손으로 만져 알 수 있는 걸 선물하고 싶어요. 미스릴 광석 5개만 구해 주세요. 눈 없이도 알아볼 반지를 만들어 줄게요.'],
+  w:'미스릴 광석 5개를 구해 오자 (엘사)',c:['묵직하네요. 이 무게를 손가락에 끼고 있으면, 제가 곁에 없어도 곁에 있다고 알 거예요.','남편이 그러더군요. 당신 발소리는 알겠다고. 이건 고마워서요, 광산에서 나온 거예요.'],d:'엘사의 남편이 손가락의 투박한 반지를 계속 만진다. 웃고 있다.'},
  {id:'sora',nm:'소녀 소라',k:7,look:{hair:'#a83a2a',scarf:'#e8c8a8',body:'#a85a3a',dark:'#4a1a10'},kind:'hunt',n:8,rw:[['ether',5],['dia',1]],
   a:['붉은 달 밤마다 같은 하루가 돌아왔어요. 저는 오늘이 몇 번째인지 몰랐는데, 어느 날 엄마가 먼저 알아챘어요.','엄마는 사라졌고 저는 이제 내일을 맞아요. 화산 기슭의 몬스터가 아직 많아서 무서워요. 8마리만 쓰러뜨려 주세요.'],
   w:'화산의 몬스터 8마리를 쓰러뜨리자 (소라)',c:['…고마워요. 이제 내일 아침에 밖에서 놀아도 되겠죠?','엄마가 사라진 뒤 처음 맞는 내일이에요. 매번 같은 생일 케이크만 받았는데, 이건 새 생일 선물이에요.'],d:'소라가 처음으로 내일 약속을 한다. 이그니에도 아침이 온다.'},
