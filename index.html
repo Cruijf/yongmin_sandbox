@@ -195,7 +195,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="cutscene.js?v=20261202a"></script><script src="town_data.js?v=20261202a"></script><script src="town_gfx.js?v=20261202a"></script><script src="audio.js?v=20261202a"></script><script src="music.js?v=20261202a"></script><script src="battle_stage.js?v=20261202a"></script><script src="battle_bg.js?v=20261202a"></script><script src="battle_fx.js?v=20261202a"></script><script src="skill_fx.js?v=20261202a"></script><script src="skill_fx2.js?v=20261202a"></script><script src="skill_fx_map.js?v=20261202a"></script><script src="field_gfx.js?v=20261202a"></script><script src="mon_data.js?v=20261202a"></script><script src="mon_art.js?v=20261202a"></script><script src="mon_skill.js?v=20261202a"></script><script src="dex.js?v=20261202a"></script>
+<script src="cutscene.js?v=20261202a"></script><script src="town_data.js?v=20261202a"></script><script src="town_gfx.js?v=20261202a"></script><script src="audio.js?v=20261202a"></script><script src="music.js?v=20261202a"></script><script src="battle_stage.js?v=20261202a"></script><script src="battle_bg.js?v=20261202a"></script><script src="battle_fx.js?v=20261202a"></script><script src="skill_fx.js?v=20261202a"></script><script src="skill_fx2.js?v=20261202a"></script><script src="skill_fx_map.js?v=20261202a"></script><script src="field_gfx.js?v=20261202a"></script><script src="hero_gfx.js?v=20261202b"></script><script src="mon_data.js?v=20261202a"></script><script src="mon_art.js?v=20261202a"></script><script src="mon_skill.js?v=20261202a"></script><script src="dex.js?v=20261202a"></script>
 <script>
 (()=>{
 const W=560,H=560,T=16,KEY='sbx_mvp_v1';let NSLOT=20;
@@ -2614,12 +2614,12 @@ if(o.cane&&v!=='b'){P(g,'#8a5a2b',13,7,1,8);P(g,'#b07a44',13,7,1,1)}if(o.spear){
 if(o.apron&&v==='f')P(g,o.apron,5,top+10,6,robe?4:2)});outline(c,OUTL);return mk(16,16,g=>{shd(g,4,14,8);g.drawImage(c,0,0)})}
 // 주인공: 직업별 머리 장식 + 갑옷별 몸통
 const HJOB={war:{hd:'#d83030'},mag:{hat:'#5a3aa0',hd:'#3a2470',cone:1},pri:{hat:'#e8e8f0',hd:'#2456b8'},thf:{hat:'#2a7a4a',hd:'#1a5a34'}};
-const HARM={_:{body:'#c8b48a',dark:'#8a7650'},cloth:{body:'#2f5fc8',dark:'#1d3a8a'},leather:{body:'#9a6430',dark:'#5e3a18',pat:'strap',trim:'#d8a868',pad:'#7a4a20'},
+const HARM={_:{body:'#3a62b0',dark:'#24408a'},cloth:{body:'#2f5fc8',dark:'#1d3a8a'},leather:{body:'#9a6430',dark:'#5e3a18',pat:'strap',trim:'#d8a868',pad:'#7a4a20'},
 scalemail:{body:'#6a8a7a',dark:'#3e5a4e',pat:'scale',pad:'#a8b0b8'},cmail:{body:'#e8705a',dark:'#a8403a',pat:'plate',trim:'#ffd0b8',pad:'#f8b0a0'},
 hmail:{body:'#2e7a5a',dark:'#164a34',pat:'scale',pad:'#5ac0a0'},omail:{body:'#3a3048',dark:'#1e1828',pat:'plate',trim:'#a878e8',pad:'#6a5a88'},kmail:{body:'#8a2a4a',dark:'#541430',pat:'scale',pad:'#c85a7a'}};
 let heroKey='';function dqHeroUpd(force){if(typeof hero==='undefined'||!hero)return;const k=(hero.job||'war')+'|'+((hero.gear&&hero.gear.a)||'_');if(k===heroKey&&!force)return;heroKey=k;
-const o=Object.assign({hair:'#7a4420'},HARM[(hero.gear&&hero.gear.a)||'_']||HARM.cloth,HJOB[hero.job]||HJOB.war);[0,1,2].forEach(d=>PS[d]=[0,1].map(f=>dqChar(o,d,f)));PS[3]=PS[2].map(flip)}
-{const o=Object.assign({hair:'#7a4420'},HARM.cloth,HJOB.war);[0,1,2].forEach(d=>PS[d]=[0,1].map(f=>dqChar(o,d,f)));PS[3]=PS[2].map(flip)}
+const o=Object.assign({hair:HERO.SIG.hair},HARM[(hero.gear&&hero.gear.a)||'_']||HARM.cloth,HJOB[hero.job]||HJOB.war);[0,1,2].forEach(d=>PS[d]=[0,1].map(f=>HERO.make('A',o,d,f)));PS[3]=PS[2].map(flip)}
+{const o=Object.assign({hair:HERO.SIG.hair},HARM.cloth,HJOB.war);[0,1,2].forEach(d=>PS[d]=[0,1].map(f=>HERO.make('A',o,d,f)));PS[3]=PS[2].map(flip)}
 for(const t in FOLKT){const c=FOLKT[t],o={hair:c.hair,hat:c.helm||c.cap||c.scarf,body:c.body,dark:c.dark,robe:c.robe,small:c.small,beard:c.beard,cane:c.cane,spear:c.spear,apron:c.apron};
 const s=[0,1,2].map(d=>[0,1].map(f=>dqChar(o,d,f)));s[3]=s[2].map(flip);FOLKS[t]=s}
 // ---- 건물: 지붕 음영 디더 + 처마 그림자 ----
