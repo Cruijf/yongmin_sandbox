@@ -195,7 +195,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="cutscene.js?v=20261202n"></script><script src="town_data.js?v=20261202n"></script><script src="town_gfx.js?v=20261202n"></script><script src="room_gfx.js?v=20261202n"></script><script src="expand_data.js?v=20261202n"></script><script src="audio.js?v=20261202n"></script><script src="music.js?v=20261202n"></script><script src="battle_stage.js?v=20261202n"></script><script src="battle_bg.js?v=20261202n"></script><script src="battle_fx.js?v=20261202n"></script><script src="skill_fx.js?v=20261202n"></script><script src="skill_fx2.js?v=20261202n"></script><script src="skill_fx_map.js?v=20261202n"></script><script src="field_gfx.js?v=20261202n"></script><script src="hero_gfx.js?v=20261202n"></script><script src="mon_data.js?v=20261202n"></script><script src="mon_art.js?v=20261202n"></script><script src="mon_skill.js?v=20261202n"></script><script src="dex.js?v=20261202n"></script>
+<script src="cutscene.js?v=20261203a"></script><script src="town_data.js?v=20261203a"></script><script src="town_gfx.js?v=20261203a"></script><script src="room_gfx.js?v=20261203a"></script><script src="expand_data.js?v=20261203a"></script><script src="audio.js?v=20261203a"></script><script src="music.js?v=20261203a"></script><script src="battle_stage.js?v=20261203a"></script><script src="battle_bg.js?v=20261203a"></script><script src="battle_fx.js?v=20261203a"></script><script src="skill_fx.js?v=20261203a"></script><script src="skill_fx2.js?v=20261203a"></script><script src="skill_fx_map.js?v=20261203a"></script><script src="field_gfx.js?v=20261203a"></script><script src="hero_gfx.js?v=20261203a"></script><script src="mon_data.js?v=20261203a"></script><script src="mon_art.js?v=20261203a"></script><script src="mon_skill.js?v=20261203a"></script><script src="dex.js?v=20261203a"></script>
 <script>
 (()=>{
 const WSZ=(()=>{try{if(location.search.includes('sample'))return 700;const w=+localStorage.getItem('sbx_mvp_v1_w');if(w===700||w===560)return w;return localStorage.getItem('sbx_mvp_v1')?560:700}catch(e){return 560}})();
@@ -5455,9 +5455,11 @@ function altFx(){const f=document.createElement('div');f.style.cssText='position
 function altRitual(){if(!dg||!dg.sh)return;const{p:pi,di}=dg.sh,p=QS.xp.p[pi],D=ALT.D[di],cost=Math.ceil(heroU().maxhp*.3);
  askYN(`제단 위에서 ${D.t}의 잔재가 맴돈다.<br>의식에는 <b>제물</b>이 필요하다.<br><small>HP ${cost}를 바친다 · 도망칠 수 없다 · 이 악마는 한 번만 쓰러뜨릴 수 있다</small>`,()=>{
   hero.hp=Math.max(1,hero.hp-cost);altFx();
-  setTimeout(()=>stDlg([stNar(ALT.intro[di]),stNar(`제단이 갈라지며 ${D.sub}, 악마 <b>${D.n}</b>${josa(D.n,'이','가')} 모습을 드러냈다!`)],()=>{
-   const en=[altBoss(p.k,di),altEn(p.k,3,false),altEn(p.k,2,false)];en.forEach(e=>e.maxhp=e.hp);
-   startBattle({k:p.k,z:3},{en,o:{bg:dgBg(10),noflee:1,alt:1,altP:pi,altBg:1}})}),700)})}
+  const go=()=>{const en=[altBoss(p.k,di),altEn(p.k,3,false),altEn(p.k,2,false)];en.forEach(e=>e.maxhp=e.hp);
+   startBattle({k:p.k,z:3},{en,o:{bg:dgBg(10),noflee:1,alt:1,altP:pi,altBg:1}})};
+  // 악마 등장 컷신: 제단별 첫 1회만(재도전 땐 기존 대사). 이미지가 없으면 대사로 진행
+  setTimeout(()=>{if(!p.cs&&window.CS&&CS.has('alt'+di)){p.cs=1;save();csPlay('alt'+di,go)}
+   else stDlg([stNar(ALT.intro[di]),stNar(`제단이 갈라지며 ${D.sub}, 악마 <b>${D.n}</b>${josa(D.n,'이','가')} 모습을 드러냈다!`)],go)},700)})}
 {const _da=dgAct;dgAct=function(tg){if(dg&&dg.sh){const[tx,ty]=tg||target();if(tx>=0&&ty>=0&&tx<dg.w&&ty<dg.h){const o=dg.ob.get(tx+ty*dg.w);if(o&&o.t==='al'){altRitual();return}if(o&&o.t==='ch'){const p=QS.xp.p[dg.sh.p];if(p)p.ch=1}}}return _da.apply(this,arguments)}}
 {const _df=dgFight;dgFight=function(m){if(!(dg&&dg.sh))return _df.apply(this,arguments);dg.inv=Infinity;dg.fm=m;const p=QS.xp.p[dg.sh.p],k=dg.sh.k,rw=(p.kl||0)<ALT_PATROL,n=2+(Math.random()<.45?1:0),en=[altEn(k,m.i,rw)];
  for(let q=1;q<n;q++)en.push(altEn(k,Math.random()*5|0,rw));en.forEach(e=>e.maxhp=e.hp);startBattle({k,z:3},{en,o:{bg:dgBg(10),dgm:1,altm:1,altBg:1}})}}
