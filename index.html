@@ -195,7 +195,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="cutscene.js?v=20261202m"></script><script src="town_data.js?v=20261202m"></script><script src="town_gfx.js?v=20261202m"></script><script src="room_gfx.js?v=20261202m"></script><script src="expand_data.js?v=20261202m"></script><script src="audio.js?v=20261202m"></script><script src="music.js?v=20261202m"></script><script src="battle_stage.js?v=20261202m"></script><script src="battle_bg.js?v=20261202m"></script><script src="battle_fx.js?v=20261202m"></script><script src="skill_fx.js?v=20261202m"></script><script src="skill_fx2.js?v=20261202m"></script><script src="skill_fx_map.js?v=20261202m"></script><script src="field_gfx.js?v=20261202m"></script><script src="hero_gfx.js?v=20261202m"></script><script src="mon_data.js?v=20261202m"></script><script src="mon_art.js?v=20261202m"></script><script src="mon_skill.js?v=20261202m"></script><script src="dex.js?v=20261202m"></script>
+<script src="cutscene.js?v=20261202n"></script><script src="town_data.js?v=20261202n"></script><script src="town_gfx.js?v=20261202n"></script><script src="room_gfx.js?v=20261202n"></script><script src="expand_data.js?v=20261202n"></script><script src="audio.js?v=20261202n"></script><script src="music.js?v=20261202n"></script><script src="battle_stage.js?v=20261202n"></script><script src="battle_bg.js?v=20261202n"></script><script src="battle_fx.js?v=20261202n"></script><script src="skill_fx.js?v=20261202n"></script><script src="skill_fx2.js?v=20261202n"></script><script src="skill_fx_map.js?v=20261202n"></script><script src="field_gfx.js?v=20261202n"></script><script src="hero_gfx.js?v=20261202n"></script><script src="mon_data.js?v=20261202n"></script><script src="mon_art.js?v=20261202n"></script><script src="mon_skill.js?v=20261202n"></script><script src="dex.js?v=20261202n"></script>
 <script>
 (()=>{
 const WSZ=(()=>{try{if(location.search.includes('sample'))return 700;const w=+localStorage.getItem('sbx_mvp_v1_w');if(w===700||w===560)return w;return localStorage.getItem('sbx_mvp_v1')?560:700}catch(e){return 560}})();
@@ -649,7 +649,7 @@ if(e.sp&&R()<.35){await say(`${e.name}${josa(e.name,'은','는')} 주문을 외�
 else{await say(`${e.name}의 공격!`);if(!hitChk(e,t)){SFX.miss();await say(`${t.name}${josa(t.name,'은','는')} 재빨리 몸을 피했다!`);return false}n=dmg(e.atk,t.df,false)[0]}
 if(n<=0){await say(`${t.name}에게 데미지를 주지 못했다.`);return false}
 t.hp=Math.max(0,t.hp-n);SFX.ehit();pmFx(t,'hurt');popNum(t.el,n,'red');const st=$('bstage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
-await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);if(t.hp<=0)await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`);
+await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);if(t.hp<=0)await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`);if(t.hp<=0)await nbrRev(t);
 if(B.party.every(p=>p.hp<=0)){B.done=1;SFX.wipe();const g=countInv('gold'),lost=Math.floor(g/2);if(lost)removeItem('gold',lost);B.tone='cs';await say(`주인공 일행은 전멸했다… 금화 ${lost}개를 잃었다.`);endBattle('dead');return true}
 return false}
 // 스킬 습득 알림: 화면 중앙 배너 + 효과음 + 전투 로그
@@ -710,7 +710,7 @@ else if(mtab==='st'){renderStats(el)}else if(mtab==='st0'){const u=heroU(),j=JOB
 `<button id="auto" ${hero.pts?'':'disabled'}>직업 추천대로 자동 분배</button><div class="note">힘: HP·공격 / 민첩: 명중·순서 / 지혜: MP·주문 / 행운: 회피·드롭·테이밍</div>`;
 el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>addPt(+b.dataset.i,1));el.querySelectorAll('[data-i5]').forEach(b=>b.onclick=()=>addPt(+b.dataset.i5,5));
 $('auto').onclick=()=>{const a=JOBS[hero.job].auto;let k=0;while(hero.pts>0){const i=k%4;if(a[i]){for(let n=0;n<a[i]&&hero.pts>0;n++)addPt(i,1,1)}k++}renderMenu()}}
-else if(mtab==='pet'){el.innerHTML=pets.length?pets.map(p=>{const u=petU(p),d=spec(p);return`<div class="prow"><span>${d[0]} <small>${d[1]}</small> Lv${p.lv} HP ${p.hp}/${u.maxhp}</span>${pty.includes(p.uid)?`<b>동행 ${pty.indexOf(p.uid)+1}</b> <button data-r="${p.uid}">해제</button>`:`<button data-u="${p.uid}"${pty.length>=PMAX?' disabled':''}>동행</button>`}</div>`}).join('')+'<div class="note">동행 최대 3마리 · 나머지는 보관</div>':'<div>아직 동료 몬스터가 없다.<br><span class="note">전투에서 이기면 마지막에 쓰러뜨린 몬스터가 가끔 동료가 되고 싶어 한다. 순무를 먹이로 쓰면 확률 2배.</span></div>';
+else if(mtab==='pet'){el.innerHTML=pets.length?pets.map(p=>{const u=petU(p),d=spec(p);return`<div class="prow"><span>${p.nn?p.nn+' ('+d[0]+')':d[0]} <small>${d[1]}</small> Lv${p.lv} HP ${p.hp}/${u.maxhp}</span>${pty.includes(p.uid)?`<b>동행 ${pty.indexOf(p.uid)+1}</b> <button data-r="${p.uid}">해제</button>`:`<button data-u="${p.uid}"${pty.length>=PMAX?' disabled':''}>동행</button>`}</div>`}).join('')+'<div class="note">동행 최대 3마리 · 나머지는 보관</div>':'<div>아직 동료 몬스터가 없다.<br><span class="note">전투에서 이기면 마지막에 쓰러뜨린 몬스터가 가끔 동료가 되고 싶어 한다. 순무를 먹이로 쓰면 확률 2배.</span></div>';
 el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=+b.dataset.u;if(pty.length<PMAX&&!pty.includes(u))pty.push(u);renderMenu()});el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{pty=pty.filter(x=>x!==+b.dataset.r);renderMenu()})}
 else if(mtab==='eq')renderEq(el);else if(mtab==='en')renderEnh(el);else if(mtab==='key')renderKeys(el);
 else{el.innerHTML=`<div class="note">자동 저장: 전투·잠·섬 발견 시 · 백업은 아래 글자를 복사해 두고 붙여넣어 불러온다.</div><textarea id="sv" style="width:100%;height:90px;font-size:var(--fs-xs);background:#000;color:#8f8;border:2px solid #555"></textarea><button id="exp">현재 세이브를 칸에 표시 · 복사</button><button id="imp">칸의 내용으로 불러오기</button><button id="nw">새 게임</button>`;
@@ -1493,7 +1493,7 @@ function renderStats(el){const u=heroU(),j=JOBS[hero.job],ps=ptyPets();
 let h=`<div class="scol"><div class="scard"><div class="sh">🧑 주인공 · ${j.n} Lv${hero.lv} <small>경험치 ${hero.xp}/${XPN(hero.lv)}</small></div>${statGrid(u,hero.hp,hero.mp)}<div class="t2">스킬</div>${skList(j.sk,u,hero.lv)}
 <div class="pts">남은 포인트 <b>${hero.pts}</b></div>`+STN.map((n,i)=>`<div class="strow"><span>${n}</span><b>${hero.st[i]}</b><button data-i="${i}" ${hero.pts?'':'disabled'}>+1</button><button data-i5="${i}" ${hero.pts>=5?'':'disabled'}>+5</button></div>`).join('')+
 `<button id="auto" ${hero.pts?'':'disabled'}>직업 추천대로 자동 분배</button></div>`;
-if(ps.length)ps.forEach(p=>{const v=petU(p),d=spec(p);h+=`<div class="scard"><div class="sh">🐾 동료 · ${d[0]} <small>${d[1]}</small> Lv${p.lv}</div>${statGrid(v,p.hp,p.mp==null?v.maxmp:p.mp)}<div class="t2">스킬</div>${skList(PET_SK[d[0]]||[],v,p.lv)}</div>`});
+if(ps.length)ps.forEach(p=>{const v=petU(p),d=spec(p);h+=`<div class="scard"><div class="sh">🐾 동료 · ${p.nn?p.nn+' ('+d[0]+')':d[0]} <small>${d[1]}</small> Lv${p.lv}</div>${statGrid(v,p.hp,p.mp==null?v.maxmp:p.mp)}<div class="t2">스킬</div>${skList(PET_SK[d[0]]||[],v,p.lv)}</div>`});
 else h+=`<div class="scard"><div class="sh">🐾 동료</div><div class="note">${pets.length?'동행 중인 동료가 없다. 동료 탭에서 고르자.':'아직 동료 몬스터가 없다.'}</div></div>`;
 el.innerHTML=h+'</div>';el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>addPt(+b.dataset.i,1));el.querySelectorAll('[data-i5]').forEach(b=>b.onclick=()=>addPt(+b.dataset.i5,5));
 $('auto').onclick=()=>{const a=j.auto;let k=0;while(hero.pts>0){const i=k%4;if(a[i]){for(let n=0;n<a[i]&&hero.pts>0;n++)addPt(i,1,1)}k++}renderMenu()}}
@@ -3077,7 +3077,7 @@ function bskHit(e,live){const k=BSK[e.base],R2=()=>rnd(.9,1.1),out=[];let heal=0
  await say(`${e.name}의 ${s.n}!`);flash(s.kind==='mag'||s.kind==='drain'?'#a040ff':'#ff5030');SFX.magic();
  const st=$('bstage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
  for(const[t,n]of hits){if(t.hp<=0)continue;t.hp=Math.max(0,t.hp-n);SFX.ehit();pmFx(t,'hurt');popNum(t.el,n,'red');
-  await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);if(t.hp<=0)await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`)}
+  await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);if(t.hp<=0){await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`);await nbrRev(t)}}
  if(heal){e.hp=Math.min(e.maxhp,e.hp+heal);await say(`${e.name}의 HP가 ${heal} 회복되었다.`)}
  if(B.party.every(p=>p.hp<=0)){const g=countInv('gold'),lost=Math.floor(g/2);if(lost)removeItem('gold',lost);B.tone='cs';await say(`주인공 일행은 전멸했다… 금화 ${lost}개를 잃었다.`);endBattle('dead');return true}
  return false}}
@@ -4474,6 +4474,7 @@ ACACHE['이름 없는 웨어울프']=artGet('웨어울프');ACACHE['성흔의 �
 // ---- 이야기 물건 · 장비 ----
 [['ntag','낡은 이름패','나무에 「할」이라고 새겨진 사냥꾼의 이름패.',g=>{P(g,'#8a5a2a',4,4,8,9);P(g,'#a8743c',5,5,6,7);P(g,'#3a2a1a',7,7,2,3);P(g,'#3a2a1a',6,2,1,2);P(g,'#3a2a1a',9,2,1,2);P(g,'#3a2a1a',6,2,4,1)}],
  ['hflute','사냥꾼의 피리','지니고 있으면 쓰러뜨린 몬스터가 동료가 될 확률 ×1.3.',g=>{for(let k=0;k<10;k++)P(g,'#c8a870',3+k,12-k,2,2);P(g,'#5a3a1a',6,9,1,1);P(g,'#5a3a1a',8,7,1,1);P(g,'#5a3a1a',10,5,1,1)}],
+ ['nbr','이름의 팔찌','지니고 있으면 전투 중 주인공이 쓰러질 때 1회(전투당) HP 30%로 일어선다. 아이들이 서로의 이름을 새겨 준 나무 팔찌.',g=>{for(let i=0;i<8;i++){const a=i/8*6.283;P(g,i%2?'#c8a060':'#8a5a2a',7+Math.round(Math.cos(a)*5),7+Math.round(Math.sin(a)*4),2,2)}P(g,'#bff0ff',7,3,2,2);P(g,'#bff0ff',3,7,1,2);P(g,'#bff0ff',12,7,1,2)}],
  ['plist','순례자 명부','이름마다 「정화: 기억 봉헌」이라는 붉은 글씨가 적힌 명부.',g=>{P(g,'#4a2a3a',3,2,10,12);P(g,'#e8dcc0',4,3,8,10);P(g,'#c83030',5,5,2,1);P(g,'#5a5a5a',8,5,3,1);P(g,'#c83030',5,8,2,1);P(g,'#5a5a5a',8,8,3,1);P(g,'#c8a040',7,1,2,2)}],
  ['medal','맹세 메달','모래시계 용병단의 메달 다섯 개. 뒷면마다 이름이 새겨져 있다.',g=>{D(g,8,10,4,'#c8a040');D(g,8,10,3,'#e8c860');P(g,'#8a6020',7,8,2,4);P(g,'#c83030',6,1,4,5);P(g,'#fff',7,9,1,1)}],
  ['hglass','자파르의 모래시계','하루에 한 번, 마지막으로 묵은 곳으로 돌아간다. (사라지지 않음)',g=>{P(g,'#8a5a2a',4,2,8,2);P(g,'#8a5a2a',4,13,8,2);P(g,'#c8e8f0',5,4,6,4);P(g,'#c8e8f0',5,9,6,4);P(g,'#e8c860',6,10,4,3);P(g,'#e8c860',7,7,2,3)}],
@@ -4514,7 +4515,7 @@ function a2Bran(){const o=s2(),s=o.s,F=o.f;
   stSp('bran','아이들 말이오? …이 마을엔 아이가 없소. 처음부터 없었지.'),
   stNar('촌장의 웃음 뒤로, 마을 끝 나무 그늘에 사람 모양의 그림자가 우두커니 서 있다.')],()=>{s[3]=1});return}
  if(s[3]===4){stDlg([stSp('bran','…할이 말했군. 그래, 내가 바쳤소. 서른두 명의 이름을.'),
-  stSp('bran','그해 겨울 이 마을은 아이부터 굶어 죽고 있었소. 이름을 잃고 배부른 그림자가 되는 것과, 이름을 가진 채 굶어 죽는 것. 손님이라면 어느 쪽을 고르겠소?'),
+  stSp('bran','그해 겨울 이 마을은 아이부터 굶어 죽고 있었소. 어차피 죽어 가던 아이들이었소. 이름을 가진 채 굶어 죽는 것과, 그 이름을 팔아 숲이 열매를 맺게 하는 것. 손님이라면 어느 쪽을 고르겠소?'),
   {t:stNar('브란의 품에서 검은 가죽 두루마리가 비죽 보인다. 숲의 신과 맺은 계약서다.'),c:[
    ['계약을 끊고 이름을 돌려준다',()=>stDlg([stSp('bran','이름이 돌아가면 그림자는 사라지오. 그 아이들은 이미 죽은 지 오래니까.'),stSp('bran','그래도 하겠다면… 숲의 신께 직접 물어보시오!'),stNar('브란이 숲 쪽으로 달아났다. 이름 없는 굴 깊은 곳으로.')],()=>{F.h4='A';s[3]=5;stGone('bran');msg('이름 없는 굴 최심부로 가자.')})],
    ['할의 이름만이라도 되찾게 한다',()=>stDlg([stSp('bran','사냥꾼 하나쯤은 계약서에서 지워 주지. 대신 아이들은 그대로요.'),stNar('브란이 두루마리에서 한 줄을 긁어냈다. 마을 끝의 그림자에 천천히 살빛이 돌아온다.'),
@@ -4528,13 +4529,13 @@ function a2Bran(){const o=s2(),s=o.s,F=o.f;
 function a2Shade(){const o=s2(),s=o.s,F=o.f;
  if(s[3]===0){stDlg([stNar('사람 모양의 그림자가 무언가 말하려 하지만, 소리가 나지 않는다.')]);return}
  if(s[3]===1){stDlg([stSp('shade','…나는… 이름이… 없어.'),
-  stSp('shade','아이들이 굴로 갔어. 촌장이 "숲의 신께 이름을 맡기러 간다"고 했지. 돌아온 건 그림자뿐이었어.'),
+  stSp('shade','죽어 가던 아이들을 촌장이 굴로 데려갔어. "숲의 신께 이름을 맡기러 간다"면서. 돌아온 건 이름 없는 그림자뿐이었어.'),
   stSp('shade','나는 아이들을 찾으러 굴에 들어갔던 사냥꾼… 이었던 것 같아. 굴의 늑대들 중 하나가 내 이름패를 목에 걸고 있어.'),
   {t:stSp('shade','찾아 줘. 이름이 없으면… 나는 내가 뭘 잊었는지도 몰라.'),c:[['찾아 주겠다',()=>{s[3]=2;msg('이름 없는 굴(지하 2층 이하)에서 이름패를 찾자.')}],['나중에',()=>{}]]}]);return}
  if(s[3]===2){stDlg([stSp('shade','늑대들은… 굴 깊은 곳에.')]);return}
  if(s[3]===3){stDlg([stNar('이름패를 건네자 그림자의 윤곽이 잠시 짙어졌다.'),stSp('shade','…할. 내 이름은 할이었어.'),
   stSp('shade','기억났어. 그해 겨울 숲이 말라서 다들 굶었지. 브란이 굴 속 "숲의 신"과 거래했어. 아이들의 이름을 바치면 숲이 다시 열매를 맺는다고.'),
-  stSp('shade','이름을 빼앗긴 아이들은 그림자가 됐고, 찾으러 간 사냥꾼들은 늑대가 됐어. 나만 반쯤… 이렇게 남았고.'),
+  stSp('shade','이름을 빼앗긴 아이들의 혼은 갈 곳을 잃어 그림자로 남았고, 찾으러 간 사냥꾼들은 늑대가 됐어. 나만 반쯤… 이렇게 남았고.'),
   stSp('shade','브란에게 가 줘. 계약을 풀 수 있는 건 그자뿐이야.')],()=>{removeItem('ntag',1);renderBar();s[3]=4;msg('촌장 브란을 추궁하자.')});return}
  if(F.h4==='B'){stDlg([stSp('hal','할이야. 이제 이름이 있어. …아이들 몫까지 기억하며 살게.')]);return}
  if(F.h4==='C'){stDlg([stSp('shade',s[3]>=6?'…할. 그 이름도 이제 네 피 속에 있지. 가끔 네 안에서 내 목소리가 들릴 거야.':'…이름들이 네 쪽으로 끌려가는 게 느껴져.')]);return}
@@ -4678,9 +4679,10 @@ let A2B_=null;
  else if(ty==='j2thf'){add('prec',1);o.jq2=2;stGone('wmonk');await say('경비 수도사들을 쓰러뜨리고 정화 기록부를 손에 넣었다!')}
  else if(!ty&&hero&&hero.job==='mag'&&(hero.cls||0)===1&&o.jq2===1){const n=ens.filter(e=>e.k===4&&!e.boss&&!e.sea).length;if(n){o.jk2=Math.min(8,(o.jk2||0)+n);await say(`금서의 낱장을 주웠다. (${o.jk2}/8)`);if(o.jk2>=8){o.jq2=2;await say('낱장이 충분히 모였다. 이그나에게 돌아가자.')}}}
  for(const e of ens)if(e.boss&&!e.dgb&&e.k>=3&&e.k<6&&s[e.k]===6){const k=e.k;s[k]=7;
-  await say(k===3?(F.h4==='A'?'그날 새벽, 네블의 그림자들이 하나둘 흩어졌다. 아침 숲에 서른두 개의 작은 무덤이 생겼다.':F.h4==='B'?'숲 입구에서 사냥꾼 할이 손을 흔든다. 그 뒤로, 그림자 아이들이 여전히 말없이 서 있다.':'각인 속의 이름들이 조용해졌다. 가끔, 모르는 아이의 웃음소리가 들리는 것 같다.')
+  await say(k===3?(F.h4==='A'?'그날 새벽, 네블의 그림자들이 하나둘 흩어졌다. 아침 숲에 이름이 새겨진 서른두 개의 작은 돌이 놓여 있었다.':F.h4==='B'?'숲 입구에서 사냥꾼 할이 손을 흔든다. 그 뒤로, 그림자 아이들이 여전히 말없이 서 있다.':'각인 속의 이름들이 조용해졌다. 가끔, 모르는 아이의 웃음소리가 들리는 것 같다.')
    :k===4?(F.h5==='A'?'수도원의 종이 울렸다. 이번에는 아무도 납골당으로 내려가지 않았다.':F.h5==='B'?'성흔이 된 각인이 밤새 욱신거렸다. 무언가를 얻은 대신, 어머니의 목소리 같은 것을 하나 잃은 기분이 든다.':'묘비 앞에서 오드릭이 아침까지 이름들을 읽고 있었다.')
    :'개미귀신의 둥지 바닥에서 가렌을 찾았다. 그는 끝까지 검을 놓지 않았다. 둥지 깊은 곳에 메달 다섯 개가 나란히 놓여 있었다.');
+  if(k===3&&F.h4==='A'&&!o.nbg){o.nbg=1;add('nbr',1);await say('돌 앞에 작은 나무 팔찌가 하나 놓여 있었다. 서른두 개의 이름이 안쪽에 빼곡히 새겨져 있다. 「이름의 팔찌」를 손에 넣었다!')}
   if(k===5){add('gsword',1);await say('가렌의 맹세검을 손에 넣었다!')}
   await say('목덜미의 열기가 가라앉았다. 하지만 각인은 사라지지 않았다… 바다 너머의 안개가 조금 옅어진 것 같다.')}
  if(fd&&countInv('hflute')>0)food*=1.3}}
@@ -5315,7 +5317,7 @@ function xpGen(){QS.xp={v:1,p:[],wl:(QS.xp&&QS.xp.wl)||[]};const prot=xpProt(),r
   put(l,k,1,c.spring,(x,y)=>set('spring',x,y,k,XD.ids.spring));
   put(l,k,3,c.camp,(x,y)=>{const id='x'+k+'_'+(nc++);glade(x-1,y-1,x+3,y+3);set('tent',x,y,k,XD.ids.tent);set('fire',x+2,y,k,XD.ids.fire,{fi:id,nt:XD.camp[k],nx:x+1,ny:y+2})});
   put(l,k,1,XD.alt.k.includes(k)?1:0,(x,y)=>set('shrine',x,y,k,XD.ids.shrine));
-  put(l,k,1,c.tablet,(x,y)=>set('tablet',x,y,k,XD.ids.tablet));
+  put(l,k,1,c.tablet,(x,y)=>k===3?set('wtree',x,y,k,XD.ids.wtree):set('tablet',x,y,k,XD.ids.tablet));
   put(l,k,1,c.ring+(XD.alt.k.includes(k)?0:c.shrine),(x,y)=>set('ring',x,y,k,XD.ids.ring));
   put(l,k,1,c.chest,(x,y)=>{obj[idx(x,y)]=O.CHEST})});
  const T4=['ring','spring','tablet','ring'];
@@ -5465,6 +5467,31 @@ setInterval(()=>{try{altMigrate()}catch(e){console.error('alt',e)}},1500);
  if(id==='marta'&&o.pm&&!o.pm2){o.pm2=1;stDlg([stSp('marta','「그때 하나 빼먹은 말이 있네. 어머니가 남긴 말이야. 네 번의 종이 울리면 문이 닫힌다고. 왕이 바친 수명·기억·눈·이름이 문이 되어 바다에 남았고, 그 문들이 마지막 폭풍을 붙들고 있다더군.」'),stSp('marta','「문을 닫으려면 그것들이 쌓인 제단을 찾아가 잠재워야 하네. 섬 셋·다섯·일곱·아홉이야.」'),stNar('네 개의 제단을 정화하면 마지막 폭풍이 걷힌다.')]);save();return}
  if(id==='marta'&&o.nb===1){o.nb=2;stDlg([stNar('마르타가 그물을 내려놓고 먼 바다를 바라본다. 방금 어디선가 종소리가 네 번 울렸다.'),stSp('marta','네 번이었지? 어머니가 말씀하신 그대로야. 문이 닫혔네.'),stSp('marta','남은 건 마지막 하나라네. 문은 닫혔어도 문 너머의 왕은 아직 서 있어. 가게, 끝을 보고 오게.')]);save();return}
  return _nt.apply(this,arguments)}}
+// ---- 섬4 재정비: 이름의 팔찌(부활) · 이름 짓기(소로) · 속삭이는 나무 ----
+async function nbrRev(t){try{if(!t||t.ref!==hero||t.hp>0||!B||B.nbr||B.done||countInv('nbr')<1)return;B.nbr=1;t.hp=Math.max(1,Math.round(t.maxhp*.3));try{SFX.heal()}catch(e){}try{renderBParty()}catch(e){}await say(`이름의 팔찌가 희미하게 빛난다! ${t.name}${josa(t.name,'이','가')} 다시 일어섰다! (HP 30%)`)}catch(e){console.error(e)}}
+window.nbrRev=nbrRev;
+{const _pu=petU;petU=function(p){const u=_pu.apply(this,arguments);if(p&&p.nn)u.name=p.nn;return u}}
+Object.assign(FOLKT,{namer:{hair:'#d0d0c8',body:'#6a8a50',dark:'#2a3a1a',robe:1,cane:1}});
+SPK.namer='이름새김이 소로';ACACHE['이름새김이 소로']=stHuman('namer');
+STNPC.push(['namer',3]);
+{const _al=stAlive;stAlive=function(id){if(id==='namer')return true;return _al.apply(this,arguments)}}
+function namerInput(p){const d=spec(p),df=p.nn||'';
+ qDialog(`<b>이름 새기기</b><br>${d[0]} Lv${p.lv}에게 줄 이름을 적는다.<br><br><input id="pnm" maxlength="8" value="${df}" style="font-size:18px;width:9em;text-align:center"><br><small>최대 8자 · 비우고 확인하면 원래 이름으로</small>`,
+  [['이 이름이다',()=>{let v=(($('pnm')||{}).value||'').trim().replace(/[<>&"'`]/g,'').slice(0,8);if(v)p.nn=v;else delete p.nn;save();try{renderBParty()}catch(e){}msg(v?`${d[0]}에게 「${v}」라는 이름을 새겼다.`:`${d[0]}의 이름표를 지웠다.`)}],['그만둔다',()=>{}]]);
+ qdOk=null;const i=$('pnm');if(i){setTimeout(()=>{try{i.focus();i.select()}catch(e){}},30);i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){const b=qd.querySelector('[data-qb]');if(b)b.click()}};i.onkeyup=i.onkeypress=e=>e.stopPropagation()}}
+function namerMenu(){if(!pets.length){stDlg([stSp('namer','이름 지어 줄 동료가 없구먼. 숲에서 만난 아이를 데려오게나. 이름이 있어야 오래 기억되는 법이니.')]);return}
+ const L=[...pets].sort((a,b)=>(pty.includes(b.uid)?1:0)-(pty.includes(a.uid)?1:0)).slice(0,8);
+ stDlg([stNar('노파가 작은 칼로 나무판에 무언가를 새기고 있다. 판마다 서로 다른 이름이다.'),{t:stSp('namer','동료에게 이름을 지어 주겠나? 이름이 생기면 숲도, 사람도 그 아이를 기억한다네.'),c:[...L.map(p=>[`${p.nn||spec(p)[0]} Lv${p.lv}`,()=>namerInput(p)]),['그만둔다',()=>{}]]}])}
+{const _nt=stTalk;stTalk=function(id){if(id==='namer'){namerMenu();return}return _nt.apply(this,arguments)}}
+function wtreeAct(p){const o=s2(),F=o.f,s=o.s;
+ if(!p.v){p.v=1;add('pearl',1);return msg(XD.lore[3]+' (나무 밑동에서 진주를 주웠다)')}
+ if(p.d&&day<p.d)return msg('나무가 조용하다. 속삭임은 내일 다시 들릴 것이다.');
+ p.d=day+1;const L=s[3]<4?['「…미나… 토비… 하나…」 잎 사이로 누군가의 이름이 한 글자씩 속삭인다.','「…불러 줘… 한 번만…」 바람이 아니라 나무가 말하는 것 같다.','나무 몸통에 작은 손자국이 겹겹이 남아 있다. 모두 아이의 손이다.']:F.h4==='A'?['나무는 오래도록 조용하다. 이름이 새겨진 돌 위로 바람만 지나간다.','잎 사이로 웃음소리가 아주 잠깐 스친다. …기분 탓일지도 모른다.']:F.h4==='B'?['어디선가 사냥꾼의 휘파람이 들린다. 나무 속삭임은 아직 아이들의 이름을 외고 있다.','「…여기 있어…」 이름 없는 그림자들이 나무 곁에 모여 있다.']:F.h4==='C'?['나무가 목덜미 쪽으로 가지를 기울인다. 각인 속 이름들이 같이 웅성거린다.','「…돌려줘…」 속삭임이 한결 가까워졌다.']:['「…이름을… 돌려줘…」 속삭임이 점점 또렷해진다.','나무뿌리 사이로 낡은 이름표 조각이 보인다. 이름은 닳아 읽을 수 없다.'];
+ const n=ri(1,2);add('mushroom',n);msg(`${L[ri(0,L.length-1)]} (나무 아래에서 버섯 ${n}개를 주웠다)`)}
+{const _xa=xpAct;xpAct=function(tx,ty){const p=QS.xp&&QS.xp.p.find(q=>q.x===tx&&q.y===ty);if(p&&p.t==='wtree'){wtreeAct(p);return}return _xa.apply(this,arguments)}}
+// 옛 세이브: 섬4 석판 → 속삭이는 나무 · A 완료 세이브에 팔찌 지급
+{const _lw=load;load=function(){const r=_lw.apply(this,arguments);try{if(r&&QS&&QS.xp&&QS.xp.p){QS.xp.p.forEach(p=>{if(p.t==='tablet'&&p.k===3){p.t='wtree';p.v=p.d?1:0;p.d=0;obj[idx(p.x,p.y)]=XD.ids.wtree}})}
+ const q=QS&&QS.sto;if(q&&q.f&&q.f.h4==='A'&&q.s&&q.s[3]>=7&&!q.nbg){q.nbg=1;add('nbr',1)}}catch(e){console.error(e)}return r}}
 // ---------- start ----------
 resize();
 // ---- 첫 전투 튜토리얼(슬라임): 공격 → 도구 → 스킬(강타) → 마무리 → 동료. 행동을 제한하고 결과를 고정해 반드시 같은 순서로 진행 ----
