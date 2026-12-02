@@ -4999,7 +4999,13 @@ const balM=(e,t,p)=>{e.hp=e.maxhp=Math.max(1,Math.round(e.maxhp*t));e.df=Math.ma
 // 최소 피해 보장: 방어가 높아도 공격력의 1/8은 들어간다
 dmg=function(a,d,crit,cr,cd){if(crit&&R()<(cr==null?1/32:cr))return[Math.max(1,Math.round(a/2*(cd||1.5)*rnd(.95,1.05))),true];const x=Math.max(a/8,a/2-d/4)*rnd(.875,1.125);return[Math.max(Math.round(x),R()<.5?1:0),false]};
 // 전사·성기사 생존력 보정: 최대 HP ×1.15, 방어 ×1.2
-{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);if(hero&&hero.job==='war'){u.maxhp=Math.round(u.maxhp*1.15);u.df=Math.round(u.df*1.2)}return u}}
+{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);if(hero&&hero.job==='war'){const w=Math.max(0,Math.min(1,(50-hero.lv)/35));u.maxhp=Math.round(u.maxhp*(1+.15*w));u.df=Math.round(u.df*(1+.2*w))}return u}}
+// 스탯 소프트캡(주인공만): 한 스탯이 (8+2.5×Lv)를 넘으면 초과분은 효과 50%. 몰빵 완화, 자동 분배는 거의 영향 없음
+const STCAP=lv=>8+2.5*lv;
+{const _d=derive;derive=function(lv,st,o){if(o&&o.cd!=null&&Array.isArray(st)){const c=STCAP(lv),u=_d(lv,st.map(v=>v<=c?v:c+(v-c)*.5),o);u.st=st;return u}return _d.apply(this,arguments)}}
+// 능력치 창: 한계 초과 표시
+{const _rs=renderStats;renderStats=function(el){const r=_rs.apply(this,arguments);try{const c=STCAP(hero.lv);el.querySelectorAll('.strow').forEach((r,i)=>{if(hero.st[i]>c){const b=r.querySelector('b');if(b)b.insertAdjacentHTML('afterend',`<small style="color:#ff9a7a">효율↓(한계 ${Math.round(c)})</small>`)}})}catch(e){}return r}}
+
 // 필드 전투: 섬1 전직 전엔 주인공 Lv+1 이하만 출현 / 무리 수 보정(많을수록 개체 약화, 지수 .5) / 깊은 곳(z3) 공격 배율
 {const _sb=startBattle;startBattle=function(zn,cu){const fld=!cu&&zn&&zn.k!=null;
  if(fld&&zn.k===0&&hero&&hero.job==='wan'){const P=fieldPool(0,zn.z),ix=P.map((d,i)=>i);let ok=ix.filter(i=>P[i][2]<=hero.lv+1);if(!ok.length){const m=Math.min(...P.map(d=>d[2]));ok=ix.filter(i=>P[i][2]===m)}
@@ -5594,6 +5600,12 @@ ${qk?`<div class="qrow"><span class="note">단축칸 등록</span>${[0,1,2,3,4,5
  if(!I.tool)$('idrop').onclick=()=>{if(!YES){askYN(`${I.name} 1개를 버릴까?`,()=>{YES=1;try{$('idrop').onclick()}finally{YES=0}});return}it.n--;if(it.n<=0)inv[mSel]=null;renderBar();renderMenu()};
  $('idall').onclick=()=>{if(!YES){askYN(`${I.name} ${it.n}개를 모두 버릴까?`,()=>{YES=1;try{$('idall').onclick()}finally{YES=0}});return}inv[mSel]=null;renderBar();renderMenu()}}
 document.head.insertAdjacentHTML('beforeend',`<style>.qrow{display:flex;gap:4px;align-items:center;margin:4px 0}.qrow .note{white-space:nowrap;margin-right:2px}#idet .qrow button{flex:1;width:auto!important;display:inline-block!important;margin:0!important;padding:3px 0}#idet .qrow button.on{border-color:#ffd84a;color:#ffd84a}</style>`);
+// 스테이터스 상한 999: 능력치 포인트(힘·민첩·지혜·행운) 및 파생 수치(HP·MP·공격·방어·마공) — 주인공·펫
+const STMAX=999;
+{const _ap=addPt;addPt=function(i,n,q){n=Math.min(n,STMAX-(hero.st[i]||0));if(n<=0)return;return _ap.call(this,i,n,q)}}
+const capU=u=>{for(const a of['maxhp','maxmp','atk','df','mat'])if(u[a]!=null&&u[a]>STMAX)u[a]=STMAX;return u};
+{const _hu=heroU;heroU=function(){return capU(_hu.apply(this,arguments))}}
+{const _pu=petU;petU=function(){return capU(_pu.apply(this,arguments))}}
 // ---------- start ----------
 resize();
 // ---- 첫 전투 튜토리얼(슬라임): 공격 → 도구 → 스킬(강타) → 마무리 → 동료. 행동을 제한하고 결과를 고정해 반드시 같은 순서로 진행 ----
