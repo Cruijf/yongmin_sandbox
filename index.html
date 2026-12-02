@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;background:#0b1a4a;overflow:hidden;font-family:"M
 #help button{margin-top:6px;background:#08082a;color:#fff;border:2px solid #fff;border-radius:4px;font:inherit;font-weight:bold;padding:2px 8px;cursor:pointer}
 #msg{left:50%;transform:translateX(-50%);bottom:104px;min-width:300px;max-width:80vw;font-size:var(--fs-m);display:none}
 #msg:before{content:"▶ ";color:#ffd84a}
+#tutc{position:absolute;z-index:20;display:none;background:rgba(8,8,40,.94);border:2px solid #ffd84a;border-radius:6px;padding:8px 12px;font-size:var(--fs-m);line-height:1.6;color:#fff;pointer-events:none;box-shadow:0 0 0 2px #000;box-sizing:border-box}#tutc b{color:#ffd84a}
 body:has(#qdlg[style*="display: block"]) #msg{top:34%!important;bottom:auto!important;z-index:9}
 #iname{position:absolute;left:50%;transform:translateX(-50%);bottom:80px;font-size:var(--fs-m);font-weight:bold;text-shadow:0 0 3px #000,0 0 3px #000}
 #bar{left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:4px;padding:6px}
@@ -583,7 +584,7 @@ const pool=fieldPool(zn.k,zn.z),gs=[[1,3],[2,4],[2,5]][Math.min(2,zn.k)],cap=enc
 const en=custom?custom.en:Array.from({length:n},()=>{const i=ri(0,pool.length-1),d=pool[i];return{base:d[0],type:d[1],lv:d[2],hp:d[3],maxhp:d[3],atk:d[4],df:d[5],agi:d[6],xp:d[7],g:d[8],sp:d[9],luk:MLUK[d[1]],k:zn.k,i,spr:msprite(d[1],zn.k,i)}});
 en.forEach(hpFix);en.forEach(e=>dexSee(e.base));en.forEach(e=>tot[e.base]=(tot[e.base]||0)+1);en.forEach(e=>{seen[e.base]=(seen[e.base]||0)+1;e.name=tot[e.base]>1?e.base+'ABCDE'[seen[e.base]-1]:e.base});
 const party=[heroU()];ptyPets().forEach(p=>party.push(petU(p)));party.forEach(m=>{m.hp=m.ref.hp;m.mp=m.ref.mp});
-B={en,party,lines:[],cmds:[],cur:-1,last:null,tone:'cs',...(custom&&custom.o||{})};SFX.enc();
+B={en,party,lines:[],cmds:[],cur:-1,last:null,tone:'cs',t0:performance.now(),...(custom&&custom.o||{})};SFX.enc();
 $('battle').classList.add('flash');$('battle').style.display='flex';setTimeout(()=>$('battle').classList.remove('flash'),500);
 renderStage();const names=Object.keys(tot).map(k=>k+(tot[k]>1?` ${tot[k]}마리`:''));blog(`${names.join(', ')}${josa(names[names.length-1],'이','가')} 나타났다!`);B.cur=nextAlive(-1);askCmd()}
 const nextAlive=i=>{for(let j=i+1;j<B.party.length;j++)if(B.party[j].hp>0)return j;return -1};
@@ -709,10 +710,10 @@ document.querySelectorAll('#mtabs button').forEach(b=>b.onclick=()=>{mtab=b.data
 // 직업 선택 없음: 항상 방랑자로 시작 (1차 전직은 Lv10 하젤 항 NPC 시험)
 function chooseJob(){const j=JOBS.wan;hero={job:'wan',lv:1,xp:0,st:j.st.slice(),pts:0,gear:{w:'club',a:'cloth'}};fullHeal();uiOpen=false;save()}
 $('blog').onclick=()=>skip&&skip();
-addEventListener('keydown',e=>{if(!B||$('battle').style.display!=='flex')return;const k=e.code,up=k==='ArrowUp'||k==='KeyW',dn=k==='ArrowDown'||k==='KeyS',lf=k==='ArrowLeft'||k==='KeyA',rt=k==='ArrowRight'||k==='KeyD',ok=k==='Enter'||k==='Space'||k==='KeyZ',bk=k==='Escape'||k==='KeyX'||k==='Backspace';
-if(B.tg){const n=B.tg.L.length;if(lf||up)tgCur((B.tg.i+n-1)%n);else if(rt||dn)tgCur((B.tg.i+1)%n);else if(ok)tgPick(B.tg.L[B.tg.i]);else if(bk&&B.back)B.back.click();e.preventDefault();return}
+addEventListener('keydown',e=>{if(!B||$('battle').style.display!=='flex')return;const k=e.code,up=k==='ArrowUp'||k==='KeyW',dn=k==='ArrowDown'||k==='KeyS',lf=k==='ArrowLeft'||k==='KeyA',rt=k==='ArrowRight'||k==='KeyD',ok=k==='Enter'||k==='Space'||k==='KeyZ',bk=k==='Escape'||k==='KeyX'||k==='Backspace',bad=ok&&(e.repeat||performance.now()-(B.t0||0)<500);
+if(B.tg){const n=B.tg.L.length;if(lf||up)tgCur((B.tg.i+n-1)%n);else if(rt||dn)tgCur((B.tg.i+1)%n);else if(ok&&!bad)tgPick(B.tg.L[B.tg.i]);else if(bk&&B.back)B.back.click();e.preventDefault();return}
 const en=(B.bl||[]).map((b,i)=>b.disabled?-1:i).filter(i=>i>=0);
-if(en.length){if(up||dn||lf||rt){const p=Math.max(0,en.indexOf(B.ci));setCur(en[(p+(up||lf?-1:1)+en.length)%en.length])}else if(ok&&en.includes(B.ci))B.bl[B.ci].click();else if(bk&&B.back)B.back.click();e.preventDefault();return}
+if(en.length){if(up||dn||lf||rt){const p=Math.max(0,en.indexOf(B.ci));setCur(en[(p+(up||lf?-1:1)+en.length)%en.length])}else if(ok&&!bad&&en.includes(B.ci))B.bl[B.ci].click();else if(bk&&B.back)B.back.click();e.preventDefault();return}
 if(ok&&skip){skip();e.preventDefault()}});
 
 // ---------- map / fog ----------
@@ -4214,7 +4215,7 @@ const ST1=ST_TXT[0][1];
 let jqSp=-1;setInterval(()=>{try{clsApply();tuCheck();if(hero&&sto().tu===9&&jqSp!==day&&!folk.some(f=>f.sid===JQG[jqJ()])&&towns){jqSp=day;stSpawn()}}catch(e){console.error(e)}},500);
 
 // ---------- 방랑자 시작 · 직업 선택형 1차 전직 · 마법사 고유 스킬 2개 ----------
-JOBS.wan={n:'방랑자',d:'정해진 길이 없는 표류자. Lv10에 전사·마법사·승려·도적 중 하나로 전직한다. 치유',st:[5,5,5,5],atk:1,sp:1,auto:[1,1,1,1],sk:[['heal',3]]};JOBN0.wan='방랑자';
+JOBS.wan={n:'방랑자',d:'정해진 길이 없는 표류자. Lv10에 전사·마법사·승려·도적 중 하나로 전직한다. 강타·치유',st:[5,5,5,5],atk:1,sp:1,auto:[1,1,1,1],sk:[['bash',1],['heal',3]]};JOBN0.wan='방랑자';
 SK.mbolt={n:'마력탄',cost:L=>3+(L/10|0),tgt:'enemy',kind:'mag',base:L=>5+2.7*L};BEL.mbolt='dark';  // 무속성(상성 무시) · 불씨의 약 85% 위력
 JOBS.mag.sk=[['blaze',15]];JOBS.mag.d='몸은 약하지만 주문이 강력하다. 불씨·마력탄(전직 시)·화염';
 const CLSK2={war:['whirl'],mag:['fire','mbolt'],pri:['bless'],thf:['shadow']};
@@ -4264,7 +4265,7 @@ function tsSync(){if(!hero||!towns||!FOLKS.tslime)return;const o=sto(),on=o.tu==
 {const _tk=talk;talk=function(f){if(!f||f.sid!=='tslime')return _tk.apply(this,arguments);
  const P=fieldPool(0,1),i=Math.max(0,P.findIndex(d=>d[0]==='슬라임')),d=P[i];
  const e={base:d[0],type:d[1],lv:d[2],hp:d[3],maxhp:d[3],atk:d[4],df:d[5],agi:d[6],xp:d[7],g:d[8],sp:d[9],luk:MLUK[d[1]],k:0,i,spr:msprite(d[1],0,i)};
- msg('슬라임이 덮쳐 왔다!');startBattle({k:0,z:1},{en:[e],o:{sty:'tut'}})}}
+ msg('슬라임이 덮쳐 왔다!');if(!countInv('potion'))add('potion',1);startBattle({k:0,z:1},{en:[e],o:{sty:'tut',ts:0}})}}
 {const _ow=onWin;onWin=async function(){const tut=B&&B.sty==='tut';await _ow.apply(this,arguments);if(tut){food=1e6;stGone('tslime');const o=sto();o.tsw=1}}}
 // 4단계 시작 설명 / 승리 후 동료 설명 (창이 닫혀 있을 때 한 번씩)
 function tsNotes(){const o=sto();if(!hero||uiOpen||busy||$('qdlg').style.display==='block'||$('battle').style.display==='flex')return;
@@ -5250,6 +5251,29 @@ function altCredits(cb){const d=document.createElement('div');d.style.cssText='p
   transition(()=>{dgLeave(1);fullHeal();save()});setTimeout(()=>stDlg(altEpilogue(),()=>altCredits(()=>{save();msg('엔딩을 보았다. 이야기는 끝났지만, 바다는 아직 열려 있다. 자유롭게 항해하자.');nx()})),1500)}))}}
 // ---------- start ----------
 resize();
+// ---- 첫 전투 튜토리얼(슬라임): 공격 → 도구 → 스킬(강타) → 마무리 → 동료. 행동을 제한하고 결과를 고정해 반드시 같은 순서로 진행 ----
+const TCH=['<b>전투 배우기 1/4 · 공격</b><br>전투는 <b>턴제</b>다. 한 턴에 행동을 고르면 양쪽이 빠른 쪽부터 차례로 행동한다.<br><b>「싸운다」</b>로 슬라임을 공격해 보자.',
+ '<b>전투 배우기 2/4 · 도구</b><br>슬라임의 반격으로 HP가 줄었다. <b>「도구」</b>에서 <b>약초</b>를 써서 회복하자. 도구를 쓴 턴에도 상대는 공격한다.',
+ '<b>전투 배우기 3/4 · 주문·기술</b><br>MP를 쓰면 강한 기술을 쓸 수 있다. <b>「주문·기술」→「강타」</b>로 크게 내리쳐 보자. (MP 2)',
+ '<b>전투 배우기 4/4 · 마무리</b><br>슬라임이 거의 쓰러졌다. <b>「싸운다」</b>로 마무리하자.'];
+const tutB=()=>!!(B&&B.sty==='tut');
+function tcShow(t){let d=$('tutc');if(!d){d=document.createElement('div');d.id='tutc';$('battle').appendChild(d)}
+ if(!t){d.style.display='none';return}const st=$('bstage');d.innerHTML=t;d.style.left=(st.offsetLeft+8)+'px';d.style.top=(st.offsetTop+8)+'px';d.style.width=(st.offsetWidth-16)+'px';d.style.display='block'}
+{const _bt=btns;btns=function(title,list,back){const r=_bt.apply(this,arguments);if(!tutB())return r;
+  const hero0=B.cur===0;let ok=null;const tt=String(title);
+  if(tt.startsWith('동료로 삼을까')){tcShow('<b>동료 맞이하기</b><br>쓰러뜨린 몬스터가 가끔 동료가 되고 싶어 한다. <b>「예」</b>를 고르면 함께 싸우는 동료가 된다. 먹이(순무)를 쓰면 이 확률이 오른다.');ok=t=>t==='예'}
+  else if(B.ts<4&&liveE().length){if(hero0){const s=B.ts;if(/행동$/.test(tt))ok=t=>s===1?t.startsWith('도구'):s===2?t.startsWith('주문'):t==='싸운다';
+    else if(tt==='도구')ok=t=>t.includes('약초');else if(tt==='주문·기술')ok=t=>t.includes('강타');else ok=()=>true;
+    tcShow(TCH[s])}else tcShow(TCH[B.ts])}
+  else tcShow('');
+  if(ok){B.bl.forEach(b=>{if(b===B.back)return;if(!ok(b.textContent))b.disabled=true});setCur(B.bl.findIndex(b=>!b.disabled))}
+  return r}}
+{const _rs=resolve;resolve=function(){if(tutB())tcShow('');return _rs.apply(this,arguments)}}
+{const _at=afterTurn;afterTurn=function(){if(tutB())B.ts++;return _at.apply(this,arguments)}}
+{const _eb=endBattle;endBattle=function(){tcShow('');return _eb.apply(this,arguments)}}
+{const _hc=hitChk;hitChk=function(a,d){return tutB()?true:_hc.apply(this,arguments)}}
+{const _dm=dmg;dmg=function(a,d,crit){if(!tutB())return _dm.apply(this,arguments);return[Math.max(2,Math.min(4,_dm(a,d,false)[0])),false]}}
+{const _he=hitE;hitE=function(e,n,k){if(tutB()){const s=B.ts;n=s>=3?Math.max(n,e.hp):Math.max(1,Math.min(e.hp-1,Math.ceil(e.maxhp*(s===2?.45:.3))))}return _he.call(this,e,n,k)}}
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
 const freshG=!hero;if(!hero)chooseJob();
 toSpawn();renderBar();if(freshG)setTimeout(()=>csPlay('pro'),500);if(location.search.includes('debug'))window.__t={get towns(){return towns},get QS(){return QS},get wx(){return wx},get folk2(){return folk},startSea,lairAct,openCasino,startFish,spawnForage,openCook,mayorTalk,boatSpd,get dg(){return dg},dgEnter,ev(s){return eval(s)},save,get folk(){return folk},get hero(){return hero},get pets(){return pets},startBattle,add,get sel(){return sel},get st(){return {busy,uiOpen,craftOpen,hoverT,pt:ptile(),tg:target(),S,camX,camY,px:player.x,py:player.y}},set food(v){food=v},TAME,get time(){return time},set time(v){time=v},get day(){return day},nightA,get B(){return B},get disc(){return disc},get villages(){return villages},tp(x,y,d){player.x=x*T+8;player.y=y*T+12;player.dir=d||0},get mkt(){return mkt}};if(!hero)chooseJob();else msg(touch?'다시 돌아왔다. (?: 도움말)':'다시 돌아왔다. (H: 도움말 · M: 메뉴)');
