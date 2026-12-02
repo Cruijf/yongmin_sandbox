@@ -16,7 +16,7 @@ const root=document.createElement('div');root.id='csv';root.innerHTML=`<div id="
 document.body.appendChild(root);
 const cv=root.querySelector('#csc'),sub=root.querySelector('#css'),g=cv.getContext('2d');
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),IM={};
-const load=(k,n)=>{const id=k+'_'+n;return IM[id]||(IM[id]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=DIR+id+'.'+EXT}))};
+const load=(k,n)=>{const id=k+'_'+n;return IM[id]||(IM[id]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=DIR+id+'.'+EXT+'?v=20261202a'}))};
 const ready={};let probed=false;
 function probe(){if(probed)return;probed=true;Object.keys(DATA).forEach(k=>load(k,1).then(i=>{ready[k]=!!i}))}
 // ── 효과 ──
