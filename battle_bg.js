@@ -6,6 +6,7 @@ const TH={
  swamp:{sky:['#2a2a48','#3a3a5e','#55557a','#7a7a96'],far:['#3a3a54','#4a4a66'],mid:['#26283a','#30334a'],g:['#34503a','#3c5a40','#466648'],tuft:'#283e2c',dot:['#9ab070'],tree:'dead',fg:'#0a0c12',amb:'fly',pond:'#2a4450'},
  beach:{sky:['#3a7ad8','#5a98e8','#88bcf2','#c0def8'],far:['#3a70c0','#5a90d8'],mid:['#2e7a3a','#3e9048'],g:['#e2c888','#ecd69c','#f4e2b2'],tuft:'#c0a468',dot:['#ffffff','#f0a0a0'],tree:'palm',fg:'#0c1a10',amb:'spark',sea:1,cloud:1},
  sea:{sky:['#3070c8','#4a8ad8','#78acec','#b0d4f6'],far:['#4a7ab8','#6090cc'],g:['#1a4a9a','#2258b0','#2c68c4'],tree:'none',amb:'spray',ocean:1,cloud:1},
+ hell:{sky:['#120004','#1c0408','#2a080e','#3a0c14'],far:['#2a0810','#3a0c18'],mid:['#1a0408','#2a0a10'],g:['#2a1014','#341418','#40181e'],tuft:'#1a080c',dot:['#c02030','#ff6030'],tree:'stal',fg:'#050102',amb:'dust',cave:1},
  cave:{sky:['#100c14','#16111c','#1c1622','#221a28'],far:['#241c2a','#2e2434'],mid:['#1a141e','#2a2030'],g:['#3a3238','#443a40','#4e444a'],tuft:'#2a2428',dot:['#6a5a70','#8a7a50'],tree:'stal',fg:'#050407',amb:'dust',cave:1},
 };
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
