@@ -622,7 +622,7 @@ btns('누구를? <small>몬스터를 고르자</small>',[],askCmd);setCur(-1);B.
 function pickAlly(cb,dead){btns('누구에게?',B.party.filter(p=>dead?p.hp<=0:p.hp>0).map(p=>[p.name,()=>cb(p)]),askCmd)}
 function push(c){c.i=B.cur;c.m=B.party[B.cur];B.cmds.push(c);const n=nextAlive(B.cur);if(n<0){B.cur=-1;resolve()}else{B.cur=n;askCmd()}}
 const avgA=a=>a.reduce((s,x)=>s+x.agi,0)/a.length,order=a=>a.map(x=>[x,x.agi*rnd(.5,1)]).sort((p,q)=>q[1]-p[1]).map(p=>p[0]);
-function hitChk(a,d){return R()<cl(.95+(a.agi-d.agi)*.005,.85,1)&&R()>=Math.min(.15,d.luk/(d.luk+200))+(d.dod||0)}
+function hitChk(a,d){return R()<cl(.95+(a.agi-d.agi)*.005,.7,1)&&R()>=Math.min(.25,d.luk/(d.luk+200))+(d.dod||0)}
 function dmg(a,d,crit){if(crit&&R()<1/32)return[Math.round(a*rnd(.95,1.05)),true];const x=(a/2-d/4)*rnd(.875,1.125);return[Math.max(Math.round(x),R()<.5?1:0),false]}
 const spMul=m=>cl((m.mat||0)/(12+5*m.lv),.3,1.8);
 async function hitE(e,n,kind){fxOn(e.el,kind||'slash');(kind==='fire'?SFX.magic:SFX.slash)();await wait(180);SFX.hit();e.hp-=n;popNum(e.el,n);e.el.classList.remove('hit');void e.el.offsetWidth;e.el.classList.add('hit');
@@ -709,7 +709,7 @@ const it=inv[mSel],dt=$('idet');if(it){const I=ITEMS[it.id],canUse=USABLE.includ
 if(canUse)$('iuse').onclick=()=>{if(it.id==='wing'){closeMenu()}useItem(mSel);if($('menu').style.display==='block')renderMenu()};$('isel').onclick=()=>{if(mSel>=10){const t=inv[sel];inv[sel]=inv[mSel];inv[mSel]=t}else sel=mSel;renderBar();closeMenu()};
 if(!I.tool)$('idrop').onclick=()=>{it.n--;if(it.n<=0)inv[mSel]=null;renderBar();renderMenu()};$('idall').onclick=()=>{if(!YES){askYN(`${I.name} ${it.n}개를 모두 버릴까?`,()=>{YES=1;try{$('idall').onclick()}finally{YES=0}});return}inv[mSel]=null;renderBar();renderMenu()}}else dt.innerHTML='<div class="note">빈 칸</div>'}
 else if(mtab==='st'){renderStats(el)}else if(mtab==='st0'){const u=heroU(),j=JOBS[hero.job];el.innerHTML=`<div>${j.n} Lv${hero.lv} · 경험치 ${hero.xp}/${XPN(hero.lv)}</div><div>HP ${hero.hp}/${u.maxhp} · MP ${hero.mp}/${u.maxmp}</div>
-<div>공격력 ${u.atk} · 방어력 ${u.df} · 회피 ${Math.round(Math.min(.15,u.luk/(u.luk+200))*100)}%</div><div>무기 ${ITEMS[hero.gear.w].name} · 방어구 ${ITEMS[hero.gear.a].name}</div>
+<div>공격력 ${u.atk} · 방어력 ${u.df} · 회피 ${Math.round(Math.min(.25,u.luk/(u.luk+200))*100)}%</div><div>무기 ${ITEMS[hero.gear.w].name} · 방어구 ${ITEMS[hero.gear.a].name}</div>
 <div class="pts">남은 포인트 <b>${hero.pts}</b></div>`+STN.map((n,i)=>`<div class="strow"><span>${n}</span><b>${hero.st[i]}</b><button data-i="${i}" ${hero.pts?'':'disabled'}>+1</button><button data-i5="${i}" ${hero.pts>=5?'':'disabled'}>+5</button></div>`).join('')+
 `<button id="auto" ${hero.pts?'':'disabled'}>직업 추천대로 자동 분배</button><div class="note">힘: HP·공격 / 민첩: 명중·순서 / 지혜: MP·주문 / 행운: 회피·드롭·테이밍</div>`;
 el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>addPt(+b.dataset.i,1));el.querySelectorAll('[data-i5]').forEach(b=>b.onclick=()=>addPt(+b.dataset.i5,5));
@@ -1501,7 +1501,7 @@ function heroU0(j){return Object.assign(derive(hero.lv,hero.st,{atk:j.atk,sp:j.s
 function heroU(){const j=JOBS[hero.job];const u=heroU0(j);if(hero.gear.r)u.luk+=gv(hero.gear.r);if(buffOn('a'))u.atk=Math.round(u.atk*1.15);if(buffOn('d'))u.df=Math.round(u.df*1.15);if(buffOn('l'))u.luk+=30;u.cr=crOf(u);return u}
 function dmg(a,d,crit,cr,cd){if(crit&&R()<(cr==null?1/32:cr))return[Math.max(1,Math.round(a/2*(cd||1.5)*rnd(.95,1.05))),true];const x=(a/2-d/4)*rnd(.875,1.125);return[Math.max(Math.round(x),R()<.5?1:0),false]}
 // stats tab
-const pct=x=>Math.round(x*1000)/10+'%',evd=u=>Math.min(.15,u.luk/(u.luk+200))+(u.dod||0);
+const pct=x=>Math.round(x*1000)/10+'%',evd=u=>Math.min(.25,u.luk/(u.luk+200))+(u.dod||0);
 function skTxt(id,u,L){const s=SK[id];if(!s)return id;const pw=s.base?Math.round(s.base(L)*spMul(u)):0;
 return s.kind==='phys'?`공격력 ×${s.mul} 물리 피해`:s.kind==='pierce'?`방어 무시 · 공격력 ×${s.mul}`:s.kind==='mag'?`${s.tgt==='all'?'적 전체':'적 1체'} 주문 피해 약 ${pw}`:s.kind==='heal'?`아군 HP 약 ${pw} 회복`:s.kind==='rev'?'쓰러진 아군을 되살린다':''}
 function skList(list,u,L){return list.map(([id,lv])=>{const s=SK[id];if(!s)return'';const ok=L>=lv;return`<div class="skr ${ok?'':'lock'}"><b>${s.n}</b><small>MP ${s.cost(L)} · ${ok?skTxt(id,u,L):`Lv${lv}에 습득`}</small></div>`}).join('')||'<div class="note">스킬 없음</div>'}
