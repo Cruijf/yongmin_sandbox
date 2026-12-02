@@ -3526,7 +3526,7 @@ function bTheme(){if(dg)return'cave';if(B.en.some(e=>e.sea))return'sea';return['
 function cardFx(m,cls){const d=m.el;if(!d)return;d.classList.remove(cls);void d.offsetWidth;d.classList.add(cls);setTimeout(()=>d.classList.remove(cls),500)}
 renderStage=function(){const st=$('bstage');st.className='btl';st.innerHTML='';st.style.backgroundImage='none';if(BS)BS.destroy();VQ=Promise.resolve();VA=null;
  BS=BTL.create(st,{theme:bTheme(),night:isNight()&&!dg});
- B.en.forEach(e=>{let img,big=1;if(e.boss){img=artSpr(e)||e.spr;big=img.width<=40?2:1}else if(e.base==='경비대장 가르드'){img=ART['경비대장 가르드'](20)}else if(e._hf&&e.spr&&e.spr.width===20){const q=e.spr;img=mk(26,26,g=>{g.imageSmoothingEnabled=false;g.drawImage(q,0,0,26,26)})}else img=eMini(e);
+ B.en.forEach(e=>{let img,big=1;if(e.boss){img=artSpr(e)||e.spr;big=e.base==='스켈레톤 로드'?1.5:img.width<=40?2:1}else if(e.base==='경비대장 가르드'){img=ART['경비대장 가르드'](20)}else if(e._hf&&e.spr&&e.spr.width===20){const q=e.spr;img=mk(26,26,g=>{g.imageSmoothingEnabled=false;g.drawImage(q,0,0,26,26)})}else img=eMini(e);
   e.el=document.createElement('div');e.el._e=e;e._u=BS.add({side:'E',img,big,name:e.name});if(e.hp<=0)e._u.gone=true});
  B.party.forEach(m=>{m._u=BS.add({side:'P',frames:bMini(m),name:m.name});m._shp=m.hp;m._smp=m.mp;m._u.dead=m.hp<=0});
  BS.onFrame=bSync;const C=BS.D;C.onclick=ev=>{const u=BS.pick(ev.clientX,ev.clientY),e=u&&B.en.find(x=>x._u===u);if(e&&e.el.onclick)e.el.onclick()};
@@ -4031,7 +4031,7 @@ let STB=null;
  const r=_sb.apply(this,arguments);if(T_&&T_.b===0&&sto().f.h1!=='C')blog(sto().f.h1==='A'?'바다에 던져졌던 볼크가 묘지 깊은 곳에 서 있다. 젖은 옷에서 물이 뚝뚝 떨어진다…':'볼크가 제단 앞에서 기다리고 있었다.');return r}}
 // 2페이즈: 1페이즈 적이 모두 쓰러지면 승리 대신 다음 적 등장
 {const _vic=victory;victory=async function(){const f=B&&B.ph2;if(!f)return _vic.apply(this,arguments);B.ph2=null;const e=f();await say(e._intro||'적이 모습을 바꾼다!');
- hpFix(e);e.name=e.base;dexSee(e.base);B.en.push(e);if(BS){const img=artSpr(e)||e.spr,big=img.width<=40?2:1;e.el=document.createElement('div');e.el._e=e;e._u=BS.add({side:'E',img,big,name:e.name})}
+ hpFix(e);e.name=e.base;dexSee(e.base);B.en.push(e);if(BS){const img=artSpr(e)||e.spr,big=e.base==='스켈레톤 로드'?1.5:img.width<=40?2:1;e.el=document.createElement('div');e.el._e=e;e._u=BS.add({side:'E',img,big,name:e.name})}
  try{SFX.enc()}catch(x){}afterTurn()}}
 {const _bt=bTheme;bTheme=function(){if(B&&B.altBg)return'hell';if(B&&B.cave)return'cave';return _bt.apply(this,arguments)}}
 {const _ow=onWin;onWin=async function(){await _ow.apply(this,arguments);const o=sto(),s=o.s,F=o.f,ty=B.sty;
