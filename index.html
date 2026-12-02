@@ -170,8 +170,8 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 <div id="hud" class="win"></div>
 <div id="help" class="win">
 <span class="kb"><b>이동</b> WASD / 방향키<br>
-<b>사용</b> Space · <b>제작</b> C · <b>메뉴</b> M · <b>지도</b> N · <b>전투</b> 방향키 고르기·Space 결정·Esc 뒤로 · <b>선택</b> 1–0 · Tab/E 다음 · Q 이전 · 휠 · 칸 클릭<br></span><span class="tc"><b>이동</b> 왼쪽 방향 패드<br>
-<b>사용</b> A (누르고 있으면 반복) · <b>제작</b> B<br><b>선택</b> 아래 칸 터치 (한 번 더 누르면 맨손)<br></span>
+<b>사용</b> Space · <b>제작</b> C · <b>메뉴</b> M · <b>지도</b> N · <b>전투</b> 방향키 고르기·Space 결정·Esc 뒤로 · <b>선택</b> 1–0 · Tab/E 다음 · Q 이전 · 휠 · 칸 클릭 · 소비 아이템은 같은 칸을 한 번 더 누르면 사용<br></span><span class="tc"><b>이동</b> 왼쪽 방향 패드<br>
+<b>사용</b> A (누르고 있으면 반복) · <b>제작</b> B<br><b>선택</b> 아래 칸 터치 (소비 아이템은 한 번 더 터치하면 사용 확인, 그 외는 맨손)<br></span>
 <b>전투</b> 풀밭을 걸으면 몬스터 등장. 길·밭·횃불 근처·집 주변은 안전<br><b>동료</b> 이기면 가끔 몬스터가 동료가 됨 (순무 = 먹이)<br><b>제작</b> 밝은 아이콘 = 지금 만들 수 있음. 누르면 제작 (⚒ = 작업대 근처 필요)<br><b>가방</b> 장비·소비·설치·기타 4분류(I). 소비·설치 아이템은 가방에서 단축칸(1~6)에 등록 · 단축칸 우클릭=해제 · 분류별 정렬 버튼<br><b>마을</b> 섬마다 잡화점(사고팔기)·교역소(특산물 시세 차익)·항구(발견한 섬으로 이동). 지도의 주황 칸<br><b>보관</b> 나무 상자를 설치하고 사용하면 20칸 창고<br><b>지도</b> 오른쪽 위 미니맵(누르면 전체 지도). 가본 곳만 밝혀짐<br><b>설치</b> 앞칸에 초록 칸이 보이면 설치 가능(빨강=불가). 마우스/터치로 2칸 이내 칸을 직접 눌러도 됨<br><b>집</b> 바닥을 깔고 → 테두리에 벽 → 한 칸은 문. 바닥 위는 안전지대<br><b>채집</b> 도구 없이 맨손으로 풀숲·나무·돌을 바라보고 사용. 풀밭은 맨손으로 갈고, 씨앗을 들고 사용하면 갈아서 심는다<br>
 <b>씨앗 → 물</b> 밤이 3번 지나면 수확 (물은 매일 다시)<br>
 <b>회수</b> 설치물·길·바닥·장식은 맨손으로 바라보고 사용 → 확인 후 가방으로<br>
@@ -402,7 +402,7 @@ if(o===O.CHEST){obj[i]=O.OPEN;SFX.chest();lootChest();return}
 if(o===O.DRIFT){obj[i]=0;SFX.splash();lootDrift();return}
 if(o===O.BOAT){SFX.splash();obj[i]=0;player.boat=true;player.x=tx*T+8;player.y=ty*T+12;msg('배에 탔다! 바다로 나가 보자.');return}
 if(!it)return;
-if(USABLE.includes(it.id)||ITEMS[it.id].gear){useItem(sel);return}
+if(qUsable(it.id)){msg(document.body.classList.contains('touch')?'단축칸을 한 번 더 터치하면 사용한다.':'단축키를 한 번 더 누르면 사용한다.');return}
 switch(it.id){
 case'hoe':if(o===O.TALL){SFX.grass();obj[i]=0;const fn=1+Math.ceil(tlv('hoe')/2);add('fiber',fn);let s='';if(Math.random()<.2+.05*tlv('hoe')){add('seed',1);s=' 씨앗도 나왔다!'}if(Math.random()<.2){add('herb',1);s+=' 약초풀도 얻었다!'}msg(`섬유 ${fn}개를 얻었다!`+s)}else if(!o&&ground[i]===G.GRASS){SFX.dig();ground[i]=G.SOIL;areaDo(tx,ty,tlv('hoe'),j=>{if(!obj[j]&&ground[j]===G.GRASS)ground[j]=G.SOIL})}break;
 case'can':if(ground[i]===G.SOIL){SFX.water();wet[i]=1;areaDo(tx,ty,tlv('can'),j=>{if(ground[j]===G.SOIL)wet[j]=1})}break;
@@ -796,7 +796,7 @@ const KB_SW=new Set([...Object.values(KB_CAN),'KeyE']);
 const kName=c=>c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Space'})[c]||c;
 function kbSave(){try{localStorage.setItem('sbx_keys',JSON.stringify(KB))}catch(x){}kbHelp()}
 function kbHelp(){const k=a=>kName(KB[a]),s=$('help').querySelectorAll('.kb');if(!s.length)return;
-s[0].innerHTML=`<b>이동</b> ${k('up')}${k('left')}${k('down')}${k('right')} / 방향키 · <b>사용</b> ${k('use')}<br><b>가방</b> ${k('bag')} · <b>능력치</b> ${k('stats')} · <b>장비</b> ${k('equip')} · <b>메뉴</b> ${k('menu')} · <b>제작</b> ${k('craft')} · <b>맨손</b> ${k('tool')} · <b>지도</b> ${k('map')}<br><b>선택</b> 1–6 · ${k('next')} 다음 · ${k('prev')} 이전 · 휠 · 칸 클릭<br><b>전투</b> 방향키 고르기 · Space 결정 · Esc 뒤로<br><b>단축키 변경</b> 메뉴 → 단축키<br>`;
+s[0].innerHTML=`<b>이동</b> ${k('up')}${k('left')}${k('down')}${k('right')} / 방향키 · <b>사용</b> ${k('use')}<br><b>가방</b> ${k('bag')} · <b>능력치</b> ${k('stats')} · <b>장비</b> ${k('equip')} · <b>메뉴</b> ${k('menu')} · <b>제작</b> ${k('craft')} · <b>맨손</b> ${k('tool')} · <b>지도</b> ${k('map')}<br><b>선택</b> 1–6 · ${k('next')} 다음 · ${k('prev')} 이전 · 휠 · 칸 클릭 · 소비 아이템은 같은 칸을 한 번 더 누르면 사용<br><b>전투</b> 방향키 고르기 · Space 결정 · Esc 뒤로<br><b>단축키 변경</b> 메뉴 → 단축키<br>`;
 if(s[1])s[1].innerHTML=`${k('help')} / Esc: 닫기<br>`}
 function kbAction(a){if(busy||!hero||$('battle').style.display==='flex'||mapOpen)return;if(a==='tool'){if(!uiOpen)cycleTool();return}const t={bag:'inv',stats:'st',equip:'eq'}[a];
 if($('menu').style.display==='block'){if(mtab===t)closeMenu();else{mtab=t;renderMenu()}return}if(uiOpen)return;mtab=t;openMenu()}
@@ -1469,7 +1469,8 @@ function invPut(arr,id,n){const t=catOf(id),a=t*CAPK,b=a+NSLOT;if(!ITEMS[id].gea
 function reflowInv(){const old=(inv||[]).filter(Boolean),keep=Math.max(12,NSLOT||12);inv=Array(4*CAPK).fill(null);NSLOT=CAPK;for(const it of old){if(!ITEMS[it.id]||isTool(it.id))continue;if(it.id==='gold'){money+=it.n;continue}invPut(inv,it.id,it.n)}let mx=keep;for(let k=0;k<inv.length;k++)if(inv[k])mx=Math.max(mx,k%CAPK+1);NSLOT=Math.min(CAPK,mx)}
 function autoQK(){const r=[];for(const c of[2,1])for(let k=c*CAPK;k<c*CAPK+NSLOT&&r.length<6;k++){const it=inv[k];if(it&&!r.includes(it.id))r.push(it.id)}while(r.length<6)r.push(null);return r}
 function qIdx(j){const id=QK[j];if(!id)return -1;const a=catOf(id)*CAPK;for(let k=a;k<a+NSLOT;k++)if(inv[k]&&inv[k].id===id)return k;return -1}
-function qSel(j){selQ=selQ===j?-1:j;sel=selQ<0?-1:qIdx(selQ);renderBar()}
+const qUsable=id=>USABLE.includes(id)||ITEMS[id].gear||FOOD[id];
+function qSel(j){if(selQ===j&&sel>=0&&inv[sel]&&qUsable(inv[sel].id)){const k=sel,nm=ITEMS[inv[k].id].name;if(document.body.classList.contains('touch'))askYN(`${nm}${josa(nm,'을','를')} 사용하시겠습니까?`,()=>{if(inv[k]){useItem(k);renderBar()}});else{useItem(k);renderBar()}return}selQ=selQ===j?-1:j;sel=selQ<0?-1:qIdx(selQ);renderBar()}
 function qCyc(d){selQ=((selQ<0?(d>0?-1:0):selQ)+d+6)%6;sel=qIdx(selQ);renderBar()}
 function qSet(j,id){const o=QK.indexOf(id);if(o>=0&&o!==j)QK[o]=null;QK[j]=QK[j]===id?null:id;if(selQ>=0)sel=qIdx(selQ);renderBar()}
 function migInv(){for(let k=0;k<inv.length;k++){const s=inv[k];if(!s)continue;if(s.id==='gold'){money+=s.n;inv[k]=null}else if(isTool(s.id)){inv[k]=null}}
@@ -1479,7 +1480,7 @@ function cycleTool(){selQ=-1;sel=-1;renderBar()} // R키: 맨손으로
 function renderBar(){const b=$('bar');b.innerHTML='';if(selQ>=0&&!curTool)sel=qIdx(selQ);
 QK.forEach((id,j)=>{const n=id?countInv(id):0,d=slotEl(id&&n?{id,n}:null,String(j+1));if(id&&!n){const im=new Image();im.src=ICONURL[id];im.style.opacity='.3';d.insertBefore(im,d.firstChild)}
 if(j===selQ)d.classList.add('sel');d.title=id?ITEMS[id].name+' (우클릭: 해제)':'소비·설치 아이템을 등록 (가방 메뉴)';d.onclick=()=>qSel(j);d.oncontextmenu=e=>{e.preventDefault();QK[j]=null;if(selQ===j){selQ=-1;sel=-1}renderBar()};b.appendChild(d)});
-$('iname').textContent=sel>=0&&inv[sel]?ITEMS[inv[sel].id].name:(selQ>=0&&QK[selQ]?ITEMS[QK[selQ]].name+' (없음)':'맨손')}
+$('iname').textContent=sel>=0&&inv[sel]?ITEMS[inv[sel].id].name+(qUsable(inv[sel].id)?(document.body.classList.contains('touch')?' (다시 터치: 사용)':' (다시 누르면 사용)'):''):(selQ>=0&&QK[selQ]?ITEMS[QK[selQ]].name+' (없음)':'맨손')}
 // tool effects
 const aTxt=l=>l>=6?'3×5':l>=4?'3×3':`일렬 ${l+1}칸`;
 function areaDo(tx,ty,l,f){if(l<1)return;const[px,py]=ptile();let dx=Math.sign(tx-px),dy=Math.sign(ty-py);if(dx&&dy)dy=0;if(!dx&&!dy)dy=1;const L=[];
@@ -1670,7 +1671,7 @@ case'gc':if(!canAdd('glowcap')){msg('가방이 가득 찼다!');return}dg.ob.del
 case'obs':case'cry':if(!pk){msg(o.t==='obs'?'흑요석 광맥이다. 곡괭이로 캐자.':'마력 수정이다. 곡괭이로 캐자.');return}
 {const need=Math.max(1,(o.t==='obs'?2:3)-(it.id==='pick2'?1:0)-Math.ceil(tlv(it.id)/2));o.h++;gHitFx(tx*T+8,ty*T+8,o.t==='cry'?'crys':'ore',Math.min(o.h,need),need);if(o.h<need){msg('깡! 조금 더 캐자.');return}dg.ob.delete(i);
 if(o.t==='obs'){const n=ri(1,2);add('obsid',n);msg(`흑요석 ${n}개를 캤다!`)}else{add('mcrys',1);msg('마력 수정을 캐냈다!')}return}}
-if(it&&sel>=0&&(USABLE.includes(it.id)||ITEMS[it.id].gear||FOOD[it.id]))useItem(sel)}
+}
 // draw
 function dgDraw(now){const tf=(now/180|0)%2,mw=dg.w*T,mh=dg.h*T,th=DGI[dg.k];
 camX=Math.round(mw<VW?(mw-VW)/2:Math.max(0,Math.min(mw-VW,player.x-VW/2)));camY=Math.round(mh<VH?(mh-VH)/2:Math.max(0,Math.min(mh-VH,player.y-VH/2)));
@@ -1803,7 +1804,7 @@ document.querySelectorAll('#mtabs [data-t]').forEach(b=>b.classList.toggle('on',
 const h=Math.floor(time/60)%24,mi=Math.floor(time%60/10)*10;$('mgold').innerHTML=`<div>${day}일째 ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}</div><div class="g">${money} G</div>`};
 
 // 도움말: 분류 페이지
-const HELP=[['조작',()=>`<span class="kb"></span><span class="tc"><b>이동</b> 왼쪽 방향 패드<br><b>사용</b> A (누르고 있으면 반복) · <b>제작</b> B<br><b>선택</b> 아래 칸 터치 (한 번 더 누르면 맨손)<br></span>`],
+const HELP=[['조작',()=>`<span class="kb"></span><span class="tc"><b>이동</b> 왼쪽 방향 패드<br><b>사용</b> A (누르고 있으면 반복) · <b>제작</b> B<br><b>선택</b> 아래 칸 터치 (소비 아이템은 한 번 더 터치하면 사용 확인, 그 외는 맨손)<br></span>`],
 ['생활',()=>`<b>채집</b> 맨손으로 바라보고 사용 → 풀숲 베기·나무 베기·돌 캐기·풀밭 갈기·밭에 물. 단단한 광석·나무는 마을 무기·방어구점 '⚒ 승급'으로 도구 등급을 올려야 캔다. 선택을 풀려면 ${kName(KB.tool||'KeyR')}<br><b>농사</b> 씨앗을 들고 풀밭을 보고 사용 → 갈아서 심기. 밤 3번 지나면 수확 (물은 매일)<br><b>회수</b> 설치물·길·바닥·장식은 맨손으로 바라보고 사용 → 확인 후 회수<br><b>낚시</b> 물을 바라보고 사용 → 입질 후 막대가 초록 칸(가운데 밝은 칸은 완벽)에 올 때 다시 사용 → 화면의 WASD(방향키)를 순서대로 입력. 틀리거나 시간이 다하면 도망<br><b>제작</b> ${kName(KB.craft||'KeyC')} · ⚒ 표시는 작업대 근처 필요<br><b>집</b> 바닥 → 테두리에 벽 → 문 1칸. 바닥 위는 안전 (잠은 여관·텐트에서)<br><b>여관</b> 마을의 INN 주인 · 전부 회복·저장·부활 지점<br><b>텐트</b> 설치해 하룻밤 묵기 (회복·저장, 한 번 쓰면 사라짐)<br><b>보관</b> 나무 상자 설치 → 20칸 창고`],
 ['전투·동료',()=>`<b>조우</b> 풀밭을 걸으면 몬스터가 나온다. 길·밭·횃불·집 주변은 안전<br><b>전투</b> 방향키로 고르고 Space 결정 · Esc 뒤로<br><b>동료</b> 이기면 가끔 몬스터가 동료가 된다 (순무 = 먹이)<br><b>동행</b> 최대 3마리가 따라다니며 함께 싸운다. 나머지는 보관<br><b>경험치</b> 살아남은 전원이 전액 받는다<br><b>도감</b> 만난 몬스터는 그림자로, 동료로 삼은 몬스터는 카드로 도감에 남는다 (메뉴 › 도감)`],
 ['성장·장비',()=>`<b>능력치</b> 레벨업마다 포인트 5<br>힘: HP·공격 · 민첩: 명중·순서·치명<br>지혜: MP·마공 · 행운: 회피·치명·드롭·테이밍<br><b>강화</b> +1~4 수정 · +5~7 루비(실패 시 -1) · +8~9 다이아(실패 시 +7로)<br>어디서나 가능, 대장간은 성공률 +15%p·금화 할인 · 보호석: 하락 방지 · 축복석: +10%p<br><b>강화석</b> 사냥(특히 강한 몬스터)과 벌목·채광·수확·낚시에서 드물게 나온다. 빛기둥이 보이면 가서 줍자`],
@@ -3291,7 +3292,7 @@ function roomAct(tg){const[tx,ty]=tg||target();const c=roomCh(tx,ty),pt=room.pat
  if(room.kind==='shop'){if(c==='C'||c==='k'){const o=tob(room.b);return openNpc(o,room.cnt)}if(c==='X')return msg(room.b===7?'잘 손질된 갑옷과 무기가 진열되어 있다.':room.b===1?'먼 섬에서 온 교역품 상자다.':'물건이 가득 든 통과 자루다.');if(c==='A')return msg('모루가 아직 따끈하다. 강화는 주인에게 부탁하자.')}
  else if(c==='C'||c==='k'||c==='B')return roomInnTalk();if(c==='D')return transition(roomLeave);
  if(c==='F')return msg('장작이 탁탁 타오른다. 몸이 녹는다.');if(c==='H')return msg(room.kind==='inn'?'선반에 술병과 식기가 가지런히 놓여 있다.':room.b===7?'벽에 검과 방패가 걸려 있다.':'선반에 물건이 빼곡하다.');
- const it=selIt();if(it&&sel>=0&&(USABLE.includes(it.id)||ITEMS[it.id].gear||FOOD[it.id]))useItem(sel)}
+ const it=selIt();}
 function roomUpdate(dt){let mx=Math.max(-1,Math.min(1,(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jx)),my=Math.max(-1,Math.min(1,(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+jy));
  if(mx||my){hoverT=null;if(mx)player.dir=mx<0?2:3;else player.dir=my<0?1:0;const l=Math.hypot(mx,my),s=64*dt,nx=player.x+mx/l*s,ny=player.y+my/l*s;if(!roomBlk(nx,player.y))player.x=nx;if(!roomBlk(player.x,ny))player.y=ny;player.anim+=dt;player.f=(player.anim*7|0)%2}else player.f=0;
  if(Math.floor((player.y-3)/T)>=room.h-1&&!busy)transition(roomLeave)}
@@ -4425,7 +4426,7 @@ function t3Loot(tx,ty,c){const H=QS.hl||(QS.hl={}),key=`${room.k}:${room.hid}:${
 {const _ra=roomAct;roomAct=function(tg){if(!room||room.kind!=='house')return _ra.apply(this,arguments);const[tx,ty]=tg||target(),c=roomCh(tx,ty),pt=room.pat.find(p=>p.x===tx&&p.y===ty);
  if(pt){qDialog(`<b>손님</b>「${pt.l}」`,[['그렇군',()=>{}]]);return}if(tx===room.kp[0]&&ty===room.kp[1]){qDialog(`<b>집주인</b>「${room.ol}」`,[['그렇군',()=>{}]]);return}
  if(c==='J'||c==='K')return t3Loot(tx,ty,c);if(c==='B')return msg('남의 집 침대다. 잘 정돈되어 있다.');if(c==='F')return msg('장작이 탁탁 타오른다. 몸이 녹는다.');if(c==='H')return msg('선반에 식기와 책이 놓여 있다.');if(c==='D')return transition(roomLeave);
- const it=selIt();if(it&&sel>=0&&(USABLE.includes(it.id)||ITEMS[it.id].gear||FOOD[it.id]))useItem(sel)}}
+ const it=selIt();}}
 {const _ii=investInfo;investInfo=function(t){const r=_ii.apply(this,arguments);if(t&&t.v3&&r&&r.txt){const n=(t.lv||0)+1,ex=['','현수막 · 창가 화분 → <b>성읍</b>','가로등 · 분수 · 금장 지붕 → <b>번영 도시</b>','지붕 깃발 · 붉은 길 → <b>왕도</b>'][n];r.txt=r.txt.replace(/외관: .*$/,ex?'외관: '+ex:'')}return r}}
 
 // ---- 하젤 항(시작 섬) 피폐 외형 · 회복 ----
