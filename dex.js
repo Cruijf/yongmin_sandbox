@@ -46,7 +46,7 @@ function list(el){const L=DEX.filter(e=>flt==='all'||(flt==='x'?e.area==='X':e.a
 function detail(el){const e=DEX[sel-1],s=st(e),own=s==='c';
  el.innerHTML=`<div class="dxh"><button data-b="1">← 목록</button><button data-m="-1">◀</button><button data-m="1">▶</button></div><div class="dxd">${card(e,1)}<div class="inf">
  <div><small>No.</small>${no3(e.no)} <b>${e.n}</b></div><div class="dxst">${'★'.repeat(e.rank)}<span style="color:#555">${'★'.repeat(5-e.rank)}</span></div>
- <div><small>계열</small> ${DEX_FAM[e.fam]} · <small>타입</small> ${e.type}</div>${window.MSK?`<div><small>속성</small> ${MSK.types(e.n).map(t=>`<span class="dxty" style="background:${MSK.TC[t]}">${t}</span>`).join(' ')}</div>`:''}<div><small>서식지</small> ${where(e)}</div><div><small>Lv</small> ${e.lv}</div>
+ <div><small>계열</small> ${DEX_FAM[e.fam]} · <small>타입</small> ${e.type}</div>${window.MSK?`<div><small>속성</small> ${MSK.types(e.n).map(t=>`<span class="dxty" style="background:${MSK.TC[t]}">${t}</span>`).join(' ')}</div>`:''}<div><small>서식지</small> ${where(e)}</div><div><small>Lv</small> ${window.MLV?MLV(e.lv):e.lv}</div>
  <div class="ds">${own?e.d:'동료로 삼으면 자세한 기록이 남는다.'}</div>${own&&window.MSK&&MSK.MON[e.n]?`<div class="ds"><small>고유기</small> <b>${MSK.MON[e.n][2][0]}</b><br><small>${MSK.desc({t:MSK.MON[e.n][2][1],c:MSK.MON[e.n][2][2],pw:MSK.MON[e.n][2][3],tg:MSK.MON[e.n][2][4],ef:MSK.MON[e.n][2][5]})}</small>${MSK.BOS[e.n]?`<br><small>보스 전용기</small> <b>${MSK.BOS[e.n][0]}</b>`:''}</div>`:''}</div></div>`;
  el.querySelector('[data-b]').onclick=()=>list(el);
  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{let n=sel;do{n=(n-1+ +b.dataset.m+DEX.length)%DEX.length+1}while(st(DEX[n-1])==='u'&&n!==sel);sel=n;detail(el)})}
