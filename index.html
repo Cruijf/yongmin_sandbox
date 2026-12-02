@@ -5001,8 +5001,8 @@ setInterval(()=>{try{if(!QS||!hero)return;if(QS.sto)s3();const F=QS.sto&&QS.sto.
 
 // 전투 밸런스 보정(시뮬레이터 산출, 14_밸런스_분석): 같은 레벨 기준 일반 사망률≈5%·깊은 곳≈15%·보스 승률≈80%
 // BALT [적Lv, 강인함T(체력·방어), 위력P(공격·주문)] / BALD 섬별 깊은 곳 공격 배율 / BALB 보스 [Lv,T,P]
-const BALT=[[3,.39,.96],[14,.92,1.3],[24,.88,1.35],[34,1.08,1.44],[44,1.18,1.64],[54,1.13,1.59],[64,1.3,1.53],[74,1.07,1.73],[84,.92,1.48],[94,1.17,1.51]];
-const BALD=[2.17,1.15,1.18,1.23,1.11,1.32,1.24,1.13,1.17,1.26];
+const BALT=[[3,.39,.96],[14,.92,1.3],[24,.88,1.35],[34,1.08,1.44],[44,1.12,1.72],[54,1.09,1.72],[64,1.15,1.72],[74,1.09,1.76],[84,.95,1.62],[94,1.15,1.62]];
+const BALD=[2.17,1.15,1.18,1.23,1.15,1.3,1.28,1.15,1.25,1.25];
 const BALB=[[10,.97,1.9],[24,.88,1.36],[34,.79,1.74],[44,1.48,1.45],[54,1.63,1.48],[64,1.47,2.08],[74,1.64,1.95],[84,1.74,1.62],[94,1.52,1.84],[98,1.55,2.21]];
 const balI=(A,lv)=>{lv=lv||1;if(lv<=A[0][0])return A[0];for(let j=1;j<A.length;j++)if(lv<=A[j][0]){const x=A[j-1],y=A[j],t=(lv-x[0])/(y[0]-x[0]);return x.map((v,q)=>v+(y[q]-v)*t)}return A[A.length-1]};
 const balM=(e,t,p)=>{e.hp=e.maxhp=Math.max(1,Math.round(e.maxhp*t));e.df=Math.max(0,Math.round(e.df*t));e.atk=Math.max(1,Math.round(e.atk*p));if(Array.isArray(e.sp))e.sp=e.sp.map(v=>Math.max(1,Math.round(v*p)))};
@@ -5010,7 +5010,7 @@ const balM=(e,t,p)=>{e.hp=e.maxhp=Math.max(1,Math.round(e.maxhp*t));e.df=Math.ma
 // 최소 피해 보장: 방어가 높아도 공격력의 1/8은 들어간다
 dmg=function(a,d,crit,cr,cd){if(crit&&R()<(cr==null?1/32:cr))return[Math.max(1,Math.round(a/2*(cd||1.5)*rnd(.95,1.05))),true];const x=Math.max(a/8,a/2-d/4)*rnd(.875,1.125);return[Math.max(Math.round(x),R()<.5?1:0),false]};
 // 전사·성기사 생존력 보정: 최대 HP ×1.15, 방어 ×1.2
-{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);if(hero&&hero.job==='war'){const w=Math.max(0,Math.min(1,(75-hero.lv)/60));u.maxhp=Math.round(u.maxhp*(1+.15*w));u.df=Math.round(u.df*(1+.2*w))}return u}}
+{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);if(hero&&hero.job==='war'){const w=Math.max(0,Math.min(1,(100-hero.lv)/85));u.maxhp=Math.round(u.maxhp*(1+.15*w));u.df=Math.round(u.df*(1+.2*w))}return u}}
 // 스탯 소프트캡(주인공만): 한 스탯이 (8+2.5×Lv)를 넘으면 초과분은 효과 50%. 몰빵 완화, 자동 분배는 거의 영향 없음
 const STCAP=lv=>8+2.5*lv;
 {const _d=derive;derive=function(lv,st,o){if(o&&o.cd!=null&&Array.isArray(st)){const c=STCAP(lv),u=_d(lv,st.map(v=>v<=c?v:c+(v-c)*.5),o);u.st=st;return u}return _d.apply(this,arguments)}}
