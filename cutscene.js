@@ -56,5 +56,5 @@ addEventListener('keydown',e=>{if(!on)return;e.stopImmediatePropagation();e.prev
 probe();
 window.CS={has:k=>!!(DATA[k]&&ready[k]),get playing(){return on},set name(v){NM=v||'아이'},
  play(k,cb){if(!DATA[k]||!ready[k]){cb&&cb();return}if(on)finish();key=k;S=DATA[k].shots;const ids=[...new Set(S.map(s=>s.img))];
-  Promise.all(ids.map(n=>load(k,n))).then(a=>{imgs={};ids.forEach((n,i)=>imgs[n]=a[i]);shot=0;subT='';sub.innerHTML='';endCb=cb;on=true;root.style.display='flex';t0=performance.now();raf=requestAnimationFrame(loop)})}};
+  Promise.all(ids.map(n=>load(k,n))).then(a=>{imgs={};let pv=a.find(x=>x)||null;ids.forEach((n,i)=>{if(a[i])pv=a[i];imgs[n]=a[i]||pv});shot=0;subT='';sub.innerHTML='';endCb=cb;on=true;root.style.display='flex';t0=performance.now();raf=requestAnimationFrame(loop)})}};
 })();
