@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;background:#0b1a4a;overflow:hidden;font-family:"M
 #help button{margin-top:6px;background:#08082a;color:#fff;border:2px solid #fff;border-radius:4px;font:inherit;font-weight:bold;padding:2px 8px;cursor:pointer}
 #msg{left:50%;transform:translateX(-50%);bottom:104px;min-width:300px;max-width:80vw;font-size:var(--fs-m);display:none}
 #msg:before{content:"▶ ";color:#ffd84a}
+body:has(#qdlg[style*="display: block"]) #msg{top:34%!important;bottom:auto!important;z-index:9}
 #iname{position:absolute;left:50%;transform:translateX(-50%);bottom:80px;font-size:var(--fs-m);font-weight:bold;text-shadow:0 0 3px #000,0 0 3px #000}
 #bar{left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:4px;padding:6px}
 .slot{width:42px;height:42px;border:2px solid #4a4a7a;border-radius:4px;position:relative;background:#14143c;cursor:pointer;box-sizing:border-box}
@@ -2004,8 +2005,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 const FK={KeyW:'W',ArrowUp:'W',KeyA:'A',ArrowLeft:'A',KeyS:'S',ArrowDown:'S',KeyD:'D',ArrowRight:'D'},FAR={W:'↑',A:'←',S:'↓',D:'→'};
 let fLast=0;
 function startFish(tx,ty){if(fishing)return;uiOpen=true;for(const k in keys)keys[k]=false;jx=jy=0;const k=nearIsle(tx,ty);const pool=FISHT.filter(f=>f[3](k)),sum=pool.reduce((a,f)=>a+fW(f),0);let r=Math.random()*sum,pick=pool[0];for(const f of pool){r-=fW(f);if(r<0){pick=f;break}}
-fishing={tx,ty,st:'wait',t:performance.now()+1500+Math.random()*2500,f:pick,pos:0,dir:1};fLast=0;fui.innerHTML='<div class="ft">찌를 던졌다… 입질을 기다리자.</div><div class="fh">(Space: 거두기)</div>';fui.style.display='block';SFX.slash()}
-function fishPress(){if(!fishing)return;if(fishing.st==='wait'){endFish('아직 입질이 없었다. 낚싯대를 거두었다.');return}
+fishing={tx,ty,st:'wait',t:performance.now()+1500+Math.random()*2500,f:pick,pos:0,dir:1,ts:performance.now()};fLast=0;fui.innerHTML='<div class="ft">찌를 던졌다… 입질을 기다리자.</div><div class="fh">(Space: 거두기)</div>';fui.style.display='block';SFX.slash()}
+function fishPress(){if(!fishing)return;if(performance.now()-(fishing.ts||0)<700)return;if(fishing.st==='wait'){endFish('아직 입질이 없었다. 낚싯대를 거두었다.');return}
 if(fishing.st!=='bite')return;const z=fZ(),c=.5-z/2,p=fishing.pos;
 if(p<c||p>c+z){SFX.hit();endFish('놓쳤다… 타이밍이 어긋났다.');return}
 const perf=Math.abs(p-.5)<=z*.18,base=Math.max(3,Math.min(8,3+Math.round((.34-fishing.f[2])/.05)));
@@ -2935,7 +2936,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 // ---------- 여관(마을) + 텐트(일회용 임시 거처, 기존 침대) ----------
 // 여관: 섬마다 고정 요금 · HP/MP·동료 전부 회복 · 저장 · 다음 날 아침 · 부활 지점
 // 텐트: 아무 데나 설치 → 하룻밤 묵으면 회복·저장·부활 지점, 대신 텐트는 낡아서 사라짐
-const INNP=k=>[10,30,60][k]??60+40*(k-2);
+const INNP=k=>{const o=QS&&QS.sto;if(k===0&&o&&o.tu===6&&!o.tsl)return 0;return [10,30,60][k]??60+40*(k-2)};
+function tuSlept(){try{const o=sto();if(o.tu===6)o.tsl=1}catch(e){}}
 // 텐트 그림 (필드 16×16, 아이콘)
 const tentDraw=g=>{g.clearRect(0,0,16,16);P(g,'rgba(0,0,0,.25)',1,14,14,2);
 for(let y=0;y<11;y++){const w=1+y;P(g,y<2?'#d8c08a':'#c8a860',8-w/2|0,3+y,w,1);P(g,'#9a7a3a',8,3+y,Math.ceil(w/2),1)}
@@ -2954,7 +2956,7 @@ function innStay(k,f){const p=INNP(k);if(gold()<p){msg(`「숙박비는 ${p}G라
 transition(()=>{const sx=f.tx,sy=f.ty+1;spawn=inb(sx,sy)&&!solid(sx,sy)?{x:sx,y:sy}:{x:Math.floor(player.x/T),y:Math.floor(player.y/T)};
 if(time>=360)newDay();time=360;fullHeal();toSpawn();grace=10;const sv=save();SFX.heal();msg(`${day}일차 아침. 푹 쉬었다! HP·MP가 모두 회복되었다.`+(sv?' (여관에 기록했다)':' (저장할 수 없다)'))})}
 function innTalk(f){const k=f.k,p=INNP(k),t=towns[k];qDialog(`<b>여관 주인</b>「${t.nm}의 여관에 어서 오시오. 하룻밤에 <b>${p}G</b>라오.」<br><small>HP·MP·동료 전부 회복 · 기록 · 다음 날 아침 · 쓰러지면 여기서 깨어남<br>가진 돈: ${gold()}G</small>`,
-[[`묵는다 (${p}G)`,()=>innStay(k,f)],['그만둔다',()=>{}]])}
+[[`묵는다 (${p?p+"G":"무료"})`,()=>innStay(k,f)],['그만둔다',()=>{}]])}
 if(!FOLKS.inn)FOLKS.inn=FOLKS.woman;
 {const _tk=talk;talk=function(f){if(f&&f.t==='inn'){const[px,py]=ptile();f.dir=px<f.tx?2:px>f.tx?3:py<f.ty?1:0;f.wait=3;innTalk(f);return}return _tk(f)}}
 function addInns(){if(typeof towns==='undefined'||!towns||!folk)return;folk=folk.filter(f=>f.t!=='inn');
@@ -3232,8 +3234,8 @@ function roomLeave(){if(!room)return;const r=room.ret;room=null;player.x=r.x;pla
 function roomStay(k){const p=INNP(k),t=towns[k];if(gold()<p){msg(`「숙박비는 ${p}G라오. 돈이 모자라는군…」`);return}removeItem('gold',p);
  transition(()=>{spawn={x:t.x+4,y:t.y+11};if(time>=360)newDay();time=360;fullHeal();player.x=6*T+8;player.y=2*T+12;player.dir=0;grace=10;const sv=save();SFX.heal();
   msg(`${day}일차 아침. 푹 쉬었다! HP·MP가 모두 회복되었다.`+(sv?' (여관에 기록했다)':' (저장할 수 없다)'))})}
-function roomInnTalk(){const k=room.k,p=INNP(k),t=towns[k];qDialog(`<b>여관 주인</b>「${t.nm}의 여관에 어서 오시오. 하룻밤에 <b>${p}G</b>라오.」<br><small>HP·MP·동료 전부 회복 · 기록 · 다음 날 아침 · 쓰러지면 여기서 깨어남<br>가진 돈: ${gold()}G</small>`,
- [[`묵는다 (${p}G)`,()=>roomStay(k)],['그만둔다',()=>{}]])}
+function roomInnTalk(){const k=room.k,p=INNP(k),t=towns[k];qDialog(`<b>여관 주인</b>「${t.nm}의 여관에 어서 오시오. 하룻밤에 <b>${p?p+"G":"무료(처음 오신 손님께는 서비스)"}</b>라오.」<br><small>HP·MP·동료 전부 회복 · 기록 · 다음 날 아침 · 쓰러지면 여기서 깨어남<br>가진 돈: ${gold()}G</small>`,
+ [[`묵는다 (${p?p+'G':'무료'})`,()=>roomStay(k)],['그만둔다',()=>{}]])}
 function roomAct(tg){const[tx,ty]=tg||target();const c=roomCh(tx,ty),pt=room.pat.find(p=>p.x===tx&&p.y===ty);
  if(pt){qDialog(`<b>손님</b>「${pt.l}」`,[['그렇군',()=>{}]]);return}
  if(room.kind==='shop'){if(c==='C'||c==='k'){const o=tob(room.b);return openNpc(o,room.cnt)}if(c==='X')return msg(room.b===7?'잘 손질된 갑옷과 무기가 진열되어 있다.':room.b===1?'먼 섬에서 온 교역품 상자다.':'물건이 가득 든 통과 자루다.');if(c==='A')return msg('모루가 아직 따끈하다. 강화는 주인에게 부탁하자.')}
@@ -3393,6 +3395,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 let encS=0;const ENC_SAFE=16;
 stepCheck=function(){if(player.boat||!hero)return;const tx=Math.floor(player.x/T),ty=Math.floor((player.y-3)/T),t=idx(tx,ty);if(t===lastTile)return;lastTile=t;
  if(grace>0){grace--;return}if(performance.now()<repelUntil)return;if(safeAt(tx,ty))return;const zn=zoneAt(tx,ty);if(!zn)return;
+ {const o=QS&&QS.sto;if(o&&o.tu!=null&&o.tu<9)return}
  encS++;if(encS<=ENC_SAFE)return;
  const pool=fieldPool(zn.k,zn.z),zmax=Math.max(...pool.map(m=>m[2]));
  let p=1/40*(1+(encS-ENC_SAFE)/40)*(obj[t]===O.TALL?1.25:1)*(zn.z===3?1.15:1)*(isNight()?1.2:1);
@@ -3909,7 +3912,7 @@ function stWant(id){const o=sto(),s=o.s,dc=k=>disc.includes(k);switch(id){
 // 이야기 NPC 표시: 붉은 느낌표(일반 의뢰의 노란 느낌표와 구분)
 {const _dm=drawMark;drawMark=function(f,sx,sy){if(!f||!f.sid)return _dm.apply(this,arguments);if(!stWant(f.sid))return;const b=(performance.now()/300|0)%2,y=sy-11-b;
  ctx.fillStyle='#08082a';ctx.fillRect(sx+4,y,8,10);ctx.fillStyle='#ff5a6a';ctx.fillRect(sx+5,y+1,6,8);ctx.fillStyle='#fff';ctx.fillRect(sx+7,y+2,2,4);ctx.fillRect(sx+7,y+7,2,1)}}
-{const _qm=qMark;qMark=function(f){if(f&&f.sid)return stWant(f.sid)?'!':null;return _qm.apply(this,arguments)}}
+{const _qm=qMark;qMark=function(f){if(f&&f.sid){if(f.sid==='marta'){const o=sto();if(o.tf||(o.td&&o.tu>=1&&o.tu<=6))return'?'}return stWant(f.sid)?'!':null}return _qm.apply(this,arguments)}}
 
 // ---- 말 걸기 ----
 {const _tk=talk;talk=function(f){if(!f||!f.sid)return _tk.apply(this,arguments);const[px,py]=ptile();f.dir=px<f.tx?2:px>f.tx?3:py<f.ty?1:0;f.wait=3;stTalk(f.sid)}}
@@ -4245,7 +4248,7 @@ function coastSpawn(){const t=towns&&towns[0];if(!t)return;let cx,cy;if(t.kind!=
  if(best)spawn=best}
 {const _gn=gen;gen=function(){const r=_gn.apply(this,arguments);coastSpawn();return r}}
 // ---- 튜토리얼 4 (전투): 하젤 항 성문 앞 슬라임. 말을 걸면 전투, 이기면 확정 영입 ----
-TU[4][1]='하젤 항 성문 앞의 <b>슬라임</b>에게 말을 걸어 싸워 보자. 이긴 몬스터가 동료가 되고 싶어 할 때도 있다.';
+TU[5][1]='하젤 항 성문 앞의 <b>슬라임</b>에게 말을 걸어 싸워 보자. 이긴 몬스터가 동료가 되고 싶어 할 때도 있다.';
 SPK.tslime='슬라임';
 {const im=artMini('슬라임');if(im){const f0=mk(16,16,h=>{h.fillStyle='rgba(0,0,0,.25)';h.fillRect(3,14,10,2);h.drawImage(im,0,0)}),f1=mk(16,16,h=>{h.fillStyle='rgba(0,0,0,.25)';h.fillRect(3,14,10,2);h.drawImage(im,0,1)});FOLKS.tslime=[0,1,2,3].map(()=>[f0,f1])}}
 function tsSpot(){const t=towns&&towns[0];if(!t||t.kind==='none')return null;const[w,h]=DIM(t),l=islands[0],G4=[[t.x+(w>>1),t.y-1,1],[t.x+(w>>1),t.y+h,0],[t.x-1,t.y+(h>>1),2],[t.x+w,t.y+(h>>1),3]];
@@ -4253,10 +4256,10 @@ function tsSpot(){const t=towns&&towns[0];if(!t||t.kind==='none')return null;con
  for(const[gx,gy,d]of G4){if(t.port&&t.port.road&&t.port.road[0]===gx&&t.port.road[1]===gy)continue;const[dx,dy]=DIRS[d];
   for(const[s,o]of[[4,2],[4,-2],[5,2],[5,-2],[3,2],[6,2],[6,-2]]){const x=gx+dx*s+dy*o,y=gy+dy*s+dx*o;if(inb(x,y)&&imap[idx(x,y)]===0&&ground[idx(x,y)]!==G.WATER&&ground[idx(x,y)]!==G.TOWN&&!solid(x,y))return[x,y]}}
  return null}
-function tsSync(){if(!hero||!towns||!FOLKS.tslime)return;const o=sto(),on=o.tu===5,f=folk.find(f=>f.sid==='tslime');
+function tsSync(){if(!hero||!towns||!FOLKS.tslime)return;const o=sto(),on=o.tu===5&&!o.td&&!o.tsw,f=folk.find(f=>f.sid==='tslime');
  if(!on){if(f)stGone('tslime');return}if(f)return;const p=tsSpot();if(!p)return;const n=mkFolk('tslime',0,p[0],p[1],1,{x:p[0],y:p[1],w:1,h:1});n.fi='s';n.sid='tslime';folk.push(n)}
 {const _ss=stSpawn;stSpawn=function(){const r=_ss.apply(this,arguments);try{tsSync()}catch(e){}return r}}
-{const _sw=stWant;stWant=function(id){if(id==='tslime')return sto().tu===5;return _sw.apply(this,arguments)}}
+{const _sw=stWant;stWant=function(id){if(id==='tslime'){const o=sto();return o.tu===5&&!o.td&&!o.tsw}return _sw.apply(this,arguments)}}
 {const _tk=talk;talk=function(f){if(!f||f.sid!=='tslime')return _tk.apply(this,arguments);
  const P=fieldPool(0,1),i=Math.max(0,P.findIndex(d=>d[0]==='슬라임')),d=P[i];
  const e={base:d[0],type:d[1],lv:d[2],hp:d[3],maxhp:d[3],atk:d[4],df:d[5],agi:d[6],xp:d[7],g:d[8],sp:d[9],luk:MLUK[d[1]],k:0,i,spr:msprite(d[1],0,i)};
@@ -4264,14 +4267,14 @@ function tsSync(){if(!hero||!towns||!FOLKS.tslime)return;const o=sto(),on=o.tu==
 {const _ow=onWin;onWin=async function(){const tut=B&&B.sty==='tut';await _ow.apply(this,arguments);if(tut){food=1e6;stGone('tslime');const o=sto();o.tsw=1}}}
 // 4단계 시작 설명 / 승리 후 동료 설명 (창이 닫혀 있을 때 한 번씩)
 function tsNotes(){const o=sto();if(!hero||uiOpen||busy||$('qdlg').style.display==='block'||$('battle').style.display==='flex')return;
- if(o.tu===5&&!o.tsm){o.tsm=1;stDlg([stNar('<b>전투 배우기</b><br>풀밭과 숲을 걷다 보면 몬스터가 <b>무작위로</b> 나타난다. 길·마을 안·횃불 근처는 안전하다.'),stNar('우선 하젤 항 성문 앞에 있는 <b>슬라임</b>에게 말을 걸어 싸워 보자.')]);return}
+ if(o.tu===5&&!o.tsm){o.tsm=1;stDlg([stNar('<b>전투 배우기</b><br>튜토리얼이 끝나면 풀밭과 숲을 걷다 몬스터가 <b>무작위로</b> 나타난다. 길·마을 안·횃불 근처는 안전하다.'),stNar('우선 하젤 항 성문 앞에 있는 <b>슬라임</b>에게 말을 걸어 싸워 보자.')]);return}
  if(o.tsw===1){o.tsw=2;stDlg([stNar('<b>동료</b><br>쓰러뜨린 몬스터가 가끔 동료가 되고 싶어 한다. 동료는 함께 싸우고 경험치를 받아 성장한다.'),stNar('<b>메뉴 › 동료</b>에서 함께 다닐 동료를 고르고, 나머지는 보관함에 둘 수 있다. 먹이(순무)를 쓰면 다음 전투에서 동료가 될 확률이 오른다.')])}}
 setInterval(()=>{try{tsSync();tsNotes()}catch(e){console.error(e)}},500);
 // 5단계: 실제로 잔 경우만 완료 (쓰러짐 제외)
-{const tz=()=>{try{const o=sto();if(o.tu===6)o.tsl=1}catch(e){}};
+{const tz=tuSlept;
  const _sl=sleep;sleep=function(){tz();return _sl.apply(this,arguments)};
- const _is=innStay;innStay=function(k){if(gold()>=INNP(k))tz();return _is.apply(this,arguments)};
- const _rs=roomStay;roomStay=function(k){if(gold()>=INNP(k))tz();return _rs.apply(this,arguments)}}
+ const _is=innStay;innStay=function(k){const ok=gold()>=INNP(k),r=_is.apply(this,arguments);if(ok)tz();return r};
+ const _rs=roomStay;roomStay=function(k){const ok=gold()>=INNP(k),r=_rs.apply(this,arguments);if(ok)tz();return r}}
 // 1·3·5단계 시작 안내 (한 번씩)
 const TUN={1:[['marta','이 섬에서는 도구를 따로 들 필요가 없네. 풀숲·나무·바위는 <b>맨손으로 바라보고 사용</b>하면 알아서 베고 캐지.'],
   ['marta','풀숲은 섬유와 씨앗, 나무는 목재, 바위는 돌을 주네. 하나만 모아 보게.'],
@@ -4354,7 +4357,7 @@ function t3Enter(k,b){const t=towns[k],Ly=t3Lay(t.lid),dx=t.x+b.dx,dy=t.y+b.dy,r
   else{const v=(b.x+b.y)%2,L=T3HR[v],kp=v?[8,2]:[5,2],o=t3Pat(k),hasP=Math.random()<.5,p=t3Pat(k);room={k,w:10,h:7,L,kind:'house',hid:b.c,kp,ks:o.s,ol:o.l,ret,pal,pat:hasP?[{x:v?6:3,y:4,s:p.s,d:0,l:p.l}]:[]};player.x=5*T;player.y=5*T+12;msg(`${t.nm}의 민가에 들어왔다.`)}
   player.dir=1;player.boat=false;$('mini').style.display='none'})}
 {const _da=doorAt;doorAt=function(x,y){if(towns)for(let k=0;k<towns.length;k++){const t=towns[k];if(!t||!t.v3||x<t.x||y<t.y||x>=t.x+t.w||y>=t.y+t.h)continue;const b=t3Lay(t.lid).bl.find(b=>b.enter&&t.x+b.dx===x&&t.y+b.dy===y);return b?()=>t3Enter(k,b):null}return _da.apply(this,arguments)}}
-{const _rs=roomStay;roomStay=function(k){const t=towns[k];if(!t||!t.v3||!room)return _rs.apply(this,arguments);const p=INNP(k);if(gold()<p){msg(`「숙박비는 ${p}G라오. 돈이 모자라는군…」`);return}removeItem('gold',p);const r=room.ret;
+{const _rs=roomStay;roomStay=function(k){const t=towns[k];if(!t||!t.v3||!room)return _rs.apply(this,arguments);const p=INNP(k);if(gold()<p){msg(`「숙박비는 ${p}G라오. 돈이 모자라는군…」`);return}removeItem('gold',p);tuSlept();const r=room.ret;
  transition(()=>{spawn={x:Math.floor(r.x/T),y:Math.floor(r.y/T)};if(time>=360)newDay();time=360;fullHeal();player.x=6*T+8;player.y=2*T+12;player.dir=0;grace=10;const sv=save();SFX.heal();
   msg(`${day}일차 아침. 푹 쉬었다! HP·MP가 모두 회복되었다.`+(sv?' (여관에 기록했다)':' (저장할 수 없다)'))})}}
 function t3Loot(tx,ty,c){const H=QS.hl||(QS.hl={}),key=`${room.k}:${room.hid}:${tx},${ty}`,what=c==='J'?'항아리를 들여다보았다…':'서랍을 열어 보았다…';
