@@ -195,7 +195,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="cutscene.js?v=20261202l"></script><script src="town_data.js?v=20261202l"></script><script src="town_gfx.js?v=20261202l"></script><script src="room_gfx.js?v=20261202l"></script><script src="expand_data.js?v=20261202l"></script><script src="audio.js?v=20261202l"></script><script src="music.js?v=20261202l"></script><script src="battle_stage.js?v=20261202l"></script><script src="battle_bg.js?v=20261202l"></script><script src="battle_fx.js?v=20261202l"></script><script src="skill_fx.js?v=20261202l"></script><script src="skill_fx2.js?v=20261202l"></script><script src="skill_fx_map.js?v=20261202l"></script><script src="field_gfx.js?v=20261202l"></script><script src="hero_gfx.js?v=20261202l"></script><script src="mon_data.js?v=20261202l"></script><script src="mon_art.js?v=20261202l"></script><script src="mon_skill.js?v=20261202l"></script><script src="dex.js?v=20261202l"></script>
+<script src="cutscene.js?v=20261202m"></script><script src="town_data.js?v=20261202m"></script><script src="town_gfx.js?v=20261202m"></script><script src="room_gfx.js?v=20261202m"></script><script src="expand_data.js?v=20261202m"></script><script src="audio.js?v=20261202m"></script><script src="music.js?v=20261202m"></script><script src="battle_stage.js?v=20261202m"></script><script src="battle_bg.js?v=20261202m"></script><script src="battle_fx.js?v=20261202m"></script><script src="skill_fx.js?v=20261202m"></script><script src="skill_fx2.js?v=20261202m"></script><script src="skill_fx_map.js?v=20261202m"></script><script src="field_gfx.js?v=20261202m"></script><script src="hero_gfx.js?v=20261202m"></script><script src="mon_data.js?v=20261202m"></script><script src="mon_art.js?v=20261202m"></script><script src="mon_skill.js?v=20261202m"></script><script src="dex.js?v=20261202m"></script>
 <script>
 (()=>{
 const WSZ=(()=>{try{if(location.search.includes('sample'))return 700;const w=+localStorage.getItem('sbx_mvp_v1_w');if(w===700||w===560)return w;return localStorage.getItem('sbx_mvp_v1')?560:700}catch(e){return 560}})();
@@ -3840,12 +3840,12 @@ function isNeed(t){const ks=[...Array(10).keys()].filter(k=>isTierK(k)===t);retu
 function isUnlock(){const t=isTier();QS.tier=t+1;save();try{SFX.thunder()}catch(e){}const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#fff;z-index:90;pointer-events:none;transition:opacity 1.2s';document.body.appendChild(f);
  setTimeout(()=>f.style.opacity=0,80);setTimeout(()=>f.remove(),1400);isMapSize();
  const nk=[...Array(10).keys()].filter(k=>isTierK(k)===t+1),lv=`${MLV(fieldPool(nk[0],1)[0][2])}~${MLV(fieldPool(nk[nk.length-1],3)[5][2])}`;
- setTimeout(()=>csPlay('storm',()=>{try{SND.jingle('fanfare')}catch(e){}qDialog(t+1===4?`<b>⚡ 마지막 폭풍이 걷혔다!</b><br><br>세상의 끝, 남동쪽 바다에 <b>고대 섬</b>이 모습을 드러냈다.<br>짙은 안개 너머에서 무언가가 깨어나려 한다… (몬스터 Lv ${lv})`
+ setTimeout(()=>csPlay('storm',()=>{try{SND.jingle('fanfare')}catch(e){}qDialog(t+1===4?`<b>⚡ 마지막 폭풍이 걷혔다!</b><br><br>네 개의 문이 닫히며 폭풍이 잦아든다.<br>세상의 끝, 남동쪽 바다에 <b>고대 섬</b>이 모습을 드러냈다.<br>짙은 안개 너머에서 무언가가 깨어나려 한다… (몬스터 Lv ${lv})`
   :`<b>⚡ 폭풍 장벽이 걷혔다!</b><br><br>짙은 폭풍에 갇혀 있던 섬 ${nk.length}개가 모습을 드러냈다.<br>${t+1===2?'동쪽과 남쪽':'더 먼 동쪽과 남쪽'} 바다로 나아가 보자. (몬스터 Lv ${lv})`,[['출항이다!',()=>{}]])}),700)}
 function isCheck(){if(!hero||!QS||typeof B!=='undefined'&&B||uiOpen||busy)return;isQS();const t=isTier();if(t>=4)return;const n=isNeed(t);if(n.d===n.ks.length&&n.b===n.ks.length&&(t!==3||altAll()))isUnlock()}
 let isWarnT=0;
 function isWarn(){if(!player||!player.boat||!hero)return;const[px,py]=ptile(),t=isTier();if(t>=4)return;let near=false;for(let d=1;d<=3&&!near;d++)for(const[dx,dy]of[[d,0],[0,d],[d,d]])if(isTierXY(px+dx,py+dy)>t)near=true;
- if(!near||performance.now()-isWarnT<7000)return;isWarnT=performance.now();const n=isNeed(t);msg(`거센 폭풍이 앞을 가로막는다… (이 해역 섬 발견 ${n.d}/${n.ks.length} · 밤의 보스 ${n.b}/${n.ks.length}${t===3?` · 제단 정화 ${altN()}/${altReq()}`:''})`)}
+ if(!near||performance.now()-isWarnT<7000)return;isWarnT=performance.now();const n=isNeed(t);msg(`거센 폭풍이 앞을 가로막는다…${t===3?' 네 개의 문이 폭풍을 붙들고 있다.':''} (이 해역 섬 발견 ${n.d}/${n.ks.length} · 밤의 보스 ${n.b}/${n.ks.length}${t===3?` · 제단 정화 ${altN()}/${altReq()}`:''})`)}
 function isMapSize(){const c=$('fmc'),R=IS_R[Math.min(3,isTier()-1)]*3;if(c&&c.width!==R){c.width=c.height=R}}
 setInterval(()=>{try{isCheck();isWarn();isMapSize()}catch(e){console.error(e)}},1000);
 
@@ -5100,8 +5100,8 @@ function pfMenu(){const m=sto().pf||0,n=pfN();if(!n){msg('아직 읽을 수 있�
 {const _ow=onWin;onWin=async function(){const k=B&&B.dgm&&dg&&dg.fm&&dg.fm.boss&&!dg.fm.guard?dg.k:-1;await _ow.apply(this,arguments);if(k<0||k>8)return;const o=sto();o.pf=o.pf||0;if(o.pf&1<<k)return;o.pf|=1<<k;if(!countInv('pact'))add('pact',1);const n=pfN();
  await say(`흑막이 남긴 계약서 조각을 주웠다. (${n}/9) 가방의 「흑일의 계약서」를 사용하면 읽을 수 있다.`);if(n===3)await say('…세 번째 조각이다. 하젤 항의 마르타에게 보여 주자.')}}
 {const _lp=load;load=function(){const r=_lp.apply(this,arguments);if(r)try{if(QS&&QS.sto&&QS.dc){const o=QS.sto;o.pf=o.pf||0;for(let k=0;k<9;k++)if(QS.dc[k]>0)o.pf|=1<<k;if(o.pf&&!countInv('pact'))add('pact',1)}}catch(e){console.error(e)}return r}}
-{const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&!o.pm&&pfN()>=3&&(o.tu==null||o.tu>=9)){o.pm=1;
-  stDlg([stSp('marta','「그 계약서… 인장을 보여 주게.」'),stNar('마르타가 조각들을 한참 들여다본다. 손끝이 조금 떨린다.'),stSp('marta','「검은 해의 인장. 백 년 전 왕의 것이야. 계약자는 섬마다 한 명씩이었고, 마지막 서약은 왕이 서 있던 제단에서 끝나겠지.」'),stSp('marta','「자네는 결국 그 제단으로 가게 될 걸세. 각인이 자네를 그리로 끌 테니. …다만 서두르지 말게. 계약자를 하나씩 끊을 때마다 왕의 힘도 줄어드니까.」')]);return}
+{const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&!o.pm&&pfN()>=3&&(o.tu==null||o.tu>=9)){o.pm=1;o.pm2=1;
+  stDlg([stSp('marta','「그 계약서… 인장을 보여 주게.」'),stNar('마르타가 조각들을 한참 들여다본다. 손끝이 조금 떨린다.'),stSp('marta','「검은 해의 인장. 백 년 전 왕의 것이야. 계약자는 섬마다 한 명씩이었고, 마지막 서약은 왕이 서 있던 제단에서 끝나겠지.」'),stSp('marta','「자네는 결국 그 제단으로 가게 될 걸세. 각인이 자네를 그리로 끌 테니. …다만 서두르지 말게. 계약자를 하나씩 끊을 때마다 왕의 힘도 줄어드니까.」'),stSp('marta','「어머니가 남긴 말이 하나 더 있네. 네 번의 종이 울리면 문이 닫힌다고. 왕이 바친 수명·기억·눈·이름이 문이 되어 바다에 남았고, 그 문들이 마지막 폭풍을 붙들고 있다더군.」'),stSp('marta','「문을 닫으려면 그것들이 쌓인 제단을 찾아가 잠재워야 하네. 섬 셋·다섯·일곱·아홉 — 각인이 자네를 이끌 거야.」'),stNar('네 개의 제단을 정화하면 마지막 폭풍이 걷힌다.')]);return}
  return _tk.apply(this,arguments)}}
 
 // ---- 마을 평판: 의뢰를 완료할수록 그 마을의 평판이 오른다 (낯선 손님 0 · 이웃 3건 · 단골 8건 · 은인 15건). 보상 금화 +10/25/40%, 은인은 동시 의뢰 +1, 단계마다 선물 ----
@@ -5195,10 +5195,11 @@ function altGhosts(){const F=sto().f||{},L=[],add_=(nm,ln)=>L.push({nm,ln});
  if(F.h8==='B')add_('레온',['아침이 오는 걸 처음 봤어. 가족들 곁으로 간다. 그 순서대로는 아니지만.','복수는… 생각보다 허전하더군.']);
  if(F.h9==='A'||F.h9==='C')add_('왕비 에일린',['…아이야. 칼 앞에서 너를 감싼 서리가 백 년을 버텼구나.','네 아버지는 제단 위에서 기다린다. 부디 미워하지 말고, 잊지도 말아라.']);
  if(F.h9==='A')add_('군단의 에릭',['군단은 편히 쉬고 있습니다. 폐하께서 오시면, 이번엔 우리가 먼저 문을 열 겁니다.']);
+ const dmL=[];{const n_=(()=>{try{return sdNm()}catch(e){return '아이야'}})(),dl=[['세로스',['불이 꺼진 줄 알았는데 아직 타고 있었구나. 내 목숨 한 줌이 네 앞길을 밝힌다면 헛되지 않다.','수명을 바친 자들은 모두 같은 말을 했어. 「조금만 더」. …너는 그 말을 하지 마라.']],['므네',['네가 책장을 덮어 준 덕에 이제야 내 이름이 기억나는군. 므네. 모든 것을 기억하려다 모든 것을 잊은 자의 잔상이다.','왕을 용서하라는 말은 하지 않으마. 다만 그가 잊은 것을 네가 기억해 다오.']],['옵트',['내일을 보는 눈이 감기고서야 오늘의 네가 보인다. 눈을 뜨고 걸어온 자여.','왕은 끝내 네 얼굴을 보지 못했다. 마지막 문 앞에서는 그를 똑바로 봐 주렴.']],['누밀',[`네 이름을 불러 주는 이가 있다면 그가 곧 문이다, ${n_}.`,'이름은 지워도 돌아온다. 그는 그것만은 끝내 몰랐지.']]];dl.forEach(([nm,ln],di)=>{try{if(altPs().some(p=>altD(p.k)===di&&p.d===1))dmL.push({nm,ln})}catch(e){}})}
  L.push({nm:'이름 없는 제물',ln:['십만 일천… 그 숫자 안에 이름이 있었다는 것만 기억해 줘.']});
  L.push({nm:'이름 없는 제물',ln:['제단 위는 따뜻했어. 따뜻해서… 무서웠어.']});
  const sp=L.filter(x=>!/이름 없는/.test(x.nm)),gn=L.filter(x=>/이름 없는/.test(x.nm));
- return [...sp.sort(()=>Math.random()-.5).slice(0,6),...gn].slice(0,Math.max(3,Math.min(6,sp.length+1)))}
+ return [...dmL,...sp.sort(()=>Math.random()-.5),...gn].slice(0,Math.max(3,Math.min(6,sp.length+dmL.length+1)))}
 function altGen(){const w=44,h=34,m=new Uint8Array(w*h),R_=Math.random,ob=new Map(),mobs=[],tor=[];
  const rooms=[{x:17,y:28,w:10,h:5},{x:4,y:21,w:10,h:5},{x:30,y:14,w:10,h:5},{x:4,y:8,w:10,h:4},{x:14,y:1,w:16,h:5}],cx=r=>r.x+(r.w>>1),cy=r=>r.y+(r.h>>1);
  rooms.forEach(r=>{for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)m[x+y*w]=1});
@@ -5440,6 +5441,7 @@ function altRitual(){if(!dg||!dg.sh)return;const{p:pi,di}=dg.sh,p=QS.xp.p[pi],D=
  if(a<0||a==null)return;const p=QS.xp.p[a];if(!p||p.d===1)return;const di=altD(p.k),D=ALT.D[di];p.d=1;
  await say(ALT.win[di]);const g=Math.round(800*(di+1)*GSK(p.k)),ore=islOreId(p.k);add('gold',g);add(ore,5);add('hipotion',3);await say(`금화 ${g}, ${ITEMS[ore].name} 5개, ${ITEMS.hipotion.name} 3개를 손에 넣었다.`);
  const n=altN();await say(n>=altReq()?ALT.done:`제단 정화 ${n}/${altReq()}`);
+ if(n>=altReq()){const so=sto();if(!so.nb){so.nb=1;try{SND.jingle('bells')}catch(e){}await say('…먼 바다 어딘가에서 종이 울린다. 한 번, 두 번, 세 번, 네 번.');await say('짙게 깔려 있던 안개가 서서히 갈라진다. 마르타에게 알리러 가자.')}}
  if(dg)for(const[i,o]of dg.ob)if(o.t==='al')dg.ob.set(i,{t:'pt'});save()}}
 {const _xa=xpAct;xpAct=function(tx,ty){const p=QS.xp&&QS.xp.p.find(q=>q.x===tx&&q.y===ty);if(p&&p.t==='shrine'){altEnter(p);return}return _xa.apply(this,arguments)}}
 {const _dd=dgDraw;dgDraw=function(now){_dd.apply(this,arguments);if(!dg||!dg.sh)return;const w=VW,h=VH,gr=ctx.createRadialGradient(w/2,h/2,h*.25,w/2,h/2,h*.85);gr.addColorStop(0,'rgba(90,0,10,0)');gr.addColorStop(1,'rgba(60,0,8,.55)');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
@@ -5456,6 +5458,13 @@ setInterval(()=>{try{altMigrate()}catch(e){console.error('alt',e)}},1500);
 {const _lb=load;load=function(){const r=_lb.apply(this,arguments);try{if(r&&hero&&hero.xv!==2){[hero,...pets].forEach(q=>{if(q&&q.lv&&q.xp)q.xp=Math.min(XPN(q.lv)-1,Math.round(q.xp*XPN(q.lv)/XPN0(q.lv)))});hero.xv=2}}catch(e){}return r}}
 // 몬스터 Lv 압축·후반 능력치 완화: 전투 시작 시(hpFix 이후) 1회 적용. e.sl=원래(능력치 기준) Lv
 {const _hz=hpFix;hpFix=function(e){_hz(e);if(!e||e._ml)return;e._ml=1;const L=e.lv||1,m=SMUL(L);e.sl=L;e.lv=MLV(L);if(m<1){e.hp=Math.max(1,Math.round(e.hp*m));e.maxhp=Math.max(1,Math.round(e.maxhp*m));e.atk=Math.round(e.atk*m);if(e.sp)e.sp=e.sp.map(v=>Math.round(v*m))}}}
+// ---- 「네 개의 문」: 정화 후 NPC 반응(오드릭·하르겐) · 네 번의 종 → 마르타 보고 ----
+{const _nt=stTalk;stTalk=function(id){const o=sto();o.nr=o.nr||{};let cl_=di=>{try{return altPs().some(p=>altD(p.k)===di&&p.d===1)}catch(e){return false}};
+ if(id==='pilg'&&!o.nr.od&&cl_(1)){o.nr.od=1;stDlg([stNar('오드릭이 낡은 필사본을 덮는다. 비어 있던 장마다 희미하게 이름이 돌아와 있다.'),stSp('pilg','순례자들의 이름이 하나둘 떠오르네. 제단의 책장이 닫힌 모양이야. …자네가 한 일이로군.'),stSp('pilg','왕은 기억을 바쳤고, 그 값으로 사라진 건 그들을 기억하던 사람들까지였어. 이제야 돌려놓았군.'),stSp('pilg','각인이 새겨진 밤의 일이 하나 더 생각났네. 의식은 넷을 바치고도 모자라 다섯째를 찾았지. …바로 자네를.')]);save();return}
+ if(id==='hargen'&&!o.nr.hg&&cl_(2)){o.nr.hg=1;stDlg([stSp('hargen','바르토 놈이 눈을 바쳤다는 소문이 사실이었군. 그 눈이 감기고 나니 광맥 소리가 또렷이 들리네.'),stSp('hargen','내일을 보겠다고 눈을 판 자는 오늘을 놓치는 법이지. 자네는 눈 똑바로 뜨고 걷게.')]);save();return}
+ if(id==='marta'&&o.pm&&!o.pm2){o.pm2=1;stDlg([stSp('marta','「그때 하나 빼먹은 말이 있네. 어머니가 남긴 말이야. 네 번의 종이 울리면 문이 닫힌다고. 왕이 바친 수명·기억·눈·이름이 문이 되어 바다에 남았고, 그 문들이 마지막 폭풍을 붙들고 있다더군.」'),stSp('marta','「문을 닫으려면 그것들이 쌓인 제단을 찾아가 잠재워야 하네. 섬 셋·다섯·일곱·아홉이야.」'),stNar('네 개의 제단을 정화하면 마지막 폭풍이 걷힌다.')]);save();return}
+ if(id==='marta'&&o.nb===1){o.nb=2;stDlg([stNar('마르타가 그물을 내려놓고 먼 바다를 바라본다. 방금 어디선가 종소리가 네 번 울렸다.'),stSp('marta','네 번이었지? 어머니가 말씀하신 그대로야. 문이 닫혔네.'),stSp('marta','남은 건 마지막 하나라네. 문은 닫혔어도 문 너머의 왕은 아직 서 있어. 가게, 끝을 보고 오게.')]);save();return}
+ return _nt.apply(this,arguments)}}
 // ---------- start ----------
 resize();
 // ---- 첫 전투 튜토리얼(슬라임): 공격 → 도구 → 스킬(강타) → 마무리 → 동료. 행동을 제한하고 결과를 고정해 반드시 같은 순서로 진행 ----
