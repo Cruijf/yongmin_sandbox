@@ -78,6 +78,8 @@ function create(host,opt={}){
   const np=P.length,sp=Math.min(.42,.14*(np-1)),px=W<170?.78:.80,dx=W<170?.08:.06;P.forEach((u,i)=>{const t=np<2?.5:i/(np-1),y=H*(.71-sp/2+sp*t);u.hx=Math.round(W*(px-dx*t));u.hy=Math.round(y)});
   E.filter(u=>u.big>1).forEach(u=>{u.hx=Math.round(W*.27);u.hy=Math.round(H*.88)});
   const nb=E.filter(u=>u.big===1),ne=nb.length,two=ne>=4;
+  const bigE=E.some(u=>u.big>1&&!u.gone);
+  if(bigE)nb.forEach((u,i)=>{const cols=ne<=2?1:2,rows=Math.ceil(ne/cols),c=i%cols,j=i/cols|0;u.hx=Math.round(W*(cols<2?.42:.40+.08*c));u.hy=Math.round(H*(rows<2?.78:.64+.26*j/(rows-1)))});else
   nb.forEach((u,i)=>{const c=two?i%2:0,j=two?i>>1:i,cnt=two?(c?ne>>1:Math.ceil(ne/2)):ne,sp2=Math.min(.36,.13*(cnt-1)),y=H*(.71-sp2/2+sp2*(cnt<2?.5:j/(cnt-1))+(c?.07:0));
    u.hx=Math.round(Math.max(10,lineE(y)+(two?(c?-14:7):0)));u.hy=Math.round(y)})};
  // ---- 갱신 ----
