@@ -5611,6 +5611,21 @@ ${qk?`<div class="qrow"><span class="note">단축칸 등록</span>${[0,1,2,3,4,5
  if(!I.tool)$('idrop').onclick=()=>{if(!YES){askYN(`${I.name} 1개를 버릴까?`,()=>{YES=1;try{$('idrop').onclick()}finally{YES=0}});return}it.n--;if(it.n<=0)inv[mSel]=null;renderBar();renderMenu()};
  $('idall').onclick=()=>{if(!YES){askYN(`${I.name} ${it.n}개를 모두 버릴까?`,()=>{YES=1;try{$('idall').onclick()}finally{YES=0}});return}inv[mSel]=null;renderBar();renderMenu()}}
 document.head.insertAdjacentHTML('beforeend',`<style>.qrow{display:flex;gap:4px;align-items:center;margin:4px 0}.qrow .note{white-space:nowrap;margin-right:2px}#idet .qrow button{flex:1;width:auto!important;display:inline-block!important;margin:0!important;padding:3px 0}#idet .qrow button.on{border-color:#ffd84a;color:#ffd84a}</style>`);
+// 승려 펫 서포터(2026-12-03): 패시브 조련의 가호(펫 공격·방어 +0.4%×Lv, 최대 +30%) · 축복(펫 공격 +30% 5턴) · 신성한 서약(대주교: 펫 공격 +50%·방어 +50% 6턴, 아군 HP 15% 회복)
+const pgBonus=()=>hero&&hero.job==='wan'?0:hero&&hero.job==='pri'?Math.min(.3,.004*hero.lv):0;
+{const _pu=petU;petU=function(){const u=_pu.apply(this,arguments),r=pgBonus();if(r>0){u.atk=Math.round(u.atk*(1+r));u.df=Math.round(u.df*(1+r));if(u.mat!=null)u.mat=Math.round(u.mat*(1+r))}return u}}
+Object.assign(SK,{pact:{n:'신성한 서약',cost:L=>12+(L/8|0),tgt:'all',kind:'pact'}});CLSK3.pri=['sanct','pact'];
+const pAt=(p,m,t)=>{if(!(p._ab>0))p._at0=p.atk;p._am=Math.max(p._ab>0?p._am:1,m);p.atk=Math.round(p._at0*p._am);p._ab=Math.max(p._ab||0,t)};
+{const _sx=skTxt;skTxt=function(id,u,L){const s=SK[id];if(s&&s.kind==='bless')return'아군 전체 방어 +20% (3턴) · HP 조금 회복 · 펫 공격 +30% (5턴)';if(s&&s.kind==='pact')return'아군 전체 HP 15% 회복 · 펫 공격·방어 +50% (6턴)';return _sx.apply(this,arguments)}}
+{const _pa=partyAct;partyAct=async function(m,c){const s=c&&c.k==='sk'&&SK[c.s];if(!s||!['bless','pact'].includes(s.kind))return _pa.apply(this,arguments);
+ if(s.kind==='bless'){const mp0=m.mp,pre=B.party.map(p=>p._bl||0);const r=await _pa.apply(this,arguments);if(m.mp<mp0){B.party.forEach((p,i)=>{if(pre[i]>(p._bl||0))p._bl=pre[i];if(p.pet&&p.hp>0)pAt(p,1.3,5)});if(B.party.some(p=>p.pet&&p.hp>0))await say('펫들의 기운이 솟는다! (공격 +30%, 5턴)')}return r}
+ B.tone='ch';const cost=s.cost(m.lv);if(m.mp<cost){await say('MP가 모자라다!');return}m.mp-=cost;await say(`${m.name}의 ${s.n}!`);SFX.heal();flash('#fff8c0');
+ for(const p of B.party.filter(p=>p.hp>0)){p.hp=Math.min(p.maxhp,p.hp+Math.max(1,Math.round(p.maxhp*.15)));pmFx(p,'healfx');
+  if(p.pet){pAt(p,1.5,6);if(!(p._bl>0)){p._df0=p.df;p._bl=6}else p._bl=Math.max(p._bl,6);p.df=Math.round(p._df0*1.5)}}
+ await say('성스러운 서약이 펫들에게 힘을 준다! (공격·방어 +50%, 6턴 · HP 15% 회복)')}}
+{const _at=afterTurn;afterTurn=function(){try{if(B)B.party.forEach(p=>{if(p._ab>0&&--p._ab===0){p.atk=p._at0;p._am=1}})}catch(e){}return _at.apply(this,arguments)}}
+{const _ld=load;load=function(){const r=_ld.apply(this,arguments);try{if(r&&hero&&hero.job==='pri'&&hero.cls>=2&&hero.lsk&&!hero.lsk.includes('pact'))hero.lsk.push('pact')}catch(e){}return r}}
+JOBS.pri.d='회복·성광·부활, 펫을 강화하는 서포터';
 // 스테이터스 상한 999: 능력치 포인트(힘·민첩·지혜·행운) 및 파생 수치(HP·MP·공격·방어·마공) — 주인공·펫
 const STMAX=999;
 {const _ap=addPt;addPt=function(i,n,q){n=Math.min(n,STMAX-(hero.st[i]||0));if(n<=0)return;return _ap.call(this,i,n,q)}}
@@ -5725,7 +5740,7 @@ toSpawn();renderBar();if(freshG)setTimeout(()=>csPlay('pro'),500);if(location.se
  const _d=draw;draw=function(){const r=_d.apply(this,arguments);tag();return r}}
 requestAnimationFrame(loop);
 // 늦게 덧씌운 직업 기술(성검·성역·각인)도 행동 문맥(VA)을 갖게 해 돌진·복귀·스킬 이펙트가 동작하도록
-{const _pa=partyAct,K2=['hblade','sanct',...MKS];partyAct=async function(m,c){const s=c&&c.k==='sk'&&SK[c.s];if(VA||!BS||!s||!K2.includes(s.kind))return _pa.apply(this,arguments);
+{const _pa=partyAct,K2=['hblade','sanct','pact',...MKS];partyAct=async function(m,c){const s=c&&c.k==='sk'&&SK[c.s];if(VA||!BS||!s||!K2.includes(s.kind))return _pa.apply(this,arguments);
  VA={u:m._u,m,c};try{return await _pa.apply(this,arguments)}finally{const v=VA;vq(async()=>{if(!BS||!v||!v.u)return;if(v.dashed)await BX().jumpBack(BS,v.u);v.u.aura=null;BS.tw(v.u,{ox:0,oy:0},180);BS.camReset();BS.dimTo(0,180)});await VQ;VA=null}}}
 })();
 </script>
