@@ -2413,7 +2413,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 
 // ---------- 강화 연출: 검은사막식 기 모으기 → 결과, DQ풍 도트 ----------
 const GEMC={crys:['#7fd8ff','#c8f4ff'],ruby:['#ff3a5a','#ffb0c0'],dia:['#ffffff','#bfe8ff']};
-let ENHB=null;
+let ENHB=null,ENLV=0;
+const hamHit=(v,f)=>{noise(.06,.05+v*.09);tone(f||170,.1,'square',.03+v*.05,-90);tone(1300+v*500,.14,'triangle',.02+v*.03,-300)};
 function enhPlay(id,gem,res,nm0,nm1,sub){return new Promise(done=>{
 const [c0,c1]=GEMC[gem]||GEMC.crys,ov=document.createElement('div');ov.id='enhov';
 ov.innerHTML=`<div class="ew"><div class="en0">${nm0}</div><canvas width="80" height="80"></canvas><div class="er"></div></div>`;document.body.appendChild(ov);
@@ -2423,12 +2424,12 @@ let WH=null,DK=null;
 const C=1700,fake=res==='ok'&&sub.fake,R=C+(fake?750:0),pts=Array.from({length:34},(_,i)=>({a:Math.random()*6.283,t:i/34*(C-450)}));
 const frag=Array.from({length:14},()=>({x:28+Math.random()*24,y:28+Math.random()*24,vx:(Math.random()-.5)*.08,vy:-.03-Math.random()*.05}));
 const star=Array.from({length:18},()=>({a:Math.random()*6.283,d:.4+Math.random()*.6,s:Math.random()*.4}));
-for(let i=0;i<8;i++)tone(330+i*70,.09,'square',.025,0,i*.2);
-let t0=performance.now(),shown=false,end=false;
+let t0=performance.now(),shown=false,end=false,lh=-999;
+[0,330,610,850,1050,1220,1360,1470,1560,1640].forEach((ms,i,a)=>setTimeout(()=>{if(end||performance.now()-t0>=R)return;lh=performance.now();hamHit(i/(a.length-1),150+i*12)},ms));
 const fin=()=>{if(end)return;end=true;ENHB=null;ov.remove();done()};
 const showRes=()=>{if(shown)return;shown=true;
- if(res==='ok'){[523,659,784,1047].forEach((f,i)=>tone(f,i<3?.1:.35,'square',.05,0,i*.1));er.innerHTML=`<b class="ok">강화 성공!</b><span>${nm1}</span>`}
- else{noise(.25,.12);tone(420,.5,'square',.04,-320);er.innerHTML=`<b class="ng">강화 실패…</b><span>${sub.t}</span>`}
+ if(res==='ok'){const hl=Math.min(1,(ENLV+1)/10);noise(.35,.14+hl*.1);tone(80,.5,'sine',.1,-30);[523,659,784,1047].forEach((f,i)=>tone(f,i<3?.1:.35,'square',.05,0,i*.1));if(ENLV>=3)[1319,1568].forEach((f,i)=>tone(f,.3+i*.2,'triangle',.04,0,.4+i*.12));if(ENLV>=6)[1047,1319,1568,2093].forEach((f,i)=>tone(f,.9,'square',.03,0,.7));er.innerHTML=`<b class="ok">강화 성공!</b><span>${nm1}</span>`}
+ else{noise(.25,.12);tone(90,.4,'sine',.1,-40);tone(420,.5,'square',.04,-320);er.innerHTML=`<b class="ng">강화 실패…</b><span>${sub.t}</span>`}
  setTimeout(fin,2600)};
 ENHB=e=>{const t=performance.now()-t0;if(t<R){t0=performance.now()-R;}else if(t>R+250)fin()};
 ov.onclick=()=>ENHB&&ENHB();
@@ -2442,7 +2443,7 @@ let fk=0;
  // 모여드는 빛
  if(charge)for(const p of pts){const u=(t-p.t)/450;if(u<0||u>1)continue;const r=38*(1-u);P(40+Math.cos(p.a)*r,40+Math.sin(p.a)*r,u>.7?'#fff':c1,u>.5?1:2)}
  // 아이콘
- let sx=0,sy=Math.round(Math.sin(t/180)*1.5);if(inFake||(after&&res!=='ok'&&t-R<350))sx=((t/40|0)%2?1:-1)*(after?2:1);
+ let sx=0,sy=Math.round(Math.sin(t/180)*1.5)+(charge&&performance.now()-lh<70?2:0);if(inFake||(after&&res!=='ok'&&t-R<350))sx=((t/40|0)%2?1:-1)*(after?2:1);
  const ix=24+sx,iy=24+sy;if(im.complete){g.drawImage(im,ix,iy,32,32);
   if(charge&&WH){g.globalAlpha=Math.min(.85,q*q*.8+(Math.sin(t/70)+1)*.06*q);g.drawImage(WH,ix,iy,32,32);g.globalAlpha=1}
   if(after&&res!=='ok'&&DK){g.globalAlpha=Math.min(.75,(t-R)/400);g.drawImage(DK,ix,iy,32,32);g.globalAlpha=1}
@@ -2464,7 +2465,7 @@ root.querySelectorAll('[data-en]').forEach(b=>b.onclick=()=>{if(ENHB)return;cons
 removeItem(c.gem,c.ore);removeItem('gold',c.g);if(uB())removeItem('bstone',1);if(pr)removeItem('pstone',1);hero.en=hero.en||{};let res,m,st;
 if(Math.random()*100<rt){hero.en[id]=l+1;res='ok';m=`강화 성공! ${gnm(id)}`}else if(pr){res='keep';st='보호석이 깨지며 단계를 지켜냈다.';m='강화 실패… '+st}
 else if(dn){hero.en[id]=l>=8?7:l-1;res='down';st=`${gnm(id)}${josa(ITEMS[id].name,'으로','로')} 내려갔다.`;m='강화 실패… '+st}else{res='lost';st='재료만 사라졌다.';m='강화 실패… '+st}
-save();renderBar();enhPlay(id,c.gem,res,nm0,gnm(id),{t:st,fake:l>=4&&Math.random()<.35}).then(()=>{msg(m);re()})})}
+ENLV=l;save();renderBar();enhPlay(id,c.gem,res,nm0,gnm(id),{t:st,fake:l>=4&&Math.random()<.35}).then(()=>{msg(m);re()})})}
 document.head.insertAdjacentHTML('beforeend',`<style>
 #enhov{position:fixed;inset:0;z-index:60;background:rgba(0,0,10,.62);display:flex;align-items:center;justify-content:center;cursor:pointer}
 #enhov .ew{background:#000;border:3px double #fff;border-radius:6px;padding:12px 26px 14px;text-align:center;color:#fff;min-width:260px}
@@ -2745,8 +2746,47 @@ TGK.forEach((kd,j)=>{const g=gT(kd),n=g+1;if(g>=5){h+=`<div class="card"><div cl
 const c=TGUP[n],ms=Object.entries(c).filter(([m])=>m!=='g'),ok=ms.every(([m,q])=>countInv(m)>=q)&&gold()>=c.g;
 h+=`<div class="card"><div class="ci">${ic(TGIC[j])}</div><div class="cm"><b>${TGKN[j]}</b><small>${TGT[g]} → <b class="up">${TGT[n]}</b> · ${tgEf(j,n)}</small></div><div class="cr">${ms.map(([m,q])=>`<small class="${countInv(m)<q?'dn':''}">${ic(m)}${ITEMS[m].name} ${countInv(m)}/${q}</small>`).join('')}<small class="${gold()<c.g?'dn':''}">${c.g}G</small><button class="big" data-tgu="${j}" ${ok?'':'disabled'}>승급</button></div></div>`});
 h+=`</div><button id="spc">닫기 (Esc)</button>`;sp.innerHTML=h;$('spc').onclick=closeNpc;sp.querySelectorAll('[data-tgu]').forEach(b=>b.onclick=()=>tgUp(k,+b.dataset.tgu));renderBar()}
-function tgUp(k,j){const kd=TGK[j],g=gT(kd);if(g>=5||!hero)return;const c=TGUP[g+1],ms=Object.entries(c).filter(([m])=>m!=='g');if(gold()<c.g||!ms.every(([m,q])=>countInv(m)>=q))return;
-removeItem('gold',c.g);for(const[m,q]of ms)removeItem(m,q);hero.tg=hero.tg||[0,0,0];hero.tg[j]=g+1;SFX.win();msg(`${TGKN[j]}${josa(TGKN[j],'이','가')} ${TGT[g+1]} 등급이 되었다!`);save();renderNpc()}
+let TGB=false;
+const TGCOL=[['#8a8a96','#e8e8f0'],['#b8b8c0','#ffffff'],['#e0784a','#ffd0a8'],['#a8b8d8','#f0f6ff'],['#3ad8ff','#e8ffff'],['#3affc0','#f0fff8']];
+function tgPlay(j,g1){return new Promise(done=>{TGB=true;
+const [c0,c1]=TGCOL[g1],ov=document.createElement('div');ov.id='enhov';
+ov.innerHTML=`<div class="ew"><div class="en0">${TGKN[j]} 승급</div><canvas width="80" height="80"></canvas><div class="er"></div></div>`;document.body.appendChild(ov);
+const cv=ov.querySelector('canvas'),g=cv.getContext('2d'),er=ov.querySelector('.er');g.imageSmoothingEnabled=false;
+const im=new Image();im.src=ICONURL[TGIC[j]];
+const tint=col=>{const o=document.createElement('canvas');o.width=o.height=16;const x=o.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=col;x.fillRect(0,0,16,16);return o};
+let WH=null,CL=null;const H=[0,400,720,980,1180,1330,1440].map(v=>v),R=1750,N=26+g1*10;
+const emb=Array.from({length:30},()=>({x:20+Math.random()*40,y:50+Math.random()*10,v:.012+Math.random()*.03,p:Math.random()*6}));
+const bu=Array.from({length:N},(_,i)=>({a:i/N*6.283+Math.random()*.2,d:.5+Math.random()*.7,s:Math.random()*.3}));
+let t0=performance.now(),shown=false,end=false,lh=-999;
+const fin=()=>{if(end)return;end=true;TGB=false;ov.remove();done()};
+H.forEach((ms,i)=>setTimeout(()=>{if(end||performance.now()-t0>=R)return;lh=performance.now();hamHit(i/(H.length-1),120+i*14)},ms));
+const showRes=()=>{if(shown)return;shown=true;
+ noise(.4,.2);tone(70,.6,'sine',.12,-25);
+ const base=[392,494,587,784,988,1175];for(let i=0;i<3+g1;i++)tone(base[i%6]*(i>=6?2:1),i<2+g1?.12:.5,'square',.05,0,i*.09);
+ if(g1>=3)[1568,1976].forEach((f,i)=>tone(f,.5,'triangle',.04,0,.5+i*.1));
+ if(g1>=4)[784,988,1175,1568].forEach(f=>tone(f,1,'square',.025,0,.75));
+ if(g1>=5)[2093,2637].forEach((f,i)=>tone(f,.9,'triangle',.04,0,1.0+i*.15));
+ er.innerHTML=`<b class="ok" style="color:${c1};text-shadow:0 0 8px ${c0}">${TGT[g1]} 등급!</b><span>${TGKN[j]}${josa(TGKN[j],'이','가')} 한층 강해졌다</span>`;setTimeout(fin,2600)};
+ov.onclick=()=>{const t=performance.now()-t0;if(t<R)t0=performance.now()-R;else if(t>R+250)fin()};
+for(let i=0;i<6;i++)tone(220+i*55,.08,'sawtooth',.012,0,i*.25);
+(function fr(){if(end)return;const t=performance.now()-t0;g.clearRect(0,0,80,80);if(im.complete&&!WH){WH=tint('#fff');CL=tint(c0)}
+ const P=(x,y,c,s=1)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),s,s)};const after=t>=R,q=Math.min(1,t/R);
+ // 불씨
+ if(!after)for(const e of emb){const y=e.y-((t*e.v)%46),x=e.x+Math.sin(t/260+e.p)*3;P(x,y,y<28?'#ffb040':'#ff6020')}
+ // 모루 바닥 빛
+ if(!after){g.globalAlpha=.25+q*.5;for(let i=0;i<22;i++)P(24+i*1.5,58+(i%2),q>.6?'#ffd890':'#e0501a',1);g.globalAlpha=1}
+ const sy=Math.round(Math.sin(t/200))+(!after&&performance.now()-lh<70?2:0),ix=24,iy=24+sy;
+ if(im.complete){g.drawImage(im,ix,iy,32,32);
+  if(!after&&WH){g.globalAlpha=Math.min(.8,q*q);g.drawImage(WH,ix,iy,32,32);g.globalAlpha=1}
+  if(after&&CL){const u=(t-R)/1000;g.globalAlpha=u<.12?1:Math.max(.25,1-u*1.2);g.drawImage(u<.12?WH:CL,ix,iy,32,32);g.globalAlpha=1}}
+ if(after){showRes();const u=(t-R)/1000;
+  if(u<.14){g.fillStyle=`rgba(255,255,255,${1-u/.14})`;g.fillRect(0,0,80,80)}
+  for(let k=0;k<16;k++){if(u>1)break;const a=k/16*6.283,r0=8+u*32,r1=r0+(k%2?6:13)*(1-u);for(let i=0;i<=6;i++){const r=r0+(r1-r0)*i/6;P(40+Math.cos(a)*r,40+Math.sin(a)*r,k%2?c0:'#fff')}}
+  if(g1>=3&&u>.15&&u<1.1){const r=(u-.15)*44;for(let i=0;i<36;i++){const a=i/36*6.283;P(40+Math.cos(a)*r,40+Math.sin(a)*r*.9,c1)}}
+  for(const b of bu){const v=u-b.s;if(v<0||v>1.5)continue;const r=v*36*b.d,x=40+Math.cos(b.a)*r,y=40+Math.sin(b.a)*r-v*8,c=v<.6?'#fff':c0;P(x,y,c);if(((t/90)|0)%2){P(x-1,y,c);P(x+1,y,c);P(x,y-1,c);P(x,y+1,c)}}}
+ requestAnimationFrame(fr)})()})}
+function tgUp(k,j){if(TGB)return;const kd=TGK[j],g=gT(kd);if(g>=5||!hero)return;const c=TGUP[g+1],ms=Object.entries(c).filter(([m])=>m!=='g');if(gold()<c.g||!ms.every(([m,q])=>countInv(m)>=q))return;
+removeItem('gold',c.g);for(const[m,q]of ms)removeItem(m,q);hero.tg=hero.tg||[0,0,0];hero.tg[j]=g+1;save();tgPlay(j,g+1).then(()=>{msg(`${TGKN[j]}${josa(TGKN[j],'이','가')} ${TGT[g+1]} 등급이 되었다!`);renderNpc()})}
 
 // === 가방: 종류별 바로 사용·장착 ===
 function pAct(id){const I=ITEMS[id];if(I.gear)return['장착하기','eq'];if(FOOD[id]||['berry','stew'].includes(id))return['먹기','use'];if(id==='ether')return['마시기','use'];if(id==='turnip')return['먹이로 챙기기','use'];
