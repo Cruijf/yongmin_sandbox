@@ -195,7 +195,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="cutscene.js?v=20261202k"></script><script src="town_data.js?v=20261202k"></script><script src="town_gfx.js?v=20261202k"></script><script src="room_gfx.js?v=20261202k"></script><script src="expand_data.js?v=20261202k"></script><script src="audio.js?v=20261202k"></script><script src="music.js?v=20261202k"></script><script src="battle_stage.js?v=20261202k"></script><script src="battle_bg.js?v=20261202k"></script><script src="battle_fx.js?v=20261202k"></script><script src="skill_fx.js?v=20261202k"></script><script src="skill_fx2.js?v=20261202k"></script><script src="skill_fx_map.js?v=20261202k"></script><script src="field_gfx.js?v=20261202k"></script><script src="hero_gfx.js?v=20261202k"></script><script src="mon_data.js?v=20261202k"></script><script src="mon_art.js?v=20261202k"></script><script src="mon_skill.js?v=20261202k"></script><script src="dex.js?v=20261202k"></script>
+<script src="cutscene.js?v=20261202l"></script><script src="town_data.js?v=20261202l"></script><script src="town_gfx.js?v=20261202l"></script><script src="room_gfx.js?v=20261202l"></script><script src="expand_data.js?v=20261202l"></script><script src="audio.js?v=20261202l"></script><script src="music.js?v=20261202l"></script><script src="battle_stage.js?v=20261202l"></script><script src="battle_bg.js?v=20261202l"></script><script src="battle_fx.js?v=20261202l"></script><script src="skill_fx.js?v=20261202l"></script><script src="skill_fx2.js?v=20261202l"></script><script src="skill_fx_map.js?v=20261202l"></script><script src="field_gfx.js?v=20261202l"></script><script src="hero_gfx.js?v=20261202l"></script><script src="mon_data.js?v=20261202l"></script><script src="mon_art.js?v=20261202l"></script><script src="mon_skill.js?v=20261202l"></script><script src="dex.js?v=20261202l"></script>
 <script>
 (()=>{
 const WSZ=(()=>{try{if(location.search.includes('sample'))return 700;const w=+localStorage.getItem('sbx_mvp_v1_w');if(w===700||w===560)return w;return localStorage.getItem('sbx_mvp_v1')?560:700}catch(e){return 560}})();
@@ -480,7 +480,7 @@ let mx=Math.max(-1,Math.min(1,(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.
 if(mx||my){if(mx)player.dir=mx<0?2:3;else player.dir=my<0?1:0;
 const l=Math.hypot(mx,my),sp=(player.boat?boatSpd():64*xpWet())*dt;const nx=player.x+mx/l*sp,ny=player.y+my/l*sp;
 if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;player.anim+=dt;player.f=player.boat?0:(player.anim*7|0)%2}else player.f=0;
-const k=nearIsle(player.x/T,player.y/T);if(k>=0&&!disc.includes(k)){disc.push(k);save();SFX.discover();msg(`새로운 섬을 발견했다! ${islands[k].name} (${SEASON[islands[k].s]}) · 몬스터 Lv${MONS[k][0][2]}~${MONS[k][2][2]}`)}
+const k=nearIsle(player.x/T,player.y/T);if(k>=0&&!disc.includes(k)){disc.push(k);save();SFX.discover();msg(`새로운 섬을 발견했다! ${islands[k].name} (${SEASON[islands[k].s]}) · 몬스터 Lv${MLV(MONS[k][0][2])}~${MONS[k][2][2]}`)}
 stepCheck();
 folkTick(dt);seaTick(dt);seaUpd(dt);weatherTick();time+=dt*10;if(time>=1440){time-=1440;newDay()}}
 function draw(now){if(dg){dgDraw(now);return}FGX.frame();
@@ -524,7 +524,11 @@ const PTYPE={'일반':[2,1,1,1],'돌격':[3,2,0,0],'방어':[4,0,0,1],'주술':[
 const PET_SK={'픽시':[['heal',1]]},MAT=['hide','scale','coral'],TAME=[1/6,1/10,1/16],STN=['힘','민첩','지혜','행운'];
 const Wt=k=>Math.round(4*k**1.35),At=k=>Math.round(3*k**1.35),XPN0=L=>Math.round(6+2*L**2.4),XPN=L=>Math.round(6+.2*L*L);
 // 밸런스: 필요경험치≈6+0.2L² · 획득경험치는 적 Lv별 배율 XG(레벨당 전투 3회(~Lv20)→20회(Lv98)) · 금화 섬1×1.0→섬10×0.3
-const XGT=[[1,.44],[5,.1146],[15,.0203],[25,.0119],[36,.00703],[45,.0043],[56,.00263],[65,.00203],[75,.00167],[95,.00123],[99,.0012]];
+// XG는 표기(압축) Lv 기준: 레벨당 전투 3회(~Lv20)→10회(Lv52)→20회(Lv77)
+const XGT=[[1,.3333],[5,.1146],[15,.0203],[25,.0119],[36,.00701],[45,.00429],[51.6,.00245],[57,.00167],[63,.00123],[69,.00091],[75,.00077],[77.4,.00074],[99,.0007]];
+// 몬스터 표기 Lv 압축(45 이후 기울기 0.6 → Lv95≈75) · 후반 몬스터 HP·공격 최대 ×0.8(Lv95)
+function MLV(L){L=L||1;return L<=45?L:Math.round(45+.6*(L-45))}
+const SMUL=L=>1-.2*Math.max(0,Math.min(1,((L||1)-45)/50));
 function XG(lv){lv=Math.max(1,Math.min(99,lv||1));let i=0;while(i<XGT.length-2&&XGT[i+1][0]<lv)i++;const a=XGT[i],b=XGT[i+1],t=(lv-a[0])/(b[0]-a[0]);return a[1]*Math.pow(b[1]/a[1],t)}
 const GSK=k=>1-.7*Math.max(0,Math.min(9,k||0))/9,GSL=lv=>GSK(((lv||1)-5)/10);
 const R=Math.random,rnd=(a,b)=>a+R()*(b-a),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -654,7 +658,7 @@ function skLearn(who,k){const s=SK[k];if(!s)return Promise.resolve();SFX.skill()
  if(typeof B!=='undefined'&&B&&B.lines){B.tone='cs';blog(`✦ ${who}${josa(who,'은','는')} 「${s.n}」${josa(s.n,'을','를')} 익혔다! ✦`)}
  return wait(1900)}
 async function victory(){B.tone='cs';B.done=1;if(window.SND)SND.jingle('fanfare');const alive=B.party.filter(p=>p.hp>0);await say('몬스터 무리를 물리쳤다!');
-const g=B.en.reduce((s,e)=>s+Math.round(e.g*GSL(e.lv)),0),lk=alive.reduce((s,p)=>Math.max(s,p.luk),0),lf=Math.min(2,1+lk/200);
+const g=B.en.reduce((s,e)=>s+Math.round(e.g*GSL(e.sl||e.lv)),0),lk=alive.reduce((s,p)=>Math.max(s,p.luk),0),lf=Math.min(2,1+lk/200);
 const xb=buffOn('x')?1.3:1,share=alive.map(p=>Math.max(1,Math.round(xb*B.en.reduce((s,e)=>s+e.xp*XG(e.lv)*cl(1-.1*(p.lv-e.lv),.2,1),0))));
 add('gold',g);{const mx=Math.max(...share),mn=Math.min(...share),nj=n=>'을을를을를를을을을를'[n%10];if(share.length<2||mx===mn)await say(`${share.length<2?'':'파티 전원 '}경험치 +${mx} · 금화 ${g}개를 얻었다!`);else{await say(`금화 ${g}개를 얻었다!`);for(let q=0;q<alive.length;q++)await say(`${alive[q].name}${josa(alive[q].name,'이','가')} 경험치 ${share[q]}${nj(share[q])} 획득했다.`)}}
 for(let i=0;i<alive.length;i++){const p=alive[i],ref=p.ref,isH=!p.pet;ref.xp+=share[i];while(ref.lv<99&&ref.xp>=XPN(ref.lv)){ref.xp-=XPN(ref.lv);
@@ -1257,7 +1261,7 @@ if(!best)best={x:Math.round(l.x),y:Math.round(l.y)};for(let dy=-1;dy<=1;dy++)for
 function lairK(i){return towns.findIndex(t=>t.lair&&idx(t.lair.x,t.lair.y)===i)}
 function lairAct(tx,ty,i){const k=lairK(i);if(k<0)return;const b=BOSS[k];if(!isNight()){msg('불길한 제단이다… 밤이 되면 무언가 나타날 것 같다.');return}
 if(QS.bn[k]===nightId()){msg('제단이 조용하다. 다음 밤을 기다리자.');return}
-if(!YES){askYN(`${b.n} (Lv${b.lv})${josa(b.n,'이','가')} 제단 위에서 노려보고 있다!<br>싸울까? (도망칠 수 없다)`,()=>{YES=1;try{lairAct(tx,ty,i)}finally{YES=0}});return}
+if(!YES){askYN(`${b.n} (Lv${MLV(b.lv)})${josa(b.n,'이','가')} 제단 위에서 노려보고 있다!<br>싸울까? (도망칠 수 없다)`,()=>{YES=1;try{lairAct(tx,ty,i)}finally{YES=0}});return}
 const rep=QS.bf[k]?.5:1,e={base:b.n,name:b.n,type:b.type,lv:b.lv,hp:b.hp,maxhp:b.hp,atk:b.atk,df:b.df,agi:b.agi,xp:Math.round(b.xp*rep),g:Math.round(b.g*rep),sp:b.sp,luk:MLUK[b.type],k,i:0,spr:bossSpr(k),boss:1,notame:1};
 startBattle({k,z:3},{en:[e],o:{noflee:1,boss:k}})}
 function seaBg(storm){const c=document.createElement('canvas');c.width=160;c.height=72;const g=c.getContext('2d'),n=isNight()||storm;
@@ -1312,8 +1316,8 @@ function qMark(f){const key=qKey(f),a=QS.ac.find(q=>qKey(q)===key);if(a)return q
 const qCat=q=>q.kind==='hunt'||q.kind==='boss'||q.kind==='dgc'||q.kind==='dgm'?'c':'l';
 const qCatOf=f=>{const q=QS.of[qKey(f)];return q?qCat(q):null};
 /* 의뢰 경험치: 섬 몬스터 평균 EXP × 난이도 배수. 처치 EXP보다 항상 적은 '보조' 보상(사냥 25%·보스 의뢰 1.5~2마리분·생활 1~4마리분). 완료 시 파티 인원으로 분배 */
-const qXp=q=>{const M=MONS[q.k]||MONS[0],base=M.reduce((a,d)=>a+d[7],0)/M.length;let u;if(q.kind==='hunt'||q.kind==='dgm')u=.25*q.n;else if(q.kind==='dgc')u=2;else if(q.kind==='boss')u=1.5;else{u=Math.min(3,1+.2*q.n)+((VAL[q.id]||0)>=50?1:0);if(q.kind==='cook')u*=1.3;if(qFish(q))u*=1.5;u=Math.min(3,u)}return Math.max(1,Math.round(base*u*XG(10*q.k+5)))};
-function qGrantXp(q){const tot=qXp(q),L=10*q.k+5,mem=[{r:hero,h:1},...ptyPets().map(r=>({r}))],n=mem.length,l0=hero.lv;let up=0;
+const qXp=q=>{const M=MONS[q.k]||MONS[0],base=M.reduce((a,d)=>a+d[7],0)/M.length;let u;if(q.kind==='hunt'||q.kind==='dgm')u=.25*q.n;else if(q.kind==='dgc')u=2;else if(q.kind==='boss')u=1.5;else{u=Math.min(3,1+.2*q.n)+((VAL[q.id]||0)>=50?1:0);if(q.kind==='cook')u*=1.3;if(qFish(q))u*=1.5;u=Math.min(3,u)}return Math.max(1,Math.round(base*u*XG(MLV(10*q.k+5))))};
+function qGrantXp(q){const tot=qXp(q),L=MLV(10*q.k+5),mem=[{r:hero,h:1},...ptyPets().map(r=>({r}))],n=mem.length,l0=hero.lv;let up=0;
  mem.forEach(m=>{const r=m.r,x=Math.max(1,Math.round(tot/n*cl(1-.1*(r.lv-L),.2,1)));r.xp=(r.xp||0)+x;while(r.lv<99&&r.xp>=XPN(r.lv)){r.xp-=XPN(r.lv);gainLv(r,!!m.h);const a=m.h?heroU():petU(r);r.hp=a.maxhp;r.mp=a.maxmp;up++}});
  try{for(const[k,l]of JOBS[hero.job].sk)if(l>l0&&l<=hero.lv)skLearn(hero.nm||'주인공',k)}catch(e){}
  return{tot,up}}
@@ -1571,7 +1575,7 @@ for(let dy=1;dy<=2;dy++)ground[idx(best.x,best.y+dy)]=G.PATH;return best}
 const caveK=i=>towns.findIndex(t=>t.cave&&idx(t.cave.x,t.cave.y)===i);
 const qsd=()=>{QS.dc=QS.dc||[0,0,0];QS.dk=QS.dk||[0,0,0]};
 // 던전 정보는 클리어할 때마다 늘어난다: 0회 권장 Lv만 → 1회 구조 → 2회 보스 이름 → 3회 이상 보스 Lv·클리어 횟수
-function dgInfo(k,rec){const c=(QS.dc&&QS.dc[k])||0,L=[`권장 Lv ${rec} 이상`];if(c>=1)L.push('지하 3층 + 최심부');if(c>=2)L.push(`보스 ${DGB[k].n}`);if(c>=3)L.push(`보스 Lv ${DGB[k].lv} · 클리어 ${c}회`);
+function dgInfo(k,rec){const c=(QS.dc&&QS.dc[k])||0,L=[`권장 Lv ${MLV(rec)} 이상`];if(c>=1)L.push('지하 3층 + 최심부');if(c>=2)L.push(`보스 ${DGB[k].n}`);if(c>=3)L.push(`보스 Lv ${MLV(DGB[k].lv)} · 클리어 ${c}회`);
  return L.join(' · ')+(c>=1?'<br>들어갈 때마다 구조가 바뀐다.':'')}
 function caveAct(i){const k=caveK(i);if(k<0||!hero)return;qsd();const rec=MONS[k][2][2]+4;
 qDialog(`<b>${DGN[k]}</b><br>어둠 속에서 서늘한 기운이 흘러나온다…<br><small>${dgInfo(k,rec)}</small>`,[['들어간다',()=>dgEnter(k)],['그만둔다',()=>{}]])}
@@ -3124,7 +3128,7 @@ function qTips(q){const L=[],k=q.k,isl=islands[k]?islands[k].name:'';
   const sh=Object.keys(SHOPS||{}).filter(j=>(SHOPS[j]||[]).some(x=>x[0]===id)).map(j=>towns[j]&&towns[j].nm||islands[j].name);if(sh.length)L.push('🛒 '+[...new Set(sh)].join(', ')+' 상점에서 판다.');
   if(q.kind==='get')L.push(`가방에 ${q.n}개를 넣고 의뢰인에게 말을 걸면 건네준다.`)}
  else if(q.kind==='hunt'){const M=MONS[k]||[];L.push(`${isl}의 풀숲에서 싸우면 된다. 출현 몬스터 Lv ${M[0][2]}~${M[M.length-1][2]}.`,'섬 안쪽 깊은 곳일수록 강한 몬스터가 나온다. 수락한 뒤 쓰러뜨린 수만 센다.')}
- else if(q.kind==='boss'){const b=BOSS[k];L.push(`${isl}의 보스 소굴에 밤에만 나타난다. 보스 Lv ${b.lv}.`,'도망칠 수 없는 전투다. 동료를 데려가고 회복약을 챙기자.')}
+ else if(q.kind==='boss'){const b=BOSS[k];L.push(`${isl}의 보스 소굴에 밤에만 나타난다. 보스 Lv ${MLV(b.lv)}.`,'도망칠 수 없는 전투다. 동료를 데려가고 회복약을 챙기자.')}
  else if(q.kind==='dgm'||q.kind==='dgc'){L.push(`${isl}의 동굴 「${DGN[k]}」에 들어가야 한다.`);if(q.kind==='dgc')L.push(((QS.dc&&QS.dc[k])||0)>=2?`최심부의 ${DGB[k].n}${((QS.dc[k])>=3?` · Lv ${DGB[k].lv}`:'')}. 보스방에서는 도망칠 수 없다.`:'동굴 최심부에 무언가 도사리고 있다. 보스방에서는 도망칠 수 없다.');else L.push('동굴 안 몬스터만 센다. 층이 깊을수록 강하다.')}
  return L}
 function renderQuest(el){const A=QS.ac;let h=`<div class="t2">📜 받은 의뢰 <small class="note">${A.length}/${qCap(-1)} · 의뢰인에게 말을 걸어 받는다 · 완료 ${QS.done||0}건</small></div>`;
@@ -3835,7 +3839,7 @@ function isQS(){if(!QS)return;['kc','bk','bf'].forEach(a=>{QS[a]=QS[a]||[];while
 function isNeed(t){const ks=[...Array(10).keys()].filter(k=>isTierK(k)===t);return{ks,d:ks.filter(k=>disc.includes(k)).length,b:ks.filter(k=>QS.bf[k]).length}}
 function isUnlock(){const t=isTier();QS.tier=t+1;save();try{SFX.thunder()}catch(e){}const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#fff;z-index:90;pointer-events:none;transition:opacity 1.2s';document.body.appendChild(f);
  setTimeout(()=>f.style.opacity=0,80);setTimeout(()=>f.remove(),1400);isMapSize();
- const nk=[...Array(10).keys()].filter(k=>isTierK(k)===t+1),lv=`${fieldPool(nk[0],1)[0][2]}~${fieldPool(nk[nk.length-1],3)[5][2]}`;
+ const nk=[...Array(10).keys()].filter(k=>isTierK(k)===t+1),lv=`${MLV(fieldPool(nk[0],1)[0][2])}~${MLV(fieldPool(nk[nk.length-1],3)[5][2])}`;
  setTimeout(()=>csPlay('storm',()=>{try{SND.jingle('fanfare')}catch(e){}qDialog(t+1===4?`<b>⚡ 마지막 폭풍이 걷혔다!</b><br><br>세상의 끝, 남동쪽 바다에 <b>고대 섬</b>이 모습을 드러냈다.<br>짙은 안개 너머에서 무언가가 깨어나려 한다… (몬스터 Lv ${lv})`
   :`<b>⚡ 폭풍 장벽이 걷혔다!</b><br><br>짙은 폭풍에 갇혀 있던 섬 ${nk.length}개가 모습을 드러냈다.<br>${t+1===2?'동쪽과 남쪽':'더 먼 동쪽과 남쪽'} 바다로 나아가 보자. (몬스터 Lv ${lv})`,[['출항이다!',()=>{}]])}),700)}
 function isCheck(){if(!hero||!QS||typeof B!=='undefined'&&B||uiOpen||busy)return;isQS();const t=isTier();if(t>=4)return;const n=isNeed(t);if(n.d===n.ks.length&&n.b===n.ks.length&&(t!==3||altAll()))isUnlock()}
@@ -5450,6 +5454,8 @@ setInterval(()=>{try{altMigrate()}catch(e){console.error('alt',e)}},1500);
 {const _bw=bgmWant;bgmWant=function(){if(B&&B.alt&&$('battle').style.display==='flex')return B.done?null:'altar';if(dg&&dg.sh&&!(B&&$('battle').style.display==='flex'))return dg.k===10?'altarin':'dungeon';return _bw.apply(this,arguments)}}
 // 경험치 곡선 변경(XPN 2.4승→÷10 수준): 옛 세이브는 레벨 내 진행 비율을 유지해 보정(일괄 레벨업 방지)
 {const _lb=load;load=function(){const r=_lb.apply(this,arguments);try{if(r&&hero&&hero.xv!==2){[hero,...pets].forEach(q=>{if(q&&q.lv&&q.xp)q.xp=Math.min(XPN(q.lv)-1,Math.round(q.xp*XPN(q.lv)/XPN0(q.lv)))});hero.xv=2}}catch(e){}return r}}
+// 몬스터 Lv 압축·후반 능력치 완화: 전투 시작 시(hpFix 이후) 1회 적용. e.sl=원래(능력치 기준) Lv
+{const _hz=hpFix;hpFix=function(e){_hz(e);if(!e||e._ml)return;e._ml=1;const L=e.lv||1,m=SMUL(L);e.sl=L;e.lv=MLV(L);if(m<1){e.hp=Math.max(1,Math.round(e.hp*m));e.maxhp=Math.max(1,Math.round(e.maxhp*m));e.atk=Math.round(e.atk*m);if(e.sp)e.sp=e.sp.map(v=>Math.round(v*m))}}}
 // ---------- start ----------
 resize();
 // ---- 첫 전투 튜토리얼(슬라임): 공격 → 도구 → 스킬(강타) → 마무리 → 동료. 행동을 제한하고 결과를 고정해 반드시 같은 순서로 진행 ----
