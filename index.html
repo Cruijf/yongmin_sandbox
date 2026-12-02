@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;background:#0b1a4a;overflow:hidden;font-family:"M
 #help button{margin-top:6px;background:#08082a;color:#fff;border:2px solid #fff;border-radius:4px;font:inherit;font-weight:bold;padding:2px 8px;cursor:pointer}
 #msg{left:50%;transform:translateX(-50%);bottom:104px;min-width:300px;max-width:80vw;font-size:var(--fs-m);display:none}
 #msg:before{content:"▶ ";color:#ffd84a}
+body:has(#qdlg[style*="display: block"]) #msg{top:34%!important;bottom:auto!important;z-index:9}
 #iname{position:absolute;left:50%;transform:translateX(-50%);bottom:80px;font-size:var(--fs-m);font-weight:bold;text-shadow:0 0 3px #000,0 0 3px #000}
 #bar{left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:4px;padding:6px}
 .slot{width:42px;height:42px;border:2px solid #4a4a7a;border-radius:4px;position:relative;background:#14143c;cursor:pointer;box-sizing:border-box}
@@ -1954,7 +1955,7 @@ const _hit0=hit;hit=function(i,need,id,n,name){const r=_hit0(i,need,id,n,name);i
 
 // ---------- 함선 ----------
 const SHE={sail1:['s','캔버스 돛',{spd:.1}],sail2:['s','비늘 돛',{spd:.2}],sail3:['s','진주 돛',{spd:.3,storm:.2}],
-arm1:['a','철판 장갑',{det:.1,storm:.1}],arm2:['a','산호 장갑',{det:.2,storm:.15}],arm3:['a','흑요석 장갑',{det:.3,storm:.25}],
+arm1:['a','돌판 장갑',{det:.1,storm:.1}],arm2:['a','산호 장갑',{det:.2,storm:.15}],arm3:['a','흑요석 장갑',{det:.3,storm:.25}],
 fig1:['f','인어 선수상',{fish:.15}],fig2:['f','해골 선수상',{gold:.3}],fig3:['f','용 선수상',{chase:.25}]};
 const SHN={spd:v=>`속도 +${v*100}%`,storm:v=>`폭풍 밀림 -${v*100}%`,det:v=>`적선 발견 거리 -${v*100}%`,fish:v=>`배 위 낚시 성공 범위 +${v*100}%`,gold:v=>`해상 전투 금화 +${v*100}%`,chase:v=>`적선 추격 속도 -${v*100}%`};
 const shTxt=id=>Object.entries(SHE[id][2]).map(([k,v])=>SHN[k](v)).join(' · ');
@@ -2004,8 +2005,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 const FK={KeyW:'W',ArrowUp:'W',KeyA:'A',ArrowLeft:'A',KeyS:'S',ArrowDown:'S',KeyD:'D',ArrowRight:'D'},FAR={W:'↑',A:'←',S:'↓',D:'→'};
 let fLast=0;
 function startFish(tx,ty){if(fishing)return;uiOpen=true;for(const k in keys)keys[k]=false;jx=jy=0;const k=nearIsle(tx,ty);const pool=FISHT.filter(f=>f[3](k)),sum=pool.reduce((a,f)=>a+fW(f),0);let r=Math.random()*sum,pick=pool[0];for(const f of pool){r-=fW(f);if(r<0){pick=f;break}}
-fishing={tx,ty,st:'wait',t:performance.now()+1500+Math.random()*2500,f:pick,pos:0,dir:1};fLast=0;fui.innerHTML='<div class="ft">찌를 던졌다… 입질을 기다리자.</div><div class="fh">(Space: 거두기)</div>';fui.style.display='block';SFX.slash()}
-function fishPress(){if(!fishing)return;if(fishing.st==='wait'){endFish('아직 입질이 없었다. 낚싯대를 거두었다.');return}
+fishing={tx,ty,st:'wait',t:performance.now()+1500+Math.random()*2500,f:pick,pos:0,dir:1,ts:performance.now()};fLast=0;fui.innerHTML='<div class="ft">찌를 던졌다… 입질을 기다리자.</div><div class="fh">(Space: 거두기)</div>';fui.style.display='block';SFX.slash()}
+function fishPress(){if(!fishing)return;if(performance.now()-(fishing.ts||0)<700)return;if(fishing.st==='wait'){endFish('아직 입질이 없었다. 낚싯대를 거두었다.');return}
 if(fishing.st!=='bite')return;const z=fZ(),c=.5-z/2,p=fishing.pos;
 if(p<c||p>c+z){SFX.hit();endFish('놓쳤다… 타이밍이 어긋났다.');return}
 const perf=Math.abs(p-.5)<=z*.18,base=Math.max(3,Math.min(8,3+Math.round((.34-fishing.f[2])/.05)));
@@ -2311,7 +2312,7 @@ honey:()=>ic3(s=>{s.r(4,2,8,2,RP(0,50,40)[2]);s.P([[3,4],[13,4],[13.5,14],[2.5,1
 salt:()=>ic3(s=>{s.E(8,10.5,5.5,4.5,RP(30,25,70));s.C([[7,5],[9,5]],1.2,1.2,RP(30,25,62));s.E(8,4,3,1.5,RP(210,10,95),{ne:1});s.p(5,11,WHT);s.p(10,9,WHT);s.p(8,12,WHT)}),
 reset:()=>ic3(s=>{s.E(8,9.5,5.5,5.5,RP(280,55,45));leaf3(s,8,4,12,1.5,1.2,K.gr);s.l(8,4,8,2,WD3[2]);s.l(6,8,9,7,RP(280,55,45)[4]);s.l(9,7,10,10,RP(280,55,45)[4]);s.p(5,7,WHT)}),
 incense:()=>ic3(s=>{s.E(8,13.5,5,1.8,RP(30,30,50));s.l(8,13,8,6,RP(15,50,40)[2]);s.p(8,5,'#ff8030');[[9,4],[8,3],[7,2],[8,1]].forEach(([x,y])=>s.p(x,y,'#d8d0e8'))}),
-ore:()=>ic3(s=>{const O=RP(22,22,30),M=RP(210,12,80);s.P([[1.5,13.5],[2.5,8.5],[5.5,5],[9.5,3.5],[13,5.5],[15,10],[14,14],[8,15]],O);s.P([[5.5,5],[9.5,3.5],[10,6.5],[6.5,8]],O,{ne:1});s.l(4,10,7,9,M[4]);s.l(7,9,9,12,M[3]);s.r(10,7,2,2,M[4]);s.p(11,7,'#fff');s.r(5,12,2,1,M[3]);s.p(12,11,M[4]);[[3,11],[9,10],[13,12],[7,6]].forEach(([x,y])=>s.p(x,y,RP(18,75,42)[3]))}),
+ore:()=>ic3(s=>{const O=RP(215,12,30),M=RP(210,14,82);s.P([[1.5,13.5],[2.5,8.5],[5.5,5],[9.5,3.5],[13,5.5],[15,10],[14,14],[8,15]],O);s.P([[5.5,5],[9.5,3.5],[10,6.5],[6.5,8]],O,{ne:1});s.l(4,10,7,9,M[4]);s.l(7,9,9,12,M[3]);s.r(10,7,2,2,M[4]);s.p(11,7,'#fff');s.r(5,12,2,1,M[3]);s.p(12,11,M[4]);[[3,11],[9,10],[13,12],[7,6]].forEach(([x,y])=>s.p(x,y,RP(215,30,60)[3]))}),
 obsid:()=>ic3(s=>{s.P([[7,1],[12,5],[13,12],[8,15],[3,11],[4,5]],RP(270,25,18));s.l(7,2,5,10,RP(275,40,55)[3]);s.p(10,6,'#c0a0ff')}),
 glowcap:()=>ic3(s=>{s.C([[8,15],[8,9]],1.3,1.1,K.cr);s.E(8,7,6.5,4.5,RP(170,70,55),{clip:(x,y)=>y<=8});[[5,5],[9,4],[11,6]].forEach(([x,y])=>s.p(x,y,'#d0fff0'));s.p(1,2,'#80ffe0');s.p(14,3,'#80ffe0')}),
 mcrys:()=>ic3(s=>{const c=RP(285,60,60);s.P([[3,14],[4,6],[6,3],[7,14]],c);s.P([[6,14],[8,1],[10.5,4],[10,14]],c);s.P([[9.5,14],[12,7],[14,9],[13,14]],c);s.l(8,2,8,13,c[4]);s.r(2,14,12,1,STN3[1])}),
@@ -2413,7 +2414,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 
 // ---------- 강화 연출: 검은사막식 기 모으기 → 결과, DQ풍 도트 ----------
 const GEMC={crys:['#7fd8ff','#c8f4ff'],ruby:['#ff3a5a','#ffb0c0'],dia:['#ffffff','#bfe8ff']};
-let ENHB=null;
+let ENHB=null,ENLV=0;
+const hamHit=(v,f)=>{noise(.06,.05+v*.09);tone(f||170,.1,'square',.03+v*.05,-90);tone(1300+v*500,.14,'triangle',.02+v*.03,-300)};
 function enhPlay(id,gem,res,nm0,nm1,sub){return new Promise(done=>{
 const [c0,c1]=GEMC[gem]||GEMC.crys,ov=document.createElement('div');ov.id='enhov';
 ov.innerHTML=`<div class="ew"><div class="en0">${nm0}</div><canvas width="80" height="80"></canvas><div class="er"></div></div>`;document.body.appendChild(ov);
@@ -2423,12 +2425,12 @@ let WH=null,DK=null;
 const C=1700,fake=res==='ok'&&sub.fake,R=C+(fake?750:0),pts=Array.from({length:34},(_,i)=>({a:Math.random()*6.283,t:i/34*(C-450)}));
 const frag=Array.from({length:14},()=>({x:28+Math.random()*24,y:28+Math.random()*24,vx:(Math.random()-.5)*.08,vy:-.03-Math.random()*.05}));
 const star=Array.from({length:18},()=>({a:Math.random()*6.283,d:.4+Math.random()*.6,s:Math.random()*.4}));
-for(let i=0;i<8;i++)tone(330+i*70,.09,'square',.025,0,i*.2);
-let t0=performance.now(),shown=false,end=false;
+let t0=performance.now(),shown=false,end=false,lh=-999;
+[0,330,610,850,1050,1220,1360,1470,1560,1640].forEach((ms,i,a)=>setTimeout(()=>{if(end||performance.now()-t0>=R)return;lh=performance.now();hamHit(i/(a.length-1),150+i*12)},ms));
 const fin=()=>{if(end)return;end=true;ENHB=null;ov.remove();done()};
 const showRes=()=>{if(shown)return;shown=true;
- if(res==='ok'){[523,659,784,1047].forEach((f,i)=>tone(f,i<3?.1:.35,'square',.05,0,i*.1));er.innerHTML=`<b class="ok">강화 성공!</b><span>${nm1}</span>`}
- else{noise(.25,.12);tone(420,.5,'square',.04,-320);er.innerHTML=`<b class="ng">강화 실패…</b><span>${sub.t}</span>`}
+ if(res==='ok'){const hl=Math.min(1,(ENLV+1)/10);noise(.35,.14+hl*.1);tone(80,.5,'sine',.1,-30);[523,659,784,1047].forEach((f,i)=>tone(f,i<3?.1:.35,'square',.05,0,i*.1));if(ENLV>=3)[1319,1568].forEach((f,i)=>tone(f,.3+i*.2,'triangle',.04,0,.4+i*.12));if(ENLV>=6)[1047,1319,1568,2093].forEach((f,i)=>tone(f,.9,'square',.03,0,.7));er.innerHTML=`<b class="ok">강화 성공!</b><span>${nm1}</span>`}
+ else{noise(.25,.12);tone(90,.4,'sine',.1,-40);tone(420,.5,'square',.04,-320);er.innerHTML=`<b class="ng">강화 실패…</b><span>${sub.t}</span>`}
  setTimeout(fin,2600)};
 ENHB=e=>{const t=performance.now()-t0;if(t<R){t0=performance.now()-R;}else if(t>R+250)fin()};
 ov.onclick=()=>ENHB&&ENHB();
@@ -2442,7 +2444,7 @@ let fk=0;
  // 모여드는 빛
  if(charge)for(const p of pts){const u=(t-p.t)/450;if(u<0||u>1)continue;const r=38*(1-u);P(40+Math.cos(p.a)*r,40+Math.sin(p.a)*r,u>.7?'#fff':c1,u>.5?1:2)}
  // 아이콘
- let sx=0,sy=Math.round(Math.sin(t/180)*1.5);if(inFake||(after&&res!=='ok'&&t-R<350))sx=((t/40|0)%2?1:-1)*(after?2:1);
+ let sx=0,sy=Math.round(Math.sin(t/180)*1.5)+(charge&&performance.now()-lh<70?2:0);if(inFake||(after&&res!=='ok'&&t-R<350))sx=((t/40|0)%2?1:-1)*(after?2:1);
  const ix=24+sx,iy=24+sy;if(im.complete){g.drawImage(im,ix,iy,32,32);
   if(charge&&WH){g.globalAlpha=Math.min(.85,q*q*.8+(Math.sin(t/70)+1)*.06*q);g.drawImage(WH,ix,iy,32,32);g.globalAlpha=1}
   if(after&&res!=='ok'&&DK){g.globalAlpha=Math.min(.75,(t-R)/400);g.drawImage(DK,ix,iy,32,32);g.globalAlpha=1}
@@ -2464,7 +2466,7 @@ root.querySelectorAll('[data-en]').forEach(b=>b.onclick=()=>{if(ENHB)return;cons
 removeItem(c.gem,c.ore);removeItem('gold',c.g);if(uB())removeItem('bstone',1);if(pr)removeItem('pstone',1);hero.en=hero.en||{};let res,m,st;
 if(Math.random()*100<rt){hero.en[id]=l+1;res='ok';m=`강화 성공! ${gnm(id)}`}else if(pr){res='keep';st='보호석이 깨지며 단계를 지켜냈다.';m='강화 실패… '+st}
 else if(dn){hero.en[id]=l>=8?7:l-1;res='down';st=`${gnm(id)}${josa(ITEMS[id].name,'으로','로')} 내려갔다.`;m='강화 실패… '+st}else{res='lost';st='재료만 사라졌다.';m='강화 실패… '+st}
-save();renderBar();enhPlay(id,c.gem,res,nm0,gnm(id),{t:st,fake:l>=4&&Math.random()<.35}).then(()=>{msg(m);re()})})}
+ENLV=l;save();renderBar();enhPlay(id,c.gem,res,nm0,gnm(id),{t:st,fake:l>=4&&Math.random()<.35}).then(()=>{msg(m);re()})})}
 document.head.insertAdjacentHTML('beforeend',`<style>
 #enhov{position:fixed;inset:0;z-index:60;background:rgba(0,0,10,.62);display:flex;align-items:center;justify-content:center;cursor:pointer}
 #enhov .ew{background:#000;border:3px double #fff;border-radius:6px;padding:12px 26px 14px;text-align:center;color:#fff;min-width:260px}
@@ -2489,7 +2491,7 @@ if(GBAR){const d=now-GBAR.t,L=GBAR.done?500:1600;if(d>L){GBAR=null;return}if(GBA
  const n=GBAR.need,w=Math.max(12,n*5+1),x=Math.round(GBAR.x-camX-w/2),y=Math.round(GBAR.y-camY-16);
  ctx.fillStyle='#000';ctx.fillRect(x-1,y-1,w+2,6);ctx.fillStyle='#fff';ctx.fillRect(x,y,w,4);ctx.fillStyle='#202040';ctx.fillRect(x+1,y+1,w-2,2);
  const sw=(w-2-(n-1))/n;for(let s=0;s<n;s++){if(s>=GBAR.h)break;ctx.fillStyle=GBAR.done?'#ffd84a':'#5adc6a';ctx.fillRect(Math.round(x+1+s*(sw+1)),y+1,Math.max(1,Math.round(sw)),2)}}}
-const _hitG=hit;hit=function(i,need,id,n,name){const h=(hits.get(i)||0)+1;gHitFx((i%W)*T+8,(i/W|0)*T+8,/wood$/.test(id)?'wood':/ore$|^orih$/.test(id)?'ore':'rock',Math.min(h,need),need);return _hitG(i,need,id,n,name)};
+const _hitG=hit;hit=function(i,need,id,n,name){const h=(hits.get(i)||0)+1;gHitFx((i%W)*T+8,(i/W|0)*T+8,/wood$/.test(id)?'wood':/ore$|^adam$/.test(id)?'ore':'rock',Math.min(h,need),need);return _hitG(i,need,id,n,name)};
 const _ddG=drawDrops;drawDrops=function(L){_ddG(L);gDraw()};
 // ---------- 전투 하단 창 고정: 선택지가 늘어도 레이아웃이 움직이지 않게 ----------
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -2697,17 +2699,18 @@ const TGK=['axe','pick','rod'],TGKN=['도끼','곡괭이','낚싯대'],TGT=['맨
 const gT=k=>{const a=hero&&hero.tg;return a?(a[TGK.indexOf(k)]|0):0};
 const gNeed=(k,H)=>Math.max(1,Math.ceil(H/TGM[gT(k)]));
 // 섬(0시작) → 대표 광석 등급, 광석 [아이템, 필요 등급, 경도 H]
-const ISLT=[0,0,1,1,2,2,3,3,4,4],ORED=[['stone',0,3],['cuore',1,4],['ore',2,6],['mithore',3,8],['orih',4,10]];
+const ISLT=[0,0,1,1,2,2,3,3,4,4],ORED=[['stone',0,3],['cuore',1,4],['ore',2,6],['mithore',3,8],['adam',4,10]];
 const WOODD=[null,null,null,['hwood',2,6],['hwood',2,6],['hwood',2,6],['bwood',3,8],['bwood',3,8],['ewood',4,10],['ewood',4,10]];
 const islOre=i=>ORED[ISLT[imap[i]]|0],islOreId=k=>ORED[ISLT[k]|0][0];
 // 광맥 한 칸의 광석: 섬 대표 80% · 직전 등급 20% (칸 위치로 고정)
 function veinOre(i){const t=ISLT[imap[i]]|0;return ORED[t>0&&hash2(i%W,(i/W)|0,seed+11)<.2?t-1:t]}
 // 고급 나무: 4섬 이후 나무의 30% (칸 위치로 고정)
 const treeHi=i=>{const d=WOODD[imap[i]];return d&&hash2(i%W,(i/W)|0,seed+13)<.3?d:null};
-function gateMsg(id,req,tn){const n=ITEMS[id].name;msg(`${n}${josa(n,'은','는')} ${TGT[req]} ${tn} 이상이 필요하다. (지금: ${TGT[gT(tn==='도끼'?'axe':'pick')]})`)}
+function gateMsg(id,req,tn){const n=ITEMS[id].name;msg(`${n}${josa(n,'은','는')} ${TGT[req]} ${tn} 이상이 필요하다. (지금: ${TGT[gT(tn==='도끼'?'axe':'pick')]}) 마을 무기·방어구점에서 승급하자.`)}
 function rockOre(i){const d=islOre(i);if(d[1]>0&&gT('pick')>=d[1]){add(d[0],1);const n=ITEMS[d[0]].name;msg(`돌과 함께 ${n}${josa(n,'을','를')} 캐냈다!`)}}
 // 새 아이템 (광석·고급 목재·전설 어종)
-const IA2={cuore:()=>ic3(s=>{const O=RP(22,22,30),M=RP(20,60,55);s.P([[1.5,13.5],[2.5,8.5],[5.5,5],[9.5,3.5],[13,5.5],[15,10],[14,14],[8,15]],O);s.P([[5.5,5],[9.5,3.5],[10,6.5],[6.5,8]],O,{ne:1});s.l(4,10,7,9,M[4]);s.l(7,9,9,12,M[3]);s.r(10,7,2,2,M[4]);s.p(11,7,'#fff');s.r(5,12,2,1,M[3]);s.p(12,11,M[4]);[[3,11],[9,10],[13,12],[7,6]].forEach(([x,y])=>s.p(x,y,RP(165,55,45)[3]))}),
+const IA2={cuore:()=>ic3(s=>{const O=RP(12,30,30),M=RP(14,55,52);s.P([[1.5,13.5],[2.5,8.5],[5.5,5],[9.5,3.5],[13,5.5],[15,10],[14,14],[8,15]],O);s.P([[5.5,5],[9.5,3.5],[10,6.5],[6.5,8]],O,{ne:1});s.l(4,10,7,9,M[4]);s.l(7,9,9,12,M[3]);s.r(10,7,2,2,M[4]);s.p(11,7,'#fff');s.r(5,12,2,1,M[3]);s.p(12,11,M[4]);[[3,11],[9,10],[13,12],[7,6]].forEach(([x,y])=>s.p(x,y,RP(165,55,45)[3]))}),
+adam:()=>ic3(s=>{const O=RP(24,78,36),M=RP(30,100,62);s.P([[1.5,13.5],[2.5,8.5],[5.5,5],[9.5,3.5],[13,5.5],[15,10],[14,14],[8,15]],O);s.P([[5.5,5],[9.5,3.5],[10,6.5],[6.5,8]],O,{ne:1});s.l(4,10,7,9,M[4]);s.l(7,9,9,12,M[3]);s.r(10,7,2,2,M[4]);s.p(11,7,'#fff');s.r(5,12,2,1,M[3]);s.p(12,11,M[4]);[[3,11],[9,10],[13,12],[7,6]].forEach(([x,y])=>s.p(x,y,RP(42,100,68)[4]))}),
 mithore:()=>ic3(s=>{const O=RP(215,25,26),M=RP(190,65,72);s.P([[1.5,13.5],[2.5,8.5],[5.5,5],[9.5,3.5],[13,5.5],[15,10],[14,14],[8,15]],O);s.P([[5.5,5],[9.5,3.5],[10,6.5],[6.5,8]],O,{ne:1});s.l(4,10,7,9,M[4]);s.l(7,9,9,12,M[3]);s.r(10,7,2,2,M[4]);s.p(11,7,'#fff');s.r(5,12,2,1,M[3]);s.p(12,11,M[4]);[[3,11],[9,10],[13,12],[7,6]].forEach(([x,y])=>s.p(x,y,RP(205,85,68)[4]))}),
 hwood:()=>{return ic3(s=>{const b=RP(18,55,26),e=RP(26,60,50);s.C([[2,12],[10,6]],2.6,2.6,b);s.E(11.2,5.2,2.3,2.6,e);s.C([[5,14],[13,9]],2.4,2.4,b);s.E(13.8,8.6,2.1,2.4,e);s.p(11,5,e[1]);s.p(14,8,e[1]);s.l(3,11,8,7,b[3])})},
 bwood:()=>{return ic3(s=>{const b=RP(245,14,16),e=RP(225,18,38);s.C([[2,12],[10,6]],2.6,2.6,b);s.E(11.2,5.2,2.3,2.6,e);s.C([[5,14],[13,9]],2.4,2.4,b);s.E(13.8,8.6,2.1,2.4,e);s.p(11,5,e[3]);s.p(14,8,e[3]);s.l(3,11,8,7,b[3])})},
@@ -2717,6 +2720,7 @@ anglerfish:()=>ic3(s=>{fish3(s,RP(268,25,26),{len:5.5,h:4.4,fin:RP(268,30,20)});
 sturgeon:()=>ic3(s=>fish3(s,RP(205,22,52),{len:7,h:2.8,fin:RP(205,22,38),f:s=>{[5,7,9,11].forEach(x=>s.p(x,6,RP(205,10,80)[3]))}})),
 shadowray:()=>ic3(s=>{s.P([[7.5,2.5],[14,8],[7.5,13.5],[1.5,8]],RP(275,30,22));s.l(13,8,16,13,RP(275,25,30)[2]);s.p(5,7,'#ff4060');s.p(5,9,'#ff4060');s.p(8,8,RP(275,40,50)[3]);s.p(10,6,RP(275,40,50)[3])})};
 {const N={cuore:['구리광석','구리 광맥(섬 3·4)에서 캔다. 구리 도구 승급·배 개조·방어구 재료. (T1 곡괭이~)',8],mithore:['미스릴 광석','미스릴 광맥(섬 7·8)에서 캔다. 미스릴 도구 승급·배 개조 재료. (T3 곡괭이~)',20],
+adam:['아다만티움 광석','아다만티움 광맥(섬 9·10)에서 캔다. 오리하르콘 도구 승급 재료. (T4 곡괭이~)',40],
 hwood:['경목','섬 4~6의 단단한 나무. 배 개조·고급 가구·장비 재료. (T2 도끼~)',6],bwood:['흑철목','섬 7·8의 검은 나무. 배 개조·고급 가구·장비 재료. (T3 도끼~)',10],ewood:['영목','섬 9·10의 푸른빛 나무. 고급 가구·장비 재료. (T4 도끼~)',16],
 arowana:['은빛 용어','초원·늪지 앞바다, 비 오는 밤에만 낚이는 전설의 물고기. (철 낚싯대~)',600],anglerfish:['심연 아귀','먼 바다에서 밤에만 낚이는 전설의 물고기. (철 낚싯대~)',800],sturgeon:['빙하 철갑상어','설원 섬 근해, 낮에 낚이는 전설의 물고기. (미스릴 낚싯대~)',1500],shadowray:['그림자 가오리','고대 섬 근해, 밤에 낚이는 전설의 물고기. (오리하르콘 낚싯대)',3000]};
 for(const id in N){ITEMS[id]={name:N[id][0]};DESC[id]=N[id][1];VAL[id]=N[id][2]}
@@ -2726,7 +2730,7 @@ FISHT.push(['arowana',3,.08,k=>gT('rod')>=3&&(k===0||k===1)&&wx.on&&isNight()],[
 const FTIER={bream:'h',tuna:'h',marlin:'r'};
 const fW=f=>{const t=gT('rod'),r=FTIER[f[0]];return f[1]*(r==='h'?1+.5*t:r==='r'?1+.8*t:1)};
 // 광맥 칸 그림: 광석 등급별 색
-const OREV=[[['#7a7a86','#9a9aa6'],['#d8d8e0','#b8b8c4','#e8e8f0']],[['#6a6a78','#8a8a96'],['#e08a3a','#ffb070','#5ac8a0']],[['#5a5a68','#7a7a88'],['#c8d0e0','#8a96b0','#e8eef8']],[['#4a5a7a','#6a7a9a'],['#7ae8ff','#e8ffff','#3ab0e0']],[['#3a5a58','#5a8a84'],['#7ae8d0','#e8fff8','#3a8a7a']]].map(([b,c])=>outline(mk(16,16,g=>{D(g,8,9,6,b[0]);D(g,7,8,5,b[1]);P(g,c[0],5,7,2,2);P(g,c[0],9,10,3,2);P(g,c[2],10,10,1,1);P(g,c[1],7,12,2,1);P(g,c[2],6,10,1,1)})));
+const OREV=[[['#7a7a86','#9a9aa6'],['#d8d8e0','#b8b8c4','#e8e8f0']],[['#6a6a78','#8a8a96'],['#c8583a','#ee9a78','#5ac8a0']],[['#5a5a68','#7a7a88'],['#c8d0e0','#8a96b0','#e8eef8']],[['#4a5a7a','#6a7a9a'],['#7ae8ff','#e8ffff','#3ab0e0']],[['#5a3a24','#7a5232'],['#ff8a14','#ffd890','#e05a00']]].map(([b,c])=>outline(mk(16,16,g=>{D(g,8,9,6,b[0]);D(g,7,8,5,b[1]);P(g,c[0],5,7,2,2);P(g,c[0],9,10,3,2);P(g,c[2],10,10,1,1);P(g,c[1],7,12,2,1);P(g,c[2],6,10,1,1)})));
 {const _dl=drawLife;drawLife=function(o,sx,sy){if(o===O.ORE){const i=idx(Math.round((sx+camX)/T),Math.round((sy+camY)/T)),d=veinOre(i);ctx.drawImage(OREV[ORED.indexOf(d)],sx,sy);return true}return _dl.apply(this,arguments)}}
 // 고급 나무 그림: 기본 나무 스프라이트를 등급색으로 물들여 그린다
 {const HTT={hwood:[170,70,55],bwood:[85,75,135],ewood:[90,235,205]},HSP={hwood:'#ffb050',bwood:'#c8a0ff',ewood:'#b0fff0'},HTM={};
@@ -2736,15 +2740,54 @@ const _ft=FGX.tree;FGX.tree=function(ctx_,tx,ty,sx,sy,ss,v){const hw=treeHi(idx(
 // 장비 탭: 도구 등급
 const tgRows=()=>`<div class="t2">도구 등급</div>`+TGK.map((kd,j)=>`<div class="prow"><span><img class="ic" src="${ICONURL[TGIC[j]]||''}">${TGKN[j]} <b class="hl">${TGT[gT(kd)]}</b> <small class="note">${gT(kd)>=5?'최대':'T'+gT(kd)}</small></span></div>`).join('')+`<div class="note">승급: 마을 무기·방어구점 '⚒ 승급' 탭</div>`;
 // 무기·방어구점 '⚒ 승급' 탭 (승급 재료·금화는 임시 밸런스)
-const TGUP=[null,{stone:10,wood:5,g:50},{cuore:8,wood:5,g:200},{ore:8,cuore:3,g:800},{mithore:8,ore:3,g:2500},{mithore:6,orih:2,g:6000}];
+const TGUP=[null,{stone:10,wood:5,g:50},{cuore:8,wood:5,g:200},{ore:8,cuore:3,g:800},{mithore:8,ore:3,g:2500},{mithore:6,adam:2,orih:1,g:6000}];
 const tgEf=(j,n)=>j<2?`채집 속도 ×${TGM[n]}`:`고급 어종 ×${(1+.5*n).toFixed(1)} · 희귀 ×${(1+.8*n).toFixed(1)}`;
 function renderTgUp(k){let h=`<div class="t">${islands[k].name} 무기·방어구점 — 승급<span class="gd">${ic('gold')}${gold()} G</span></div><div class="note">도구는 광석으로 승급한다. 등급이 오를수록 채집이 빨라지고 더 단단한 광석·나무를 캘 수 있다. 낚싯대는 귀한 물고기가 잘 낚인다.</div><div class="slist">`;
 TGK.forEach((kd,j)=>{const g=gT(kd),n=g+1;if(g>=5){h+=`<div class="card"><div class="ci">${ic(TGIC[j])}</div><div class="cm"><b>${TGKN[j]}</b><small>${TGT[g]} · ${tgEf(j,g)}</small></div><div class="cr"><b class="up">최대</b></div></div>`;return}
 const c=TGUP[n],ms=Object.entries(c).filter(([m])=>m!=='g'),ok=ms.every(([m,q])=>countInv(m)>=q)&&gold()>=c.g;
 h+=`<div class="card"><div class="ci">${ic(TGIC[j])}</div><div class="cm"><b>${TGKN[j]}</b><small>${TGT[g]} → <b class="up">${TGT[n]}</b> · ${tgEf(j,n)}</small></div><div class="cr">${ms.map(([m,q])=>`<small class="${countInv(m)<q?'dn':''}">${ic(m)}${ITEMS[m].name} ${countInv(m)}/${q}</small>`).join('')}<small class="${gold()<c.g?'dn':''}">${c.g}G</small><button class="big" data-tgu="${j}" ${ok?'':'disabled'}>승급</button></div></div>`});
 h+=`</div><button id="spc">닫기 (Esc)</button>`;sp.innerHTML=h;$('spc').onclick=closeNpc;sp.querySelectorAll('[data-tgu]').forEach(b=>b.onclick=()=>tgUp(k,+b.dataset.tgu));renderBar()}
-function tgUp(k,j){const kd=TGK[j],g=gT(kd);if(g>=5||!hero)return;const c=TGUP[g+1],ms=Object.entries(c).filter(([m])=>m!=='g');if(gold()<c.g||!ms.every(([m,q])=>countInv(m)>=q))return;
-removeItem('gold',c.g);for(const[m,q]of ms)removeItem(m,q);hero.tg=hero.tg||[0,0,0];hero.tg[j]=g+1;SFX.win();msg(`${TGKN[j]}${josa(TGKN[j],'이','가')} ${TGT[g+1]} 등급이 되었다!`);save();renderNpc()}
+let TGB=false;
+const TGCOL=[['#8a8a96','#e8e8f0'],['#b8b8c0','#ffffff'],['#e0784a','#ffd0a8'],['#a8b8d8','#f0f6ff'],['#3ad8ff','#e8ffff'],['#3affc0','#f0fff8']];
+function tgPlay(j,g1){return new Promise(done=>{TGB=true;
+const [c0,c1]=TGCOL[g1],ov=document.createElement('div');ov.id='enhov';
+ov.innerHTML=`<div class="ew"><div class="en0">${TGKN[j]} 승급</div><canvas width="80" height="80"></canvas><div class="er"></div></div>`;document.body.appendChild(ov);
+const cv=ov.querySelector('canvas'),g=cv.getContext('2d'),er=ov.querySelector('.er');g.imageSmoothingEnabled=false;
+const im=new Image();im.src=ICONURL[TGIC[j]];
+const tint=col=>{const o=document.createElement('canvas');o.width=o.height=16;const x=o.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=col;x.fillRect(0,0,16,16);return o};
+let WH=null,CL=null;const H=[0,400,720,980,1180,1330,1440].map(v=>v),R=1750,N=26+g1*10;
+const emb=Array.from({length:30},()=>({x:20+Math.random()*40,y:50+Math.random()*10,v:.012+Math.random()*.03,p:Math.random()*6}));
+const bu=Array.from({length:N},(_,i)=>({a:i/N*6.283+Math.random()*.2,d:.5+Math.random()*.7,s:Math.random()*.3}));
+let t0=performance.now(),shown=false,end=false,lh=-999;
+const fin=()=>{if(end)return;end=true;TGB=false;ov.remove();done()};
+H.forEach((ms,i)=>setTimeout(()=>{if(end||performance.now()-t0>=R)return;lh=performance.now();hamHit(i/(H.length-1),120+i*14)},ms));
+const showRes=()=>{if(shown)return;shown=true;
+ noise(.4,.2);tone(70,.6,'sine',.12,-25);
+ const base=[392,494,587,784,988,1175];for(let i=0;i<3+g1;i++)tone(base[i%6]*(i>=6?2:1),i<2+g1?.12:.5,'square',.05,0,i*.09);
+ if(g1>=3)[1568,1976].forEach((f,i)=>tone(f,.5,'triangle',.04,0,.5+i*.1));
+ if(g1>=4)[784,988,1175,1568].forEach(f=>tone(f,1,'square',.025,0,.75));
+ if(g1>=5)[2093,2637].forEach((f,i)=>tone(f,.9,'triangle',.04,0,1.0+i*.15));
+ er.innerHTML=`<b class="ok" style="color:${c1};text-shadow:0 0 8px ${c0}">${TGT[g1]} 등급!</b><span>${TGKN[j]}${josa(TGKN[j],'이','가')} 한층 강해졌다</span>`;setTimeout(fin,2600)};
+ov.onclick=()=>{const t=performance.now()-t0;if(t<R)t0=performance.now()-R;else if(t>R+250)fin()};
+for(let i=0;i<6;i++)tone(220+i*55,.08,'sawtooth',.012,0,i*.25);
+(function fr(){if(end)return;const t=performance.now()-t0;g.clearRect(0,0,80,80);if(im.complete&&!WH){WH=tint('#fff');CL=tint(c0)}
+ const P=(x,y,c,s=1)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),s,s)};const after=t>=R,q=Math.min(1,t/R);
+ // 불씨
+ if(!after)for(const e of emb){const y=e.y-((t*e.v)%46),x=e.x+Math.sin(t/260+e.p)*3;P(x,y,y<28?'#ffb040':'#ff6020')}
+ // 모루 바닥 빛
+ if(!after){g.globalAlpha=.25+q*.5;for(let i=0;i<22;i++)P(24+i*1.5,58+(i%2),q>.6?'#ffd890':'#e0501a',1);g.globalAlpha=1}
+ const sy=Math.round(Math.sin(t/200))+(!after&&performance.now()-lh<70?2:0),ix=24,iy=24+sy;
+ if(im.complete){g.drawImage(im,ix,iy,32,32);
+  if(!after&&WH){g.globalAlpha=Math.min(.8,q*q);g.drawImage(WH,ix,iy,32,32);g.globalAlpha=1}
+  if(after&&CL){const u=(t-R)/1000;g.globalAlpha=u<.12?1:Math.max(.25,1-u*1.2);g.drawImage(u<.12?WH:CL,ix,iy,32,32);g.globalAlpha=1}}
+ if(after){showRes();const u=(t-R)/1000;
+  if(u<.14){g.fillStyle=`rgba(255,255,255,${1-u/.14})`;g.fillRect(0,0,80,80)}
+  for(let k=0;k<16;k++){if(u>1)break;const a=k/16*6.283,r0=8+u*32,r1=r0+(k%2?6:13)*(1-u);for(let i=0;i<=6;i++){const r=r0+(r1-r0)*i/6;P(40+Math.cos(a)*r,40+Math.sin(a)*r,k%2?c0:'#fff')}}
+  if(g1>=3&&u>.15&&u<1.1){const r=(u-.15)*44;for(let i=0;i<36;i++){const a=i/36*6.283;P(40+Math.cos(a)*r,40+Math.sin(a)*r*.9,c1)}}
+  for(const b of bu){const v=u-b.s;if(v<0||v>1.5)continue;const r=v*36*b.d,x=40+Math.cos(b.a)*r,y=40+Math.sin(b.a)*r-v*8,c=v<.6?'#fff':c0;P(x,y,c);if(((t/90)|0)%2){P(x-1,y,c);P(x+1,y,c);P(x,y-1,c);P(x,y+1,c)}}}
+ requestAnimationFrame(fr)})()})}
+function tgUp(k,j){if(TGB)return;const kd=TGK[j],g=gT(kd);if(g>=5||!hero)return;const c=TGUP[g+1],ms=Object.entries(c).filter(([m])=>m!=='g');if(gold()<c.g||!ms.every(([m,q])=>countInv(m)>=q))return;
+removeItem('gold',c.g);for(const[m,q]of ms)removeItem(m,q);hero.tg=hero.tg||[0,0,0];hero.tg[j]=g+1;save();tgPlay(j,g+1).then(()=>{msg(`${TGKN[j]}${josa(TGKN[j],'이','가')} ${TGT[g+1]} 등급이 되었다!`);renderNpc()})}
 
 // === 가방: 종류별 바로 사용·장착 ===
 function pAct(id){const I=ITEMS[id];if(I.gear)return['장착하기','eq'];if(FOOD[id]||['berry','stew'].includes(id))return['먹기','use'];if(id==='ether')return['마시기','use'];if(id==='turnip')return['먹이로 챙기기','use'];
@@ -2893,7 +2936,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 // ---------- 여관(마을) + 텐트(일회용 임시 거처, 기존 침대) ----------
 // 여관: 섬마다 고정 요금 · HP/MP·동료 전부 회복 · 저장 · 다음 날 아침 · 부활 지점
 // 텐트: 아무 데나 설치 → 하룻밤 묵으면 회복·저장·부활 지점, 대신 텐트는 낡아서 사라짐
-const INNP=k=>[10,30,60][k]??60+40*(k-2);
+const INNP=k=>{const o=QS&&QS.sto;if(k===0&&o&&o.tu===6&&!o.tsl)return 0;return [10,30,60][k]??60+40*(k-2)};
+function tuSlept(){try{const o=sto();if(o.tu===6)o.tsl=1}catch(e){}}
 // 텐트 그림 (필드 16×16, 아이콘)
 const tentDraw=g=>{g.clearRect(0,0,16,16);P(g,'rgba(0,0,0,.25)',1,14,14,2);
 for(let y=0;y<11;y++){const w=1+y;P(g,y<2?'#d8c08a':'#c8a860',8-w/2|0,3+y,w,1);P(g,'#9a7a3a',8,3+y,Math.ceil(w/2),1)}
@@ -2912,7 +2956,7 @@ function innStay(k,f){const p=INNP(k);if(gold()<p){msg(`「숙박비는 ${p}G라
 transition(()=>{const sx=f.tx,sy=f.ty+1;spawn=inb(sx,sy)&&!solid(sx,sy)?{x:sx,y:sy}:{x:Math.floor(player.x/T),y:Math.floor(player.y/T)};
 if(time>=360)newDay();time=360;fullHeal();toSpawn();grace=10;const sv=save();SFX.heal();msg(`${day}일차 아침. 푹 쉬었다! HP·MP가 모두 회복되었다.`+(sv?' (여관에 기록했다)':' (저장할 수 없다)'))})}
 function innTalk(f){const k=f.k,p=INNP(k),t=towns[k];qDialog(`<b>여관 주인</b>「${t.nm}의 여관에 어서 오시오. 하룻밤에 <b>${p}G</b>라오.」<br><small>HP·MP·동료 전부 회복 · 기록 · 다음 날 아침 · 쓰러지면 여기서 깨어남<br>가진 돈: ${gold()}G</small>`,
-[[`묵는다 (${p}G)`,()=>innStay(k,f)],['그만둔다',()=>{}]])}
+[[`묵는다 (${p?p+"G":"무료"})`,()=>innStay(k,f)],['그만둔다',()=>{}]])}
 if(!FOLKS.inn)FOLKS.inn=FOLKS.woman;
 {const _tk=talk;talk=function(f){if(f&&f.t==='inn'){const[px,py]=ptile();f.dir=px<f.tx?2:px>f.tx?3:py<f.ty?1:0;f.wait=3;innTalk(f);return}return _tk(f)}}
 function addInns(){if(typeof towns==='undefined'||!towns||!folk)return;folk=folk.filter(f=>f.t!=='inn');
@@ -3190,8 +3234,8 @@ function roomLeave(){if(!room)return;const r=room.ret;room=null;player.x=r.x;pla
 function roomStay(k){const p=INNP(k),t=towns[k];if(gold()<p){msg(`「숙박비는 ${p}G라오. 돈이 모자라는군…」`);return}removeItem('gold',p);
  transition(()=>{spawn={x:t.x+4,y:t.y+11};if(time>=360)newDay();time=360;fullHeal();player.x=6*T+8;player.y=2*T+12;player.dir=0;grace=10;const sv=save();SFX.heal();
   msg(`${day}일차 아침. 푹 쉬었다! HP·MP가 모두 회복되었다.`+(sv?' (여관에 기록했다)':' (저장할 수 없다)'))})}
-function roomInnTalk(){const k=room.k,p=INNP(k),t=towns[k];qDialog(`<b>여관 주인</b>「${t.nm}의 여관에 어서 오시오. 하룻밤에 <b>${p}G</b>라오.」<br><small>HP·MP·동료 전부 회복 · 기록 · 다음 날 아침 · 쓰러지면 여기서 깨어남<br>가진 돈: ${gold()}G</small>`,
- [[`묵는다 (${p}G)`,()=>roomStay(k)],['그만둔다',()=>{}]])}
+function roomInnTalk(){const k=room.k,p=INNP(k),t=towns[k];qDialog(`<b>여관 주인</b>「${t.nm}의 여관에 어서 오시오. 하룻밤에 <b>${p?p+"G":"무료(처음 오신 손님께는 서비스)"}</b>라오.」<br><small>HP·MP·동료 전부 회복 · 기록 · 다음 날 아침 · 쓰러지면 여기서 깨어남<br>가진 돈: ${gold()}G</small>`,
+ [[`묵는다 (${p?p+'G':'무료'})`,()=>roomStay(k)],['그만둔다',()=>{}]])}
 function roomAct(tg){const[tx,ty]=tg||target();const c=roomCh(tx,ty),pt=room.pat.find(p=>p.x===tx&&p.y===ty);
  if(pt){qDialog(`<b>손님</b>「${pt.l}」`,[['그렇군',()=>{}]]);return}
  if(room.kind==='shop'){if(c==='C'||c==='k'){const o=tob(room.b);return openNpc(o,room.cnt)}if(c==='X')return msg(room.b===7?'잘 손질된 갑옷과 무기가 진열되어 있다.':room.b===1?'먼 섬에서 온 교역품 상자다.':'물건이 가득 든 통과 자루다.');if(c==='A')return msg('모루가 아직 따끈하다. 강화는 주인에게 부탁하자.')}
@@ -3351,6 +3395,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 let encS=0;const ENC_SAFE=16;
 stepCheck=function(){if(player.boat||!hero)return;const tx=Math.floor(player.x/T),ty=Math.floor((player.y-3)/T),t=idx(tx,ty);if(t===lastTile)return;lastTile=t;
  if(grace>0){grace--;return}if(performance.now()<repelUntil)return;if(safeAt(tx,ty))return;const zn=zoneAt(tx,ty);if(!zn)return;
+ {const o=QS&&QS.sto;if(o&&o.tu!=null&&o.tu<9)return}
  encS++;if(encS<=ENC_SAFE)return;
  const pool=fieldPool(zn.k,zn.z),zmax=Math.max(...pool.map(m=>m[2]));
  let p=1/40*(1+(encS-ENC_SAFE)/40)*(obj[t]===O.TALL?1.25:1)*(zn.z===3?1.15:1)*(isNight()?1.2:1);
@@ -3865,9 +3910,9 @@ function stWant(id){const o=sto(),s=o.s,dc=k=>disc.includes(k);switch(id){
  case'kael':return dc(1)&&s[1]===0;case'isolde':return s[1]===1||s[1]===3;
  case'owen':return s[2]===0||s[2]===3;case'elena':return s[2]===3;default:return false}}
 // 이야기 NPC 표시: 붉은 느낌표(일반 의뢰의 노란 느낌표와 구분)
-{const _dm=drawMark;drawMark=function(f,sx,sy){if(!f||!f.sid)return _dm.apply(this,arguments);if(!stWant(f.sid))return;const b=(performance.now()/300|0)%2,y=sy-11-b;
+{const _dm=drawMark;drawMark=function(f,sx,sy){if(!f||!f.sid)return _dm.apply(this,arguments);if(qMark(f)==='?')return _dm.apply(this,arguments);if(!stWant(f.sid))return;const b=(performance.now()/300|0)%2,y=sy-11-b;
  ctx.fillStyle='#08082a';ctx.fillRect(sx+4,y,8,10);ctx.fillStyle='#ff5a6a';ctx.fillRect(sx+5,y+1,6,8);ctx.fillStyle='#fff';ctx.fillRect(sx+7,y+2,2,4);ctx.fillRect(sx+7,y+7,2,1)}}
-{const _qm=qMark;qMark=function(f){if(f&&f.sid)return stWant(f.sid)?'!':null;return _qm.apply(this,arguments)}}
+{const _qm=qMark;qMark=function(f){if(f&&f.sid){if(f.sid==='marta'){const o=sto();if(o.tf||(o.td&&o.tu>=1&&o.tu<=6))return'?'}return stWant(f.sid)?'!':null}return _qm.apply(this,arguments)}}
 
 // ---- 말 걸기 ----
 {const _tk=talk;talk=function(f){if(!f||!f.sid)return _tk.apply(this,arguments);const[px,py]=ptile();f.dir=px<f.tx?2:px>f.tx?3:py<f.ty?1:0;f.wait=3;stTalk(f.sid)}}
@@ -4074,7 +4119,7 @@ STNPC.push(['garde',0],['sera',0],['eve',0],['nix',0],['whg',0]);
  for(const j in JQG)if(JQG[j]===id)return!!hero&&(hero.job==='wan'||hero.job===j)&&sto().tu===9;return _al.apply(this,arguments)}}
 // 전직 관문: 전직 전에는 리네가 의뢰를 꺼내지 않음
 const jobOK=()=>!!hero&&(hero.cls||0)>=1;
-{const _sw=stWant;stWant=function(id){const o=sto();if(id==='marta'&&o.tf)return true;if(id==='marta'&&o.s[0]>=1&&(o.tu===0||(o.td&&o.tu>=1&&o.tu<=6)))return true;if(id==='rine'&&o.s[0]===1&&!jobOK())return false;
+{const _sw=stWant;stWant=function(id){const o=sto();if(id==='marta'&&o.tf)return true;if(id==='marta'&&o.s[0]>=1&&(o.tu===0||o.tn||(o.td&&o.tu>=1&&o.tu<=6)))return true;if(id==='rine'&&o.s[0]===1&&!jobOK())return false;
  const J=Object.keys(JQG).find(k=>JQG[k]===id);if(J&&hero&&!jobOK())return o.jq===0?hero.lv>=10:o.jt===J&&(o.jq>=2||(J==='war'&&o.jq===1));return _sw.apply(this,arguments)}}
 
 // ---- 튜토리얼 ----
@@ -4095,18 +4140,19 @@ function tuDone(o){switch(o.tu){case 1:return tuGat()>o.tb;case 2:for(const[i]of
  case 4:return FISHID.some(id=>ITEMS[id]&&countInv(id)>0);case 5:return(QS.kc||[]).reduce((a,b)=>a+b,0)>o.tb;case 6:return!!o.tsl&&!busy}return false}
 function tuGive(L){L.forEach(([id,n])=>{if(ITEMS[id])add(id,n)})}
 function tuStart(n){const o=sto();o.tu=n;o.td=0;if(n>=1&&n<=6){tuBase(o);msg(`튜토리얼 ${n}/6 · ${TU[n][0]}: ${TU[n][1].replace(/<[^>]+>/g,'')}`)}}
-function tuFinish(defer){const o=sto();o.tu=9;o.tf=0;o.td=0;stSpawn();if(defer){o.tf=1;return}tuFinishTalk()}
+function tuFinish(defer){const o=sto();o.tu=9;o.tf=0;o.td=0;o.tn=0;stSpawn();if(defer){o.tf=1;return}tuFinishTalk()}
 // 잠으로 5단계를 마친 경우 마르타는 멀리 있으므로, 직접 찾아가 말을 걸었을 때 마무리 대화를 함
 function tuFinishTalk(){sto().tf=0;stDlg([stSp('marta','이제 이 섬에서 살아갈 방법은 알겠군.'),
  stSp('marta',`하지만 그 각인을 달고 묘지에 얽힌 일을 캐려면 지금 솜씨로는 모자라네. 몸을 단련해 <b>Lv10</b>이 되면 항구 사람들을 찾아가 길을 정하게. 검은 경비대장 가르드, 주문은 점술사 세라, 치유는 의원 이브, 그림자 속 일은 밀수꾼 닉스일세.`)])}
 const TUP=['','맨손으로도 잘 해내는군. 재료는 이 섬의 밑천일세. 목재를 보태 주지.','밭은 잘 일궜군. 이 씨앗은 자네가 가지게.','작업대가 서 있으니 이제 쓸 만한 물건을 만들 수 있겠군. 이건 수고비일세.','물고기를 낚았군. 이 섬에서는 물가가 곧 식량 창고지. 약초를 받게.','싸움도 겪어 봤군. 이건 자네 몫의 금화일세.','잠자리까지 정했다니 이제 하루를 버틸 수 있겠군. 이건 귀환 날개일세.'];
 const tuIntro=n=>TUN[n]?TUN[n].map(([w,t])=>stSp(w,t)):[stSp('marta',TU[n][1].replace(/<br>/g,' ')+(n===5?' 하젤 항 성문 앞에 슬라임이 한 마리 있네.':''))];
-function tuReward(){const o=sto(),n=o.tu;stDlg([stSp('marta',TUP[n]),stNar(`보상: ${TU[n][2].map(([id,c])=>(ITEMS[id]?ITEMS[id].name:id)+' '+c).join(', ')}`)],()=>{tuGive(TU[n][2]);try{SFX.heal()}catch(e){}o.td=0;if(n<6)stDlg([stSp('marta','다음은 「'+TU[n+1][0]+'」일세.'),...tuIntro(n+1)],()=>tuStart(n+1));else tuFinish()})}
+function tuReward(){const o=sto(),n=o.tu;stDlg([stSp('marta',TUP[n]),stNar(`보상: ${TU[n][2].map(([id,c])=>(ITEMS[id]?ITEMS[id].name:id)+' '+c).join(', ')}`)],()=>{tuGive(TU[n][2]);try{SFX.heal()}catch(e){}o.td=0;if(n<6){o.tn=n+1;msg('마르타에게 다시 말을 걸면 다음 과제를 알려 준다.')}else tuFinish()})}
+function tuNext(){const o=sto(),n=o.tn;stDlg([stSp('marta','다음은 「'+TU[n][0]+'」일세.'),...tuIntro(n)],()=>{o.tn=0;tuStart(n)})}
 function tuOffer(){stDlg([stSp('marta','표류해 온 몸으로는 하루도 버티기 어려울 걸세. 이 섬에서 먹고사는 법부터 알려 주지.'),
  {t:stSp('marta','채집, 밭일, 제작, 낚시, 싸움, 잠자리까지. 차근차근 배워 보겠나?'),c:[['배워 보겠다',()=>{stDlg([stSp('marta','좋아. 먼저 재료 모으는 법부터 보세.'),...tuIntro(1)],()=>tuStart(1))}],
   ['이미 알고 있다',()=>{for(let k=1;k<=6;k++)tuGive(TU[k][2]);msg('튜토리얼 보상을 한꺼번에 받았다.');tuFinish()}]]}])}
 function tuCheck(){const o=sto();if(!hero||o.tu==null)return;tuMig(o);
- if(o.tu>=1&&o.tu<=6&&!o.td&&tuDone(o)){o.td=1;try{SFX.heal()}catch(e){}msg(`✔ 튜토리얼 「${TU[o.tu][0]}」 완료! 마르타에게 돌아가 보상을 받자.`)}}
+ if(o.tu>=1&&o.tu<=6&&!o.td&&!o.tn&&tuDone(o)){o.td=1;try{SFX.heal()}catch(e){}msg(`✔ 튜토리얼 「${TU[o.tu][0]}」 완료! 마르타에게 돌아가 보상을 받자.`)}}
 
 // ---- 1차 전직 퀘스트 ----
 const JQT={war:'경비대장 가르드와 1:1 대련 (가르드에게 말을 걸기)',mag:['밤(20시 이후)에 몬스터를 쓰러뜨려 원념을 모으자','세라에게 돌아가 저주받은 화물을 정화하자','세라에게 보고하자'],
@@ -4146,7 +4192,7 @@ function whgTalk(){const o=sto();if(o.jq!==1){stDlg([stSp('whg','볼크 나리�
  stDlg([stNar('경비병이 창에 기댄 채 꾸벅꾸벅 졸고 있다.'),{t:stNar('뒤쪽 문으로 숨어들까?'),c:[['숨어든다',()=>{const ok=Math.random()<Math.min(.85,.45+heroU().luk/200);
   if(ok){add('ledger',1);o.jq=2;stGone('whg');stDlg([stNar('소리 없이 창고에 들어가 두꺼운 장부를 품에 넣었다. 경비병은 끝내 깨지 않았다.')])}
   else stDlg([stSp('whg','누구냐!'),stNar('발소리에 경비병이 깨어났다! 동료를 부른다!')],()=>jqFight([mkFoe('볼크의 경비병',10,.95,{hm:1}),mkFoe('볼크의 경비병',10,.95,{hm:1})],'jthf'))}],['그만둔다',()=>{}]]}])}
-{const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&o.tf){tuFinishTalk();return}if(id==='marta'&&o.s[0]>=1&&o.tu<9&&o.tu!=null){if(o.tu<1){tuOffer();return}if(o.td){tuReward();return}
+{const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&o.tf){tuFinishTalk();return}if(id==='marta'&&o.s[0]>=1&&o.tu<9&&o.tu!=null){if(o.tu<1){tuOffer();return}if(o.tn){tuNext();return}if(o.td){tuReward();return}
   stDlg([stSp('marta',`지금은 「${TU[o.tu][0]}」 차례일세. ${TU[o.tu][1]}`),{t:stSp('marta','아니면 이미 다 아는 건가?'),c:[['계속 배운다',()=>{}],['이미 알고 있다 (건너뛰기)',()=>{for(let k=o.tu;k<=6;k++)tuGive(TU[k][2]);tuFinish()}]]}]);return}
  if(id==='whg'){whgTalk();return}for(const j in JQG)if(JQG[j]===id){jqTalk(id);return}
  if(id==='rine'&&o.s[0]===1&&!jobOK()){stDlg([stSp('rine','…오빠는 누구야? 우리 오빠를 찾는 걸 도와줄 수 있을 만큼 강해?'),stNar('아직은 이 아이의 부탁을 들어줄 힘이 없다. (1차 전직 후 진행)')]);return}
@@ -4161,7 +4207,7 @@ function whgTalk(){const o=sto();if(o.jq!==1){stDlg([stSp('whg','볼크 나리�
 ITEMS.ledger={name:'볼크의 장부'};ICON.ledger=outline(mk(16,16,g=>{P(g,'#5a2a1a',3,2,10,12);P(g,'#7a3a2a',4,3,8,10);P(g,'#e8dcc0',5,4,6,8);P(g,'#c83030',6,9,2,2);P(g,'#8a7a5a',6,5,4,1);P(g,'#8a7a5a',6,7,3,1)}),'#101018');ICONURL.ledger=ICON.ledger.toDataURL();DESC.ledger='볼크의 창고에서 훔친 두꺼운 장부.';
 // 진행 표시 (섬1 1단계 문구를 상황에 맞게)
 const ST1=ST_TXT[0][1];
-{const _sn=stNote;stNote=function(){try{const o=sto();if(hero&&o.s[0]===1){ST_TXT[0][1]=o.tf?'마르타에게 말을 걸자':o.td&&o.tu>=1&&o.tu<=6?`튜토리얼 ${o.tu}/6 완료 · 마르타에게 보상을 받자`:o.tu>=1&&o.tu<=6?`튜토리얼 ${o.tu}/6 · ${TU[o.tu][1].replace(/<[^>]+>/g,'')}`:o.tu<1?'마르타에게 말을 걸자':!jobOK()?jqLine():ST1}else ST_TXT[0][1]=ST1}catch(e){}return _sn.apply(this,arguments)}}
+{const _sn=stNote;stNote=function(){try{const o=sto();if(hero&&o.s[0]===1){ST_TXT[0][1]=o.tf?'마르타에게 말을 걸자':o.tn?`튜토리얼 ${o.tn}/6 · 마르타에게 다음 과제를 듣자`:o.td&&o.tu>=1&&o.tu<=6?`튜토리얼 ${o.tu}/6 완료 · 마르타에게 보상을 받자`:o.tu>=1&&o.tu<=6?`튜토리얼 ${o.tu}/6 · ${TU[o.tu][1].replace(/<[^>]+>/g,'')}`:o.tu<1?'마르타에게 말을 걸자':!jobOK()?jqLine():ST1}else ST_TXT[0][1]=ST1}catch(e){}return _sn.apply(this,arguments)}}
 // 새 게임 / 불러오기
 {const _gn=gen;gen=function(){const r=_gn.apply(this,arguments);const o=sto();o.tu=0;o.tv=2;o.jq=0;o.jt=null;return r}}
 {const _ld=load;load=function(){const r=_ld.apply(this,arguments);if(r&&QS){const o=sto();if(o.tu==null)o.tu=9;tuMig(o);if(o.jq==null)o.jq=0;if(o.tu===.5)o.tu=0;clsApply();stSpawn()}return r}}
@@ -4203,7 +4249,7 @@ function coastSpawn(){const t=towns&&towns[0];if(!t)return;let cx,cy;if(t.kind!=
  if(best)spawn=best}
 {const _gn=gen;gen=function(){const r=_gn.apply(this,arguments);coastSpawn();return r}}
 // ---- 튜토리얼 4 (전투): 하젤 항 성문 앞 슬라임. 말을 걸면 전투, 이기면 확정 영입 ----
-TU[4][1]='하젤 항 성문 앞의 <b>슬라임</b>에게 말을 걸어 싸워 보자. 이긴 몬스터가 동료가 되고 싶어 할 때도 있다.';
+TU[5][1]='하젤 항 성문 앞의 <b>슬라임</b>에게 말을 걸어 싸워 보자. 이긴 몬스터가 동료가 되고 싶어 할 때도 있다.';
 SPK.tslime='슬라임';
 {const im=artMini('슬라임');if(im){const f0=mk(16,16,h=>{h.fillStyle='rgba(0,0,0,.25)';h.fillRect(3,14,10,2);h.drawImage(im,0,0)}),f1=mk(16,16,h=>{h.fillStyle='rgba(0,0,0,.25)';h.fillRect(3,14,10,2);h.drawImage(im,0,1)});FOLKS.tslime=[0,1,2,3].map(()=>[f0,f1])}}
 function tsSpot(){const t=towns&&towns[0];if(!t||t.kind==='none')return null;const[w,h]=DIM(t),l=islands[0],G4=[[t.x+(w>>1),t.y-1,1],[t.x+(w>>1),t.y+h,0],[t.x-1,t.y+(h>>1),2],[t.x+w,t.y+(h>>1),3]];
@@ -4211,10 +4257,10 @@ function tsSpot(){const t=towns&&towns[0];if(!t||t.kind==='none')return null;con
  for(const[gx,gy,d]of G4){if(t.port&&t.port.road&&t.port.road[0]===gx&&t.port.road[1]===gy)continue;const[dx,dy]=DIRS[d];
   for(const[s,o]of[[4,2],[4,-2],[5,2],[5,-2],[3,2],[6,2],[6,-2]]){const x=gx+dx*s+dy*o,y=gy+dy*s+dx*o;if(inb(x,y)&&imap[idx(x,y)]===0&&ground[idx(x,y)]!==G.WATER&&ground[idx(x,y)]!==G.TOWN&&!solid(x,y))return[x,y]}}
  return null}
-function tsSync(){if(!hero||!towns||!FOLKS.tslime)return;const o=sto(),on=o.tu===5,f=folk.find(f=>f.sid==='tslime');
+function tsSync(){if(!hero||!towns||!FOLKS.tslime)return;const o=sto(),on=o.tu===5&&!o.td&&!o.tsw,f=folk.find(f=>f.sid==='tslime');
  if(!on){if(f)stGone('tslime');return}if(f)return;const p=tsSpot();if(!p)return;const n=mkFolk('tslime',0,p[0],p[1],1,{x:p[0],y:p[1],w:1,h:1});n.fi='s';n.sid='tslime';folk.push(n)}
 {const _ss=stSpawn;stSpawn=function(){const r=_ss.apply(this,arguments);try{tsSync()}catch(e){}return r}}
-{const _sw=stWant;stWant=function(id){if(id==='tslime')return sto().tu===5;return _sw.apply(this,arguments)}}
+{const _sw=stWant;stWant=function(id){if(id==='tslime'){const o=sto();return o.tu===5&&!o.td&&!o.tsw}return _sw.apply(this,arguments)}}
 {const _tk=talk;talk=function(f){if(!f||f.sid!=='tslime')return _tk.apply(this,arguments);
  const P=fieldPool(0,1),i=Math.max(0,P.findIndex(d=>d[0]==='슬라임')),d=P[i];
  const e={base:d[0],type:d[1],lv:d[2],hp:d[3],maxhp:d[3],atk:d[4],df:d[5],agi:d[6],xp:d[7],g:d[8],sp:d[9],luk:MLUK[d[1]],k:0,i,spr:msprite(d[1],0,i)};
@@ -4222,20 +4268,21 @@ function tsSync(){if(!hero||!towns||!FOLKS.tslime)return;const o=sto(),on=o.tu==
 {const _ow=onWin;onWin=async function(){const tut=B&&B.sty==='tut';await _ow.apply(this,arguments);if(tut){food=1e6;stGone('tslime');const o=sto();o.tsw=1}}}
 // 4단계 시작 설명 / 승리 후 동료 설명 (창이 닫혀 있을 때 한 번씩)
 function tsNotes(){const o=sto();if(!hero||uiOpen||busy||$('qdlg').style.display==='block'||$('battle').style.display==='flex')return;
- if(o.tu===5&&!o.tsm){o.tsm=1;stDlg([stNar('<b>전투 배우기</b><br>풀밭과 숲을 걷다 보면 몬스터가 <b>무작위로</b> 나타난다. 길·마을 안·횃불 근처는 안전하다.'),stNar('우선 하젤 항 성문 앞에 있는 <b>슬라임</b>에게 말을 걸어 싸워 보자.')]);return}
+ if(o.tu===5&&!o.tsm){o.tsm=1;stDlg([stNar('<b>전투 배우기</b><br>튜토리얼이 끝나면 풀밭과 숲을 걷다 몬스터가 <b>무작위로</b> 나타난다. 길·마을 안·횃불 근처는 안전하다.'),stNar('우선 하젤 항 성문 앞에 있는 <b>슬라임</b>에게 말을 걸어 싸워 보자.')]);return}
  if(o.tsw===1){o.tsw=2;stDlg([stNar('<b>동료</b><br>쓰러뜨린 몬스터가 가끔 동료가 되고 싶어 한다. 동료는 함께 싸우고 경험치를 받아 성장한다.'),stNar('<b>메뉴 › 동료</b>에서 함께 다닐 동료를 고르고, 나머지는 보관함에 둘 수 있다. 먹이(순무)를 쓰면 다음 전투에서 동료가 될 확률이 오른다.')])}}
 setInterval(()=>{try{tsSync();tsNotes()}catch(e){console.error(e)}},500);
 // 5단계: 실제로 잔 경우만 완료 (쓰러짐 제외)
-{const tz=()=>{try{const o=sto();if(o.tu===6)o.tsl=1}catch(e){}};
+{const tz=tuSlept;
  const _sl=sleep;sleep=function(){tz();return _sl.apply(this,arguments)};
- const _is=innStay;innStay=function(k){if(gold()>=INNP(k))tz();return _is.apply(this,arguments)};
- const _rs=roomStay;roomStay=function(k){if(gold()>=INNP(k))tz();return _rs.apply(this,arguments)}}
+ const _is=innStay;innStay=function(k){const ok=gold()>=INNP(k),r=_is.apply(this,arguments);if(ok)tz();return r};
+ const _rs=roomStay;roomStay=function(k){const ok=gold()>=INNP(k),r=_rs.apply(this,arguments);if(ok)tz();return r}}
 // 1·3·5단계 시작 안내 (한 번씩)
 const TUN={1:[['marta','이 섬에서는 도구를 따로 들 필요가 없네. 풀숲·나무·바위는 <b>맨손으로 바라보고 사용</b>하면 알아서 베고 캐지.'],
-  ['marta','풀숲은 섬유와 씨앗, 나무는 목재, 바위는 돌을 주네. 하나만 모아 보게.']],
+  ['marta','풀숲은 섬유와 씨앗, 나무는 목재, 바위는 돌을 주네. 하나만 모아 보게.'],
+  ['marta','더 단단한 광석과 나무는 맨손으론 안 되네. 때가 되면 마을 <b>무기·방어구점</b>에서 도구를 승급하게.']],
  2:[['marta','밭은 세 번 손이 가네. <b>가방의 씨앗</b>을 골라 풀밭을 보고 사용하면 흙을 갈아 심어 주지.'],
   ['marta','심은 밭을 한 번 더 보고 사용하면 물을 주네. 물은 날마다 줘야 하네. 다시 맨손이 되려면 고른 칸을 한 번 더 누르게.']],
- 4:[['marta','낚시도 도구는 필요 없네. 물가에 서서 <b>물을 보고 사용</b>하면 되지.'],
+ 4:[['marta','낚시도 처음엔 도구 없이 하네. 물가에 서서 <b>물을 보고 사용</b>하면 되지.'],
   ['marta','찌가 흔들리면 막대가 <b>초록 칸</b>에 올 때 다시 사용하고, 화면에 뜨는 방향을 차례로 누르게.']],
  6:[['marta','마지막은 잠자리일세. 이 섬에 자네 집은 없으니 <b>여관</b>이나 <b>텐트</b>를 쓰게.'],
   ['marta','하젤 항 여관은 하룻밤 <b>10G</b>. 텐트는 섬유와 목재로 만들어 아무 데나 칠 수 있지만, 한 번 자면 낡아 버려야 하네.'],
@@ -4311,7 +4358,7 @@ function t3Enter(k,b){const t=towns[k],Ly=t3Lay(t.lid),dx=t.x+b.dx,dy=t.y+b.dy,r
   else{const v=(b.x+b.y)%2,L=T3HR[v],kp=v?[8,2]:[5,2],o=t3Pat(k),hasP=Math.random()<.5,p=t3Pat(k);room={k,w:10,h:7,L,kind:'house',hid:b.c,kp,ks:o.s,ol:o.l,ret,pal,pat:hasP?[{x:v?6:3,y:4,s:p.s,d:0,l:p.l}]:[]};player.x=5*T;player.y=5*T+12;msg(`${t.nm}의 민가에 들어왔다.`)}
   player.dir=1;player.boat=false;$('mini').style.display='none'})}
 {const _da=doorAt;doorAt=function(x,y){if(towns)for(let k=0;k<towns.length;k++){const t=towns[k];if(!t||!t.v3||x<t.x||y<t.y||x>=t.x+t.w||y>=t.y+t.h)continue;const b=t3Lay(t.lid).bl.find(b=>b.enter&&t.x+b.dx===x&&t.y+b.dy===y);return b?()=>t3Enter(k,b):null}return _da.apply(this,arguments)}}
-{const _rs=roomStay;roomStay=function(k){const t=towns[k];if(!t||!t.v3||!room)return _rs.apply(this,arguments);const p=INNP(k);if(gold()<p){msg(`「숙박비는 ${p}G라오. 돈이 모자라는군…」`);return}removeItem('gold',p);const r=room.ret;
+{const _rs=roomStay;roomStay=function(k){const t=towns[k];if(!t||!t.v3||!room)return _rs.apply(this,arguments);const p=INNP(k);if(gold()<p){msg(`「숙박비는 ${p}G라오. 돈이 모자라는군…」`);return}removeItem('gold',p);tuSlept();const r=room.ret;
  transition(()=>{spawn={x:Math.floor(r.x/T),y:Math.floor(r.y/T)};if(time>=360)newDay();time=360;fullHeal();player.x=6*T+8;player.y=2*T+12;player.dir=0;grace=10;const sv=save();SFX.heal();
   msg(`${day}일차 아침. 푹 쉬었다! HP·MP가 모두 회복되었다.`+(sv?' (여관에 기록했다)':' (저장할 수 없다)'))})}}
 function t3Loot(tx,ty,c){const H=QS.hl||(QS.hl={}),key=`${room.k}:${room.hid}:${tx},${ty}`,what=c==='J'?'항아리를 들여다보았다…':'서랍을 열어 보았다…';
@@ -4771,7 +4818,7 @@ function a3Cassian(){const o=s3(),s=o.s,F=o.f;
   nx=>a3Name(()=>{const n=hero.nm;csPlay('slab',()=>stDlg([stSp('cassian',`「…${n}.」 그것이 당신의 이름입니다.`),
    stNar('이름을 듣는 순간 목덜미의 각인이 불타듯 뜨거워졌다. 잊었던 목소리가 들린다. 「겁내지 마라, 아이야. 아버지가 곁에 있다.」'),
    stSp('cassian','그렇습니다. 엘데라 3세 폐하께서는 마지막 제물로 당신을, 친자식을 고르셨습니다. 가장 귀한 것을 바쳐야 영원을 얻는 법이니까요.'),
-   stSp('cassian','그런데 마지막 순간 각인에서 서리가 터져 나와 당신의 시간을 멈춰 버렸지요. 당신은 백 년 동안 얼음 속에서 아이인 채로 안개 바다를 떠돌았습니다. 기록은 끝나지 않았고, 폐하의 영원도 완성되지 않았습니다.'),
+   stSp('cassian','그런데 마지막 순간 각인에서 서리가 터져 나와 당신의 시간을 멈춰 버렸지요. 당신은 백 년 동안 얼음 속에서 아이인 채로 안개 바다를 떠돌았고, 얼음이 녹은 뒤에야 어딘가에서 비로소 자라났습니다. 기록은 끝나지 않았고, 폐하의 영원도 완성되지 않았습니다.'),
    stSp('cassian','이 마을이 붉은 달에 갇힌 것도 그 때문입니다. 마지막 줄이 채워지면… 모두 풀려나겠지요.')],nx))})],
   ()=>{removeItem('slab',1);renderBar();s[7]=4;msg(`이름을 되찾았다: ${hero.nm}. 레온을 찾아가자.`)});return}
  if(s[7]===4){stDlg([stSp('cassian','레온에게 가 보시지요. 그 청년은 늘 같은 자리에서 칼을 갈고 있습니다.')]);return}
@@ -5076,8 +5123,8 @@ const SS=[
   a:['샘물 앞에서 돌아오지 않는 대상이 열 팀이 넘소. 아내도 거기서 행복한 날만 보다가 사막으로 걸어 나갔지.','길이 열리면 누군가 아내를 찾으러 갈 수 있소. 사막의 몬스터 8마리만 쓰러뜨려 대상로를 터 주시오.'],
   w:'사막의 몬스터 8마리를 쓰러뜨리자 (하밀)',c:['…길이 보이오. 아내가 갔을 모래 언덕까지 낙타를 끌고 갈 수 있겠소.','못 찾더라도 행복한 날만 보는 것보단 낫지. 이건 길값이오, 사양 말고 받으시오.'],d:'하밀의 낙타가 사막 쪽을 향해 서 있다. 짐은 이미 꾸려져 있다.'},
  {id:'elsa',nm:'광부의 아내 엘사',k:6,look:{hair:'#4a2a1a',cap:'#c8a888',body:'#7a5a4a',dark:'#3a2418'},kind:'get',item:'mithore',n:5,rw:[['ruby',2],['hipotion',3]],
-  a:['남편은 눈을 바치고 흑광석을 보게 됐어요. 이제 저를 못 봐요. 제 목소리로만 알아요.','손으로 만져 알 수 있는 걸 선물하고 싶어요. 미스릴 광석 5개만 구해 주세요. 눈 없이도 알아볼 반지를 만들어 줄게요.'],
-  w:'미스릴 광석 5개를 구해 오자 (엘사)',c:['묵직하네요. 이 무게를 손가락에 끼고 있으면, 제가 곁에 없어도 곁에 있다고 알 거예요.','남편이 그러더군요. 당신 발소리는 알겠다고. 이건 고마워서요, 광산에서 나온 거예요.'],d:'엘사의 남편이 손가락의 투박한 반지를 계속 만진다. 웃고 있다.'},
+  a:['남편은 눈을 바치고 흑광석을 보게 됐어요. 이제 저를 못 봐요. 제 목소리로만 알아요.','손으로 만져 알 수 있는 걸 선물하고 싶어요. 미스릴 광석 5개만 구해 주세요. 가볍고 차가운 은빛이라, 눈 없이도 손끝으로 알아볼 반지를 만들어 줄게요.'],
+  w:'미스릴 광석 5개를 구해 오자 (엘사)',c:['차갑고 가볍네요. 이 서늘함을 손가락에 끼고 있으면, 제가 곁에 없어도 곁에 있다고 알 거예요.','남편이 그러더군요. 당신 발소리는 알겠다고. 이건 고마워서요, 광산에서 나온 거예요.'],d:'엘사의 남편이 손가락의 서늘한 반지를 계속 만진다. 웃고 있다.'},
  {id:'sora',nm:'소녀 소라',k:7,look:{hair:'#a83a2a',scarf:'#e8c8a8',body:'#a85a3a',dark:'#4a1a10'},kind:'hunt',n:8,rw:[['ether',5],['dia',1]],
   a:['붉은 달 밤마다 같은 하루가 돌아왔어요. 저는 오늘이 몇 번째인지 몰랐는데, 어느 날 엄마가 먼저 알아챘어요.','엄마는 사라졌고 저는 이제 내일을 맞아요. 화산 기슭의 몬스터가 아직 많아서 무서워요. 8마리만 쓰러뜨려 주세요.'],
   w:'화산의 몬스터 8마리를 쓰러뜨리자 (소라)',c:['…고마워요. 이제 내일 아침에 밖에서 놀아도 되겠죠?','엄마가 사라진 뒤 처음 맞는 내일이에요. 매번 같은 생일 케이크만 받았는데, 이건 새 생일 선물이에요.'],d:'소라가 처음으로 내일 약속을 한다. 이그니에도 아침이 온다.'},
