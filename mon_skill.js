@@ -306,6 +306,7 @@ init(A){const{SK,PET_SK,R,ri,rnd,cl,josa}=A,gB=()=>A.B(),V=(...x)=>{try{A.vfx&&A
   if(u.ref){u._ty=u.pet?MSK.types(u.name):[]}else{const n=nm(u);u._ty=MSK.types(n);u._sk=(LIST[n]||[]).filter(x=>u.lv>=x[1]).map(x=>x[0]);if(u.boss&&BOS[n])u._sk.push('mb_'+n)}return u}
  const rm=n=>n>=0?(2+n)/2:2/(2-n);
  function rc(u){const b=u._b;u.atk=Math.max(1,Math.round(b.atk*rm(u._rk.atk)*(u._sx==='brn'?.5:1)));u.df=Math.max(1,Math.round(b.df*rm(u._rk.df)));u.agi=Math.max(1,Math.round(b.agi*rm(u._rk.agi)*(u._sx==='par'?.5:1)))}
+ window.MSK.cure=(t,k)=>{mi(t);const ok=k==='all'?!!(t._sx||t._cf>0):t._sx===k;if(!ok)return false;t._sx=null;if(k==='all')t._cf=0;rc(t);return true};
  const P=u=>!!u.ref,foes=u=>{const B=gB();return P(u)?A.liveE():B.party.filter(p=>p.hp>0)},mates=u=>{const B=gB();return P(u)?B.party.filter(p=>p.hp>0):A.liveE()};
  const side=u=>P(u)?'P':'E';
  const IMM={brn:'불꽃',frz:'얼음',par:'전기'};
@@ -420,7 +421,7 @@ init(A){const{SK,PET_SK,R,ri,rnd,cl,josa}=A,gB=()=>A.B(),V=(...x)=>{try{A.vfx&&A
    if(e._sx==='frz'&&B._at==='불꽃'&&e.hp>0){e._sx=null;await say(`${e.name}의 얼음이 녹았다!`)}return}
    if(B&&!B._mon&&B._sh&&B._sh.E>0)n=Math.max(1,Math.round(n*.5));return f.call(this,e,n,k)},
   at:f=>async function(){if(await endTurn())return;return f.apply(this,arguments)},
-  sb:f=>function(){const r=f.apply(this,arguments),B=gB();if(B){B._sh={P:0,E:0};[...B.party,...B.en].forEach(mi)}return r},
+  sb:f=>function(){const r=f.apply(this,arguments),B=gB();if(B){B._sh={P:0,E:0};[...B.party,...B.en].forEach(mi);B.party.forEach(m=>{if(m.ref&&m.ref.sx&&m.hp>0&&(m.ref.sx==='psn'||m.ref.sx==='brn')){m._sx=m.ref.sx;rc(m)}})}return r},
   st:f=>function(id,u,L){const s=SK[id];if(s&&s.mon)return desc(s.m);const r=f.apply(this,arguments);return s&&s.t?r+` · ${s.t}`:r},
   rp:f=>function(){f.apply(this,arguments);const B=gB();if(!B)return;B.party.forEach(m=>{const d=m.el&&m.el.querySelector('.nm');if(!d)return;
    const b=[m._sx&&STN[m._sx],m._cf>0&&'혼란'].filter(Boolean);d.innerHTML=m.name.replace(/</g,'')+(b.length?` <span class="mst">${b.join('·')}</span>`:'')})},
