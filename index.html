@@ -622,7 +622,7 @@ btns('누구를? <small>몬스터를 고르자</small>',[],askCmd);setCur(-1);B.
 function pickAlly(cb,dead){btns('누구에게?',B.party.filter(p=>dead?p.hp<=0:p.hp>0).map(p=>[p.name,()=>cb(p)]),askCmd)}
 function push(c){c.i=B.cur;c.m=B.party[B.cur];B.cmds.push(c);const n=nextAlive(B.cur);if(n<0){B.cur=-1;resolve()}else{B.cur=n;askCmd()}}
 const avgA=a=>a.reduce((s,x)=>s+x.agi,0)/a.length,order=a=>a.map(x=>[x,x.agi*rnd(.5,1)]).sort((p,q)=>q[1]-p[1]).map(p=>p[0]);
-function hitChk(a,d){return R()<cl(.95+(a.agi-d.agi)*.005,.85,1)&&R()>=Math.min(.15,d.luk/(d.luk+200))+(d.dg||0)}
+function hitChk(a,d){return R()<cl(.95+(a.agi-d.agi)*.005,.85,1)&&R()>=Math.min(.15,d.luk/(d.luk+200))+(d.dod||0)}
 function dmg(a,d,crit){if(crit&&R()<1/32)return[Math.round(a*rnd(.95,1.05)),true];const x=(a/2-d/4)*rnd(.875,1.125);return[Math.max(Math.round(x),R()<.5?1:0),false]}
 const spMul=m=>cl((m.mat||0)/(12+5*m.lv),.3,1.8);
 async function hitE(e,n,kind){fxOn(e.el,kind||'slash');(kind==='fire'?SFX.magic:SFX.slash)();await wait(180);SFX.hit();e.hp-=n;popNum(e.el,n);e.el.classList.remove('hit');void e.el.offsetWidth;e.el.classList.add('hit');
@@ -1501,7 +1501,7 @@ function heroU0(j){return Object.assign(derive(hero.lv,hero.st,{atk:j.atk,sp:j.s
 function heroU(){const j=JOBS[hero.job];const u=heroU0(j);if(hero.gear.r)u.luk+=gv(hero.gear.r);if(buffOn('a'))u.atk=Math.round(u.atk*1.15);if(buffOn('d'))u.df=Math.round(u.df*1.15);if(buffOn('l'))u.luk+=30;u.cr=crOf(u);return u}
 function dmg(a,d,crit,cr,cd){if(crit&&R()<(cr==null?1/32:cr))return[Math.max(1,Math.round(a/2*(cd||1.5)*rnd(.95,1.05))),true];const x=(a/2-d/4)*rnd(.875,1.125);return[Math.max(Math.round(x),R()<.5?1:0),false]}
 // stats tab
-const pct=x=>Math.round(x*1000)/10+'%',evd=u=>Math.min(.15,u.luk/(u.luk+200))+(u.dg||0);
+const pct=x=>Math.round(x*1000)/10+'%',evd=u=>Math.min(.15,u.luk/(u.luk+200))+(u.dod||0);
 function skTxt(id,u,L){const s=SK[id];if(!s)return id;const pw=s.base?Math.round(s.base(L)*spMul(u)):0;
 return s.kind==='phys'?`공격력 ×${s.mul} 물리 피해`:s.kind==='pierce'?`방어 무시 · 공격력 ×${s.mul}`:s.kind==='mag'?`${s.tgt==='all'?'적 전체':'적 1체'} 주문 피해 약 ${pw}`:s.kind==='heal'?`아군 HP 약 ${pw} 회복`:s.kind==='rev'?'쓰러진 아군을 되살린다':''}
 function skList(list,u,L){return list.map(([id,lv])=>{const s=SK[id];if(!s)return'';const ok=L>=lv;return`<div class="skr ${ok?'':'lock'}"><b>${s.n}</b><small>MP ${s.cost(L)} · ${ok?skTxt(id,u,L):`Lv${lv}에 습득`}</small></div>`}).join('')||'<div class="note">스킬 없음</div>'}
@@ -3061,7 +3061,7 @@ SK.holy={n:'성광',cost:L=>2+(L/10|0),tgt:'enemy',kind:'mag',base:L=>5+2.6*L};
 JOBS.pri.sk=[['heal',1],['holy',3],['rev',15]];
 JOBS.pri.d='회복 주문으로 파티를 지킨다. 치유·성광·부활';
 JOBS.thf.d='빠르고 운이 좋다. 회피 +12%, 테이밍·드롭에 유리. 급소 찌르기';
-{const _h0=heroU0;heroU0=function(j){const u=_h0(j);if(hero.job==='thf')u.dg=.12;
+{const _h0=heroU0;heroU0=function(j){const u=_h0(j);if(hero.job==='thf')u.dod=.12;
  const L=hero.lsk||[];if(L.length)u.skills=[...u.skills,...L.filter(x=>!u.skills.includes(x))];return u}}
 {const _pu=petU;petU=function(p){const u=_pu(p),L=p.lsk||[];if(L.length)u.skills=[...u.skills,...L.filter(x=>!u.skills.includes(x))];return u}}
 
