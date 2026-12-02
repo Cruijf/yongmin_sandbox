@@ -61,7 +61,11 @@ Object.assign(SKFX.MAP,{
 '대지 분쇄':'quake big k=spike|explode own','폭풍 발톱':'claw big','죽음의 선고':'curse k=skull|sigil dark','망자 소생':'sigil dark',
 '황금 역병':'spore k=gold','사구 붕괴':'quake big k=sand','분노의 도끼':'smash big|explode','암반 브레스':'breath k=rock big',
 '염옥':'erupt k=flame h=1.4','용염':'breath big','얼음 궁전':'shield','빙하기':'rain sh=ice n=7 z=2',
-'창세의 빛':'nova big','검은 해의 입맞춤':'dive k=sky aura big|sigil dark','검은 해의 속삭임':'sigil dark|curse k=skull','망자의 닻':'smash big','심해 소용돌이':'vortex k=water r=1.3'});
+'창세의 빛':'nova big','검은 해의 입맞춤':'dive k=sky aura big|sigil dark','검은 해의 속삭임':'sigil dark|curse k=skull','망자의 닻':'smash big','심해 소용돌이':'vortex k=water r=1.3',
+// ---- 잔재의 제단: 지옥 정예·악마 ----
+'지옥불 투척':'proj n=5 gap=40 fl|explode','가시 폭풍':'quake k=spike','망자의 일격':'slash big pal=고스트','피의 서약':'drain big pal=피','지옥의 송곳니':'bite big pal=불꽃',
+'꺼져 가는 불꽃':'erupt k=flame h=1.2','넘겨지는 책장':'spore k=ink','감지 못하는 눈':'glare big','이름 없는 서약':'buff k=up pal=강철',
+'명줄 태우기':'pillar pal=불꽃|curse k=skull','망각의 책장':'hypno k=light|sigil dark','천 개의 시선':'glare big|pulse','이름 지우기':'eclipse pal=고스트|sigil dark'});
 // ---- 주인공 직업 기술 (id 기준) ----
 Object.assign(SKFX.HREC,{bash:'smash pal=노말',stab:'thrust long pal=강철',whirl:'slash spin pal=강철',shadow:'dive k=shadow pal=악|slash x pal=악',
  umbra:'dive k=shadow pal=악|slash x big pal=악',hblade:'pillar pal=성|slash cres pal=성',thund:'bolt n=2 pal=전기',mbolt:'proj n=3 gap=60 pal=마',
