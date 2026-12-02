@@ -1986,7 +1986,9 @@ function ding(){try{AC=SND.ac();const t=AC.currentTime;[[1568,.9,.09],[2349,.7,.
 function spawnDrop(x,y,id,n){let px=x,py=y;for(let a=0;a<12;a++){const r=18+Math.random()*12,an=Math.random()*6.283,nx=x+Math.cos(an)*r,ny=y+Math.sin(an)*r;const tx=Math.floor(nx/T),ty=Math.floor(ny/T);
 const ok=dg?(dg.m?true:true):player.boat?true:!solid(tx,ty);if(ok){px=nx;py=ny;break}}gdrops.push({x:px,y:py,id,n,dk:dkey(),snd:0});dropSaid=true}
 const _add2=add;add=function(id,n){if(lootMode&&RARE[id]){spawnDrop(player.x,player.y,id,n);return}_add2(id,n)};
-function gemRoll(x,y,mul,base){const lk=hero?Math.min(2,1+heroU().luk/200):1;for(const[id,p]of[['crys',base[0]],['ruby',base[1]],['dia',base[2]]])if(Math.random()<p*mul*lk)spawnDrop(x,y,id,1)}
+// 강화석은 섬 번호에 따라 종류가 늘어난다: 섬1 수정 · 섬2 수정+루비 · 섬3~ 전부 (던전은 그 던전의 섬, 바다는 가장 가까운 섬)
+function gemK(x,y){if(dg)return dg.k|0;try{const tx=Math.floor(x/T),ty=Math.floor(y/T),v=inb(tx,ty)?imap[idx(tx,ty)]:255;if(v!=null&&v<255)return v;let b=0,bd=1e9;islands.forEach((l,k)=>{const d=Math.hypot(tx-l.x,ty-l.y);if(d<bd){bd=d;b=k}});return b}catch(e){return 2}}
+function gemRoll(x,y,mul,base){const lk=hero?Math.min(2,1+heroU().luk/200):1,n=Math.min(3,gemK(x,y)+1);for(const[id,p]of[['crys',base[0]],['ruby',base[1]],['dia',base[2]]].slice(0,n))if(Math.random()<p*mul*lk)spawnDrop(x,y,id,1)}
 const GEM_H=[.02,.01,.005],GEM_G=[.002,.0005,.0001];
 function drawDrops(L){if(!gdrops.length)return;const k=dkey(),now=performance.now(),bv=$('battle').style.display==='flex';
 for(let j=gdrops.length-1;j>=0;j--){const d=gdrops[j];if(d.dk!==k){if(canAdd(d.id)){_add2(d.id,d.n);msg(`두고 온 ${ITEMS[d.id].name}${josa(ITEMS[d.id].name,'을','를')} 챙겼다.`);gdrops.splice(j,1)}continue}
@@ -2887,7 +2889,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 // 강함: 섬 최강 몬스터 +5Lv, HP = 정예 기준(refHP×2), 보상 2배 + 희귀 재료
 const NE={list:[],inv:0,fm:null,nid:-1,cnt:{},want:{},warn:0};
 const NE_DET=5*T,NE_LOSE=8*T,NE_SPD=54,NE_WALK=16;
-const neDrop=k=>[['crys','pstone','hide'],['ruby','pstone','bstone','scale'],['dia','bstone','mcrys','obsid']][Math.min(2,k)].filter(id=>ITEMS[id]);
+const neDrop=k=>[['crys','pstone','hide'],['crys','ruby','pstone','bstone','scale'],['crys','ruby','dia','bstone','mcrys','obsid']][Math.min(2,k)].filter(id=>ITEMS[id]);
 function neSolid(x,y){const tx=Math.floor(x/T),ty=Math.floor((y-2)/T);return solid(tx,ty)||safeAt(tx,ty)||!zoneAt(tx,ty)}
 function neSpot(k){const l=islands[k],px=player.x/T,py=player.y/T;for(let t=0;t<120;t++){const a=Math.random()*6.283,r=10+Math.random()*12,x=Math.round(px+Math.cos(a)*r),y=Math.round(py+Math.sin(a)*r);
 if(!inb(x,y)||imap[idx(x,y)]!==k||solid(x,y)||safeAt(x,y)||!zoneAt(x,y))continue;if(Math.hypot(x-l.x,y-l.y)>l.r*1.2)continue;return[x,y]}return null}
@@ -5644,6 +5646,31 @@ setInterval(()=>{try{btTick()}catch(e){console.error(e)}},500);
 {const _sn=stNote;stNote=function(){const r=_sn.apply(this,arguments);try{const o=sto(),h=$('hud');if(hero&&h&&!uiOpen&&o){let t=null;
   if(btOfferOK())t='마르타에게 말을 걸자 (바다로 나갈 준비)';else if(o.bt>=1&&o.bt<=4)t=`튜토리얼 ${o.bt}/4 · ${BT[o.bt][1].replace(/<[^>]+>/g,'')}`;
   if(t){const line=`<div>· <b>배</b> ${t}</div>`;if(stTr.style.display==='block'&&stTr.innerHTML.indexOf('· <b>배</b>')<0)stTr.insertAdjacentHTML('beforeend',line);
+   else if(stTr.style.display!=='block'){const rc=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${line}`;stTr.style.display='block';stTr.style.top=(rc.bottom+6)+'px';stTr.style.left=rc.left+'px'}
+   qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}}}catch(e){}return r}}
+// ---- 강화 튜토리얼: 1차 전직 후 무기·방어구점 주인이 안내 → 수정 1개를 받아 지금 무기를 +1 강화 ----
+SPK.smith='무기·방어구점 주인';
+const shopT=o=>o===37?-1:(o===O.SMITH?7:o-17);
+function enOffer(openShop){const o=sto();stDlg([stSp('smith','자네가 전직했다고? 이제 장비를 갈고닦을 때가 됐군. 무기와 방어구는 <b>강화석</b>으로 단련할 수 있네.'),
+ stSp('smith','강화는 <b>+9</b>까지 가능하네. <b>+1~4는 수정</b>(항상 성공), <b>+5~7은 루비</b>(실패하면 한 단계 하락), <b>+8~9는 다이아몬드</b>(실패하면 +7로 떨어지지).'),
+ stSp('smith','돌은 몬스터나 채집, 낚시에서 가끔 떨어지네. 첫 섬에서는 <b>수정</b>뿐이고, <b>두 번째 섬부터 루비</b>, <b>세 번째 섬부터는 다이아</b>까지 나오지.'),
+ {t:stSp('smith','여기 <b>대장간</b>에서 하면 성공률도 금화도 우대해 주네. 메뉴의 강화로도 할 수는 있지만. 연습용으로 수정 하나를 줄 테니 지금 쓰는 무기를 +1로 만들어 보게.'),c:[
+  ['받겠다',()=>{const w=hero.gear&&hero.gear.w;if(!w){stDlg([stSp('smith','맨손인가? 무기부터 장비하고 오게.')]);return}
+    o.eb={id:w,l:enLv(w)};o.et=1;add('crys',1);const need=enC(enLv(w),false).g;let ex='';if(gold()<need){add('gold',need-gold());ex=` 강화 비용이 모자라 금화도 ${need}G가 되도록 보태 줬다.`}
+    msg('수정 1개를 받았다.'+ex+' 메뉴 › 강화 또는 대장간에서 무기를 +1 강화하자.');try{SFX.heal()}catch(e){}renderBar&&renderBar()}],
+  ['나중에',()=>{}],
+  ['이미 알고 있다',()=>{o.et=9}]]}])}
+function enTick(){const o=sto();if(!hero||!o||o.et!==1||uiOpen||busy||!o.eb)return;if(enLv(o.eb.id)<=o.eb.l)return;
+ o.et=9;o.ex=1;add('crys',2);try{SFX.heal()}catch(e){}msg('✔ 강화 튜토리얼 완료! 보상: 수정 2 — 수정은 +4까지 항상 성공하니 마음껏 써 보자.');save()}
+setInterval(()=>{try{enTick()}catch(e){console.error(e)}},500);
+{const _on=openNpc;openNpc=function(o,i){const t=shopT(o);if(t===7&&hero){const q=sto();
+  if(!q.et&&jobOK()){enOffer();return}
+  if(q.et===1){const w=q.eb&&q.eb.id?gnm(q.eb.id):'무기';stDlg([stSp('smith',`${w}${josa(w,'을','를')} +1로 만들어 보게. 메뉴 › 강화나 이 대장간에서 할 수 있네.`)],()=>_on.call(this,o,i));return}
+  if(q.ex){q.ex=0;stDlg([stSp('smith','잘했네. 한 가지만 더 일러 주지. +5부터는 실패할 수 있고, 실패하면 한 단계 떨어지네.'),stSp('smith','실패해도 단계를 지켜 주는 <b>보호석</b>과 성공률을 올려 주는 <b>축복석</b>을 챙겨 두게. 정예 몬스터가 가끔 떨구지.')],()=>_on.call(this,o,i));return}}
+  return _on.apply(this,arguments)}}
+{const _sn=stNote;stNote=function(){const r=_sn.apply(this,arguments);try{const o=sto(),h=$('hud');if(hero&&h&&!uiOpen&&o){let t=null;
+  if(!o.et&&jobOK())t='무기·방어구점 주인에게 말을 걸자 (장비 강화)';else if(o.et===1)t='튜토리얼 · 무기를 +1 강화하자 (메뉴 › 강화 또는 대장간)';
+  if(t){const line=`<div>· <b>강화</b> ${t}</div>`;if(stTr.style.display==='block'&&stTr.innerHTML.indexOf('· <b>강화</b>')<0)stTr.insertAdjacentHTML('beforeend',line);
    else if(stTr.style.display!=='block'){const rc=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${line}`;stTr.style.display='block';stTr.style.top=(rc.bottom+6)+'px';stTr.style.left=rc.left+'px'}
    qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}}}catch(e){}return r}}
 // ---- 첫 전투 튜토리얼(슬라임): 공격 → 도구 → 스킬(강타) → 마무리 → 동료. 행동을 제한하고 결과를 고정해 반드시 같은 순서로 진행 ----
