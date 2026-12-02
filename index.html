@@ -195,10 +195,14 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="cutscene.js?v=20261202e"></script><script src="town_data.js?v=20261202e"></script><script src="town_gfx.js?v=20261202e"></script><script src="room_gfx.js?v=20261202e"></script><script src="expand_data.js?v=20261202e"></script><script src="audio.js?v=20261202e"></script><script src="music.js?v=20261202e"></script><script src="battle_stage.js?v=20261202e"></script><script src="battle_bg.js?v=20261202e"></script><script src="battle_fx.js?v=20261202e"></script><script src="skill_fx.js?v=20261202e"></script><script src="skill_fx2.js?v=20261202e"></script><script src="skill_fx_map.js?v=20261202e"></script><script src="field_gfx.js?v=20261202e"></script><script src="hero_gfx.js?v=20261202e"></script><script src="mon_data.js?v=20261202e"></script><script src="mon_art.js?v=20261202e"></script><script src="mon_skill.js?v=20261202e"></script><script src="dex.js?v=20261202e"></script>
+<script src="cutscene.js?v=20261202f"></script><script src="town_data.js?v=20261202f"></script><script src="town_gfx.js?v=20261202f"></script><script src="room_gfx.js?v=20261202f"></script><script src="expand_data.js?v=20261202f"></script><script src="audio.js?v=20261202f"></script><script src="music.js?v=20261202f"></script><script src="battle_stage.js?v=20261202f"></script><script src="battle_bg.js?v=20261202f"></script><script src="battle_fx.js?v=20261202f"></script><script src="skill_fx.js?v=20261202f"></script><script src="skill_fx2.js?v=20261202f"></script><script src="skill_fx_map.js?v=20261202f"></script><script src="field_gfx.js?v=20261202f"></script><script src="hero_gfx.js?v=20261202f"></script><script src="mon_data.js?v=20261202f"></script><script src="mon_art.js?v=20261202f"></script><script src="mon_skill.js?v=20261202f"></script><script src="dex.js?v=20261202f"></script>
 <script>
 (()=>{
-const W=560,H=560,T=16,KEY='sbx_mvp_v1';let NSLOT=20;
+const WSZ=(()=>{try{if(location.search.includes('sample'))return 700;const w=+localStorage.getItem('sbx_mvp_v1_w');if(w===700||w===560)return w;return localStorage.getItem('sbx_mvp_v1')?560:700}catch(e){return 560}})();
+const W=WSZ,H=WSZ,T=16,KEY='sbx_mvp_v1';
+// 저장 압축: 지형 배열을 런 길이(값+길이 varint)→base64로. 구 세이브(배열)도 읽는다. 560 세계 1.95MB → 약 0.2MB
+function rleP(a){const o=[],n=a.length;let i=0;while(i<n){const v=a[i];let j=i+1;while(j<n&&a[j]===v)j++;let L=j-i;o.push(v);while(L>=128){o.push((L&127)|128);L>>=7}o.push(L);i=j}let t='';for(let k=0;k<o.length;k+=8192)t+=String.fromCharCode.apply(null,o.slice(k,k+8192));return'R1:'+btoa(t)}
+function rleU(s){if(Array.isArray(s))return Uint8Array.from(s);const t=atob(s.slice(3)),o=new Uint8Array(W*H);let p=0,i=0;while(i<t.length){const v=t.charCodeAt(i++);let L=0,sh=0,b;do{b=t.charCodeAt(i++);L|=(b&127)<<sh;sh+=7}while(b&128);o.fill(v,p,p+L);p+=L}return o}let NSLOT=20;
 const G={WATER:0,SAND:1,GRASS:2,SOIL:3,PATH:4,FLOOR:5};
 const O={NONE:0,TREE:1,ROCK:2,TALL:3,BENCH:4,BED:5,TORCH:6,CROP:7,CHEST:8,OPEN:9,BOAT:10,DRIFT:11,WALL:12,DOOR:13};
 const ITEMS={hoe:{name:'괭이',tool:1},can:{name:'물뿌리개',tool:1},axe:{name:'도끼',tool:1},pick:{name:'곡괭이',tool:1},
@@ -330,9 +334,9 @@ const[sx,sy]=findLand(islands[0].x,islands[0].y,40)||[islands[0].x,islands[0].y]
 for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(inb(sx+dx,sy+dy))obj[idx(sx+dx,sy+dy)]=0;
 spawn={x:sx,y:sy};
 inv=Array(NSLOT).fill(null);[['seed',5],['wood',10],['potion',5],['berry',3],['wing',1]].forEach(([id,n],k)=>inv[k]={id,n});
-day=1;time=360;disc=[0];hero=null;money=0;tools=[];curTool=null;sel=-1;seen.fill(0);paintAll();stash=new Map();pets=[];partyPet=null;pty=[];trail=[];gdrops=[];spawnDrift(30);mkt=null;towns=null;QS={of:{},ac:[],kc:[0,0,0],bk:[0,0,0],bf:[0,0,0],bn:[-1,-1,-1]};stumps=new Map();fgDone=false;DX={s:[],c:[]};ensureVillages()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({seed,g:Array.from(ground),o:Array.from(obj),w:Array.from(wet),c:[...crops],inv,day,spawn,disc,hero,pets,partyPet,pt:pty,uid,fog:packFog(),ns:NSLOT,st:[...stash],mk:mkt,tw:towns,qs:QS,sp:[...stumps],mo:money,dx:DX,gd:gdrops.filter(d=>!d.dk).map(({x,y,id,n})=>({x,y,id,n,dk:''}))}));return true}catch(e){return false}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s)return false;seed=s.seed;ground=Uint8Array.from(s.g);obj=Uint8Array.from(s.o);wet=Uint8Array.from(s.w);crops=new Map(s.c);hits=new Map();inv=s.inv;day=s.day;spawn=s.spawn;disc=s.disc||[0];hero=s.hero||null;pets=s.pets||[];partyPet=s.partyPet||null;pty=s.pt||(s.partyPet?[s.partyPet]:[]);uid=s.uid||1;NSLOT=s.ns||20;while(inv.length<NSLOT)inv.push(null);stash=new Map(s.st||[]);mkt=s.mk||null;towns=s.tw||null;QS=Object.assign({of:{},ac:[],kc:[0,0,0],bk:[0,0,0],bf:[0,0,0],bn:[-1,-1,-1]},s.qs||{});stumps=new Map(s.sp||[]);money=s.mo||0;gdrops=s.gd||[];tools=[];curTool=null;DX=s.dx||{s:[],c:[]};pets.forEach(dexMig);migInv();time=360;makeIslands();computeIsles();ensureVillages();unpackFog(s.fog);return true}catch(e){return false}}
+day=1;time=360;disc=[0];hero=null;money=0;tools=[];curTool=null;sel=-1;seen.fill(0);paintAll();stash=new Map();pets=[];partyPet=null;pty=[];trail=[];gdrops=[];spawnDrift(W>560?50:30);mkt=null;towns=null;QS={of:{},ac:[],kc:[0,0,0],bk:[0,0,0],bf:[0,0,0],bn:[-1,-1,-1]};stumps=new Map();fgDone=false;DX={s:[],c:[]};ensureVillages()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({seed,g:rleP(ground),o:rleP(obj),w:rleP(wet),c:[...crops],inv,day,spawn,disc,hero,pets,partyPet,pt:pty,uid,fog:packFog(),ns:NSLOT,st:[...stash],mk:mkt,tw:towns,qs:QS,sp:[...stumps],mo:money,dx:DX,gd:gdrops.filter(d=>!d.dk).map(({x,y,id,n})=>({x,y,id,n,dk:''}))}));return true}catch(e){return false}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s)return false;seed=s.seed;ground=rleU(s.g);obj=rleU(s.o);wet=rleU(s.w);crops=new Map(s.c);hits=new Map();inv=s.inv;day=s.day;spawn=s.spawn;disc=s.disc||[0];hero=s.hero||null;pets=s.pets||[];partyPet=s.partyPet||null;pty=s.pt||(s.partyPet?[s.partyPet]:[]);uid=s.uid||1;NSLOT=s.ns||20;while(inv.length<NSLOT)inv.push(null);stash=new Map(s.st||[]);mkt=s.mk||null;towns=s.tw||null;QS=Object.assign({of:{},ac:[],kc:[0,0,0],bk:[0,0,0],bf:[0,0,0],bn:[-1,-1,-1]},s.qs||{});stumps=new Map(s.sp||[]);money=s.mo||0;gdrops=s.gd||[];tools=[];curTool=null;DX=s.dx||{s:[],c:[]};pets.forEach(dexMig);migInv();time=360;makeIslands();computeIsles();ensureVillages();unpackFog(s.fog);return true}catch(e){return false}}
 function toSpawn(){if(dg)dgLeave(1);if(player&&player.boat)obj[idx(Math.floor(player.x/T),Math.floor(player.y/T))]=O.BOAT;player={x:spawn.x*T+8,y:spawn.y*T+12,dir:0,anim:0,f:0,boat:false}}
 
 // ---------- inventory ----------
@@ -465,7 +469,7 @@ const toTile=e=>[Math.floor((e.clientX/S+camX)/T),Math.floor((e.clientY/S+camY)/
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')hoverT=toTile(e)});cv.addEventListener('pointerleave',()=>hoverT=null);
 cv.addEventListener('pointerdown',e=>{if(busy||craftOpen||uiOpen)return;const t=toTile(e);mapClick(t,e)});
 cv.addEventListener('wheel',e=>{sel=(sel+(e.deltaY>0?1:-1)+10)%10;renderBar()},{passive:true});
-$('newworld').onclick=()=>{if(!YES){askYN('세계를 새로 만들까?',()=>{YES=1;$('newworld').onclick()});return}try{localStorage.removeItem(KEY)}catch(e){}seed=Math.random()*1e9|0;player=null;gen();toSpawn();closeCraft();renderBar();chooseJob();setTimeout(()=>csPlay('pro'),300)};
+$('newworld').onclick=()=>{if(!YES){askYN('세계를 새로 만들까?',()=>{YES=1;$('newworld').onclick()});return}try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_w')}catch(e){}if(W!==700){location.reload();return}seed=Math.random()*1e9|0;player=null;gen();toSpawn();closeCraft();renderBar();chooseJob();setTimeout(()=>csPlay('pro'),300)};
 
 // ---------- loop ----------
 let camX=0,camY=0,last=performance.now();
@@ -704,7 +708,7 @@ else if(mtab==='eq')renderEq(el);else if(mtab==='en')renderEnh(el);else if(mtab=
 else{el.innerHTML=`<div class="note">자동 저장: 전투·잠·섬 발견 시 · 백업은 아래 글자를 복사해 두고 붙여넣어 불러온다.</div><textarea id="sv" style="width:100%;height:90px;font-size:var(--fs-xs);background:#000;color:#8f8;border:2px solid #555"></textarea><button id="exp">현재 세이브를 칸에 표시 · 복사</button><button id="imp">칸의 내용으로 불러오기</button><button id="nw">새 게임</button>`;
 $('exp').onclick=()=>{save();const t=$('sv');t.value=localStorage.getItem(KEY)||'';t.select();try{navigator.clipboard.writeText(t.value);msg('세이브를 복사했다.')}catch(x){}};
 $('imp').onclick=()=>{const t=$('sv').value.trim();try{const o=JSON.parse(t);if(!o.seed)throw 0;localStorage.setItem(KEY,t);location.reload()}catch(x){msg('올바른 세이브가 아니다.')}};
-$('nw').onclick=()=>{if(!YES){askYN('지금 세계를 지우고 새로 시작할까?',()=>{YES=1;$('nw').onclick()});return}{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}}}
+$('nw').onclick=()=>{if(!YES){askYN('지금 세계를 지우고 새로 시작할까?',()=>{YES=1;$('nw').onclick()});return}{try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_w')}catch(e){}location.reload()}}}}
 function addPt(i,n,quiet){n=Math.min(n,hero.pts);if(!n)return;const b=heroU();hero.st[i]+=n;hero.pts-=n;const a=heroU();hero.hp+=a.maxhp-b.maxhp;hero.mp+=a.maxmp-b.maxmp;if(!quiet)renderMenu()}
 document.querySelectorAll('#mtabs button').forEach(b=>b.onclick=()=>{mtab=b.dataset.t;renderMenu()});$('mclose').onclick=closeMenu;
 // 직업 선택 없음: 항상 방랑자로 시작 (1차 전직은 Lv10 하젤 항 NPC 시험)
@@ -1429,7 +1433,7 @@ Object.assign(t,placeTown(k,17,13));stampTown(t);ensureVillages()}
 // ---- ship ----
 const SAIL=[[300,{fiber:20,wood:10}],[800,{fiber:30,hide:5}],[2000,{scale:8,fiber:30}],[4500,{coral:8,scale:8}],[9000,{pearl:3,coral:12}]],
 HULL=[[400,{wood:30}],[1000,{wood:40,stone:30}],[2500,{cuore:8,hwood:10,stone:20}],[5000,{ore:10,hwood:10,scale:10}],[10000,{mithore:10,bwood:10,coral:15}]];
-const shipLv=()=>hero&&hero.sh?hero.sh:{s:0,h:0},boatSpd=()=>Math.round((50+shipLv().s*16)*(1+shEq('spd')));
+const shipLv=()=>hero&&hero.sh?hero.sh:{s:0,h:0},boatSpd=()=>Math.round(((WV===4?72:50)+shipLv().s*16)*(1+shEq('spd')));
 function renderYard(){const L=shipLv();let h=`<div class="hint">돛은 배의 속도를, 선체는 폭풍에 밀리는 힘과 적선에게 발견되는 거리를 줄인다. (각 5단계)</div>`;
 for(const[key,nm,T_,eff]of[['s','돛',SAIL,l=>`속도 ${50+l*16}`],['h','선체',HULL,l=>`폭풍 밀림 -${l*15}% · 적선 발견 거리 -${l*10}%`]]){const l=L[key],nx=T_[l];
 h+=`<div class="card"><div class="ci" style="font-size:26px">${key==='s'?'⛵':'🛡'}</div><div class="cm"><b>${nm} Lv${l}${l<5?` → ${l+1}`:''}</b><small>${eff(l)}${l<5?` → <b class="up">${eff(l+1)}</b>`:' (최대)'}</small>${nx?`<small>${Object.entries(nx[1]).map(([m,n])=>`<span class="${countInv(m)>=n?'':'dn'}">${ic(m)}${ITEMS[m].name} ${countInv(m)}/${n}</span>`).join(' ')}</small>`:''}</div>
@@ -3850,7 +3854,7 @@ function isMigrate(s){const N=W,O1=IS_OLD,rm=k=>(k%O1)+((k/O1)|0)*N;seed=s.seed;
  let n=12,tr=0;while(n>0&&tr++<6000){const x=Math.random()*N|0,y=Math.random()*N|0;if(x<O1&&y<O1)continue;const i=idx(x,y);if(ground[i]===G.WATER&&!obj[i]&&nearIsle(x,y)<0){obj[i]=O.DRIFT;n--}}
  s.g=Array.from(ground);s.o=Array.from(obj);s.w=Array.from(wet);s.tw=towns;s.fog=packFog();
  const q=s.qs||{};['kc','bk','bf'].forEach(a=>{q[a]=q[a]||[0,0,0];while(q[a].length<10)q[a].push(0)});q.bn=q.bn||[-1,-1,-1];while(q.bn.length<10)q.bn.push(-1);q.tier=1;s.qs=q}
-{const _ld=load;load=function(){try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.g&&s.g.length===IS_OLD*IS_OLD){try{localStorage.setItem(KEY+'_v192',raw)}catch(e){}isMigrate(s);localStorage.setItem(KEY,JSON.stringify(s))}}}catch(e){console.error('migrate',e)}
+{const _ld=load;load=function(){try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&Array.isArray(s.g)&&s.g.length===IS_OLD*IS_OLD){try{localStorage.setItem(KEY+'_v192',raw)}catch(e){}isMigrate(s);localStorage.setItem(KEY,JSON.stringify(s))}}}catch(e){console.error('migrate',e)}
  const r=_ld.apply(this,arguments);if(r){isQS();isMapSize()}return r}}
 document.head.insertAdjacentHTML('beforeend','<style>#qdlg .qt b{color:#ffd84a}</style>');
 // ---------- 1막 시나리오: 섬1 하젤 항 「붉은 통행증」 · 섬2 모레나 「녹색 혼례」 · 섬3 벨라 등대 「꺼져 가는 생명불」 ----------
@@ -4092,7 +4096,7 @@ function wvPad(s){const O1=496,N=W,rm=k=>(k%O1)+((k/O1)|0)*N,g=new Array(N*N).fi
  const f=new Uint8Array(N*N);if(s.fog)try{const t=atob(s.fog);for(let j=0;j<t.length;j++){const b=t.charCodeAt(j);for(let q=0;q<8;q++)if(b>>q&1){const a=j*8+q;if(a<O1*O1)f[rm(a)]=1}}}catch(e){}
  let fs='';for(let i=0;i<N*N;i+=8){let b=0;for(let q=0;q<8;q++)if(f[i+q])b|=1<<q;fs+=String.fromCharCode(b)}s.fog=btoa(fs);s.qs=s.qs||{};s.qs.wv=1}
 {const _ld=load;load=function(){try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);wvSet((s&&s.qs&&s.qs.wv)||1);
- if(s&&s.g&&s.g.length===496*496){wvPad(s);localStorage.setItem(KEY,JSON.stringify(s))}}}catch(e){console.error('wv',e)}
+ if(s&&Array.isArray(s.g)&&s.g.length===496*496){wvPad(s);localStorage.setItem(KEY,JSON.stringify(s))}}}catch(e){console.error('wv',e)}
  return _ld.apply(this,arguments)}}
 
 // ---------- 섬1 튜토리얼 · 1차 전직(Lv10) ----------
@@ -5256,8 +5260,13 @@ function altCredits(cb){const d=document.createElement('div');d.style.cssText='p
 // 새 게임 = 월드 v3(QS.wv=3). 기존 세이브는 지형·섬 크기를 그대로 두고 필드 이벤트(QS.xp)만 빈 땅에 추가한다.
 for(const k in XD.ids)DOBJ[XD.ids[k]]=[XD.img[k],0];DLIGHT.add(XD.ids.fire);
 const XPO=new Set(Object.values(XD.ids));let xpNew=false,xpYes=false;
-{const _ws=wvSet;wvSet=function(v){_ws(v>=2?2:v);WV=v===2&&xpNew?3:v}}
-{const _mi=makeIslands;makeIslands=function(){_mi.apply(this,arguments);if(WV!==3)return;const r=mulberry(seed^0x2c1b3a);XD.isl.forEach(([x,y,rr,j],k)=>{const l=islands[k];if(!l)return;l.x=x+((r()*(2*j+1))|0)-j;l.y=y+((r()*(2*j+1))|0)-j;l.r=rr})}}
+const IS_R4=[290,430,570,700],ISL4=XD.isl.map(([x,y,r,j])=>[Math.round(x*1.25),Math.round(y*1.25),r,j]);let ARCH=[];
+{const _ws=wvSet;wvSet=function(v){_ws(v>=2?2:v);WV=v===2&&xpNew?(W===700?4:3):v;if(WV===4)IS_R.splice(0,4,...IS_R4)}}
+{const _mi=makeIslands;makeIslands=function(){_mi.apply(this,arguments);ARCH=[];if(WV<3)return;const r=mulberry(seed^0x2c1b3a);(WV===4?ISL4:XD.isl).forEach(([x,y,rr,j],k)=>{const l=islands[k];if(!l)return;l.x=x+((r()*(2*j+1))|0)-j;l.y=y+((r()*(2*j+1))|0)-j;l.r=rr});if(WV===4)xpArch()}}
+// 군도: 큰 섬 사이 바다에 작은 섬 약 20개(3~4개씩 무리). 지형값만 더하고 섬 번호는 가장 가까운 큰 섬을 따른다(계절·몬스터 구역 상속)
+function xpArch(){const rn=mulberry(seed^0xa7c4),B=islands.slice(0,10),ok=(x,y,r)=>x>r+14&&y>r+14&&x<W-r-14&&y<H-r-14&&B.every(l=>Math.hypot(x-l.x,y-l.y)>l.r+r+16)&&ARCH.every(a=>Math.hypot(x-a[0],y-a[1])>a[2]+r+10);
+ const cs=[];for(let c=0;c<7;c++){let best=null,bd=-1;for(let t=0;t<120;t++){const cx=45+(rn()*(W-90)|0),cy=45+(rn()*(H-90)|0);if(!ok(cx,cy,10))continue;const d=Math.min(...cs.map(q=>Math.hypot(q[0]-cx,q[1]-cy)),...B.map(l=>Math.hypot(l.x-cx,l.y-cy)-l.r));if(d>bd){bd=d;best=[cx,cy]}}if(!best)continue;cs.push(best);let n=0;for(let q=0;q<60&&n<3+(c%2);q++){const a=rn()*6.283,d=10+rn()*18,r=7+(rn()*4|0),x=Math.round(best[0]+Math.cos(a)*d),y=Math.round(best[1]+Math.sin(a)*d);if(ok(x,y,r)){ARCH.push([x,y,r]);n++}}}}
+{const _iv=islandVal;islandVal=function(x,y){const r=_iv(x,y);if(!ARCH.length)return r;let b=r[0];for(const a of ARCH){const dx=x-a[0];if(dx>a[2]||dx<-a[2])continue;const dy=y-a[1],d=Math.hypot(dx,dy)/a[2],v=1-d*d;if(v>b)b=v}return[b,r[1]]}}
 // 건드리면 안 되는 곳(마을·항구 길·제단·동굴·스폰·특수 오브젝트·길/바닥)
 function xpProt(){const p=new Uint8Array(W*H),mk=(cx,cy,r)=>{for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(inb(x,y))p[idx(x,y)]=1};
  (towns||[]).forEach(t=>{if(!t||t.kind==='none'||t.x==null)return;const[w,h]=DIM(t);for(let y=t.y-9;y<t.y+h+9;y++)for(let x=t.x-9;x<t.x+w+9;x++)if(inb(x,y))p[idx(x,y)]=1;
@@ -5299,7 +5308,9 @@ function xpGen(){QS.xp={v:1,p:[],wl:(QS.xp&&QS.xp.wl)||[]};const prot=xpProt(),r
   put(l,k,1,c.shrine,(x,y)=>set('shrine',x,y,k,XD.ids.shrine));
   put(l,k,1,c.tablet,(x,y)=>set('tablet',x,y,k,XD.ids.tablet));
   put(l,k,1,c.ring,(x,y)=>set('ring',x,y,k,XD.ids.ring));
-  put(l,k,1,c.chest,(x,y)=>{obj[idx(x,y)]=O.CHEST})})}
+  put(l,k,1,c.chest,(x,y)=>{obj[idx(x,y)]=O.CHEST})});
+ const T4=['ring','spring','tablet','shrine'];
+ ARCH.forEach((a,j)=>{const go=fn=>{for(let q=0;q<80;q++){const x=Math.round(a[0]+(rn()-.5)*a[2]*1.2),y=Math.round(a[1]+(rn()-.5)*a[2]*1.2);if(!inb(x,y))continue;const k=imap[idx(x,y)];if(k===255||!free(x,y,k,1)||!pts.every(p=>Math.hypot(p[0]-x,p[1]-y)>3))continue;pts.push([x,y]);fn(x,y,k);return}};go((x,y)=>{obj[idx(x,y)]=O.CHEST});go((x,y,k)=>set(T4[j%4],x,y,k,XD.ids[T4[j%4]]))})}
 function xpSync(){if(!hero||!QS.xp||!towns||!folk||dg||room)return;QS.xp.p.forEach(p=>{if(p.t!=='fire'||!p.fi||folk.some(f=>f.fi===p.fi))return;const n=mkFolk(p.nt,p.k,p.nx,p.ny,1,{x:p.nx,y:p.ny,w:1,h:1});n.fi=p.fi;folk.push(n);const key=qKey(n);if(!QS.of[key]&&!QS.ac.some(q=>qKey(q)===key)){const q=genQuest(n);if(q)QS.of[key]=q}})}
 function xpAct(tx,ty){const p=QS.xp.p.find(q=>q.x===tx&&q.y===ty);if(!p)return;const k=p.k;
  if(p.t==='spring'){if(p.d&&day<p.d)return msg(`샘물이 아직 고이지 않았다. (${p.d-day}일 남음)`);fullHeal();p.d=day+3;SFX.heal&&SFX.heal();return msg('맑은 샘물을 마셨다. HP·MP가 모두 회복되었다! (같은 샘은 3일에 한 번)')}
@@ -5314,7 +5325,10 @@ function xpAct(tx,ty){const p=QS.xp.p.find(q=>q.x===tx&&q.y===ty);if(!p)return;c
 {const _a=act;act=function(tg){if(!dg&&!room&&QS.xp){const[tx,ty]=tg||target();if(inb(tx,ty)&&XPO.has(obj[idx(tx,ty)])){xpAct(tx,ty);return}}return _a.apply(this,arguments)}}
 {const _eb=endBattle;endBattle=function(r){const xk=typeof B!=='undefined'&&B?B.xpk:null,rs=_eb.apply(this,arguments);
  if(r==='win'&&xk!=null&&QS.xp&&QS.xp.p[xk]){const p=QS.xp.p[xk],g=120+90*p.k,ore=islOreId(p.k);p.d=1;add('gold',g);add('potion',2);add(ore,3);msg(`수호자가 쓰러졌다! ${g}G와 ${ITEMS[ore].name} 3개, 포션 2개를 얻었다.`)}return rs}}
-{const _g=gen;gen=function(){xpNew=true;try{_g.apply(this,arguments)}finally{xpNew=false}try{xpTerrain();xpGen();QS.wv=3;wvClearTowns();paintAll()}catch(e){console.error('xp',e)}}}
+{const _g=gen;gen=function(){xpNew=true;try{_g.apply(this,arguments)}finally{xpNew=false}try{xpTerrain();xpGen();QS.wv=WV;wvClearTowns();paintAll()}catch(e){console.error('xp',e)}}}
+{const _sv=save;save=function(){const r=_sv.apply(this,arguments);if(r)try{localStorage.setItem(KEY+'_w',W);xpQuota()}catch(e){}return r}}
+// 저장 한도(약 5MB) 보호: 합계가 4.2M자를 넘으면 백업 키부터 지우고, 그래도 4.6M자 넘으면 경고
+function xpQuota(){let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+localStorage.getItem(k).length}if(n>4.2e6){['_bak','_v192'].forEach(x=>localStorage.removeItem(KEY+x));n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+localStorage.getItem(k).length}}if(n>4.6e6)msg('⚠ 저장 공간이 거의 가득 찼다. 새 세계를 만들거나 데이터를 정리하자.')}
 setInterval(()=>{try{if(hero&&towns&&ground&&imap&&!QS.xp)xpGen();xpSync()}catch(e){console.error(e)}},700);
 
 // 습지(호수 둘레, 갈대·모래 지대): 이동 속도 70%. 마스크는 QS.xp.wl(호수 중심·반지름)에서 같은 노이즈로 재계산
@@ -5330,14 +5344,15 @@ if(SAMPLE){load=function(){return false};save=function(){return false};startBatt
   if(w==='town'){x=t.x+(tw>>1);y=t.y+th+1}
   else if(w==='camp'){const p=QS.xp.p.find(p=>p.t==='fire'&&p.k===k);if(!p)return msg('이 섬에는 야영지가 없다.');x=p.nx;y=p.ny+1}
   else if(w==='shrine'){const p=QS.xp.p.find(p=>p.t==='shrine'&&p.k===k);if(!p)return msg('이 섬에는 제단이 없다.');x=p.x;y=p.y+2}
+  else if(w==='arch'){if(!ARCH.length)return msg('군도가 없다.');const a=ARCH[(window.__ai=((window.__ai||0)+1))%ARCH.length];x=a[0];y=a[1]}
   else{const b=(QS.xp.wl||[]).find(b=>b[4]===k);if(!b)return msg('이 섬에는 호수가 없다.');x=b[0];y=b[1];for(let a=b[2]+1;a<b[2]+14;a++)if(!solid(b[0]+a,b[1])){x=b[0]+a;break}}
   if(solid(x,y)){let ok=0;for(let r=1;r<8&&!ok;r++)for(let dy=-r;dy<=r&&!ok;dy++)for(let dx=-r;dx<=r;dx++)if(!solid(x+dx,y+dy)){x+=dx;y+=dy;ok=1;break}}
-  player.x=x*T+8;player.y=y*T+12;player.dir=0;uiOpen=false;msg(`${names()[k]} · ${{town:'마을',camp:'야영지',shrine:'유적 제단',lake:'호수·습지'}[w]}`)}
+  player.x=x*T+8;player.y=y*T+12;player.dir=0;uiOpen=false;msg(`${names()[k]} · ${{town:'마을',camp:'야영지',shrine:'유적 제단',lake:'호수·습지',arch:'군도'}[w]}`)}
  window.addEventListener('load',()=>setTimeout(()=>{if(!towns)return;seen.fill(1);paintAll();qd.style.display='none';uiOpen=false;const d=document.createElement('div');d.className='win';d.style.cssText='right:8px;top:126px;z-index:6;font-size:11px;line-height:1.5;padding:6px 8px;width:196px;letter-spacing:0';
   d.innerHTML='<div style="color:#ffd070">섬 체험 (샘플)</div><small>전투 없음 · 저장 안 됨</small><div id="samI" style="display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:4px 0"></div><div id="samW" style="display:grid;grid-template-columns:1fr 1fr;gap:2px"></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin-top:3px"><button data-a="d">낮</button><button data-a="n">밤</button><button data-a="x">나가기</button></div>';
   document.body.appendChild(d);let cur=0;const I=d.querySelector('#samI'),Wd=d.querySelector('#samW');
   names().forEach((n,k)=>{const b=document.createElement('button');b.textContent=(k+1)+' '+n;b.style.cssText='font-size:10px;padding:2px;white-space:nowrap;overflow:hidden';b.onclick=()=>{cur=k;samTp(k,'town')};I.appendChild(b)});
-  [['town','마을'],['camp','야영지'],['shrine','제단'],['lake','호수·습지']].forEach(([w,n])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='font-size:11px;padding:2px';b.onclick=()=>samTp(cur,w);Wd.appendChild(b)});
+  [['town','마을'],['camp','야영지'],['shrine','제단'],['lake','호수·습지'],['arch','군도']].forEach(([w,n])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='font-size:11px;padding:2px';b.onclick=()=>samTp(cur,w);Wd.appendChild(b)});
   d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='d')time=720;else if(a==='n')time=1200;else location.search=''});
   samTp(0,'town')},700))}
 // ---------- start ----------
