@@ -428,7 +428,7 @@ let c=0;for(let k=0;k<obj.length;k++)if(obj[k]===O.DRIFT)c++;spawnDrift(Math.max
 function transition(fn){busy=true;closeCraft();$('fade').style.opacity=1;setTimeout(()=>{fn();$('fade').style.opacity=0;setTimeout(()=>busy=false,400)},500)}
 function sleep(bx,by){SFX.sleep();transition(()=>{spawn=inb(bx,by+1)&&!solid(bx,by+1)?{x:bx,y:by+1}:{x:Math.floor(player.x/T),y:Math.floor(player.y/T)};
 newDay();fullHeal();toSpawn();grace=10;msg(save()?`${day}일차 아침. 침대에 기록했다!`:`${day}일차 아침. (이 브라우저에서는 저장할 수 없다)`)})}
-function passOut(){transition(()=>{newDay();toSpawn();msg('너무 늦게까지 깨어 있다가 쓰러졌다… (저장되지 않음)')})}
+function passOut(){transition(()=>{hero.sx=null;pets.forEach(p=>{p.sx=null});newDay();toSpawn();msg('너무 늦게까지 깨어 있다가 쓰러졌다… (저장되지 않음)')})}
 
 // ---------- input ----------
 const keys={};let lastAct=0;
@@ -666,7 +666,7 @@ const g=B.en.reduce((s,e)=>s+Math.round(e.g*GSL(e.sl||e.lv)),0),lk=alive.reduce(
 const xb=buffOn('x')?1.3:1,share=alive.map(p=>Math.max(1,Math.round(xb*B.en.reduce((s,e)=>s+e.xp*XG(e.lv)*cl(1-.1*(p.lv-e.lv),.2,1),0))));
 add('gold',g);{const mx=Math.max(...share),mn=Math.min(...share),nj=n=>'을을를을를를을을을를'[n%10];if(share.length<2||mx===mn)await say(`${share.length<2?'':'파티 전원 '}경험치 +${mx} · 금화 ${g}개를 얻었다!`);else{await say(`금화 ${g}개를 얻었다!`);for(let q=0;q<alive.length;q++)await say(`${alive[q].name}${josa(alive[q].name,'이','가')} 경험치 ${share[q]}${nj(share[q])} 획득했다.`)}}
 for(let i=0;i<alive.length;i++){const p=alive[i],ref=p.ref,isH=!p.pet;ref.xp+=share[i];while(ref.lv<99&&ref.xp>=XPN(ref.lv)){ref.xp-=XPN(ref.lv);
-const b=isH?heroU():petU(ref);ref.hp=p.hp;ref.mp=p.mp;gainLv(ref,isH);p.hp=ref.hp;p.mp=ref.mp;const a=isH?heroU():petU(ref);Object.assign(p,{lv:a.lv,maxhp:a.maxhp,maxmp:a.maxmp});ref.hp=p.hp=a.maxhp;ref.mp=p.mp=a.maxmp;try{renderBParty()}catch(e){}
+const b=isH?heroU():petU(ref);ref.hp=p.hp;ref.mp=p.mp;gainLv(ref,isH);p.hp=ref.hp;p.mp=ref.mp;const a=isH?heroU():petU(ref);Object.assign(p,{lv:a.lv,maxhp:a.maxhp,maxmp:a.maxmp});ref.hp=p.hp=a.maxhp;ref.mp=p.mp=a.maxmp;ref.sx=null;try{window.MSK&&MSK.cure&&MSK.cure(p,'all')}catch(e){}try{renderBParty()}catch(e){}
 SFX.lvl();await say(`${p.name}의 레벨이 ${ref.lv}${josa(String(ref.lv),'으로','로')} 올랐다! HP·MP가 모두 회복되었다.`+(isH?' (능력치 포인트 +5 → 메뉴)':''));
 const sk=isH?JOBS[hero.job].sk:(PET_SK[p.name]||[]);for(const[k,l]of sk)if(l===ref.lv){await skLearn(p.name,k)}}}
 for(const e of B.en){if(ITEMS[MAT[e.k]]&&R()<.3*lf){const it=MAT[e.k];add(it,1);await say(`${e.name}${josa(e.name,'이','가')} ${ITEMS[it].name}${josa(ITEMS[it].name,'을','를')} 떨어뜨렸다!`)}}
@@ -1324,7 +1324,7 @@ const qCatOf=f=>{const q=QS.of[qKey(f)];return q?qCat(q):null};
 /* 의뢰 경험치: 섬 몬스터 평균 EXP × 난이도 배수. 처치 EXP보다 항상 적은 '보조' 보상(사냥 25%·보스 의뢰 1.5~2마리분·생활 1~4마리분). 완료 시 파티 인원으로 분배 */
 const qXp=q=>{const M=MONS[q.k]||MONS[0],base=M.reduce((a,d)=>a+d[7],0)/M.length;let u;if(q.kind==='hunt'||q.kind==='dgm')u=.25*q.n;else if(q.kind==='dgc')u=2;else if(q.kind==='boss')u=1.5;else{u=Math.min(3,1+.2*q.n)+((VAL[q.id]||0)>=50?1:0);if(q.kind==='cook')u*=1.3;if(qFish(q))u*=1.5;u=Math.min(3,u)}return Math.max(1,Math.round(base*u*XG(MLV(10*q.k+5))))};
 function qGrantXp(q){const tot=qXp(q),L=MLV(10*q.k+5),mem=[{r:hero,h:1},...ptyPets().map(r=>({r}))],n=mem.length,l0=hero.lv;let up=0;
- mem.forEach(m=>{const r=m.r,x=Math.max(1,Math.round(tot/n*cl(1-.1*(r.lv-L),.2,1)));r.xp=(r.xp||0)+x;while(r.lv<99&&r.xp>=XPN(r.lv)){r.xp-=XPN(r.lv);gainLv(r,!!m.h);const a=m.h?heroU():petU(r);r.hp=a.maxhp;r.mp=a.maxmp;up++}});
+ mem.forEach(m=>{const r=m.r,x=Math.max(1,Math.round(tot/n*cl(1-.1*(r.lv-L),.2,1)));r.xp=(r.xp||0)+x;while(r.lv<99&&r.xp>=XPN(r.lv)){r.xp-=XPN(r.lv);gainLv(r,!!m.h);const a=m.h?heroU():petU(r);r.hp=a.maxhp;r.mp=a.maxmp;r.sx=null;up++}});
  try{for(const[k,l]of JOBS[hero.job].sk)if(l>l0&&l<=hero.lv)skLearn(hero.nm||'주인공',k)}catch(e){}
  return{tot,up}}
 const QGLY={c:['...X..','...X..','...X..','...X..','...X..','.XXXXX','...X..','...X..'],l:['......','XX..XX','XXXXXX','.XXXX.','..XX..','..XX..','..XX..','......']};
