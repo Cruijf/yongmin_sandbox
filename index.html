@@ -5609,6 +5609,35 @@ const capU=u=>{for(const a of['maxhp','maxmp','atk','df','mat'])if(u[a]!=null&&u
 {const _pu=petU;petU=function(){return capU(_pu.apply(this,arguments))}}
 // ---------- start ----------
 resize();
+// ---- 배 튜토리얼: 1막 종료 후 마르타가 안내 → 제작 → 진수 → 승선 → 섬 발견. 항해 중이라 보상은 완료 즉시 지급 ----
+const BT=[null,['배 제작','작업대 근처에서 제작 메뉴 「항해」의 <b>배</b>(목재 5)를 만들자',[['wood',5]]],
+ ['진수','물가를 바라보고 <b>배</b>를 선택해 사용 → 물에 띄우자',[['berry',3]]],
+ ['승선','물에 띄운 배를 바라보고 사용 → <b>탑승</b>. 타고 바다로 나가 보자',[['potion',2]]],
+ ['첫 항해','배를 몰아 <b>새로운 섬</b>을 찾아 발견하자 (해도 M)',[['gold',150],['wing',1]]]];
+const btMsg=L=>L.map(([id,c])=>(ITEMS[id]?ITEMS[id].name:id)+' '+c).join(', ');
+function btDone(n){if(typeof dg!=='undefined'&&dg)return false;const b=n<=3?hasBoat():'';return n===1?!!b:n===2?(b==='정박 중'||b==='탑승 중'):n===3?!!(player&&player.boat):disc.length>1}
+function btOfferOK(){const o=sto();return !!(hero&&o&&o.tu===9&&!o.bt&&o.s[0]>=ST_END[0]&&disc.length<=1)}
+function btStart(){const o=sto();o.bt=1;let g=[],n=0;while(o.bt<=4&&btDone(o.bt)){g.push(...BT[o.bt][2]);o.bt++;n++}
+ if(o.bt>4){o.bt=9}if(g.length){tuGive(g);msg(`이미 끝낸 ${n}단계를 건너뛰고 보상을 받았다: ${btMsg(g)}`)}}
+function btOffer(){stDlg([stSp('marta','이제 항구 일은 한숨 돌렸군. 하지만 그 각인이 부르는 건 이 섬만이 아닐 걸세.'),
+ stSp('marta','바다 너머로 가려면 <b>배</b>가 있어야 하네. 항구의 배는 삯을 받고 <b>이미 가 본 섬</b>에만 데려다 주니, 처음에는 직접 만들어 나가야 해.'),
+ {t:stSp('marta','작업대에서 목재 5개로 배를 만들고, 물가에 띄워 타고 나가 보게. 해도 조각이 가리킨 늪지 섬과 산호 섬이 그리 멀지 않을 걸세. 배우겠나?'),c:[
+  ['배우겠다',()=>{stDlg([stSp('marta','좋아. 하나씩 해 보게. 끝낼 때마다 수고비를 챙겨 주지.')],btStart)}],
+  ['이미 알고 있다',()=>{const g=[];for(let k=1;k<=4;k++)g.push(...BT[k][2]);tuGive(g);sto().bt=9;msg('배 튜토리얼 보상을 한꺼번에 받았다: '+btMsg(g))}]]}])}
+function btTick(){const o=sto();if(!hero||!o||!(o.bt>=1&&o.bt<=4)||uiOpen||busy)return;const n=o.bt;if(!btDone(n))return;
+ const R_=BT[n][2];tuGive(R_);o.bt=n<4?n+1:9;try{SFX.heal()}catch(e){}
+ msg(`✔ 배 튜토리얼 ${n}/4 · ${BT[n][0]} 완료! 보상: ${btMsg(R_)}${n<4?' — 다음: '+BT[n+1][1].replace(/<[^>]+>/g,''):' — 이제 자유롭게 항해하자!'}`);save()}
+setInterval(()=>{try{btTick()}catch(e){console.error(e)}},500);
+{const _tk=stTalk;stTalk=function(id){if(id==='marta'){const o=sto();
+  if(btOfferOK()){btOffer();return}
+  if(o.bt>=1&&o.bt<=4){stDlg([stSp('marta',`지금은 「${BT[o.bt][0]}」 차례일세. ${BT[o.bt][1]}`),{t:stSp('marta','아니면 이미 다 아는 건가?'),c:[['계속 해 본다',()=>{}],['이미 알고 있다 (건너뛰기)',()=>{const g=[];for(let k=o.bt;k<=4;k++)g.push(...BT[k][2]);tuGive(g);o.bt=9;msg('배 튜토리얼 보상을 한꺼번에 받았다: '+btMsg(g))}]]}]);return}}
+ return _tk.apply(this,arguments)}}
+{const _sw=stWant;stWant=function(id){if(id==='marta'&&btOfferOK())return true;return _sw.apply(this,arguments)}}
+{const _sn=stNote;stNote=function(){const r=_sn.apply(this,arguments);try{const o=sto(),h=$('hud');if(hero&&h&&!uiOpen&&o){let t=null;
+  if(btOfferOK())t='마르타에게 말을 걸자 (바다로 나갈 준비)';else if(o.bt>=1&&o.bt<=4)t=`튜토리얼 ${o.bt}/4 · ${BT[o.bt][1].replace(/<[^>]+>/g,'')}`;
+  if(t){const line=`<div>· <b>배</b> ${t}</div>`;if(stTr.style.display==='block'&&stTr.innerHTML.indexOf('· <b>배</b>')<0)stTr.insertAdjacentHTML('beforeend',line);
+   else if(stTr.style.display!=='block'){const rc=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${line}`;stTr.style.display='block';stTr.style.top=(rc.bottom+6)+'px';stTr.style.left=rc.left+'px'}
+   qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}}}catch(e){}return r}}
 // ---- 첫 전투 튜토리얼(슬라임): 공격 → 도구 → 스킬(강타) → 마무리 → 동료. 행동을 제한하고 결과를 고정해 반드시 같은 순서로 진행 ----
 const TCH=['<b>전투 배우기 1/4 · 공격</b><br>전투는 <b>턴제</b>다. 한 턴에 행동을 고르면 양쪽이 빠른 쪽부터 차례로 행동한다.<br><b>「싸운다」</b>로 슬라임을 공격해 보자.',
  '<b>전투 배우기 2/4 · 도구</b><br>슬라임의 반격으로 HP가 줄었다. <b>「도구」</b>에서 <b>약초</b>를 써서 회복하자. 도구를 쓴 턴에도 상대는 공격한다.',
