@@ -5104,7 +5104,7 @@ function pfMenu(){const m=sto().pf||0,n=pfN();if(!n){msg('아직 읽을 수 있�
  await say(`흑막이 남긴 계약서 조각을 주웠다. (${n}/9) 가방의 「흑일의 계약서」를 사용하면 읽을 수 있다.`);if(n===3)await say('…세 번째 조각이다. 하젤 항의 마르타에게 보여 주자.')}}
 {const _lp=load;load=function(){const r=_lp.apply(this,arguments);if(r)try{if(QS&&QS.sto&&QS.dc){const o=QS.sto;o.pf=o.pf||0;for(let k=0;k<9;k++)if(QS.dc[k]>0)o.pf|=1<<k;if(o.pf&&!countInv('pact'))add('pact',1)}}catch(e){console.error(e)}return r}}
 {const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&!o.pm&&pfN()>=3&&(o.tu==null||o.tu>=9)){o.pm=1;o.pm2=1;
-  stDlg([stSp('marta','「그 계약서… 인장을 보여 주게.」'),stNar('마르타가 조각들을 한참 들여다본다. 손끝이 조금 떨린다.'),stSp('marta','「검은 해의 인장. 백 년 전 왕의 것이야. 계약자는 섬마다 한 명씩이었고, 마지막 서약은 왕이 서 있던 제단에서 끝나겠지.」'),stSp('marta','「자네는 결국 그 제단으로 가게 될 걸세. 각인이 자네를 그리로 끌 테니. …다만 서두르지 말게. 계약자를 하나씩 끊을 때마다 왕의 힘도 줄어드니까.」'),stSp('marta','「서약은 의식이 끝나지 않아 아직 살아 있네. 대가를 치르는 동안 계약자들은 늙지 않지. 백 년 전 서약한 자가 지금도 항만장 노릇을 하는 까닭이야.」'),stSp('marta','「어머니가 남긴 말이 하나 더 있네. 네 번의 종이 울리면 문이 닫힌다고. 왕이 바친 수명·기억·눈·이름이 문이 되어 바다에 남았고, 그 문들이 마지막 폭풍을 붙들고 있다더군.」'),stSp('marta','「문을 닫으려면 그것들이 쌓인 제단을 찾아가 잠재워야 하네. 섬 셋·다섯·일곱·아홉 — 각인이 자네를 이끌 거야.」'),stNar('네 개의 제단을 정화하면 마지막 폭풍이 걷힌다.')]);return}
+  stDlg([stSp('marta','「그 계약서… 인장을 보여 주게.」'),stNar('마르타가 조각들을 한참 들여다본다. 손끝이 조금 떨린다.'),stSp('marta','「검은 해의 인장. 백 년 전 왕의 것이야. 계약자는 섬마다 한 명씩이었고, 마지막 서약은 왕이 서 있던 제단에서 끝나겠지.」'),stSp('marta','「자네는 결국 그 제단으로 가게 될 걸세. 각인이 자네를 그리로 끌 테니. …다만 서두르지 말게. 계약자를 하나씩 끊을 때마다 왕의 힘도 줄어드니까.」'),stSp('marta','「서약은 의식이 끝나지 않아 아직 살아 있네. 대가를 치르는 동안 계약자들은 늙지 않지. 백 년 전 서약한 자가 지금도 항만장 노릇을 하는 까닭이야.」'),stSp('marta','「어머니가 남긴 말이 하나 더 있네. 네 번의 종이 울리면 문이 닫힌다고. 왕이 바친 수명·기억·눈·이름이 문이 되어 바다에 남았고, 그 문들이 마지막 폭풍을 붙들고 있다더군.」'),stSp('marta','「문을 닫으려면 그것들이 쌓인 제단을 찾아가 잠재워야 하네. 섬 셋·다섯·일곱·아홉 — 그 섬까지의 계약자를 모두 끊어야 제단이 응할 걸세. 각인이 자네를 이끌 거야.」'),stNar('네 개의 제단을 정화하면 마지막 폭풍이 걷힌다.')]);return}
  return _tk.apply(this,arguments)}}
 
 // ---- 마을 평판: 의뢰를 완료할수록 그 마을의 평판이 오른다 (낯선 손님 0 · 이웃 3건 · 단골 8건 · 은인 15건). 보상 금화 +10/25/40%, 은인은 동시 의뢰 +1, 단계마다 선물 ----
@@ -5423,7 +5423,7 @@ function altGen(p){const d=dgGen(10,1);let dn=-1;d.ob.forEach((o,i)=>{if(o.t==='
 function altEnter(p){const di=altD(p.k),D=ALT.D[di];
  if(SAMPLE)return msg('샘플 체험에서는 제단에 들어갈 수 없다.');
  if(p.d===1)return msg(`${D.t}의 제단은 정화되었다. 더는 아무것도 깃들어 있지 않다. (정화 ${altN()}/${altReq()})`);
- qsd();if(!(QS.dc&&QS.dc[p.k]>0))return msg('제단이 굳게 닫혀 있다. 목덜미의 각인이 희미하게 따끔거린다… (이 섬의 계약자를 쓰러뜨리면 반응할 것 같다)');
+ qsd();if(!(QS.dc&&[...Array(p.k+1).keys()].every(j=>QS.dc[j]>0)))return msg(`제단이 굳게 닫혀 있다. 목덜미의 각인이 희미하게 따끔거린다… (섬 1~${p.k+1}의 계약자를 모두 쓰러뜨리면 반응할 것 같다)`);
  askYN(`${ALT.ent[di]}<br><br>「잔재의 제단」 안에는 지옥의 정예들이 배회한다.<br><small>정화는 한 번뿐이다. 들어갈까? (정화 ${altN()}/${altReq()})</small>`,()=>{
   transition(()=>{qsd();QS.dk[10]=QS.dk[10]|0;dg={k:10,ret:{x:player.x,y:player.y},sh:{p:QS.xp.p.indexOf(p),di,k:p.k}};const d=altGen(p);Object.assign(dg,d);player.x=d.px;player.y=d.py;player.dir=1;dg.inv=performance.now()+1500;hoverT=null;$('mini').style.display='none';SFX.enc();
    msg('잔재의 제단… 공기가 무겁다. 불길한 정예들이 배회한다.')})})}
