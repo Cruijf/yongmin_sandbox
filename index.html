@@ -1270,13 +1270,18 @@ if(!wx.on)return;ctx.fillStyle='rgba(20,30,60,.35)';ctx.fillRect(0,0,VW,VH);ctx.
 for(let k=0;k<140;k++){const x=((k*131+now*.35*(1+wx.wd[0]))%(VW+40)+VW+40)%(VW+40)-20,y=((k*97+now*.6)%(VH+20))-10;ctx.moveTo(x,y);ctx.lineTo(x+dx,y+10)}ctx.stroke();
 if(Math.random()<.003){flashT=now;setTimeout(()=>SFX.thunder(),250+Math.random()*900)}if(now-flashT<140){ctx.fillStyle=`rgba(255,255,255,${.6*(1-(now-flashT)/140)})`;ctx.fillRect(0,0,VW,VH)}}
 // ---- quests ----
-const QPOOL={farmer:[['get','turnip',3,5],['get','fiber',6,10],['get','berry',4,8],['get','wood',8,12]],fisher:[['get','fish',3,5],['get','mackerel',2,3],['get','kelp',4,6],['get','squid',1,2]],
-miner:[['get','ore',2,4],['get','stone',10,20],['dgm',null,5,8],['get','obsid',2,4]],old:[['dgc',null,1,1],['get','herb',3,5],['get','mushroom',3,5],['cook','gfish',1,2],['cook','mskewer',1,2]],
-woman:[['cook','gfish',1,2],['cook','kelpsoup',1,1],['get','shell',3,5],['get','wflower',3,4]],kid:[['get','shell',2,4],['get','berry',3,5],['get','wflower',2,3]],
-guard:[['hunt',null,5,10],['boss',null,1,1],['dgc',null,1,1],['dgm',null,6,10]],dancer:[['get','coralfish',1,2],['get','eel',1,2],['cook','sashimi',1,1],['get','pearl',1,1]],sailor:[['get','fish',4,6],['get','tuna',1,1],['hunt',null,4,6]]};
+const FISHQ=new Set(['fish','mackerel','eel','coralfish','squid','bream','tuna','marlin','arowana','anglerfish','sturgeon','shadowray','kelp','gfish','kelpsoup','sashimi','mstew','eelbowl','squidfry','tsteak']);
+const qFish=q=>(q.kind==='get'||q.kind==='cook')&&FISHQ.has(q.id);
+const FW=.2;/* 낚시 의뢰 가중치(일반=1) */
+const QPOOL={farmer:[['get','turnip',3,5],['get','fiber',6,10],['get','berry',4,8],['get','wood',8,12]],fisher:[['get','fiber',6,10],['get','shell',4,8],['get','coral',2,3],['get','fish',1,2,FW],['get','mackerel',1,2,FW],['get','kelp',2,3,FW],['get','squid',1,1,FW]],
+miner:[['get','ore',2,4],['get','stone',10,20],['dgm',null,5,8],['get','obsid',2,4]],old:[['dgc',null,1,1],['get','herb',3,5],['get','mushroom',3,5],['cook','gfish',1,1,FW],['cook','mskewer',1,2]],
+woman:[['cook','gfish',1,1,FW],['cook','kelpsoup',1,1,FW],['cook','mskewer',1,2],['get','shell',3,5],['get','wflower',3,4]],kid:[['get','shell',2,4],['get','berry',3,5],['get','wflower',2,3]],
+guard:[['hunt',null,5,10],['boss',null,1,1],['dgc',null,1,1],['dgm',null,6,10]],dancer:[['get','coralfish',1,1,FW],['get','eel',1,1,FW],['cook','sashimi',1,1,FW],['get','pearl',1,1],['get','wflower',3,5],['get','shell',3,5]],sailor:[['get','fish',1,2,FW],['get','tuna',1,1,FW],['hunt',null,4,6],['get','fiber',8,12],['get','wood',10,15]]};
+const qPick=P_=>{let t=0;P_.forEach(e=>t+=e[4]??1);let r=Math.random()*t;for(const e of P_){r-=e[4]??1;if(r<0)return e}return P_[0]};
 const qKey=f=>f.k+':'+f.fi;
-function genQuest(f){const P_=QPOOL[f.t];if(!P_)return null;const[kind,id0,a,b]=P_[Math.random()*P_.length|0],n=ri(a,b),k=f.k,id=id0==='ore'?islOreId(k):id0;
-const g=kind==='dgm'?45*n*(k+1)+60:kind==='dgc'?700*(k+1):kind==='hunt'?25*n*(k+1)+40:kind==='boss'?400*(k+1):Math.round((VAL[id]||5)*n*2.2+30);return{k,fi:f.fi,t:f.t,kind,id,n,g,bonus:Math.random()<.3?['potion','hipotion','ether','incense','wing'][Math.random()*5|0]:null}}
+function genQuest(f){const P_=QPOOL[f.t];if(!P_)return null;const[kind,id0,a,b]=qPick(P_),n=ri(a,b),k=f.k,id=id0==='ore'?islOreId(k):id0;
+const g=kind==='dgm'?45*n*(k+1)+60:kind==='dgc'?700*(k+1):kind==='hunt'?25*n*(k+1)+40:kind==='boss'?400*(k+1):Math.round((VAL[id]||5)*n*2.2+30);const fq=(kind==='get'||kind==='cook')&&FISHQ.has(id);/* 낚시 의뢰 전용 보상: 낚시 미끼(고가 어종 3, 그 외 2) */
+return{k,fi:f.fi,t:f.t,kind,id,n,g,bonus:fq?'bait':Math.random()<.3?['potion','hipotion','ether','incense','wing'][Math.random()*5|0]:null,bn:fq?((VAL[id]||0)>=50?3:2):0}}
 function qProg(q){if(q.kind==='dgm'||q.kind==='dgc'){qsd();return q.kind==='dgm'?Math.min(q.n,QS.dk[q.k]-q.base):Math.min(1,QS.dc[q.k]-q.base)}return q.kind==='hunt'?Math.min(q.n,QS.kc[q.k]-q.base):q.kind==='boss'?Math.min(1,QS.bk[q.k]-q.base):Math.min(q.n,countInv(q.id))}
 const qDone=q=>qProg(q)>=q.n;
 function qText(q){const nm=q.id?ITEMS[q.id].name:'';if(q.kind==='dgm')return`${DGN[q.k]}에서 몬스터 ${q.n}마리 쓰러뜨리기`;if(q.kind==='dgc')return`${DGN[q.k]}의 ${(QS.dc&&QS.dc[q.k]||0)>=2?DGB[q.k].n:'최심부 주인'} 쓰러뜨리기`;return q.kind==='hunt'?`${islands[q.k].name}의 몬스터 ${q.n}마리 쓰러뜨리기`:q.kind==='boss'?`밤의 보스 ${BOSS[q.k].n} 물리치기`:`${nm} ${q.n}개 가져오기`+(q.kind==='cook'?' (요리)':'')}
@@ -1289,15 +1294,24 @@ function qDialog(html,btns){uiOpen=true;for(const k in keys)keys[k]=false;jx=jy=
 const close=()=>{qd.style.display='none';uiOpen=false;qdOk=null;renderBar()};qdOk=()=>{close();btns[0][1]()};qd.querySelectorAll('[data-qb]').forEach(b=>b.onclick=()=>{close();btns[+b.dataset.qb][1]()})}
 addEventListener('keydown',e=>{if(!qdOk)return;if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)qdOk()}else if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();qd.style.display='none';uiOpen=false;qdOk=null}},true);
 function qTalk(f){const key=qKey(f),ai=QS.ac.findIndex(q=>qKey(q)===key),who=`<b>${FOLKN[f.t]||'주민'}</b>`;
-if(ai>=0){const q=QS.ac[ai];if(qDone(q)){qDialog(`${who}「고마워! 정말 큰 도움이 됐어.」<br><small>${qText(q)} 완료 → 보상 ${qG(q)}G${q.bonus?' + '+ITEMS[q.bonus].name:''}</small>`,[['보상 받기',()=>{if(q.kind==='get'||q.kind==='cook')removeItem(q.id,q.n);QS.ac.splice(ai,1);const gg=qG(q);add('gold',gg);if(q.bonus)add(q.bonus,1);QS.done=(QS.done||0)+1;SFX.win();msg(`의뢰 완료! 금화 ${gg}개를 받았다.`);repGain(q);save()}]]);return true}
+if(ai>=0){const q=QS.ac[ai];if(qDone(q)){qDialog(`${who}「고마워! 정말 큰 도움이 됐어.」<br><small>${qText(q)} 완료 → 보상 ${qG(q)}G · 경험치 ${qXp(q)}${q.bonus?' + '+ITEMS[q.bonus].name+(q.bn>1?' ×'+q.bn:''):''}</small>`,[['보상 받기',()=>{if(q.kind==='get'||q.kind==='cook')removeItem(q.id,q.n);QS.ac.splice(ai,1);const gg=qG(q);add('gold',gg);if(q.bonus)add(q.bonus,q.bn||1);const xr=qGrantXp(q);QS.done=(QS.done||0)+1;SFX.win();if(xr.up)SFX.lvl();msg(`의뢰 완료! 금화 ${gg}개 · 경험치 ${xr.tot}(파티 분배)를 받았다.`+(xr.up?' 레벨이 올랐다!':''));renderBar();repGain(q);save()}]]);return true}
 msg(`「${qText(q)}… 부탁해! (${qProg(q)}/${q.n})」`);return true}
 const q=QS.of[key];if(!q)return false;
 if(q.kind==='dgm'||q.kind==='dgc'){qsd();q.base=q.kind==='dgm'?QS.dk[q.k]:QS.dc[q.k]}if(q.kind==='hunt'||q.kind==='boss')q.base=q.kind==='hunt'?QS.kc[q.k]:QS.bk[q.k];
-qDialog(`${who}「${qAsk(q)}」<br><small>보상: ${qG(q)}G${q.bonus?' + '+ITEMS[q.bonus].name:''}</small>`,[['수락',()=>{if(QS.ac.length>=qCap(q.k)){msg(`의뢰는 동시에 ${qCap(q.k)}개까지만 받을 수 있다.`);return}delete QS.of[key];QS.ac.push(q);SFX.heal();msg('의뢰를 받았다!');save()}],['거절',()=>{}]]);return true}
+qDialog(`${who}「${qAsk(q)}」<br><small>[${qCat(q)==='c'?'전투':'생활'}] 보상: ${qG(q)}G · 경험치 ${qXp(q)}${q.bonus?' + '+ITEMS[q.bonus].name+(q.bn>1?' ×'+q.bn:''):''}</small>`,[['수락',()=>{if(QS.ac.length>=qCap(q.k)){msg(`의뢰는 동시에 ${qCap(q.k)}개까지만 받을 수 있다.`);return}delete QS.of[key];QS.ac.push(q);SFX.heal();msg('의뢰를 받았다!');save()}],['거절',()=>{}]]);return true}
 const FOLKN={old:'노인',woman:'아주머니',kid:'아이',guard:'문지기',farmer:'농부',fisher:'어부',miner:'광부',sailor:'선원',dancer:'무희'};
 function qMark(f){const key=qKey(f),a=QS.ac.find(q=>qKey(q)===key);if(a)return qDone(a)?'?':'…';return QS.of[key]?'!':null}
-function drawMark(f,sx,sy){const m=qMark(f);if(!m)return;const b=(performance.now()/300|0)%2,y=sy-11-b;ctx.fillStyle='#08082a';ctx.fillRect(sx+4,y,8,10);ctx.fillStyle=m==='!'?'#ffd84a':m==='?'?'#7dff8a':'#b8b8c8';ctx.fillRect(sx+5,y+1,6,8);ctx.fillStyle='#08082a';
-if(m==='!'){ctx.fillRect(sx+7,y+2,2,4);ctx.fillRect(sx+7,y+7,2,1)}else if(m==='?'){ctx.fillRect(sx+6,y+2,4,1);ctx.fillRect(sx+9,y+3,1,2);ctx.fillRect(sx+7,y+5,2,1);ctx.fillRect(sx+7,y+7,2,1)}else{ctx.fillRect(sx+6,y+6,1,1);ctx.fillRect(sx+8,y+6,1,1);ctx.fillRect(sx+10,y+6,1,1)}}
+const qCat=q=>q.kind==='hunt'||q.kind==='boss'||q.kind==='dgc'||q.kind==='dgm'?'c':'l';
+const qCatOf=f=>{const q=QS.of[qKey(f)];return q?qCat(q):null};
+/* 의뢰 경험치: 섬 몬스터 평균 EXP × 난이도 배수. 처치 EXP보다 항상 적은 '보조' 보상(사냥 25%·보스 의뢰 1.5~2마리분·생활 1~4마리분). 완료 시 파티 인원으로 분배 */
+const qXp=q=>{const M=MONS[q.k]||MONS[0],base=M.reduce((a,d)=>a+d[7],0)/M.length;let u;if(q.kind==='hunt'||q.kind==='dgm')u=.25*q.n;else if(q.kind==='dgc')u=2;else if(q.kind==='boss')u=1.5;else{u=Math.min(3,1+.2*q.n)+((VAL[q.id]||0)>=50?1:0);if(q.kind==='cook')u*=1.3;if(qFish(q))u*=1.5;u=Math.min(3,u)}return Math.max(1,Math.round(base*u))};
+function qGrantXp(q){const tot=qXp(q),L=10*q.k+5,mem=[{r:hero,h:1},...ptyPets().map(r=>({r}))],n=mem.length,l0=hero.lv;let up=0;
+ mem.forEach(m=>{const r=m.r,x=Math.max(1,Math.round(tot/n*cl(1-.1*(r.lv-L),.2,1)));r.xp=(r.xp||0)+x;while(r.lv<99&&r.xp>=XPN(r.lv)){r.xp-=XPN(r.lv);gainLv(r,!!m.h);const a=m.h?heroU():petU(r);r.hp=a.maxhp;r.mp=a.maxmp;up++}});
+ try{for(const[k,l]of JOBS[hero.job].sk)if(l>l0&&l<=hero.lv)skLearn(hero.nm||'주인공',k)}catch(e){}
+ return{tot,up}}
+const QGLY={c:['...X..','...X..','...X..','...X..','...X..','.XXXXX','...X..','...X..'],l:['......','XX..XX','XXXXXX','.XXXX.','..XX..','..XX..','..XX..','......']};
+function drawMark(f,sx,sy){const m=qMark(f);if(!m)return;const b=(performance.now()/300|0)%2,y=sy-11-b,ct=m==='!'?qCatOf(f):null;ctx.fillStyle='#08082a';ctx.fillRect(sx+4,y,8,10);ctx.fillStyle=m==='!'?(ct==='c'?'#ff8a2a':ct==='l'?'#5ac8f0':'#ffd84a'):m==='?'?'#7dff8a':'#b8b8c8';ctx.fillRect(sx+5,y+1,6,8);ctx.fillStyle='#08082a';
+if(m==='!'&&ct){QGLY[ct].forEach((r,j)=>{for(let i=0;i<6;i++)if(r[i]==='X')ctx.fillRect(sx+5+i,y+1+j,1,1)})}else if(m==='!'){ctx.fillRect(sx+7,y+2,2,4);ctx.fillRect(sx+7,y+7,2,1)}else if(m==='?'){ctx.fillRect(sx+6,y+2,4,1);ctx.fillRect(sx+9,y+3,1,2);ctx.fillRect(sx+7,y+5,2,1);ctx.fillRect(sx+7,y+7,2,1)}else{ctx.fillRect(sx+6,y+6,1,1);ctx.fillRect(sx+8,y+6,1,1);ctx.fillRect(sx+10,y+6,1,1)}}
 async function onWin(){for(const e of B.en){if(e.boss&&!e.dgb){const k=e.k,first=!QS.bf[k];QS.bk[k]++;QS.bn[k]=nightId();QS.bf[k]=1;const dr=first||Math.random()<.25;await say(first?`${e.base}${josa(e.base,'을','를')} 처음으로 쓰러뜨렸다!`:`${e.base}${josa(e.base,'은','는')} 어둠 속으로 사라졌다…`);
 if(dr){add(BOSS[k].drop,1);await say(`${ITEMS[BOSS[k].drop].name}${josa(ITEMS[BOSS[k].drop].name,'을','를')} 손에 넣었다!`)}}else if(!e.sea&&!e.dgb&&e.k<10)QS.kc[e.k]++}}
 // tracker HUD
@@ -2729,7 +2743,12 @@ for(const id in IA2){try{const c=IA2[id]();ICON[id]=c;ICONURL[id]=c.toDataURL()}
 // 전설 어종 (필요 낚싯대 등급 + 조건) · 낚싯대 등급이 높을수록 고급·희귀 어종 가중치 ↑
 FISHT.push(['arowana',3,.08,k=>gT('rod')>=3&&(k===0||k===1)&&wx.on&&isNight()],['anglerfish',3,.08,k=>gT('rod')>=3&&k<0&&isNight()],['sturgeon',3,.07,k=>gT('rod')>=4&&k===8&&!isNight()],['shadowray',3,.06,k=>gT('rod')>=5&&k===9&&isNight()]);
 const FTIER={bream:'h',tuna:'h',marlin:'r'};
-const fW=f=>{const t=gT('rod'),r=FTIER[f[0]];return f[1]*(r==='h'?1+.5*t:r==='r'?1+.8*t:1)};
+const fW=f=>{const t=gT('rod'),r=FTIER[f[0]],bt=(QS.bt||0)>0&&r?2:1;return f[1]*bt*(r==='h'?1+.5*t:r==='r'?1+.8*t:1)};
+// 낚시 미끼: 낚시 의뢰 전용 보상. 사용하면 10회 던지는 동안 고급·희귀 어종 가중치 ×2 (QS.bt에 남은 횟수, 최대 40)
+{const icn=mk(16,16,g=>{P(g,'#c8c8d8',10,2,1,9);P(g,'#c8c8d8',8,11,3,1);P(g,'#c8c8d8',7,9,1,2);P(g,'#c8c8d8',9,2,2,1);P(g,'#e8809a',3,10,3,2);P(g,'#e8809a',5,9,3,2);P(g,'#c85a78',4,10,1,1);P(g,'#c85a78',7,9,1,1);P(g,'#000',3,10)});
+ ICON.bait=icn;ICONURL.bait=icn.toDataURL();ITEMS.bait={name:'낚시 미끼'};DESC.bait='사용하면 10회 던지는 동안 고급·희귀 어종이 잘 낚인다. (낚시 의뢰 보상 · 판매 불가)';USABLE.push('bait');
+ {const _u=useItem;useItem=function(k){const it=inv[k];if(it&&it.id==='bait'){QS.bt=Math.min(40,(QS.bt||0)+10);it.n--;if(it.n<=0)inv[k]=null;SFX.heal();msg(`낚시 미끼를 달았다! 앞으로 ${QS.bt}회 고급·희귀 어종이 잘 낚인다.`);renderBar();return}return _u.apply(this,arguments)}}
+ {const _sf=startFish;startFish=function(tx,ty){const was=fishing,b=(QS.bt||0)>0;_sf.apply(this,arguments);if(b&&!was&&fishing){QS.bt--;const e=fui.querySelector('.ft');if(e)e.textContent+=` (미끼 ${QS.bt}회 남음)`}}}}
 // 광맥 칸 그림: 광석 등급별 색
 const OREV=[[['#7a7a86','#9a9aa6'],['#d8d8e0','#b8b8c4','#e8e8f0']],[['#6a6a78','#8a8a96'],['#c8583a','#ee9a78','#5ac8a0']],[['#5a5a68','#7a7a88'],['#c8d0e0','#8a96b0','#e8eef8']],[['#4a5a7a','#6a7a9a'],['#7ae8ff','#e8ffff','#3ab0e0']],[['#5a3a24','#7a5232'],['#ff8a14','#ffd890','#e05a00']]].map(([b,c])=>outline(mk(16,16,g=>{D(g,8,9,6,b[0]);D(g,7,8,5,b[1]);P(g,c[0],5,7,2,2);P(g,c[0],9,10,3,2);P(g,c[2],10,10,1,1);P(g,c[1],7,12,2,1);P(g,c[2],6,10,1,1)})));
 {const _dl=drawLife;drawLife=function(o,sx,sy){if(o===O.ORE){const i=idx(Math.round((sx+camX)/T),Math.round((sy+camY)/T)),d=veinOre(i);ctx.drawImage(OREV[ORED.indexOf(d)],sx,sy);return true}return _dl.apply(this,arguments)}}
@@ -3101,12 +3120,12 @@ function qTips(q){const L=[],k=q.k,isl=islands[k]?islands[k].name:'';
  else if(q.kind==='dgm'||q.kind==='dgc'){L.push(`${isl}의 동굴 「${DGN[k]}」에 들어가야 한다.`);if(q.kind==='dgc')L.push(((QS.dc&&QS.dc[k])||0)>=2?`최심부의 ${DGB[k].n}${((QS.dc[k])>=3?` · Lv ${DGB[k].lv}`:'')}. 보스방에서는 도망칠 수 없다.`:'동굴 최심부에 무언가 도사리고 있다. 보스방에서는 도망칠 수 없다.');else L.push('동굴 안 몬스터만 센다. 층이 깊을수록 강하다.')}
  return L}
 function renderQuest(el){const A=QS.ac;let h=`<div class="t2">📜 받은 의뢰 <small class="note">${A.length}/${qCap(-1)} · 의뢰인에게 말을 걸어 받는다 · 완료 ${QS.done||0}건</small></div>`;
- if(!A.length)h+='<div class="note">받은 의뢰가 없다. 마을 사람 머리 위의 <b style="color:#ffd84a">!</b> 표시를 찾아 말을 걸어 보자.</div>';
+ if(!A.length)h+='<div class="note">받은 의뢰가 없다. 마을 사람 머리 위의 <b style="color:#ff8a2a">주황 검(전투)</b>·<b style="color:#5ac8f0">하늘색 잎(생활)</b> 표시를 찾아 말을 걸어 보자.</div>';
  A.forEach((q,j)=>{const p=qProg(q),dn=p>=q.n,who=FOLKN[q.t]||'주민',tn=towns[q.k]&&towns[q.k].nm||islands[q.k].name;
-  h+=`<div class="qcard ${dn?'ok':''}"><div class="qh2">${dn?'✔':'·'} ${qText(q)}</div>
+  h+=`<div class="qcard ${dn?'ok':''}"><div class="qh2">${dn?'✔':'·'} <span class="qtag ${qCat(q)}">${qCat(q)==='c'?'전투':'생활'}</span>${qText(q)}</div>
   <div class="qm">의뢰인: <b>${who}</b> · ${tn} <small>(${qDir(q)||'?'})</small></div>
   <div class="qbar"><i style="width:${Math.round(Math.min(1,p/q.n)*100)}%"></i><span>${p}/${q.n}</span></div>
-  <div class="qm">보상: <b>${qG(q)}G</b>${q.bonus?` + ${ic(q.bonus)}${ITEMS[q.bonus].name}`:''}</div>
+  <div class="qm">보상: <b>${qG(q)}G</b> · 경험치 <b>${qXp(q)}</b>${q.bonus?` + ${ic(q.bonus)}${ITEMS[q.bonus].name}${q.bn>1?' ×'+q.bn:''}`:''}</div>
   <div class="qtip">${dn?'<div><b>완료!</b> 의뢰인에게 돌아가 보상을 받자.</div>':''}${qTips(q).map(x=>`<div>${x}</div>`).join('')}</div>
   <div class="qact"><button data-qc="${j}">의뢰 취소</button></div></div>`});
  el.innerHTML=h;el.querySelectorAll('[data-qc]').forEach(b=>b.onclick=()=>{const q=QS.ac[+b.dataset.qc];if(!q)return;
@@ -3114,7 +3133,7 @@ function renderQuest(el){const A=QS.ac;let h=`<div class="t2">📜 받은 의뢰
 {const _rm=renderMenu;renderMenu=function(){if(mtab!=='quest')return _rm.apply(this,arguments);const el=$('mbody');el.scrollTop=0;renderQuest(el);
  document.querySelectorAll('#mtabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='quest'))}}
 {const st=document.createElement('style');st.textContent=`.qcard{border:2px solid #fff;border-radius:4px;padding:8px 10px;margin:8px 0;background:rgba(0,0,40,.35)}.qcard.ok{border-color:#7dff8a}
-.qh2{font-weight:bold;margin-bottom:4px}.qm{font-size:.92em;margin:3px 0}.qm small{opacity:.75}
+.qtag{display:inline-block;padding:0 5px;border-radius:3px;color:#000;font-size:var(--fs-s);margin-right:5px}.qtag.c{background:#ff8a2a}.qtag.l{background:#5ac8f0}.qh2{font-weight:bold;margin-bottom:4px}.qm{font-size:.92em;margin:3px 0}.qm small{opacity:.75}
 .qbar{position:relative;height:14px;border:1px solid #fff;margin:5px 0;background:#000}.qbar i{position:absolute;left:0;top:0;bottom:0;background:#3a8aff}.qcard.ok .qbar i{background:#3ac060}
 .qbar span{position:absolute;inset:0;text-align:center;font-size:var(--fs-s);line-height:13px}
 .qtip{font-size:.86em;opacity:.9;border-top:1px dashed rgba(255,255,255,.4);margin-top:6px;padding-top:5px}.qtip div{margin:2px 0}
@@ -5288,7 +5307,7 @@ toSpawn();renderBar();if(freshG)setTimeout(()=>csPlay('pro'),500);if(location.se
  const town=k=>{const t=towns&&towns[k];if(!t)return'';if(t.nm)return t.nm;return t.kind==='camp'&&islands[k]?islands[k].name+' 야영지':''};
  function info(){const[tx,ty]=target(),f=folkAt(tx,ty);
   if(f){const nm=f.sid?SPK[f.sid]:f.t==='mayor'&&towns[f.k]&&towns[f.k].kind==='camp'?'야영지 대표':(ROLE[f.t]||'주민');let st=null;
-   if(f.sid){if(stWant(f.sid))st=['새 이야기','st']}else{const m=qMark(f);if(m)st=QM[m]}
+   if(f.sid){if(stWant(f.sid))st=['새 이야기','st']}else{const m=qMark(f);if(m){st=QM[m];if(m==='!'){const c=qCatOf(f);if(c)st=c==='c'?['전투 의뢰','qc']:['생활 의뢰','ql']}}}
    return{nm,tw:town(f.k),act:ACT[f.t]||'대화',st,x:f.x,y:f.y-27}}
   if(tx<0||ty<0||tx>=W||ty>=H)return null;const i=idx(tx,ty),o=obj[i];if(!isNpc(o))return null;
   const t=o===O.SMITH?7:o===37?8:o-17,k=imap[i]<255?imap[i]:-1;
@@ -5357,7 +5376,7 @@ body.touch:has(#menu[style*="block"],#craft[style*="block"],#shop[style*="block"
 #npctag{position:absolute;left:0;top:0;display:none;z-index:2;pointer-events:none;background:#000;border:2px solid #fff;border-radius:6px;box-shadow:0 0 0 2px #000;padding:3px 8px;font-size:var(--fs-s);font-weight:bold;line-height:1.5;white-space:nowrap;letter-spacing:.5px}
 #npctag small{color:var(--sub)!important;font-size:var(--fs-s);margin-left:6px}
 #npctag .a{color:#ddd;display:flex;align-items:center;gap:6px}#npctag .a b{color:#000;background:var(--accent);border-radius:3px;padding:0 4px;line-height:1.4}
-#npctag i{font-style:normal;padding:0 5px;border-radius:3px;line-height:1.4}#npctag i.q{color:#000;background:var(--accent)}#npctag i.ok{color:#000;background:#7dff8a}#npctag i.ing{color:#ddd;background:#3a3a4a}#npctag i.st{color:#fff;background:#d03a4a}
+#npctag i{font-style:normal;padding:0 5px;border-radius:3px;line-height:1.4}#npctag i.q{color:#000;background:var(--accent)}#npctag i.qc{color:#000;background:#ff8a2a}#npctag i.ql{color:#000;background:#5ac8f0}#npctag i.ok{color:#000;background:#7dff8a}#npctag i.ing{color:#ddd;background:#3a3a4a}#npctag i.st{color:#fff;background:#d03a4a}
 /* PC: 대화·의뢰 창이 하단 아이템 이름(#iname)에 닿지 않도록 간격 확보 */
 body:not(.touch) #qdlg{bottom:122px}
 .win .rcb{margin:8px 0 0;padding:5px 10px;font-size:var(--fs-s);background:#2a1a1a;border:2px solid #8a4a4a;color:#ffd0d0;border-radius:6px;cursor:pointer;font-family:inherit}
