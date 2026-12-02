@@ -4160,7 +4160,7 @@ function tuStart(n){const o=sto();o.tu=n;o.td=0;if(n>=1&&n<=6){tuBase(o);msg(`�
 function tuFinish(defer){const o=sto();o.tu=9;o.tf=0;o.td=0;o.tn=0;stSpawn();if(defer){o.tf=1;return}tuFinishTalk()}
 // 잠으로 5단계를 마친 경우 마르타는 멀리 있으므로, 직접 찾아가 말을 걸었을 때 마무리 대화를 함
 function tuFinishTalk(){sto().tf=0;stDlg([stSp('marta','이제 이 섬에서 살아갈 방법은 알겠군.'),
- stSp('marta',`하지만 그 각인을 달고 묘지에 얽힌 일을 캐려면 지금 솜씨로는 모자라네. 몸을 단련해 <b>Lv10</b>이 되면 항구 사람들을 찾아가 길을 정하게. 검은 경비대장 가르드, 주문은 점술사 세라, 치유는 의원 이브, 그림자 속 일은 밀수꾼 닉스일세.`)])}
+ stSp('marta',`하지만 그 각인을 달고 묘지에 얽힌 일을 캐려면 지금 솜씨로는 모자라네. 몸을 단련해 <b>Lv10</b>이 되면 항구 사람들을 찾아가 길을 정하게. 검술은 경비대장 가르드, 주문은 점술사 세라, 치유는 의원 이브, 그림자 속 일은 밀수꾼 닉스일세.`)])}
 const TUP=['','맨손으로도 잘 해내는군. 재료는 이 섬의 밑천일세. 목재를 보태 주지.','밭은 잘 일궜군. 이 씨앗은 자네가 가지게.','작업대가 서 있으니 이제 쓸 만한 물건을 만들 수 있겠군. 이건 수고비일세.','물고기를 낚았군. 이 섬에서는 물가가 곧 식량 창고지. 약초를 받게.','싸움도 겪어 봤군. 이건 자네 몫의 금화일세.','잠자리까지 정했다니 이제 하루를 버틸 수 있겠군. 이건 귀환 날개일세.'];
 const tuIntro=n=>TUN[n]?TUN[n].map(([w,t])=>stSp(w,t)):[stSp('marta',TU[n][1].replace(/<br>/g,' ')+(n===5?' 하젤 항 성문 앞에 슬라임이 한 마리 있네.':''))];
 function tuReward(){const o=sto(),n=o.tu;stDlg([stSp('marta',TUP[n]),stNar(`보상: ${TU[n][2].map(([id,c])=>(ITEMS[id]?ITEMS[id].name:id)+' '+c).join(', ')}`)],()=>{tuGive(TU[n][2]);try{SFX.heal()}catch(e){}o.td=0;if(n<6){o.tn=n+1;msg('마르타에게 다시 말을 걸면 다음 과제를 알려 준다.')}else tuFinish()})}
@@ -4775,7 +4775,7 @@ function a3Thomas(){const o=s3(),s=o.s,F=o.f;
  if(s[6]>=6){stDlg([stSp('thomas',F.h7==='A'?'광부들이 서로 손을 잡고 갱도를 나와. 눈은 없어도 이제 우리 몫은 우리가 정해.':F.h7==='B'?'…이제 아무것도 안 보여. 그래도 흑광석 냄새는 나. 지긋지긋하게.':'바르토가 끌고 간 녀석들은… 끝내 돌아오지 않았어.')]);return}
  stDlg([stSp('thomas',s[6]>=5?'광맥 깊은 곳에서 소 울음 같은 소리가 들려. 조심해.':'바르토를 조심해. 그 녀석 금화에선 쇳물 냄새가 나.')])}
 function a3Hargen(){const o=s3(),s=o.s,F=o.f;
- if(s[6]===1){stDlg([stSp('hargen','동쪽 끝에서 건너온 대장장이 하르겐이다. 흑광석? 그건 광석이 아니야. 굳어 버린 눈빛이지.'),
+ if(s[6]===1){stDlg([stSp('hargen','안개가 닫히기 전 동쪽 끝에서 건너온 대장장이 하르겐이다. 흑광석? 그건 광석이 아니야. 굳어 버린 눈빛이지.'),
   stSp('hargen','내 제자 미르가 아비를 찾겠다고 광맥에 내려갔다. 미르의 아비는 두 눈을 다 판 광부였어.'),
   {t:stSp('hargen','광맥 깊은 곳(지하 2층 이하)에서 미르의 망치라도 찾아 주게. 손잡이에 내 문양이 새겨져 있네.'),c:[['찾아보겠다',()=>{s[6]=2;msg('검은 광맥(지하 2층 이하)에서 미르의 망치를 찾자.')}],['나중에',()=>{}]]}]);return}
  if(s[6]===2){stDlg([stSp('hargen','검은 광맥 지하 2층부터는 눈 없는 것들이 소리로 사냥한다. 발소리를 죽이게.')]);return}
@@ -5066,7 +5066,7 @@ function sqFor(id){const o=sdo();for(const k of SQK){const q=SQ[k],st=o.sq[k]||0
 function sqTalk(k,st){const o=sdo(),q=SQ[k],w0=q.who(),w=w0==='shade'?'hal':w0;
  if(st===0)stDlg([stSp(w,q.a[0]),{t:stSp(w,q.a[1]),c:[['전해 주겠다',()=>{o.sq[k]=1;add('lt_'+k,1);renderBar();msg(`${ITEMS['lt_'+k].name}${josa(ITEMS['lt_'+k].name,'을','를')} 받았다. ${SPK[q.to]}에게 전하자.`)}],['나중에',()=>{}]]}]);
  else if(st===1)stDlg([stNar(`${ITEMS['lt_'+k].name}${josa(ITEMS['lt_'+k].name,'을','를')} 건넸다.`),stSp(q.to,q.b[0]),stSp(q.to,q.b[1])],()=>{removeItem('lt_'+k,1);add('rp_'+k,1);o.sq[k]=2;renderBar();msg(`${ITEMS['rp_'+k].name}${josa(ITEMS['rp_'+k].name,'을','를')} 받았다. ${SPK[w]}에게 돌아가자.`)});
- else stDlg([stSp(w,q.c[0]),stSp(w,q.c[1]),stNar(`보상: ${q.rw.map(([i,n])=>`${ITEMS[i].name} ${n}`).join(' · ')} · ${Math.round(q.g*GSK(k))}G`)],()=>{removeItem('rp_'+k,1);q.rw.forEach(([i,n])=>add(i,n));add('gold',Math.round(q.g*GSK(k)));o.sq[k]=3;o.ep[k]=1;renderBar();save()})}
+ else stDlg([stSp(w,q.c[0]),stSp(w,(k==='elena'&&sto().f.h3==='C')?'이건 약혼자가 두고 간 루비예요. 돌아올 때까지 지니던 거지만, 이제 당신이 써 주세요.':q.c[1]),stNar(`보상: ${q.rw.map(([i,n])=>`${ITEMS[i].name} ${n}`).join(' · ')} · ${Math.round(q.g*GSK(k))}G`)],()=>{removeItem('rp_'+k,1);q.rw.forEach(([i,n])=>add(i,n));add('gold',Math.round(q.g*GSK(k)));o.sq[k]=3;o.ep[k]=1;renderBar();save()})}
 {const _tk=stTalk;stTalk=function(id){const r=sqFor(id);if(r)return sqTalk(r[0],r[1]);return _tk.apply(this,arguments)}}
 {const _sw=stWant;stWant=function(id){if(sqFor(id))return true;if(id==='marta'&&hmOK()&&sto().s[0]>=ST_END[0]&&(sdo().hm===0||sdo().hm===2))return true;return _sw.apply(this,arguments)}}
 
@@ -5105,7 +5105,7 @@ function pfMenu(){const m=sto().pf||0,n=pfN();if(!n){msg('아직 읽을 수 있�
  await say(`흑막이 남긴 계약서 조각을 주웠다. (${n}/9) 가방의 「흑일의 계약서」를 사용하면 읽을 수 있다.`);if(n===3)await say('…세 번째 조각이다. 하젤 항의 마르타에게 보여 주자.')}}
 {const _lp=load;load=function(){const r=_lp.apply(this,arguments);if(r)try{if(QS&&QS.sto&&QS.dc){const o=QS.sto;o.pf=o.pf||0;for(let k=0;k<9;k++)if(QS.dc[k]>0)o.pf|=1<<k;if(o.pf&&!countInv('pact'))add('pact',1)}}catch(e){console.error(e)}return r}}
 {const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&!o.pm&&pfN()>=3&&(o.tu==null||o.tu>=9)){o.pm=1;o.pm2=1;
-  stDlg([stSp('marta','「그 계약서… 인장을 보여 주게.」'),stNar('마르타가 조각들을 한참 들여다본다. 손끝이 조금 떨린다.'),stSp('marta','「검은 해의 인장. 백 년 전 왕의 것이야. 계약자는 섬마다 한 명씩이었고, 마지막 서약은 왕이 서 있던 제단에서 끝나겠지.」'),stSp('marta','「자네는 결국 그 제단으로 가게 될 걸세. 각인이 자네를 그리로 끌 테니. …다만 서두르지 말게. 계약자를 하나씩 끊을 때마다 왕의 힘도 줄어드니까.」'),stSp('marta','「서약은 의식이 끝나지 않아 아직 살아 있네. 대가를 치르는 동안 계약자들은 늙지 않지. 백 년 전 서약한 자가 지금도 항만장 노릇을 하는 까닭이야.」'),stSp('marta','「어머니가 남긴 말이 하나 더 있네. 네 번의 종이 울리면 문이 닫힌다고. 왕이 바친 수명·기억·눈·이름이 문이 되어 바다에 남았고, 그 문들이 마지막 폭풍을 붙들고 있다더군.」'),stSp('marta','「문을 닫으려면 그것들이 쌓인 제단을 찾아가 잠재워야 하네. 섬 셋·다섯·일곱·아홉 — 그 섬까지의 계약자를 모두 끊어야 제단이 응할 걸세. 각인이 자네를 이끌 거야.」'),stNar('네 개의 제단을 정화하면 마지막 폭풍이 걷힌다.')]);return}
+  stDlg([stSp('marta','「그 계약서… 인장을 보여 주게.」'),stNar('마르타가 조각들을 한참 들여다본다. 손끝이 조금 떨린다.'),stSp('marta','「검은 해의 인장. 백 년 전 왕의 것이야. 계약자는 섬마다 한 명씩이었고, 마지막 서약은 왕이 서 있던 흑일의 제단에서 끝나겠지.」'),stSp('marta','「자네는 결국 그 흑일의 제단으로 가게 될 걸세. 각인이 자네를 그리로 끌 테니. …다만 서두르지 말게. 계약자를 하나씩 끊을 때마다 왕의 힘도 줄어드니까.」'),stSp('marta','「서약은 의식이 끝나지 않아 아직 살아 있네. 대가를 치르는 동안 계약자들은 늙지 않지. 백 년 전 서약한 자가 지금도 항만장 노릇을 하는 까닭이야.」'),stSp('marta','「어머니가 남긴 말이 하나 더 있네. 네 번의 종이 울리면 문이 닫힌다고. 왕이 바친 수명·기억·눈·이름이 문이 되어 바다에 남았고, 그 문들이 마지막 폭풍을 붙들고 있다더군.」'),stSp('marta','「문을 닫으려면 그것들이 쌓인 제단을 찾아가 잠재워야 하네. 섬 셋·다섯·일곱·아홉 — 그 섬까지의 계약자를 모두 끊어야 제단이 응할 걸세. 각인이 자네를 이끌 거야.」'),stNar('네 개의 제단을 정화하면 마지막 폭풍이 걷힌다.')]);return}
  return _tk.apply(this,arguments)}}
 
 // ---- 마을 평판: 의뢰를 완료할수록 그 마을의 평판이 오른다 (낯선 손님 0 · 이웃 3건 · 단골 8건 · 은인 15건). 보상 금화 +10/25/40%, 은인은 동시 의뢰 +1, 단계마다 선물 ----
@@ -5188,7 +5188,7 @@ DSP.gh=mk(16,16,g=>{P(g,'rgba(170,210,255,.5)',5,2,6,6);P(g,'rgba(150,195,255,.4
 // 제단 맵: 아래에서 위로 이어지는 방 5개(시작·잔영 방 3·왕의 방), 잔영 6명까지
 function altGhosts(){const F=sto().f||{},L=[],add_=(nm,ln)=>L.push({nm,ln});
  if(F.h1==='A')add_('항만장 볼크',['…바다는 차갑더군. 배급이라는 말이 이렇게 돌아올 줄이야.','그래도 한 가지는 다행이다. 마지막에 아무도 날 위해 울지 않아서, 미련이 없구나.']);
- if(F.h1==='C')add_('항만장 볼크',['계약자가 계약자에게 바쳐지다니. 제물의 자리에서 올려다본 그분은 참 어리석어 보이더군.','…너는 그 자리에 눕지 마라.']);
+ if(F.h1==='C')add_('항만장 볼크',['계약자가 제 계약 상대에게 바쳐지다니. 제물의 자리에서 올려다본 그분은 참 어리석어 보이더군.','…너는 그 자리에 눕지 마라.']);
  if(F.h1==='B')add_('리네',['…빵 냄새가 나서 따라왔어. 오빠도 여기 있대. 여기 사람들은 아무도 배고프지 않대.','그런데 왜 이렇게 춥지. 펜던트를 쥐고 있었는데, 어디 갔지?']);
  if(F.h2==='C')add_('카엘',['동생 대신 낯선 사람을 바쳤다는 말을 들었어. 그 사람이 너였다면 용서를 빌어야겠지.','…하지만 나는 동생이 보고 싶었을 뿐이야.']);
  if(F.h3==='A')add_('등대지기 오웬',['내 불은 끝까지 탔네. 후회는 없어.','다만 엘레나가 약혼자를 기다리는 일은 이제 그만두었으면 좋겠군.']);
