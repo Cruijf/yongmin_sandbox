@@ -4967,7 +4967,7 @@ Object.assign(SK,{hblade:{n:'성검',cost:L=>6+(L/10|0),tgt:'enemy',kind:'hblade
  const L_=liveE(),t=c.t&&c.t.hp>0?c.t:L_[ri(0,L_.length-1)];if(!t)return;if(!hitChk(m,t)){SFX.miss();await say(`미스! ${t.name}${josa(t.name,'은','는')} 공격을 피했다.`);return}
  flash('#fff4b0');const[n]=dmg(m.atk*s.mul,t.df,true,0,m.cd);await hitE(t,Math.max(1,n),'heavy');heal(.1);try{SFX.heal()}catch(e){}await say('검에서 번진 빛이 아군의 상처를 감싼다.')}}
 const JQ2T={war:'성기사단장 오스릭과 1:1 대련 (오스릭에게 말을 걸기)',mag:['무덤 섬의 몬스터를 쓰러뜨려 금서의 낱장을 모으자','이그나에게 돌아가 금서의 망령을 정화하자','이그나에게 보고하자'],
- pri:'하이포션 3개와 에테르 2개를 베넷에게 가져가자',thf:['밤에 수도원 서고에 숨어들어 정화 기록부를 훔치자 (서고 경비 수도사)','정화 기록부를 렌에게 가져가자']};
+ pri:'하이포션 3개와 에테르 2개를 베넷에게 가져가자',thf:['밤(20시 이후)에 서고 경비 수도사에게 다가가 정화 기록부를 훔치자','정화 기록부를 렌에게 가져가자']};
 function jq2Line(){const o=s2(),j=jq2J();if(!j)return'먼저 하젤 항에서 1차 전직을 하자';if(o.jq2===0)return hero.lv<40?`Lv40까지 단련하자 (지금 Lv${hero.lv}) · 수도원의 스승이 2차 전직 시험을 준다`:`성 아우렐 수도원의 ${SPK[JQ2G[j]]}에게 2차 전직 시험을 받자`;
  if(j==='war')return o.jq2>=3?`${SPK.osric}에게 보고하자`:JQ2T.war;if(j==='pri')return JQ2T.pri;if(j==='mag')return o.jq2===1?`${JQ2T.mag[0]} (${o.jk2||0}/8)`:JQ2T.mag[o.jq2===2?1:2];return JQ2T.thf[o.jq2===1?0:1]}
 function mkFoe2(nm,lv,mul,o){const d=dexGen({n:nm,type:(o&&o.type)||'일반',lv}),e={base:nm,type:'일반',lv,hp:1,maxhp:1,atk:Math.round(d[4]*mul),df:Math.round(d[5]*mul),agi:d[6],xp:Math.round(d[7]*1.2),g:Math.round(d[8]*1.5),sp:d[9],luk:MLUK['일반'],k:4,i:0,spr:ACACHE[nm],notame:1,_hf:1,...o};
@@ -4996,12 +4996,12 @@ function jq2Talk(id){const o=s2(),j=hero.job;
    jq2Promote([stNar('약을 나누자 열에 들뜬 순례자들의 숨이 고르게 가라앉았다.'),stSp('benet',`한 노인이 밤새 중얼거렸어요. "${SCLUE}이 내 아내 얼굴을 가져갔다"고요. 아침엔 그 말도 잊었지만요.`),stSp('benet','당신은 이제 대주교예요. 아무도 기억해 주지 않는 사람들의 이름을 대신 불러 주세요.')])}
   else stDlg([stSp('benet',`하이포션 ${countInv('hipotion')}/3, 에테르 ${countInv('ether')}/2… 부탁드려요.`)]);return}
  if(j==='thf'){if(o.jq2===0)stDlg([stSp('ren','도굴꾼 렌이야. 무덤 섬의 무덤은 다 털어 봤는데, 수도원 서고에 대심문관만 여는 서랍이 하나 있더군.'),
-   {t:stSp('ren','밤에 경비 수도사가 졸 때 그 서랍의 <b>정화 기록부</b>를 가져와. 해내면 그림자라 불러 주지.'),c:[['맡겠다',()=>{o.jq2=1;stSpawn();msg(JQ2T.thf[0])}],['나중에',()=>{}]]}]);
+   {t:stSp('ren','<b>밤(20시 이후)</b>에 <b>서고 경비 수도사</b>가 졸 때 말을 걸고 숨어들어, 그 서랍의 <b>정화 기록부</b>를 가져와. 수도사 위치는 이야기 패널과 해도에 표시해 주지. 해내면 그림자라 불러 주지.'),c:[['맡겠다',()=>{o.jq2=1;stSpawn();msg(JQ2T.thf[0]+' (위치: 이야기 패널·해도)')}],['나중에',()=>{}]]}]);
   else if(countInv('prec')>0){removeItem('prec',1);renderBar();jq2Promote([stSp('ren','어디 보자…'),stNar('기록부에는 순례자의 이름과 「봉헌한 기억」이 나란히 적혀 있었다. 어머니의 얼굴, 첫아이의 이름, 고향의 노래…'),
    stSp('ren',`이걸 다 어디다 쓴 거지? 서명은 전부 ${SCLUE}야.`),stSp('ren','좋아, 넌 이제 그림자다. 숨이 멎는 순간을 노리는 법을 알려 주지.')])}
-  else stDlg([stSp('ren','기록부는? 밤에 경비 수도사가 졸 때를 노려.')]);return}}
+  else stDlg([stSp('ren','기록부는? <b>밤(20시 이후)</b>에 서고 경비 수도사가 졸 때를 노려.')]);return}}
 function wmonkTalk(){const o=s2();if(o.jq2!==1){stDlg([stSp('wmonk','서고는 대심문관님의 허락 없이 들어갈 수 없소.')]);return}
- if(nightA()<.3){stDlg([stSp('wmonk','서고는 대심문관님의 허락 없이 들어갈 수 없소.'),stNar('경비 수도사가 꼿꼿이 서 있다. 밤이 깊어지면 졸지도 모른다.')]);return}
+ if(nightA()<.3){stDlg([stSp('wmonk','서고는 대심문관님의 허락 없이 들어갈 수 없소.'),stNar('경비 수도사가 꼿꼿이 서 있다. 밤(20시 이후)이 깊어지면 졸지도 모른다. 그때 다시 오자.')]);return}
  stDlg([stNar('경비 수도사가 묵주를 쥔 채 꾸벅꾸벅 졸고 있다.'),{t:stNar('서고 안쪽 서랍으로 숨어들까?'),c:[['숨어든다',()=>{const ok=Math.random()<Math.min(.8,.4+heroU().luk/200);
   if(ok){add('prec',1);o.jq2=2;stGone('wmonk');stDlg([stNar('소리 없이 서랍을 열고 기록부를 품에 넣었다. 경비 수도사는 끝내 깨지 않았다.')])}
   else stDlg([stSp('wmonk','침입자다!'),stNar('경비 수도사가 종을 울렸다! 수도사들이 몰려온다!')],()=>jq2Fight([mkFoe2('수도원 경비 수도사',40,.95,{hm:1}),mkFoe2('수도원 경비 수도사',40,.95,{hm:1})],'j2thf'))}],['그만둔다',()=>{}]]}])}
@@ -6185,6 +6185,20 @@ function jqTargets(){try{if(!hero||!QS||!QS.sto||jobOK())return[];const o=sto();
   else if(stTr.style.display!=='block'){const rc=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${line}`;stTr.style.display='block';stTr.style.top=(rc.bottom+6)+'px';stTr.style.left=rc.left+'px'}
   qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}}catch(e){}return r}}
 {const _dm=drawMap;drawMap=function(c,sc,full){_dm.apply(this,arguments);if(!hero||!full)return;try{const L=jqTargets();if(!L.length)return;const x=c.getContext('2d'),p=(performance.now()/300|0)%2;x.save();L.forEach(([n,tx,ty])=>{const cx=tx*sc,cy=ty*sc;x.fillStyle=p?'#ffd84a':'#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.arc(cx,cy,6,0,6.283);x.fill();x.stroke();x.font='bold 12px sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeText(n,cx,cy-10);x.fillStyle='#fff';x.fillText(n,cx,cy-10)});x.restore()}catch(e){}}}
+// ---- 메인 퀘스트 안내: 이야기 NPC 위치 + 던전 입구 + 문구 명확화 (상태 변경 없음) ----
+for(const t of ST_TXT)for(let i=0;i<t.length;i++){if(t[i])t[i]=t[i].replace(/\(지하 2층 이하\)에서 /,' 지하 2층 이하 몬스터와 싸워 ').replace(/\(지하 2층 이하\)을 조사하자/,' 지하 2층 이하에서 몬스터와 싸우며 조사하자').replace(/최심부로$/,'최심부의 보스를 쓰러뜨리자').replace(/최심부의 사제를 쓰러뜨리자/,'최심부로 내려가 사제를 쓰러뜨리자')}
+const MQM=['marta','rine','volk','kael','isolde','owen','elena','bran','shade','clara','severin','jafar','garen','thomas','hargen','barto','leon','cassian','helga','vet'];
+function mq2Ids(){try{const j=jq2J();if(!j||job2OK()||s2().s[4]!==1||hero.lv<40)return[];const o=s2();return j==='war'?['osric']:j==='mag'?(o.jq2===1?[]:['igna']):j==='pri'?['benet']:[o.jq2===1?'wmonk':'ren']}catch(e){return[]}}
+function mqTargets(){try{if(!hero||!QS||!QS.sto||dg)return[];const o=sto();if(o.tu!==9&&!(o.s[0]>=1))return[];const[qx,qy]=ptile(),ik=imap[idx(qx,qy)],r=[],j2=mq2Ids();for(const f of folk){if(j2.includes(f.sid)&&imap[idx(f.tx,f.ty)]===ik){r.push([SPK[f.sid],f.tx,f.ty]);continue}if(!f.sid||!MQM.includes(f.sid)||!SPK[f.sid]||imap[idx(f.tx,f.ty)]!==ik||!(stWant(f.sid)||f.sid==='marta'&&o.s[0]===1&&(o.tf||o.tn||o.td&&o.tu>=1&&o.tu<=6||o.tu<1)))continue;r.push([SPK[f.sid],f.tx,f.ty])}return r}catch(e){return[]}}
+{const _jt=jqTargets;jqTargets=function(){const a=_jt.apply(this,arguments),b=mqTargets();return b.length?a.concat(b.filter(x=>!a.some(y=>y[0]===x[0]))):a}}
+function mqCave(){try{if(!hero||!QS||!QS.sto||!towns||dg||player.boat)return null;const[px,py]=ptile(),k=imap[idx(px,py)];if(k<0||k>8||k>0&&!disc.includes(k))return null;const t=towns[k],c=t&&t.cave;if(!c||c.x==null)return null;const s=sto().s[k]||0,dk=k===2?[1,2]:[2,5];if(!dk.includes(s))return null;
+ const h=s===dk[1]&&k!==2||k===2&&s===2?'최심부의 보스':'지하 2층 이하 몬스터와 전투';return[c.x,c.y,h]}catch(e){return null}}
+{const _sn=stNote;stNote=function(){const r=_sn.apply(this,arguments);try{const h=$('hud'),m=mqCave();if(m&&h&&!uiOpen){const[px,py]=ptile();
+  const line=`<div>· <b>던전 입구</b> ${isl8(m[0]-px,m[1]-py)}쪽 약 ${Math.round(Math.hypot(m[0]-px,m[1]-py))}칸 · ${m[2]} (해도 M)</div>`;
+  if(stTr.style.display==='block'&&stTr.innerHTML.indexOf('· <b>던전 입구</b>')<0)stTr.insertAdjacentHTML('beforeend',line);
+  else if(stTr.style.display!=='block'){const rc=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${line}`;stTr.style.display='block';stTr.style.top=(rc.bottom+6)+'px';stTr.style.left=rc.left+'px'}
+  qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}}catch(e){}return r}}
+{const _dm=drawMap;drawMap=function(c,sc,full){_dm.apply(this,arguments);if(!hero||!full)return;try{const m=mqCave();if(!m)return;const x=c.getContext('2d'),p=(performance.now()/300|0)%2,cx=m[0]*sc,cy=m[1]*sc;x.save();x.fillStyle=p?'#ff9a3a':'#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.rect(cx-5,cy-5,10,10);x.fill();x.stroke();x.font='bold 12px sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeText('던전 입구',cx,cy-10);x.fillStyle='#fff';x.fillText('던전 입구',cx,cy-10);x.restore()}catch(e){}}}
 // ---- 첫 전투 튜토리얼(슬라임): 공격 → 도구 → 스킬(강타) → 마무리 → 동료. 행동을 제한하고 결과를 고정해 반드시 같은 순서로 진행 ----
 const TCH=['<b>전투 배우기 1/4 · 공격</b><br>전투는 <b>턴제</b>다. 한 턴에 행동을 고르면 양쪽이 빠른 쪽부터 차례로 행동한다.<br><b>「싸운다」</b>로 슬라임을 공격해 보자.',
  '<b>전투 배우기 2/4 · 도구</b><br>슬라임의 반격으로 HP가 줄었다. <b>「도구」</b>에서 <b>약초</b>를 써서 회복하자. 도구를 쓴 턴에도 상대는 공격한다.',
