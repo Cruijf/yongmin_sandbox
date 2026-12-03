@@ -643,8 +643,10 @@ function askCmd(){renderBParty();const m=B.party[B.cur],ni=Object.keys(BITEM).re
 btns(`${m.name}의 행동`,[['싸운다',()=>pickEnemy(t=>push({k:'atk',t}))],[m.pet?'특기':'주문·기술',skillMenu,!m.skills.length],[`도구 (${ni})`,itemMenu,!ni],['도망친다',flee]],
 B.cmds.length?()=>{const p=B.cmds.pop();B.cur=p.i;askCmd()}:null)}
 const BITEM={potion:['약초',.3],berry:['나무열매',.15]};
+// 회복 등급(2026-12-03): 열매·약초=정량(초반) → 상급 약초·스튜=정량 또는 비율 중 큰 쪽(중후반) → 요리·엘릭서=비율. 파티원은 각자 같은 정량을 받는다.
+const ITEMH={berry:[20,0],potion:[50,0],hipotion:[150,.3],stew:[100,.45]},hAmt=(id,max)=>{const h=ITEMH[id];return h?Math.max(h[0],Math.round(max*h[1])):0},ITEMT={berry:'HP +20',potion:'HP +50',hipotion:'HP +150 / 30%',stew:'HP +100 / 45%'};
 const BTXT=(ty,v)=>ty==='mp'?`MP ${v*100}%`:ty==='psn'?'독 해제':ty==='brn'?'화상 해제':ty==='all'?'상태이상 해제':ty==='full'?'HP·MP 전부':`HP ${v*100}%`;
-function itemMenu(){btns('도구',Object.entries(BITEM).filter(([k])=>countInv(k)).map(([k,[n,v,ty]])=>[`${n} ×${countInv(k)} (${BTXT(ty,v)})`,()=>pickAlly(t=>push({k:'item',id:k,t}),false)]),askCmd)}
+function itemMenu(){btns('도구',Object.entries(BITEM).filter(([k])=>countInv(k)).map(([k,[n,v,ty]])=>[`${n} ×${countInv(k)} (${ITEMT[k]||BTXT(ty,v)})`,()=>pickAlly(t=>push({k:'item',id:k,t}),false)]),askCmd)}
 function skillMenu(){const m=B.party[B.cur];btns('주문·기술',m.skills.map(k=>{const s=SK[k],c=s.cost(m.lv);return[`${s.n} (MP ${c})`,()=>{const go=t=>push({k:'sk',s:k,t});
 if(s.tgt==='enemy')pickEnemy(go);else if(s.tgt==='ally')pickAlly(go,false);else if(s.tgt==='dead')pickAlly(go,true);else go(null)},m.mp<c||(s.tgt==='dead'&&!B.party.some(p=>p.hp<=0))]}),askCmd)}
 function pickEnemy(cb){const L=liveE();if(L.length===1){cb(L[0]);return}
@@ -671,7 +673,7 @@ const[n,cr]=dmg(m.atk,t.df,true,m.cr,m.cd);if(cr){flash('#fff');SFX.crit();await
 if(c.k==='item'){const[n,v,ty]=BITEM[c.id];if(!countInv(c.id)){await say(`${n}${josa(n,'이','가')} 떨어졌다!`);return}removeItem(c.id,1);renderBar();B.tone='ch';const t=c.t.hp>0?c.t:m;
 if(ty==='psn'||ty==='brn'||ty==='all'){const ok=window.MSK&&MSK.cure?MSK.cure(t,ty):false;if(ok){SFX.heal();pmFx(t,'healfx');await say(`${m.name}${josa(m.name,'은','는')} ${n}${josa(n,'을','를')} 썼다! ${t.name}의 상태가 회복되었다.`)}else{add(c.id,1);await say(`${m.name}${josa(m.name,'은','는')} ${n}${josa(n,'을','를')} 썼지만 ${t.name}에게는 필요가 없었다. (소모되지 않음)`)}return}
 if(ty==='full'){t.hp=t.maxhp;t.mp=t.maxmp;SFX.heal();pmFx(t,'healfx');await say(`${m.name}${josa(m.name,'은','는')} ${n}${josa(n,'을','를')} 썼다! ${t.name}의 HP와 MP가 모두 회복되었다.`);return}
-if(ty==='mp'){const h=Math.min(Math.ceil(t.maxmp*v),t.maxmp-t.mp);t.mp+=h;SFX.heal();pmFx(t,'healfx');await say(`${m.name}${josa(m.name,'은','는')} ${n}${josa(n,'을','를')} 썼다! ${t.name}의 MP가 ${h} 회복되었다.`);return}const h=Math.min(Math.round(t.maxhp*v),t.maxhp-t.hp);t.hp+=h;SFX.heal();pmFx(t,'healfx');await say(`${m.name}${josa(m.name,'은','는')} ${n}${josa(n,'을','를')} 썼다! ${t.name}의 HP가 ${h} 회복되었다.`);return}
+if(ty==='mp'){const h=Math.min(Math.ceil(t.maxmp*v),t.maxmp-t.mp);t.mp+=h;SFX.heal();pmFx(t,'healfx');await say(`${m.name}${josa(m.name,'은','는')} ${n}${josa(n,'을','를')} 썼다! ${t.name}의 MP가 ${h} 회복되었다.`);return}const h=Math.min(hAmt(c.id,t.maxhp)||Math.round(t.maxhp*v),t.maxhp-t.hp);t.hp+=h;SFX.heal();pmFx(t,'healfx');await say(`${m.name}${josa(m.name,'은','는')} ${n}${josa(n,'을','를')} 썼다! ${t.name}의 HP가 ${h} 회복되었다.`);return}
 const s=SK[c.s],cost=s.cost(m.lv);if(m.mp<cost){await say(`MP가 모자라다!`);return}m.mp-=cost;await say(`${m.name}의 ${s.n}!`);
 if(s.kind==='heal'){B.tone='ch';const t=c.t.hp>0?c.t:m,h=Math.min(Math.round(s.base(m.lv)*spMul(m)*rnd(.9,1.1)),t.maxhp-t.hp);t.hp+=h;SFX.heal();pmFx(t,'healfx');await say(`${t.name}의 HP가 ${h} 회복되었다!`)}
 else if(s.kind==='rev'){B.tone='ch';const t=c.t;if(t.hp>0){await say('그러나 아무 일도 일어나지 않았다.');return}t.hp=Math.round(t.maxhp/2);SFX.heal();pmFx(t,'healfx');await say(`${t.name}${josa(t.name,'이','가')} 되살아났다!`)}
@@ -726,7 +728,7 @@ btns(r==='dead'?'…':'',[[r==='dead'?'눈을 뜬다':'계속',fin]])}
 const USABLE=['potion','berry','wing','turnip'];
 const DESC={hoe:'땅을 갈고 풀숲을 벤다.',can:'밭에 물을 준다.',axe:'나무를 벤다.',pick:'돌을 캐고 설치물을 회수한다.',seed:'봄 섬의 밭에 심는다. 3일이면 순무.',wood:'제작의 기본 재료.',stone:'돌길·돌 검 재료.',fiber:'횃불·텐트·날개 재료.',
 turnip:'먹이로 쓰면 다음 전투의 동료 확률 2배.',bench:'근처에서 3×3 제작.',bed:'잠자기·저장·리스폰 지점.',torch:'밤을 밝히고 주변 몬스터를 막는다.',path:'깔면 안전한 길.',boat:'물가에 띄워 바다로.',gold:'돈.',pearl:'보물. 쓸모는 나중에.',
-herb:'약초의 재료 (2개 가로).',berry:'HP 15% 회복 (주인공+동료).',potion:'HP 30% 회복 (주인공+동료).',wing:'마지막으로 묵은 곳으로 순간이동.',hide:'시작의 섬 몬스터 재료. 돌 검·가죽 갑옷·날개.',scale:'늪지 섬 몬스터 재료. 비늘 창·비늘 갑옷.',coral:'산호 섬 몬스터 재료.',
+herb:'약초의 재료 (2개 가로).',berry:'HP 20 회복 (주인공·동료 각자). 초반용.',potion:'HP 50 회복 (주인공·동료 각자). 초반용.',wing:'마지막으로 묵은 곳으로 순간이동.',hide:'시작의 섬 몬스터 재료. 돌 검·가죽 갑옷·날개.',scale:'늪지 섬 몬스터 재료. 비늘 창·비늘 갑옷.',coral:'산호 섬 몬스터 재료.',
 floor:'깔면 안전지대.',wall:'지나갈 수 없는 벽.',door:'지나갈 수 있는 문.'};
 function qWaste(id){if(!hero)return null;const u=heroU(),pp=ptyPets(),hpFull=()=>hero.hp>=u.maxhp&&pp.every(p=>p.hp>=petU(p).maxhp),mpFull=()=>hero.mp>=u.maxmp&&pp.every(p=>(p.mp||0)>=petU(p).maxmp);
 if(['potion','berry','hipotion','stew'].includes(id))return hpFull()?'HP가 이미 가득 차 있다.':null;
@@ -735,13 +737,13 @@ if(id==='incense')return repelUntil>performance.now()?'퇴치향 효과가 아�
 if(id==='turnip')return food>=2?'이미 먹이를 챙겨 두었다.':null;
 const f=FOOD[id];if(f){const now=Date.now(),act=!f.b||[...f.b].every(b=>hero.bf&&hero.bf[b]-now>f.s*500);if((!f.hp||hero.hp>=u.maxhp)&&(!f.mp||hero.mp>=u.maxmp)&&act)return f.b?'HP가 가득 차 있고 효과도 아직 충분히 남아 있다.':(f.hp&&f.mp?'HP·MP가 이미 가득 차 있다.':f.hp?'HP가 이미 가득 차 있다.':'MP가 이미 가득 차 있다.')}
 return null}
-function useItem(k){const it=inv[k];if(!it)return;const _w=qWaste(it.id);if(_w){msg(_w);return}if(FOOD[it.id]){eatFood(k);return}const id=it.id,heal=v=>{const h=heroU();hero.hp=Math.min(h.maxhp,hero.hp+Math.round(h.maxhp*v));ptyPets().forEach(p=>{const u=petU(p);p.hp=Math.min(u.maxhp,p.hp+Math.round(u.maxhp*v))})};
+function useItem(k){const it=inv[k];if(!it)return;const _w=qWaste(it.id);if(_w){msg(_w);return}if(FOOD[it.id]){eatFood(k);return}const id=it.id,heal=(v,hid)=>{const am=m=>hAmt(hid,m)||Math.round(m*v),h=heroU();hero.hp=Math.min(h.maxhp,hero.hp+am(h.maxhp));ptyPets().forEach(p=>{const u=petU(p);p.hp=Math.min(u.maxhp,p.hp+am(u.maxhp))})};
 const use1=()=>{it.n--;if(it.n<=0)inv[k]=null};
 if(ITEMS[id].gear){const sl=ITEMS[id].gear,old=hero.gear[sl],b=heroU();hero.gear[sl]=id;inv[k]=old?{id:old,n:1}:null;const a=heroU();msg(`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 장비했다! (공격 ${b.atk}→${a.atk}, 방어 ${b.df}→${a.df})`)}
-else if(id==='potion'){heal(.3);use1();msg('약초를 썼다. HP가 회복되었다.')}
-else if(id==='berry'){heal(.15);use1();msg('나무열매를 먹었다. 달콤하다! HP가 조금 회복되었다.')}
-else if(id==='hipotion'){heal(.6);use1();msg('상급 약초를 썼다. HP가 크게 회복되었다.')}
-else if(id==='stew'){heal(.45);use1();msg('따끈한 순무 스튜를 먹었다. HP가 회복되었다.')}
+else if(id==='potion'){heal(.3,'potion');use1();msg('약초를 썼다. HP가 회복되었다.')}
+else if(id==='berry'){heal(.15,'berry');use1();msg('나무열매를 먹었다. 달콤하다! HP가 조금 회복되었다.')}
+else if(id==='hipotion'){heal(.6,'hipotion');use1();msg('상급 약초를 썼다. HP가 크게 회복되었다.')}
+else if(id==='stew'){heal(.45,'stew');use1();msg('따끈한 순무 스튜를 먹었다. HP가 회복되었다.')}
 else if(id==='ether'){const h=heroU();hero.mp=Math.min(h.maxmp,hero.mp+Math.ceil(h.maxmp*.5));ptyPets().forEach(p=>{const u=petU(p);p.mp=Math.min(u.maxmp,(p.mp||0)+Math.ceil(u.maxmp*.5))});use1();msg('이슬 물약을 마셨다. MP가 회복되었다.')}
 else if(id==='incense'){repelUntil=performance.now()+90000;use1();msg('퇴치향을 피웠다. 90초 동안 약한 몬스터가 다가오지 않는다.')}
 else if(id==='pack'){if(NSLOT>=packCap()){msg(NSLOT>=44?'가방을 더 늘릴 수 없다.':`지금은 여기까지다. 폭풍 너머 바다를 열면 더 늘릴 수 있다. (지금 한도 ${packCap()}칸)`)}else{use1();NSLOT=Math.min(CAPK,NSLOT+6);msg(`각 분류 칸이 늘어났다! (분류당 ${NSLOT}칸)`)}}
@@ -892,7 +894,7 @@ Object.assign(ITEMS,{axe2:{name:'돌 도끼',tool:1},pick2:{name:'돌 곡괭이'
 pack:{name:'가죽 배낭'},hipotion:{name:'상급 약초'},stew:{name:'순무 스튜'},ether:{name:'이슬 물약'},incense:{name:'퇴치향'},
 csword:{name:'산호 검',gear:'w',v:26},cmail:{name:'산호 갑옷',gear:'a',v:19},charm:{name:'산호 부적',gear:'r',v:15},necklace:{name:'진주 목걸이',gear:'r',v:40}});
 Object.assign(DESC,{axe2:'나무를 2번 덜 쳐도 벤다.',pick2:'바위를 한 번에 캐고 돌을 1개 더.',box:'설치 후 사용하면 20칸 보관.',fence:'지나갈 수 없는 울타리.',swall:'튼튼한 돌 벽. 지나갈 수 없다.',
-pack:'사용하면 모든 분류 칸 +6. 해역을 열수록 한도 증가 (18→24→30→36→44칸).',hipotion:'HP 60% 회복 (주인공+동료).',stew:'HP 45% 회복 (주인공+동료).',ether:'MP 50% 회복 (주인공+동료).',incense:'90초 동안 몬스터가 나오지 않는다.',
+pack:'사용하면 모든 분류 칸 +6. 해역을 열수록 한도 증가 (18→24→30→36→44칸).',hipotion:'HP 150 또는 최대 HP의 30% 중 큰 쪽 회복 (주인공·동료 각자).',stew:'HP 100 또는 최대 HP의 45% 중 큰 쪽 회복 (주인공·동료 각자).',ether:'MP 50% 회복 (주인공+동료).',incense:'90초 동안 몬스터가 나오지 않는다.',
 csword:'산호 섬 재료로 만든 검.',cmail:'산호 섬 재료로 만든 갑옷.',charm:'장신구. 회피·드롭·동료 확률 상승.',necklace:'장신구. 행운 크게 상승.',pearl:'진주 목걸이의 재료.',coral:'산호 섬 몬스터 재료. 산호 검·갑옷·부적·이슬 물약.'});
 USABLE.push('hipotion','stew','ether','incense','pack');
 Object.assign(BITEM,{hipotion:['상급 약초',.6],stew:['순무 스튜',.45],ether:['이슬 물약',.5,'mp']});
@@ -1934,7 +1936,7 @@ tp.innerHTML=`<div class="t">${nm} — 누구에게 쓸까?</div>`+mem.map((m,j)
 tp.style.display='block';const close=()=>{tp.style.display='none';uiOpen=wasUi};
 tp.querySelector('.cx').onclick=close;
 tp.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const m=mem[+b.dataset.j],r=m.r,u=m.u,h0=r.hp,m0=r.mp??u.maxmp;
-if(h.hp)r.hp=Math.min(u.maxhp,r.hp+Math.round(u.maxhp*h.hp));if(h.mp)r.mp=Math.min(u.maxmp,m0+Math.ceil(u.maxmp*h.mp));
+if(h.hp)r.hp=Math.min(u.maxhp,r.hp+(hAmt(it.id,u.maxhp)||Math.round(u.maxhp*h.hp)));if(h.mp)r.mp=Math.min(u.maxmp,m0+Math.ceil(u.maxmp*h.mp));
 it.n--;if(it.n<=0)inv[k]=null;SFX.heal&&SFX.heal();close();
 msg(`${m.n}에게 ${nm}${josa(nm,'을','를')} 썼다.`+(r.hp>h0?` HP +${r.hp-h0}`:'')+(h.mp&&r.mp>m0?` MP +${r.mp-m0}`:''));renderBar();if($('menu').style.display==='block')renderMenu()})}
 addEventListener('keydown',e=>{if(tp.style.display==='block'&&e.code==='Escape'){tp.querySelector('.cx').click();e.stopImmediatePropagation()}},true);
