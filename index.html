@@ -850,7 +850,8 @@ if(where==='bar')sel=k;else mSel=k;renderBar();if(where==='menu')renderMenu()}
 const benchReq=r=>r.p.length>2||r.p[0].length>2;
 function needs(r){const m={};r.p.flat().forEach(v=>{if(v)m[v]=(m[v]||0)+1});return m}
 const hasMats=r=>{const m=needs(r);return Object.keys(m).every(k=>countInv(k)>=m[k])};
-const canAdd=id=>{if(id==='gold')return true;if(ITEMS[id].tool)return false;const a=catOf(id)*CAPK;for(let k=a;k<a+NSLOT;k++){const x=inv[k];if(!x||(x.id===id&&!ITEMS[id].gear))return true}return false};
+const PCH=['crys','ruby','dia','pstone','bstone'],pchN=id=>hero&&hero.pch&&hero.pch[id]||0; // 강화 재료: 가방 대신 hero.pch에 보관
+const canAdd=id=>{if(id==='gold'||PCH.includes(id))return true;if(ITEMS[id].tool)return false;const a=catOf(id)*CAPK;for(let k=a;k<a+NSLOT;k++){const x=inv[k];if(!x||(x.id===id&&!ITEMS[id].gear))return true}return false};
 function needTxt(r){const m=needs(r);return `${ITEMS[r.out].name}${r.n>1?' ×'+r.n:''} · `+Object.keys(m).map(k=>`${ITEMS[k].name} ${countInv(k)}/${m[k]}`).join(', ')+(benchReq(r)?` · 작업대 근처${big?' ✓':' 필요'}`:'')}
 function openCraft(){SFX.menu();craftOpen=true;big=nearBench();renderCraft();$('cinfo').textContent='밝은 아이콘을 누르면 제작';$('craft').style.display='block'}
 function renderCraft(){$('cmode').textContent=big?'(작업대 근처)':'(⚒ = 작업대 근처에서만)';const L=$('clist');L.innerHTML='';
@@ -1500,12 +1501,12 @@ const isTool=id=>!!(ITEMS[id]&&ITEMS[id].tool);
 const tlv=id=>0;
 function add(id,n){if(id==='gold'){money+=n;return}if(isTool(id))return;
 if(!invPut(inv,id,n)){msg('가방이 가득 찼다!');return}renderBar()}
-function countInv(id){if(id==='gold')return money;if(isTool(id))return 0;return inv.reduce((a,s)=>a+(s&&s.id===id?s.n:0),0)}
-function removeItem(id,n){if(id==='gold'){money=Math.max(0,money-n);return}for(let k=0;k<inv.length;k++){const s=inv[k];if(s&&s.id===id){const m=Math.min(n,s.n);s.n-=m;n-=m;if(s.n<=0)inv[k]=null;if(!n)return}}}
+function countInv(id){if(id==='gold')return money;if(isTool(id))return 0;return pchN(id)+inv.reduce((a,s)=>a+(s&&s.id===id?s.n:0),0)}
+function removeItem(id,n){if(id==='gold'){money=Math.max(0,money-n);return}if(PCH.includes(id)&&pchN(id)>0){const m=Math.min(n,pchN(id));hero.pch[id]-=m;n-=m;if(!n)return}for(let k=0;k<inv.length;k++){const s=inv[k];if(s&&s.id===id){const m=Math.min(n,s.n);s.n-=m;n-=m;if(s.n<=0)inv[k]=null;if(!n)return}}}
 const QUESTI=['hglass','mfrag','pact'];
 function catOf(id){const I=ITEMS[id]||{};if(I.gear||I.ship)return 0;if(id==='seed'||I.place!==undefined||I.seed)return 2;if(QUESTI.includes(id))return 3;if(USABLE.includes(id)||String(id).startsWith('scr_'))return 1;return 3}
 const tabOf=k=>(k/CAPK)|0;
-function invPut(arr,id,n){const t=catOf(id),a=t*CAPK,b=a+NSLOT;if(!ITEMS[id].gear)for(let k=a;k<b;k++){const s=arr[k];if(s&&s.id===id){s.n+=n;return true}}for(let k=a;k<b;k++)if(!arr[k]){arr[k]={id,n};return true}return false}
+function invPut(arr,id,n){if(arr===inv&&PCH.includes(id)&&hero){hero.pch=hero.pch||{};hero.pch[id]=(hero.pch[id]||0)+n;return true}const t=catOf(id),a=t*CAPK,b=a+NSLOT;if(!ITEMS[id].gear)for(let k=a;k<b;k++){const s=arr[k];if(s&&s.id===id){s.n+=n;return true}}for(let k=a;k<b;k++)if(!arr[k]){arr[k]={id,n};return true}return false}
 function reflowInv(){const old=(inv||[]).filter(Boolean),keep=Math.max(12,NSLOT||12);inv=Array(4*CAPK).fill(null);NSLOT=CAPK;for(const it of old){if(!ITEMS[it.id]||isTool(it.id))continue;if(it.id==='gold'){money+=it.n;continue}invPut(inv,it.id,it.n)}let mx=keep;for(let k=0;k<inv.length;k++)if(inv[k])mx=Math.max(mx,k%CAPK+1);NSLOT=Math.min(CAPK,mx)}
 function autoQK(){const r=[];for(const c of[2,1])for(let k=c*CAPK;k<c*CAPK+NSLOT&&r.length<6;k++){const it=inv[k];if(it&&!r.includes(it.id))r.push(it.id)}while(r.length<6)r.push(null);return r}
 function qIdx(j){const id=QK[j];if(!id)return -1;const a=catOf(id)*CAPK;for(let k=a;k<a+NSLOT;k++)if(inv[k]&&inv[k].id===id)return k;return -1}
@@ -1513,7 +1514,8 @@ const qUsable=id=>USABLE.includes(id)||ITEMS[id].gear||FOOD[id];
 function qSel(j){if(selQ===j&&sel>=0&&inv[sel]&&qUsable(inv[sel].id)){const k=sel,nm=ITEMS[inv[k].id].name;if(document.body.classList.contains('touch'))askYN(`${nm}${josa(nm,'을','를')} 사용하시겠습니까?`,()=>{if(inv[k]){useItem(k);renderBar()}});else{useItem(k);renderBar()}return}selQ=selQ===j?-1:j;sel=selQ<0?-1:qIdx(selQ);renderBar()}
 function qCyc(d){selQ=((selQ<0?(d>0?-1:0):selQ)+d+6)%6;sel=qIdx(selQ);renderBar()}
 function qSet(j,id){const o=QK.indexOf(id);if(o>=0&&o!==j)QK[o]=null;QK[j]=QK[j]===id?null:id;if(selQ>=0)sel=qIdx(selQ);renderBar()}
-function migInv(){for(let k=0;k<inv.length;k++){const s=inv[k];if(!s)continue;if(s.id==='gold'){money+=s.n;inv[k]=null}else if(isTool(s.id)){inv[k]=null}}
+function migInv(){const mv=a=>{if(!hero)return;for(let k=0;k<a.length;k++){const s=a[k];if(!s)continue;if(PCH.includes(s.id)){hero.pch=hero.pch||{};hero.pch[s.id]=(hero.pch[s.id]||0)+s.n;a[k]=null}else if(s.id==='pact')a[k]=null}};mv(inv);try{for(const a of stash.values())mv(a)}catch(e){}
+for(let k=0;k<inv.length;k++){const s=inv[k];if(!s)continue;if(s.id==='gold'){money+=s.n;inv[k]=null}else if(isTool(s.id)){inv[k]=null}}
 curTool=null;if(sel>=0&&!inv[sel])sel=-1}
 const selIt=()=>sel<0?(curTool?{id:curTool,n:1}:null):inv[sel];
 function cycleTool(){selQ=-1;sel=-1;renderBar()} // R키: 맨손으로
@@ -1576,7 +1578,7 @@ const ur=$('unr');if(ur)ur.onclick=()=>{if(putIn(inv,{id:hero.gear.r,n:1})){hero
 let useP=false,useB=false;const uB=()=>useB&&countInv('bstone')>0,uP=()=>useP&&countInv('pstone')>0;
 const enR=(l,sm)=>l<4?100:Math.min(100,(sm?RATE[l]:Math.max(5,RATE[l]-15))+(uB()?10:0)),enC=(l,sm)=>{const c=enCost(l);return{gem:GEMT(l),ore:1,g:Math.round((sm?c.g:c.g*1.5)*enDisc())}};
 function enDisc(){return 1} // 3막 섬7 A에서 교체(강화 금화 할인)
-function enCards(sm){const ps=countInv('pstone'),bs=countInv('bstone');let h=`<div class="enaid"><label class="${ps?'':'dis'}"><input type="checkbox" data-ua="p" ${uP()?'checked':''} ${ps?'':'disabled'}> ${ic('pstone')}보호석 사용 (${ps}) <small>실패 시 하락 방지</small></label><label class="${bs?'':'dis'}"><input type="checkbox" data-ua="b" ${uB()?'checked':''} ${bs?'':'disabled'}> ${ic('bstone')}축복석 사용 (${bs}) <small>성공률 +10%p</small></label></div>`;const row=(id,kind,cur,nxt)=>{const l=enLv(id),c=enC(l,sm),ore=countInv(c.gem),ok=ore>=c.ore&&gold()>=c.g,r=enR(l,sm);
+function enCards(sm){const ps=countInv('pstone'),bs=countInv('bstone');let h=`<div class="enmat">${['crys','ruby','dia'].map(id=>`<span>${ic(id)}${ITEMS[id].name} <b>${countInv(id)}</b></span>`).join('')}<small>강화 재료는 가방 대신 여기에 보관된다</small></div>`+`<div class="enaid"><label class="${ps?'':'dis'}"><input type="checkbox" data-ua="p" ${uP()?'checked':''} ${ps?'':'disabled'}> ${ic('pstone')}보호석 사용 (${ps}) <small>실패 시 하락 방지</small></label><label class="${bs?'':'dis'}"><input type="checkbox" data-ua="b" ${uB()?'checked':''} ${bs?'':'disabled'}> ${ic('bstone')}축복석 사용 (${bs}) <small>성공률 +10%p</small></label></div>`;const row=(id,kind,cur,nxt)=>{const l=enLv(id),c=enC(l,sm),ore=countInv(c.gem),ok=ore>=c.ore&&gold()>=c.g,r=enR(l,sm);
 return`<div class="card"><div class="ci">${ic(id)}</div><div class="cm"><b>${gnm(id)}</b><small>${kind} · ${cur}${l<MAXEN?` → <b class="up">${nxt}</b>`:''}</small></div>
 <div class="cr">${l>=MAXEN?'<b class="up">최대</b>':`<small class="${ore<c.ore?'dn':''}">${ic(c.gem)}${ITEMS[c.gem].name} ${ore}/${c.ore}</small><small class="${gold()<c.g?'dn':''}">${c.g}G</small><button class="big" data-en="${id}" ${ok?'':'disabled'}>강화</button>`}</div></div>`};
 for(const sl of['w','a','r']){const id=hero.gear[sl];if(!id)continue;const s=gstep(id),ms=ITEMS[id].mg?Math.max(1,Math.ceil(ITEMS[id].mg*.15)):0;
@@ -5437,9 +5439,15 @@ const pfN=()=>{let n=0,m=sto().pf||0;for(let k=0;k<9;k++)if(m&1<<k)n++;return n}
 function pfMenu(){const m=sto().pf||0,n=pfN();if(!n){msg('아직 읽을 수 있는 조각이 없다.');return}
  stDlg([{t:stNar(`계약서 조각을 펼친다. (${n}/9)`),c:[...PACT.map((q,i)=>m&1<<i?[`${i+1}. ${q[0]}`,()=>stDlg(q[1].map(t=>stNar(t)))]:null).filter(Boolean),['그만둔다',()=>{}]]}])}
 {const _ui=useItem;useItem=function(k){const it=inv[k];if(!it||it.id!=='pact')return _ui.apply(this,arguments);try{if($('menu').style.display==='block')closeMenu()}catch(e){}pfMenu()}}
-{const _ow=onWin;onWin=async function(){const k=B&&B.dgm&&dg&&dg.fm&&dg.fm.boss&&!dg.fm.guard?dg.k:-1;await _ow.apply(this,arguments);if(k<0||k>8)return;const o=sto();o.pf=o.pf||0;if(o.pf&1<<k)return;o.pf|=1<<k;if(!countInv('pact'))add('pact',1);const n=pfN();
- await say(`흑막이 남긴 계약서 조각을 주웠다. (${n}/9) 가방의 「흑일의 계약서」를 사용하면 읽을 수 있다.`);if(n===3)await say('…세 번째 조각이다. 하젤 항의 마르타에게 보여 주자.')}}
-{const _lp=load;load=function(){const r=_lp.apply(this,arguments);if(r)try{if(QS&&QS.sto&&QS.dc){const o=QS.sto;o.pf=o.pf||0;for(let k=0;k<9;k++)if(QS.dc[k]>0)o.pf|=1<<k;if(o.pf&&!countInv('pact'))add('pact',1)}}catch(e){console.error(e)}return r}}
+// 기록 탭: 흑일의 계약서 조각(섬1~9)을 가방 대신 여기서 읽는다
+(()=>{const t=$('mtabs'),sh=t.querySelector('[data-t="ship"]'),b=document.createElement('button');b.dataset.t='rec';b.textContent='기록';t.insertBefore(b,sh);b.onclick=()=>{mtab='rec';renderMenu()}})();
+function renderRec(el){const m=sto().pf||0,n=pfN();
+ el.innerHTML=`<div class="note"><b class="hl">흑일의 계약서</b> · 모은 조각 <b class="hl">${n}/9</b><br>섬 1~9 던전 보스를 처음 쓰러뜨릴 때마다 조각을 하나 얻는다.</div>`+PACT.map((q,i)=>m&1<<i?`<div class="rcard"><b>${i+1}. ${q[0]}</b>${q[1].map(x=>`<div>${x}</div>`).join('')}</div>`:`<div class="rcard lock"><b>${i+1}. ???</b><div>아직 찾지 못한 조각이다.</div></div>`).join('')}
+{const _rm=renderMenu;renderMenu=function(){if(mtab!=='rec')return _rm.apply(this,arguments);const el=$('mbody');el.scrollTop=0;renderRec(el);document.querySelectorAll('#mtabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='rec'))}}
+document.head.insertAdjacentHTML('beforeend','<style>.enmat{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 8px;padding:5px 10px;border:1px solid var(--line)}.enmat b{color:var(--accent)}.enmat small{margin-left:auto}.rcard{border:2px solid var(--line);padding:6px 10px;margin:6px 0;line-height:1.6}.rcard b{color:var(--accent)}.rcard div{color:#ddd}.rcard.lock{opacity:.5}.rcard.lock b{color:var(--sub)}</style>');
+{const _ow=onWin;onWin=async function(){const k=B&&B.dgm&&dg&&dg.fm&&dg.fm.boss&&!dg.fm.guard?dg.k:-1;await _ow.apply(this,arguments);if(k<0||k>8)return;const o=sto();o.pf=o.pf||0;if(o.pf&1<<k)return;o.pf|=1<<k;const n=pfN();
+ await say(`흑막이 남긴 계약서 조각을 주웠다. (${n}/9) 메뉴의 「기록」 탭에서 읽을 수 있다.`);if(n===3)await say('…세 번째 조각이다. 하젤 항의 마르타에게 보여 주자.')}}
+{const _lp=load;load=function(){const r=_lp.apply(this,arguments);if(r)try{if(QS&&QS.sto&&QS.dc){const o=QS.sto;o.pf=o.pf||0;for(let k=0;k<9;k++)if(QS.dc[k]>0)o.pf|=1<<k;}}catch(e){console.error(e)}return r}}
 {const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&!o.pm&&pfN()>=3&&(o.tu==null||o.tu>=9)){o.pm=1;o.pm2=1;
   stDlg([stSp('marta','「그 계약서… 인장을 보여 주게.」'),stNar('마르타가 조각들을 한참 들여다본다. 손끝이 조금 떨린다.'),stSp('marta','「검은 해의 인장. 백 년 전 왕의 것이야. 계약자는 섬마다 한 명씩이었고, 마지막 서약은 왕이 서 있던 흑일의 제단에서 끝나겠지.」'),stSp('marta','「자네는 결국 그 흑일의 제단으로 가게 될 걸세. 각인이 자네를 그리로 끌 테니. …다만 서두르지 말게. 계약자를 하나씩 끊을 때마다 왕의 힘도 줄어드니까.」'),stSp('marta','「서약은 의식이 끝나지 않아 아직 살아 있네. 대가를 치르는 동안 계약자들은 늙지 않지. 백 년 전 서약한 자가 지금도 항만장 노릇을 하는 까닭이야.」'),stSp('marta','「어머니가 남긴 말이 하나 더 있네. 네 번의 종이 울리면 문이 닫힌다고. 왕이 바친 수명·기억·눈·이름이 문이 되어 바다에 남았고, 그 문들이 마지막 폭풍을 붙들고 있다더군.」'),stSp('marta','「문을 닫으려면 그것들이 쌓인 제단을 찾아가 잠재워야 하네. 섬 셋·다섯·일곱·아홉 — 그 섬까지의 계약자를 모두 끊어야 제단이 응할 걸세. 각인이 자네를 이끌 거야.」'),stNar('네 개의 제단을 정화하면 마지막 폭풍이 걷힌다.')]);return}
  return _tk.apply(this,arguments)}}
