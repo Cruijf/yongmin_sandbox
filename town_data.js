@@ -180,7 +180,7 @@ const TOWN3=[
 '#,,,,,,,,,,...,,,,,,,,,,#',
 '##########t...t##########',
 ]},
-{id:'altar',nm:'흑일의 제단',in:'H',L:[
+{id:'altar',nm:'검은 해의 제단',in:'H',L:[
 'kkkkkkkkkk...kkkkkkkkkk',
 'kAAAA,,,,z...zBBBBHHH,k',
 'kAAAAv,,,,...GBBBBHHH,k',

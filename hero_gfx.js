@@ -1,4 +1,4 @@
-// 주인공 도트 (16×16, NPC와 동일 규격). 컷신 설정: 20대 청년·키 크고 마름·지친 눈매·헝클어진 갈색 머리·목덜미 서리 각인·낡은 청색 상의
+// 주인공 도트 (16×16, NPC와 동일 규격). 컷신 설정: 20대 청년·키 크고 마름·지친 눈매·헝클어진 갈색 머리·목덜미 서리 낙인·낡은 청색 상의
 // HERO.make(style,o,dir,f) → canvas.  style: 'A'|'B'|'C'.  dir 0=앞 1=뒤 2=왼쪽(오른쪽은 좌우반전)  f 0|1
 // o = {hair, body, dark, hat, hd, cone, pat, trim, pad, sig(1=기본 복장)}
 (()=>{
@@ -9,7 +9,7 @@ const lt=(h,a)=>{const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,Ma
 function outline(c,col){const w=c.width,h=c.height,g=c.getContext('2d'),d=g.getImageData(0,0,w,h),o=g.createImageData(w,h),A=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d.data[(y*w+x)*4+3]>200,cc=[parseInt(col.slice(1,3),16),parseInt(col.slice(3,5),16),parseInt(col.slice(5,7),16)];
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(A(x,y)||(!A(x-1,y)&&!A(x+1,y)&&!A(x,y-1)&&!A(x,y+1))){for(let j=0;j<4;j++)o.data[k+j]=d.data[k+j]}else{o.data[k]=cc[0];o.data[k+1]=cc[1];o.data[k+2]=cc[2];o.data[k+3]=255}}g.putImageData(o,0,0);return c}
 
-// 문자: h H L 머리  s S 피부  e 눈  E 눈썹  m 입  b B t 상의  u 찢어진 틈  w 허리끈  y 버클  p P q 바지  k K 신발  f F 서리 각인
+// 문자: h H L 머리  s S 피부  e 눈  E 눈썹  m 입  b B t 상의  u 찢어진 틈  w 허리끈  y 버클  p P q 바지  k K 신발  f F 서리 낙인
 // 행 0 은 비움(윤곽선용). 발끝 y=14 = NPC와 동일.
 const BASE={
 f:["................",".....hh.hhh.....","....hHHLLHHh....","....hHhHHhHh....","....hHEssEHh....","....hsessesh....","....hSssssSh....",".....SsEEsS.....","....tbbsfbbB....","...tbbbubFbbB...","...sbbbuubbBs...","...swwwyywwws..."],
@@ -29,7 +29,7 @@ function make(style,o,dir,f){const key=dir===0?'f':dir===1?'b':'s',rows=BASE[key
   let col=C[ch];if(HW&&y>=1&&y<=3&&HW[ch])col=HW[ch];
   if(o.pat&&y>=9&&y<=10&&(ch==='b'||ch==='t')){if(o.pat==='scale'&&(x+y)%2&&y%2)col=C.B;else if(o.pat==='strap'&&x-y===(key==='s'?-5:-5))col=o.trim;else if(o.pat==='plate'&&y===10)col=o.trim}
   if(col)P(g,col,x,y)}});
-  if(key==='b'&&f===1){P(g,C.f,6,8);P(g,C.f,9,9)}   // 각인 반짝임
+  if(key==='b'&&f===1){P(g,C.f,6,8);P(g,C.f,9,9)}   // 낙인 반짝임
   if(key==='f'&&f===1)P(g,C.F,9,8)
   if(o.pad){const pd=o.pad,pk=lt(pd,.65);if(key==='s'){P(g,pd,5,9,2,1);P(g,pk,5,10,2,1)}else{P(g,lt(pd,1.25),2,9,3,1);P(g,lt(pd,1.25),11,9,3,1);P(g,pk,2,10,2,1);P(g,pk,12,10,2,1)}}
   if(o.hd&&!o.cone){const hd=o.hd,hl=lt(hd,1.4);P(g,hd,4,3,8,1);P(g,hl,5,3,2,1);if(key==='b'||key==='s')P(g,hd,12,4,1,2)}
