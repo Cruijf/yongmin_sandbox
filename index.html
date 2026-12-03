@@ -1558,14 +1558,21 @@ function skTxt(id,u,L){const s=SK[id];if(!s)return id;const pw=s.base?Math.round
 return s.kind==='phys'?`공격력 ×${s.mul} 물리 피해`:s.kind==='pierce'?`방어 무시 · 공격력 ×${s.mul}`:s.kind==='mag'?`${s.tgt==='all'?'적 전체':'적 1체'} 주문 피해 약 ${pw}`:s.kind==='heal'?`아군 HP 약 ${pw} 회복`:s.kind==='rev'?'쓰러진 아군을 되살린다':''}
 function skList(list,u,L){return list.map(([id,lv])=>{const s=SK[id];if(!s)return'';const ok=L>=lv;return`<div class="skr ${ok?'':'lock'}"><b>${s.n}</b><small>MP ${s.cost(L)} · ${ok?skTxt(id,u,L):`Lv${lv}에 습득`}</small></div>`}).join('')||'<div class="note">스킬 없음</div>'}
 function statGrid(u,hp,mp){return`<div class="sgrid"><span>HP</span><b>${hp}/${u.maxhp}</b><span>MP</span><b>${mp}/${u.maxmp}</b><span>공격력</span><b>${u.atk}</b><span>방어력</span><b>${u.df}</b><span>마법공격력</span><b>${u.mat}</b><span>치명률</span><b>${pct(u.cr)}</b><span>치명 피해</span><b>${Math.round(u.cd*100)}%</b><span>회피</span><b>${pct(evd(u))}</b></div>`}
-function renderStats(el){const u=heroU(),j=JOBS[hero.job],ps=ptyPets();
-let h=`<div class="scol"><div class="scard"><div class="sh">🧑 주인공 · ${j.n} Lv${hero.lv} <small>경험치 ${hero.xp}/${XPN(hero.lv)}</small></div>${statGrid(u,hero.hp,hero.mp)}<div class="t2">스킬</div>${skList(j.sk,u,hero.lv)}
-<div class="pts">남은 포인트 <b>${hero.pts}</b></div>`+STN.map((n,i)=>`<div class="strow s${i}"><span>${n}</span><div class="sbar"><i style="width:${Math.min(100,Math.round(hero.st[i]/(typeof STCAP==='function'?STCAP(hero.lv):50)*100))}%"></i></div><b>${hero.st[i]}</b><button data-i="${i}" ${hero.pts?'':'disabled'}>+1</button><button data-i5="${i}" ${hero.pts>=5?'':'disabled'}>+5</button></div>`).join('')+
-`<button id="auto" ${hero.pts?'':'disabled'}>직업 추천대로 자동 분배</button></div>`;
-if(ps.length)ps.forEach(p=>{const v=petU(p),d=spec(p);h+=`<div class="scard"><div class="sh">🐾 동료 · ${p.nn?p.nn+' ('+d[0]+')':d[0]} <small>${d[1]}</small> Lv${p.lv}</div>${statGrid(v,p.hp,p.mp==null?v.maxmp:p.mp)}<div class="t2">스킬</div>${skList(PET_SK[d[0]]||[],v,p.lv)}</div>`});
-else h+=`<div class="scard"><div class="sh">🐾 동료</div><div class="note">${pets.length?'동행 중인 동료가 없다. 동료 탭에서 고르자.':'아직 동료 몬스터가 없다.'}</div></div>`;
-el.innerHTML=h+'</div>';el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>addPt(+b.dataset.i,1));el.querySelectorAll('[data-i5]').forEach(b=>b.onclick=()=>addPt(+b.dataset.i5,5));
-$('auto').onclick=()=>{const a=j.auto;let k=0;while(hero.pts>0){const i=k%4;if(a[i]){for(let n=0;n<a[i]&&hero.pts>0;n++)addPt(i,1,1)}k++}renderMenu()}}
+let stSub=0;
+function renderStats(el){const u=heroU(),j=JOBS[hero.job],ps=ptyPets(),cap=typeof STCAP==='function'?Math.round(STCAP(hero.lv)):999;
+const bar=(n,v,m,c)=>`<div class="swb ${c||''}"><span>${n}</span><div class="tr"><i style="width:${m?Math.max(0,Math.min(100,v/m*100)):0}%"></i></div><b>${v}/${m}</b></div>`;
+let h=`<div class="swh"><div class="swn"><b>${u.name||'주인공'}</b><span>${j.n}</span><em>Lv ${hero.lv}</em></div>${bar('HP',hero.hp,u.maxhp)}${bar('MP',hero.mp,u.maxmp)}${bar('EXP',hero.xp,XPN(hero.lv),'x')}</div>`+
+`<div class="msub">${['능력치','스킬','동료 상태'].map((n,i)=>`<button data-sub="${i}" class="${i===stSub?'on':''}">${n}</button>`).join('')}</div>`;
+if(stSub===0){const DS=['HP · 공격력','명중 · 치명 · 순서','MP · 주문 위력','회피 · 치명 · 드롭 · 테이밍'],
+D=[['공격력',u.atk],['마법공격력',u.mat],['방어력',u.df],['치명률',pct(u.cr)],['치명 피해',Math.round(u.cd*100)+'%'],['회피',pct(evd(u))]];
+h+=`<div class="swg"><div class="swp"><div class="swap"><span>남은 포인트</span><b class="${hero.pts?'on':''}">${hero.pts}</b></div>`+STN.map((n,i)=>`<div class="strow"><div class="swl"><span>${n}</span><small>${hero.st[i]>cap?`한계 ${cap} 초과 · 효율↓`:DS[i]}</small></div><b>${hero.st[i]}</b><button data-i="${i}" ${hero.pts?'':'disabled'}>+1</button><button data-i5="${i}" ${hero.pts>=5?'':'disabled'}>+5</button></div>`).join('')+
+`<button id="auto" ${hero.pts?'':'disabled'}>직업 추천대로 자동 분배</button></div><div class="swp"><div class="swt">상세 능력치</div>${D.map(([k,v])=>`<div class="swd"><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>`}
+else if(stSub===1)h+=`<div class="swp">${skList(j.sk,u,hero.lv)}</div>`;
+else{h+='<div class="scol">';if(ps.length)ps.forEach(p=>{const v=petU(p),d=spec(p);h+=`<div class="scard"><div class="sh">🐾 ${p.nn?p.nn+' ('+d[0]+')':d[0]} <small>${d[1]}</small> Lv${p.lv}</div>${statGrid(v,p.hp,p.mp==null?v.maxmp:p.mp)}<div class="t2">스킬</div>${skList(PET_SK[d[0]]||[],v,p.lv)}</div>`});
+else h+=`<div class="scard"><div class="note">${pets.length?'동행 중인 동료가 없다. 동료 탭에서 고르자.':'아직 동료 몬스터가 없다.'}</div></div>`;h+='</div>'}
+el.innerHTML=h;el.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{stSub=+b.dataset.sub;renderMenu()});
+el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>addPt(+b.dataset.i,1));el.querySelectorAll('[data-i5]').forEach(b=>b.onclick=()=>addPt(+b.dataset.i5,5));
+const au=$('auto');if(au)au.onclick=()=>{const a=j.auto;let k=0;while(hero.pts>0){const i=k%4;if(a[i]){for(let n=0;n<a[i]&&hero.pts>0;n++)addPt(i,1,1)}k++}renderMenu()}}
 // equip tab
 const gtxt=id=>{const I=ITEMS[id];return I.gear==='w'?`공격 +${gv(id)}${I.mg?` · 마공 +${gm(id)}`:''}`:`${GL[I.gear][1]} +${gv(id)}`};
 function renderEq(el){const u=heroU(),box=sl=>{const id=hero.gear[sl];return`<div class="eqs"><div class="slot">${id?`<img src="${ICONURL[id]}">`:''}</div><div><small>${GL[sl][0]}</small><br>${id?`<b>${gnm(id)}</b> <span class="note">${gtxt(id)}</span>${sl==='r'?' <button id="unr">벗기</button>':''}`:'<span class="note">없음</span>'}</div></div>`};
@@ -5059,7 +5066,6 @@ dmg=function(a,d,crit,cr,cd){if(crit&&R()<(cr==null?1/32:cr))return[Math.max(1,M
 const STCAP=lv=>8+2.5*lv;
 {const _d=derive;derive=function(lv,st,o){if(o&&o.cd!=null&&Array.isArray(st)){const c=STCAP(lv),u=_d(lv,st.map(v=>v<=c?v:c+(v-c)*.5),o);u.st=st;return u}return _d.apply(this,arguments)}}
 // 능력치 창: 한계 초과 표시
-{const _rs=renderStats;renderStats=function(el){const r=_rs.apply(this,arguments);try{const c=STCAP(hero.lv);el.querySelectorAll('.strow').forEach((r,i)=>{if(hero.st[i]>c){const b=r.querySelector('b');if(b)b.insertAdjacentHTML('afterend',`<small style="color:#ff9a7a">효율↓(한계 ${Math.round(c)})</small>`)}})}catch(e){}return r}}
 
 // 필드 전투: 섬1 전직 전엔 주인공 Lv+1 이하만 출현 / 무리 수 보정(많을수록 개체 약화, 지수 .5) / 깊은 곳(z3) 공격 배율
 {const _sb=startBattle;startBattle=function(zn,cu){const fld=!cu&&zn&&zn.k!=null;
@@ -5662,10 +5668,21 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #btns .a.off{opacity:.55;filter:grayscale(.6);color:#9aa}
 #idet .ichips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 4px}#idet .ichips i{font-style:normal;font-size:var(--fs-s);padding:1px 8px;border-radius:10px;background:#2a2a6a;color:#dcdcff}#idet .ichips i.g{background:#4a3f16;color:#ffd84a}#idet .ichips i.u{background:#1f3a4a;color:#8fd0ff}
 #idet .ihd .note{font-size:var(--fs-m);color:#ececff;line-height:1.5}#idet .fh{color:#7be08a;font-weight:bold}#idet .fm{color:#8fd0ff;font-weight:bold}#idet .ft{color:#ffb84a;font-weight:bold}
-#mbody .strow{gap:8px}#mbody .strow span{width:44px}#mbody .strow .sbar{flex:1;height:10px;background:#12124a;border:1px solid #3a3a7a;border-radius:6px;overflow:hidden;min-width:40px}#mbody .strow .sbar i{display:block;height:100%;border-radius:5px;background:#8fd0ff}
-#mbody .strow.s0 .sbar i{background:#ff7a6a}#mbody .strow.s1 .sbar i{background:#7be08a}#mbody .strow.s2 .sbar i{background:#8fb0ff}#mbody .strow.s3 .sbar i{background:#ffd84a}
-#mbody .strow b{width:30px;text-align:right}#mbody .strow button{min-width:48px;min-height:34px}
-@media(pointer:coarse),(max-width:600px){#mbody .strow button{min-width:56px;min-height:42px}}
+#mbody .swh{border:2px solid var(--line);padding:8px 10px;margin-bottom:8px}
+#mbody .swn{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}#mbody .swn b{font-size:var(--fs-l);color:#fff}#mbody .swn span{color:var(--sub)}#mbody .swn em{font-style:normal;margin-left:auto;color:var(--accent)}
+#mbody .swb{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;font-size:var(--fs-s);margin:3px 0}#mbody .swb span{color:var(--sub)}
+#mbody .swb .tr{height:8px;background:#000;border:1px solid #555}#mbody .swb .tr i{display:block;height:100%;background:#cfcfcf}#mbody .swb.x .tr i{background:var(--accent)}#mbody .swb b{min-width:84px;text-align:right;color:#ddd;font-weight:normal}
+#mbody .swg{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;align-items:start}
+#mbody .swp{border:2px solid var(--line);padding:6px 10px}#mbody .swt{color:var(--sub);padding:2px 0 6px;border-bottom:1px solid var(--line-soft);margin-bottom:2px}
+#mbody .swap{display:flex;justify-content:space-between;align-items:center;padding:2px 0 6px;border-bottom:1px solid var(--line-soft);color:var(--sub)}#mbody .swap b{font-size:var(--fs-l);color:var(--sub)}#mbody .swap b.on{color:var(--accent)}
+#mbody .strow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line-soft)}#mbody .strow .swl{flex:1;min-width:0;display:flex;flex-direction:column}#mbody .strow .swl span{width:auto;color:#fff}#mbody .strow .swl small{font-size:var(--fs-s)}
+#mbody .strow>b{width:auto;min-width:38px;text-align:right;color:#fff;font-size:var(--fs-l)}
+#mbody .strow button{min-width:40px;min-height:30px;background:transparent;border:1px solid var(--accent);color:var(--accent);padding:0 6px}#mbody .strow button:disabled{border-color:#555;color:#666}
+#mbody #auto{display:block;width:100%;margin:8px 0 2px;background:transparent;border:1px solid var(--line);color:#ddd}#mbody #auto:disabled{color:#666;border-color:#444}
+#mbody .swd{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line-soft)}#mbody .swd:last-child{border-bottom:0}#mbody .swd span{color:var(--sub)}#mbody .swd b{color:#fff;font-weight:normal}
+#mbody .scard .sh{color:#fff}#mbody .scard .sgrid b{color:#fff}#mbody .scard .t2{color:var(--sub)}
+@media(max-width:600px){#mbody .swg{grid-template-columns:1fr}}
+@media(pointer:coarse),(max-width:600px){#mbody .strow button{min-width:46px;min-height:40px}}
 </style>`);
 // 승려 펫 서포터(2026-12-03): 패시브 조련의 가호(펫 공격·방어 +0.4%×Lv, 최대 +30%) · 축복(펫 공격 +30% 5턴) · 신성한 서약(대주교: 펫 공격 +50%·방어 +50% 6턴, 아군 HP 15% 회복)
 const pgBonus=()=>hero&&hero.job==='wan'?0:hero&&hero.job==='pri'?Math.min(.3,.004*hero.lv):0;
