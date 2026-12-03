@@ -197,6 +197,9 @@
     preview(k) { pv = k || null; if (k && ac) { stop(cur); cur = null; jEnd = 0 } },
     bgm(name) { want = pv || name || null; if (!ac || cur && cur.name === want || ac.currentTime < jEnd) return; stop(cur); cur = want ? start(want) : null },
     jingle(n) { try { jingle(n) } catch (e) { } },
+    // 컷신 곡: 필드 BGM을 끊고 재생(컷신이 끝나거나 건너뛰면 cueEnd로 페이드아웃 → 필드 BGM 복귀)
+    cue(n) { try { if (!init() || !SONGS[n]) return; stop(cur, .5); cur = start(n, true); jEnd = ac.currentTime + cur.s.tot * cur.s.step + .3 } catch (e) { } },
+    cueEnd() { try { if (!ac) return; stop(cur, .9); cur = null; jEnd = 0 } catch (e) { } },
     rain(on) { try { rain(!!on && !!opt.s) } catch (e) { } },
     get: () => Object.assign({}, opt), playing: () => cur ? cur.name : null,
     set(o) { Object.assign(opt, o); try { localStorage.setItem('sbx_snd', JSON.stringify(opt)) } catch (e) { } if (!ac) return; const t = ac.currentTime;
