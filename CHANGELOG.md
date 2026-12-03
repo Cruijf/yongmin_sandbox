@@ -1,5 +1,6 @@
 # CHANGELOG
 
+- 2026-12-03 창 닫기 버튼 통일 + 아이폰 확대 방지 — 인벤토리·제작·화로·상자·상점/NPC·대상선택·도움말 창의 오른쪽 위에 빨간 ✕ 버튼 하나를 고정 표시(맨 위 창 기준, 스크롤해도 유지). 기존 탭 줄 '닫기'·PC 사이드바 '닫기'·하단 '닫기 (Esc)'·제작 ✕는 숨김(Esc/H 단축키 유지). iOS Safari 더블탭·핀치 확대 방지(`touch-action:manipulation`, gesture 이벤트 차단).
 - 2026-12-03 오프라인 모드(PWA) + 화면 크기 재계산 보강 — `sw.js`(설치 시 JS 15개·HTML·컷신 이미지 41개 전부 선캐시, HTML·JS는 네트워크 우선·이미지는 캐시 우선), `manifest.json`·아이콘 추가(홈 화면 추가, standalone). 새 js·이미지를 추가하면 sw.js의 CORE/IMGS 목록과 VER 갱신 필요. `index.html` resize: 아이폰에서 회전·주소창 변화 후 캔버스가 화면 일부만 차지하던 증상 대응(clientWidth 병용, orientationchange·pageshow·visualViewport·load 후 재계산).
 - 2026-12-03 모바일 사운드 수정 — `audio.js`: 터치 입력(touchstart·터치 pointerdown)은 브라우저가 오디오 허용 제스처로 인정하지 않아 AudioContext가 suspended로 남던 문제. touchend·pointerup·click(캡처 단계)에서도 resume, 'interrupted' 상태 처리, iOS 무음 스위치 대응(audioSession=playback), 탭 복귀 시 resume 오류 무시.
 - 2026-12-03 요리 버프 전투 횟수제 + 희귀 물고기 함선 4등급 — 음식 버프 지속을 실시간(분)에서 전투 횟수로 변경(전투 종료마다 도망 포함 1회 차감, 일상 3·상급 5·만찬 8전투, 기존 시간제 저장값은 만료 처리, HUD는 '남은 전투' 표시). 희귀 물고기 4종 함선 장비 추가: 그림자 돛(그림자 가오리), 철갑 장갑(철갑상어), 심연 등불 선수상(아귀), 용어 선수상(은빛 용어).

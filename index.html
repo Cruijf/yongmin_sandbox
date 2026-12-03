@@ -11,6 +11,7 @@
 <style>
 :root{--fs-xs:10px;--fs-s:12px;--fs-m:15px;--fs-l:17px;--line:#555;--line-soft:#333;--accent:#ffd84a;--sub:#a8a8a8}
 body.touch{--fs-m:14px;--fs-l:16px}
+*{touch-action:manipulation}html{-webkit-text-size-adjust:100%}
 html,body{margin:0;height:100%;background:#0b1a4a;overflow:hidden;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#fff;user-select:none}
 #game{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
 .win{position:absolute;background:#08082a;border:3px solid #f4f4f4;border-radius:6px;box-shadow:0 0 0 3px #08082a,0 6px 18px rgba(0,0,0,.5);padding:8px 14px;font-weight:bold;letter-spacing:1px}
@@ -374,6 +375,7 @@ let VW=480,VH=270,S=3;
 function resize(){const IW=Math.max(innerWidth,document.documentElement.clientWidth||0),IH=innerHeight;S=Math.floor(Math.min(IW/400,IH/240));if(S<2)S=Math.max(1,Math.floor(Math.min(IW/180,IH/160)));VW=Math.ceil(IW/S);VH=Math.ceil(IH/S);
 cv.width=dark.width=VW;cv.height=dark.height=VH;cv.style.width=VW*S+'px';cv.style.height=VH*S+'px';ctx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);
+['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false})); // iOS Safari 핀치 확대 방지 (더블탭 확대는 CSS touch-action:manipulation)
 {const rz=()=>{resize();setTimeout(resize,150);setTimeout(resize,500)};addEventListener('orientationchange',rz);addEventListener('pageshow',rz);addEventListener('load',()=>setTimeout(resize,300));if(window.visualViewport)visualViewport.addEventListener('resize',resize)}
 function slotEl(it,key){const d=document.createElement('div');d.className='slot';
 if(it){const im=new Image();im.src=ICONURL[it.id];d.appendChild(im);if(!ITEMS[it.id].tool||it.n>1){const n=document.createElement('span');n.className='n';n.textContent=it.n;d.appendChild(n)}}
@@ -5738,6 +5740,25 @@ Object.assign(SK,{ward:{n:'마력 장벽',cost:L=>8+(L/8|0),tgt:'all',kind:'ward
  m._wd=Math.max(m._wd||0,Math.round((3+1.5*m.lv)*spMul(m)));try{pmFx(m,'healfx')}catch(e){}await say(`마력의 장벽이 ${m.name}을(를) 감싼다! (피해 ${m._wd} 흡수)`)}}
 // 후반 레벨업 피로도 완화(2026-12-03): 적 Lv45 이상 경험치 배율 — Lv51까지 ×1.0 → Lv63 ×1.25 → Lv75 이후 ×1.6 (레벨당 전투 수 후반 19→약 12회)
 {const _xg=XG;const XR=[[45,1],[51,1],[63,1.25],[75,1.6],[99,1.6]];XG=function(lv){const v=_xg.apply(this,arguments);lv=Math.max(1,lv||1);if(lv<=XR[0][0])return v;let i=0;while(i<XR.length-2&&XR[i+1][0]<lv)i++;const a=XR[i],b=XR[i+1],t=Math.min(1,(lv-a[0])/(b[0]-a[0]));return v*(a[1]+(b[1]-a[1])*t)}}
+// 창 닫기 버튼 통일: 열린 창 중 가장 위 창의 오른쪽 위에 빨간 ✕ 하나를 고정 표시 (창 안의 기존 닫기 버튼·탭은 숨김)
+(()=>{const st=document.createElement('style');st.textContent=`
+#xclose{position:fixed;z-index:9999;display:none;width:40px;height:40px;padding:0;border-radius:8px;background:#c0392b;border:2px solid #fff;color:#fff;font:bold 22px/1 sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.6);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#xclose:active{background:#e74c3c;transform:scale(.94)}
+#mclose,#cclose,#cclose2,#cx2,#hclose,#spc,#ckc,#bxc,#tpick .cx{display:none!important}
+#craft>.t,#cook>.t,#box>.t:first-child,#shop>.t:first-child,#tpick>.t{padding-right:48px;box-sizing:border-box}
+#help{padding-right:56px}
+@media(max-width:600px){#menu #mtabs{padding-right:56px!important;box-sizing:border-box}}
+@media(min-width:601px){#mbody{padding-top:50px!important}}`;document.head.appendChild(st);
+const xb=document.createElement('button');xb.id='xclose';xb.textContent='✕';xb.setAttribute('aria-label','닫기');document.body.appendChild(xb);
+const W=[['menu',()=>closeMenu()],['help',()=>{$('help').style.display='none'}],['box',()=>closeBox()],['cook',()=>closeCook()],['shop',()=>closeNpc()],['craft',()=>closeCraft()],['tpick',()=>{const c=$('tpick').querySelector('.cx');c&&c.click()}]];
+let cur=null;
+xb.onpointerdown=e=>{e.stopPropagation()};
+xb.onclick=e=>{e.preventDefault();e.stopPropagation();if(cur)cur();try{SFX.close()}catch(_){}};
+const upd=()=>{let best=null,bz=-1;for(const[id,fn]of W){const el=document.getElementById(id);if(!el||!el.getClientRects().length)continue;const z=+getComputedStyle(el).zIndex||0;if(z>=bz){bz=z;best={el,fn}}}
+if(!best){xb.style.display='none';cur=null;return}
+const r=best.el.getBoundingClientRect();cur=best.fn;xb.style.display='block';
+xb.style.left=Math.max(4,Math.min(innerWidth-44,r.right-48))+'px';xb.style.top=Math.max(4,r.top+8)+'px'};
+setInterval(upd,100)})();
 // 스테이터스 상한 999: 능력치 포인트(힘·민첩·지혜·행운) 및 파생 수치(HP·MP·공격·방어·마공) — 주인공·펫
 const STMAX=999;
 {const _ap=addPt;addPt=function(i,n,q){n=Math.min(n,STMAX-(hero.st[i]||0));if(n<=0)return;return _ap.call(this,i,n,q)}}
