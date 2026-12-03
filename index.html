@@ -636,8 +636,11 @@ function cpSpr(c){const n=document.createElement('canvas');n.width=c.width;n.hei
 function renderStage(){const st=$('bstage');st.innerHTML='';st.style.backgroundImage=`url(${B.bg||bgImg(B.en[0].k,isNight())})`;B.en.forEach(e=>{const d=document.createElement('div');d.className='en'+(e.hp<=0?' dead':'')+(e.boss?' boss':'');d.appendChild(cpSpr(artSpr(e)||e.spr));const s=document.createElement('span');s.textContent=e.name;d.appendChild(s);e.el=d;st.appendChild(d)})}
 // 적 무리 최대치 = 파티 인원(주인공 + 동행 펫) + 1 → 혼자 2마리 · 펫 3마리 동행 시 5마리
 function encCap(){return 2+ptyPets().length}
+// 인카운터 마릿수: 섬별 가중치(1~5마리). 초반은 1~2마리가 기본, 후반으로 갈수록 늘어남. 깊은 곳(z>=3)은 한 칸 뒤 섬의 분포.
+const ENCW=[[.65,.30,.05,0,0],[.45,.40,.12,.03,0],[.30,.42,.22,.05,.01],[.22,.38,.28,.10,.02],[.16,.34,.31,.15,.04],[.10,.30,.34,.20,.06],[.06,.26,.36,.24,.08],[.04,.20,.38,.27,.11],[.03,.16,.38,.30,.13],[.02,.12,.36,.34,.16]];
+function encN(k,cap,z){const w=ENCW[Math.min(9,Math.max(0,k+(z>=3?1:0)))];let r=Math.random(),c=0;for(let i=0;i<5;i++){c+=w[i];if(r<c)return Math.min(i+1,cap)}return Math.min(5,cap)}
 function startBattle(zn,custom){uiOpen=true;for(const k in keys)keys[k]=false;jx=jy=0;
-const pool=fieldPool(zn.k,zn.z),gs=[[1,3],[2,4],[2,5]][Math.min(2,zn.k)],cap=encCap(),n=ri(Math.min(gs[0],cap),Math.min(gs[1],cap)),tot={},seen={};
+const pool=fieldPool(zn.k,zn.z),cap=encCap(),n=encN(zn.k,cap,zn.z),tot={},seen={};
 const en=custom?custom.en:Array.from({length:n},()=>{const i=ri(0,pool.length-1),d=pool[i];return{base:d[0],type:d[1],lv:d[2],hp:d[3],maxhp:d[3],atk:d[4],df:d[5],agi:d[6],xp:d[7],g:d[8],sp:d[9],luk:MLUK[d[1]],k:zn.k,i,spr:msprite(d[1],zn.k,i)}});
 en.forEach(hpFix);en.forEach(e=>dexSee(e.base));en.forEach(e=>tot[e.base]=(tot[e.base]||0)+1);en.forEach(e=>{seen[e.base]=(seen[e.base]||0)+1;e.name=tot[e.base]>1?e.base+'ABCDE'[seen[e.base]-1]:e.base});
 const party=[heroU()];ptyPets().forEach(p=>party.push(petU(p)));party.forEach(m=>{m.hp=m.ref.hp;m.mp=m.ref.mp});
@@ -5276,9 +5279,9 @@ setInterval(()=>{try{if(!QS||!hero)return;if(QS.sto)s3();const F=QS.sto&&QS.sto.
 
 // 전투 밸런스 보정(시뮬레이터 산출, 14_밸런스_분석): 같은 레벨 기준 일반 사망률≈5%·깊은 곳≈15%·보스 승률≈80%
 // BALT [적Lv, 강인함T(체력·방어), 위력P(공격·주문)] / BALD 섬별 깊은 곳 공격 배율 / BALB 보스 [Lv,T,P]
-const BALT=[[3,.51,1.06],[14,.89,1.27],[24,.86,1.32],[34,1.17,1.48],[44,.98,1.61],[54,1.1,1.63],[64,1.11,1.68],[74,1.02,1.75],[84,1.01,1.7],[94,1.2,1.78]];
-const BALD=[1.55,1.17,1.22,1.25,1.08,1.18,1.2,1.08,1.2,1.21];
-const BALB=[[10,1.03,2.6],[24,1.02,1.33],[34,.98,1.93],[44,1.3,1.51],[54,.92,1.42],[64,1.86,2.41],[74,1.84,2.57],[84,.9,1.6],[94,1.67,2.49],[98,2.03,2.66]];
+const BALT=[[3,.51,1.06],[14,.63,.9],[24,.51,.84],[34,.82,1.04],[44,.5,1.13],[54,.75,1.23],[64,.69,1.32],[74,.61,1.37],[84,.55,1.31],[94,.81,1.29]];
+const BALD=[1.55,1.03,1.28,1.24,1.01,1.2,1.18,.91,1.17,1.18];
+const BALB=[[10,1.03,2.6],[24,.5,1.14],[34,.54,1.59],[44,.67,1.32],[54,.31,1.23],[64,1.23,1.89],[74,1.24,1.91],[84,.45,1.35],[94,.93,1.9],[98,1.29,1.99]];
 const balI=(A,lv)=>{lv=lv||1;if(lv<=A[0][0])return A[0];for(let j=1;j<A.length;j++)if(lv<=A[j][0]){const x=A[j-1],y=A[j],t=(lv-x[0])/(y[0]-x[0]);return x.map((v,q)=>v+(y[q]-v)*t)}return A[A.length-1]};
 const balM=(e,t,p)=>{e.hp=e.maxhp=Math.max(1,Math.round(e.maxhp*t));e.df=Math.max(0,Math.round(e.df*t));e.atk=Math.max(1,Math.round(e.atk*p));if(Array.isArray(e.sp))e.sp=e.sp.map(v=>Math.max(1,Math.round(v*p)))};
 {const _hf=hpFix;hpFix=function(e){_hf(e);if(e._ls)return;e._ls=1;const[,t,p]=balI(e.boss?BALB:BALT,e.lv);balM(e,t,p)}}
