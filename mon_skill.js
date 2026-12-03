@@ -313,6 +313,7 @@ init(A){const{SK,PET_SK,R,ri,rnd,cl,josa}=A,gB=()=>A.B(),V=(...x)=>{try{A.vfx&&A
  async function setSt(t,s){mi(t);if(t.hp<=0)return;
   if(s==='cnf'){if(t._cf>0)return;t._cf=ri(2,4);V('st',t,'cnf');await say(`${t.name}${josa(t.name,'은','는')} 혼란에 빠졌다!`);return}
   if(t._sx)return;if(t._ty.includes(IMM[s])||(s==='psn'&&(t._ty.includes('독')||t._ty.includes('강철'))))return;
+  if(s==='psn'&&A.psnBlock&&await A.psnBlock(t))return;
   t._sx=s;if(s==='slp')t._sc=ri(1,3);rc(t);V('st',t,s);
   await say(t.name+josa(t.name,'은','는')+' '+{psn:'독에 걸렸다!',brn:'화상을 입었다!',par:'마비되어 움직이기 어려워졌다!',slp:'잠들어 버렸다!',frz:'얼어붙었다!'}[s])}
  async function rank(t,k,d){mi(t);if(t.hp<=0)return;const o=t._rk[k],n=cl(o+d,-6,6);
@@ -320,8 +321,8 @@ init(A){const{SK,PET_SK,R,ri,rnd,cl,josa}=A,gB=()=>A.B(),V=(...x)=>{try{A.vfx&&A
   await say(`${t.name}의 ${RKN[k]}이 ${Math.abs(d)>1?'크게 ':''}${d>0?'올랐다!':'떨어졌다!'}`)}
  async function hurt(t,n){const B=gB();if(t.hp<=0)return;
   if(!P(t)){await A.hitE(t,n,'heavy');return}
-  t.hp=Math.max(0,t.hp-n);A.SFX.ehit();A.pmFx(t,'hurt');A.popNum(t.el,n,'red');A.shake();
-  await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);if(t.hp<=0){await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`);if(window.nbrRev)await window.nbrRev(t)}}
+  if(A.inc)n=A.inc(t,n);t.hp=Math.max(0,t.hp-n);A.SFX.ehit();A.pmFx(t,'hurt');A.popNum(t.el,n,'red');A.shake();
+  await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);if(A.told)await A.told();if(t.hp<=0){await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`);if(window.nbrRev)await window.nbrRev(t)}}
  async function tickHurt(t,n,why){if(t.hp<=0)return;const B0=gB(),ms0=B0._ms;B0._ms=null;try{n=Math.max(1,Math.min(Math.round(n),t.hp));t.hp-=n;
   if(P(t)){A.pmFx(t,'hurt');A.popNum(t.el,n,'red')}else{A.popNum(t.el,n);if(t.hp<=0){gB().last=t;t.el&&t.el.classList.add('dead');try{A.fxDissolve(t)}catch(e){}}}
   await say(`${t.name}${josa(t.name,'은','는')} ${why} ${n}의 데미지를 입었다!`);if(t.hp<=0)await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`)}finally{B0._ms=ms0}}
