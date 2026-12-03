@@ -218,7 +218,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="cutscene.js?v=20261203a"></script><script src="town_data.js?v=20261203a"></script><script src="town_gfx.js?v=20261203a"></script><script src="room_gfx.js?v=20261203a"></script><script src="expand_data.js?v=20261203a"></script><script src="audio.js?v=20261203b"></script><script src="music.js?v=20261203a"></script><script src="battle_stage.js?v=20261203a"></script><script src="battle_bg.js?v=20261203a"></script><script src="battle_fx.js?v=20261203a"></script><script src="skill_fx.js?v=20261203a"></script><script src="skill_fx2.js?v=20261203a"></script><script src="skill_fx_map.js?v=20261203a"></script><script src="field_gfx.js?v=20261203a"></script><script src="hero_gfx.js?v=20261203a"></script><script src="mon_data.js?v=20261203a"></script><script src="mon_art.js?v=20261203a"></script><script src="mon_skill.js?v=20261203a"></script><script src="dex.js?v=20261203a"></script>
+<script src="cutscene.js?v=20261203a"></script><script src="town_data.js?v=20261203b"></script><script src="town_gfx.js?v=20261203a"></script><script src="room_gfx.js?v=20261203a"></script><script src="expand_data.js?v=20261203a"></script><script src="audio.js?v=20261203b"></script><script src="music.js?v=20261203a"></script><script src="battle_stage.js?v=20261203a"></script><script src="battle_bg.js?v=20261203a"></script><script src="battle_fx.js?v=20261203a"></script><script src="skill_fx.js?v=20261203a"></script><script src="skill_fx2.js?v=20261203a"></script><script src="skill_fx_map.js?v=20261203a"></script><script src="field_gfx.js?v=20261203a"></script><script src="hero_gfx.js?v=20261203a"></script><script src="mon_data.js?v=20261203a"></script><script src="mon_art.js?v=20261203a"></script><script src="mon_skill.js?v=20261203b"></script><script src="dex.js?v=20261203a"></script><script src="dexbuff.js?v=20261203b"></script>
 <script>
 (()=>{
 const WSZ=(()=>{try{if(location.search.includes('sample'))return 700;const w=+localStorage.getItem('sbx_mvp_v1_w');if(w===700||w===560)return w;return localStorage.getItem('sbx_mvp_v1')?560:700}catch(e){return 560}})();
@@ -438,7 +438,7 @@ if(qUsable(it.id)){msg(document.body.classList.contains('touch')?'단축칸을 �
 switch(it.id){
 case'hoe':if(o===O.TALL){SFX.grass();obj[i]=0;const fn=1+Math.ceil(tlv('hoe')/2);add('fiber',fn);let s='';if(Math.random()<.2+.05*tlv('hoe')){add('seed',1);s=' 씨앗도 나왔다!'}if(Math.random()<.2){add('herb',1);s+=' 약초풀도 얻었다!'}msg(`섬유 ${fn}개를 얻었다!`+s)}else if(!o&&ground[i]===G.GRASS){SFX.dig();ground[i]=G.SOIL;areaDo(tx,ty,tlv('hoe'),j=>{if(!obj[j]&&ground[j]===G.GRASS)ground[j]=G.SOIL})}break;
 case'can':if(ground[i]===G.SOIL){SFX.water();wet[i]=1;areaDo(tx,ty,tlv('can'),j=>{if(ground[j]===G.SOIL)wet[j]=1})}break;
-case'axe':case'axe2':if(o===O.TREE){const hw=treeHi(i);if(hw&&gT('axe')<hw[1]){gateMsg(hw[0],hw[1],'도끼');break}SFX.chop();const v=tvar(tx,ty);if(hit(i,gNeed('axe',hw?hw[2]:3),hw?hw[0]:'wood',v===1?ri(2,3):ri(1,2),hw?ITEMS[hw[0]].name:'목재')){obj[i]=O.STUMP;stumps.set(i,day+5);const f=v===2?ri(1,2):R()<.15?1:0;if(f){add('berry',f);msg(`목재와 함께 나무열매 ${f}개가 떨어졌다!`)}}}break;
+case'axe':case'axe2':if(o===O.TREE){const hw=treeHi(i);if(hw&&gT('axe')<hw[1]){gateMsg(hw[0],hw[1],'도끼');break}SFX.chop();const v=tvar(tx,ty);if(hit(i,gNeed('axe',hw?hw[2]:3),hw?hw[0]:'wood',(v===1?ri(2,3):ri(1,2))+(R()<DXB.r(3)?1:0),hw?ITEMS[hw[0]].name:'목재')){obj[i]=O.STUMP;stumps.set(i,day+5);const f=v===2?ri(1,2):R()<.15?1:0;if(f){add('berry',f);msg(`목재와 함께 나무열매 ${f}개가 떨어졌다!`)}}}break;
 case'pick':case'pick2':if(ground[i]===G.TOWN||ground[i]===G.DOCK)msg('마을 시설은 가져갈 수 없다.');else if(o===O.ROCK){SFX.mine();if(hit(i,gNeed('pick',3),'stone',ri(1,2),'돌')&&Math.random()<.25)rockOre(i)}
 else if(o===O.BOX&&stash.get(i)&&stash.get(i).some(x=>x))msg('상자를 비워야 회수할 수 있다.');
 else if(o===O.BENCH||o===O.BED||o===O.TORCH||o===O.WALL||o===O.DOOR||o===O.BOX||o===O.FENCE||o===O.SWALL){const id={4:'bench',5:'bed',6:'torch',10:'boat',12:'wall',13:'door',14:'box',15:'fence',16:'swall'}[o];if(o===O.BOX)stash.delete(i);SFX.pickup();obj[i]=0;add(id,1);msg(`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 회수했다.`)}
@@ -697,8 +697,8 @@ if(e.sp&&R()<.35){await say(`${e.name}${josa(e.name,'은','는')} 주문을 외�
 else{await say(`${e.name}의 공격!`);if(!hitChk(e,t)){SFX.miss();await say(`${t.name}${josa(t.name,'은','는')} 재빨리 몸을 피했다!`);return false}n=dmg(e.atk,t.df,false)[0]}
 if(n<=0){await say(`${t.name}에게 데미지를 주지 못했다.`);return false}
 if(t._wd>0){const ab=Math.min(t._wd,n);t._wd-=ab;n-=ab;await say(`마력 장벽이 피해 ${ab}을(를) 흡수했다!${t._wd>0?'':' (장벽 소멸)'}`);if(n<=0){SFX.hit();return false}}
-t.hp=Math.max(0,t.hp-n);SFX.ehit();pmFx(t,'hurt');popNum(t.el,n,'red');const st=$('bstage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
-await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);if(t.hp<=0)await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`);if(t.hp<=0)await nbrRev(t);
+n=DXB.inc(t,n);t.hp=Math.max(0,t.hp-n);SFX.ehit();pmFx(t,'hurt');popNum(t.el,n,'red');const st=$('bstage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
+await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);await DXB.told();if(t.hp<=0)await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`);if(t.hp<=0)await nbrRev(t);
 if(B.party.every(p=>p.hp<=0)){B.done=1;SFX.wipe();const g=countInv('gold'),lost=Math.floor(g/2);if(lost)removeItem('gold',lost);B.tone='cs';await say(`주인공 일행은 전멸했다… 금화 ${lost}개를 잃었다.`);endBattle('dead');return true}
 return false}
 // 스킬 습득 알림: 화면 중앙 배너 + 효과음 + 전투 로그
@@ -718,20 +718,25 @@ return{close:()=>{p.classList.add('out');setTimeout(()=>p.remove(),350)},async r
 if(typeof r[3]==='number'){const b=el.querySelector('b'),n=r[3],t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/420);b.textContent='+'+Math.round(n*k);if(k<1&&b.isConnected)requestAnimationFrame(f)})()}
 await wait(i===els.length-1?200:330)}}}}
 async function victory(){B.tone='cs';B.done=1;if(window.SND)SND.jingle('fanfare');const alive=B.party.filter(p=>p.hp>0);await say('몬스터 무리를 물리쳤다!');
-const g=B.en.reduce((s,e)=>s+Math.round(e.g*GSL(e.sl||e.lv)),0),lk=alive.reduce((s,p)=>Math.max(s,p.luk),0),lf=Math.min(2,1+lk/200);
+const g=Math.round(B.en.reduce((s,e)=>s+Math.round(e.g*GSL(e.sl||e.lv)),0)*(1+DXB.r(5))),lk=alive.reduce((s,p)=>Math.max(s,p.luk),0),lf=Math.min(2,1+lk/200);
 const xb=buffOn('x')?1.3:1,share=alive.map(p=>Math.max(1,Math.round(xb*B.en.reduce((s,e)=>s+e.xp*XG(e.lv)*cl(1-.1*(p.lv-e.lv),.2,1),0))));
 add('gold',g);const rw={exp:alive.map((p,i)=>({n:p.name,x:share[i]})),gold:g,items:[],ups:[]},evs=[];
 for(let i=0;i<alive.length;i++){const p=alive[i],ref=p.ref,isH=!p.pet;ref.xp+=share[i];while(ref.lv<99&&ref.xp>=XPN(ref.lv)){ref.xp-=XPN(ref.lv);
 const b=isH?heroU():petU(ref);ref.hp=p.hp;ref.mp=p.mp;gainLv(ref,isH);p.hp=ref.hp;p.mp=ref.mp;const a=isH?heroU():petU(ref);Object.assign(p,{lv:a.lv,maxhp:a.maxhp,maxmp:a.maxmp});ref.hp=p.hp=a.maxhp;ref.mp=p.mp=a.maxmp;ref.sx=null;try{window.MSK&&MSK.cure&&MSK.cure(p,'all')}catch(e){}try{renderBParty()}catch(e){}
 evs.push({p,ref,isH,lv:ref.lv});rw.ups.push({n:p.name,lv:ref.lv})}}
-{const dc={};for(const e of B.en){if(ITEMS[MAT[e.k]]&&R()<.3*lf){const it=MAT[e.k];add(it,1);const full=LOOTQ&&LOOTQ.fresh;if(full)LOOTQ.fresh=0;const d=dc[it]=dc[it]||{id:it,n:0,full:0};d.n++;if(full)d.full=1}}rw.items=Object.values(dc)}
+{const dc={};for(const e of B.en){if(ITEMS[MAT[e.k]]&&R()<.3*lf*(1+DXB.r(6))){const it=MAT[e.k];add(it,1);const full=LOOTQ&&LOOTQ.fresh;if(full)LOOTQ.fresh=0;const d=dc[it]=dc[it]||{id:it,n:0,full:0};d.n++;if(full)d.full=1}}rw.items=Object.values(dc)}
 const rwp=rwPanel(rw);await rwp.run();await wait(800);
 for(const v of evs){const{p,ref,isH}=v;SFX.lvl();await say(`${p.name}의 레벨이 ${v.lv}${josa(String(v.lv),'으로','로')} 올랐다! HP·MP가 모두 회복되었다.`+(isH?' (능력치 포인트 +5 → 메뉴)':''));
 const sk=isH?JOBS[hero.job].sk:(PET_SK[p.name]||[]);for(const[k,l]of sk)if(l===v.lv){await skLearn(p.name,k)}}
 rwp.close();
-await onWin();const e=B.last,dx=e&&DEXN[String(e.base||'').replace(/^정예 /,'')];if(dx){const base=dx.tame*Math.min(2,1+.05*Math.max(0,hero.lv-e.lv))*lf*food*(hero.job==='thf'?1.3:1);food=1;
-if(R()<base){B.tone='ct';tameBanner(e.base);await say(`어라? ${e.base}${josa(e.base,'이','가')} 일어나 이쪽을 바라보고 있다…`);await say(`${e.base}${josa(e.base,'이','가')} 동료가 되고 싶어 한다!`);
-await new Promise(res=>btns('동료로 삼을까?',[['예',()=>{const p=newPet(dx.k,0,Math.min(e.lv,hero.lv),dx.no),nc=dexCard(dx.no);B.tone='ct';blog(`${dx.n}${josa(dx.n,'이','가')} 동료가 되었다!`+(pty.includes(p.uid)?' 함께 다닌다.':' 보관함으로 보냈다.')+(nc?` 📖 도감 No.${String(dx.no).padStart(3,'0')} 카드 획득!`:''));if(nc&&window.SND)SND.play('discover');res()}],['아니오',()=>{B.tone='cs';blog(`${e.base}${josa(e.base,'은','는')} 쓸쓸히 떠나갔다.`);res()}]]));await wait(700)}}
+await onWin();{const rate=(e,d)=>d.tame*Math.min(2,1+.05*Math.max(0,hero.lv-e.lv))*lf*food*(hero.job==='thf'?1.3:1)*(1+DXB.r(0));
+const offer=async(e,dx)=>{B.tone='ct';tameBanner(e.base);await say(`어라? ${e.base}${josa(e.base,'이','가')} 일어나 이쪽을 바라보고 있다…`);await say(`${e.base}${josa(e.base,'이','가')} 동료가 되고 싶어 한다!`);
+await new Promise(res=>btns('동료로 삼을까?',[['예',()=>{const p=newPet(dx.k,0,Math.min(e.lv,hero.lv),dx.no),c=DXB.card(dx);B.tone='ct';blog(`${dx.n}${josa(dx.n,'이','가')} 동료가 되었다!`+(pty.includes(p.uid)?' 함께 다닌다.':' 보관함으로 보냈다.')+(c.nc?` 📖 도감 No.${String(dx.no).padStart(3,'0')} 카드 획득!`:''));if(c.up)blog(c.up);if(c.nc&&window.SND)SND.play('discover');res()}],['아니오',()=>{B.tone='cs';blog(`${e.base}${josa(e.base,'은','는')} 쓸쓸히 떠나갔다.`);res()}]]));await wait(700)};
+// 보스는 마지막에 쓰러지지 않아도 교감 대상(이야기 전투 제외). 실패가 쌓이면 확률 상승
+const bs=!B.sty||B.sty==='fin'?DXB.boss(B.en):null,e=B.last,dx=e&&!e.noTame&&DXB.dexOf(e);let done=0;
+if(bs){if(R()<DXB.rate(bs.d,rate(bs.e,bs.d))){done=1;await offer(bs.e,bs.d)}else{const t=DXB.fail(bs.d);if(t){B.tone='ct';await say(t)}}}
+if(!done&&dx&&!(bs&&bs.d===dx)&&R()<rate(e,dx))await offer(e,dx);
+if(bs||dx)food=1}
 endBattle('win')}
 function endBattle(r){if(hero&&hero.bf)for(const b in hero.bf){if(!(hero.bf[b]>0&&hero.bf[b]<1000)||--hero.bf[b]<=0)delete hero.bf[b]}B.party.forEach(m=>{m.ref.hp=Math.max(0,m.hp);m.ref.mp=m.mp;if(m._mi)m.ref.sx=m.hp>0&&(m._sx==='psn'||m._sx==='brn')?m._sx:null});
 const fin=()=>{$('battle').style.display='none';$('bcmd').innerHTML='';uiOpen=false;grace=10;skip=null;renderBar();if(r==='dead'){transition(()=>{fullHeal();toSpawn();grace=10;save();msg('정신을 차려 보니 마지막으로 묵은 곳이었다… (금화 절반 손실)')})}else{if(hero.hp<=0)hero.hp=1;save()}};
@@ -1307,7 +1312,7 @@ function spawnForage(){const cnt=islands.map(()=>({}));for(let i=0;i<W*H;i++){co
 islands.forEach((l,k)=>{for(const[o,cap]of FCAP){let n=cnt[k][o]||0;for(let q=0;q<400&&n<cap;q++){const a=Math.random()*6.283,r=Math.random()*l.r,x=Math.round(l.x+Math.cos(a)*r),y=Math.round(l.y+Math.sin(a)*r);if(inb(x,y)&&imap[idx(x,y)]===k&&forageOk(o,x,y)){obj[idx(x,y)]=o;n++}}}})}
 function lifeDay(){for(const[i,d]of stumps)if(day>=d){if(obj[i]===O.STUMP)obj[i]=O.TREE;stumps.delete(i)}spawnForage()}
 const FNM={[O.MUSH]:'mushroom',[O.SHELL]:'shell',[O.WFLOW]:'wflower'};
-function lifeAct(tx,ty,i,o,it){if(decoAct(i,o,it))return true;if(o===O.CAVE){caveAct(i);return true}if(FNM[o]){const id=FNM[o];if(!canAdd(id)){msg(ITEMS[id].tool?'이미 가진 도구다.':'가방이 가득 찼다!');return true}obj[i]=0;const n=o===O.SHELL&&Math.random()<.08?0:1;if(n)add(id,1);else{add('pearl',1)}SFX.heal();msg(n?`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 주웠다!`:'조개 속에서 진주가 나왔다!');return true}
+function lifeAct(tx,ty,i,o,it){if(decoAct(i,o,it))return true;if(o===O.CAVE){caveAct(i);return true}if(FNM[o]){const id=FNM[o];if(!canAdd(id)){msg(ITEMS[id].tool?'이미 가진 도구다.':'가방이 가득 찼다!');return true}obj[i]=0;const n=o===O.SHELL&&Math.random()<.08?0:1;const x=n&&Math.random()<DXB.r(3)?1:0;if(n)add(id,1+x);else{add('pearl',1)}SFX.heal();msg(n?`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 주웠다!${x?' (숲의 손길 +1)':''}`:'조개 속에서 진주가 나왔다!');return true}
 if(o===O.ORE){if(it&&it.id==='pick'){const d=veinOre(i);if(gT('pick')<d[1]){gateMsg(d[0],d[1],'곡괭이');return true}if(hit(i,gNeed('pick',d[2]),d[0],ri(2,3),ITEMS[d[0]].name))add('stone',ri(1,2))}else msg(`${ITEMS[veinOre(i)[0]].name} 광맥이다. 손에 든 것을 내려놓고 맨손으로 캐자.`);return true}
 if(o===O.STUMP){msg('그루터기다. 며칠 지나면 다시 나무가 자란다.');return true}
 if(o===O.STOVE){openCook();return true}
@@ -1876,7 +1881,7 @@ if(mtab==='set'){if(msub==='help'||msub==='snd')el.innerHTML='';else{mtab=msub;_
 const nav=document.createElement('div');nav.className='msub';nav.innerHTML=[['help','도움말'],['key','단축키'],['sv','저장'],['snd','소리']].map(([k,n])=>`<button data-s="${k}" class="${k===msub?'on':''}">${n}</button>`).join('');
 el.prepend(nav);nav.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{msub=b.dataset.s;renderMenu()});
 if(msub==='help'){const d=document.createElement('div');el.appendChild(d);helpRender(d)}if(msub==='snd'){const d=document.createElement('div');el.appendChild(d);sndRender(d)}}
-else if(mtab==='ship')renderShip(el);else if(mtab==='dex')dexRender(el,{art:artGet,mini:artMini});else _rm0();
+else if(mtab==='ship')renderShip(el);else if(mtab==='dex'){el.innerHTML='';const bp=document.createElement('div'),dl=document.createElement('div');el.append(bp,dl);DXB.panel(bp);dexRender(dl,{art:artGet,mini:artMini})}else _rm0();
 document.querySelectorAll('#mtabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===mtab));
 const h=Math.floor(time/60)%24,mi=Math.floor(time%60/10)*10;$('mgold').innerHTML=`<div>${day}일째 ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}</div><div class="g">${money} G</div>`};
 
@@ -2072,7 +2077,7 @@ if(L)L.push([sx,sy-20,44,.8,'c']);else if(typeof XL!=='undefined'&&nightA()>0)XL
 if(!bv&&!uiOpen&&!busy&&Math.hypot(player.x-d.x,player.y-d.y)<12){if(canAdd(d.id)){_add2(d.id,d.n);gdrops.splice(j,1);SFX.heal();msg(`✦ ${ITEMS[d.id].name}${d.n>1?' ×'+d.n:''}${josa(ITEMS[d.id].name,'을','를')} 주웠다!`)}else if(!d.full){d.full=1;msg('가방이 가득 차서 주울 수 없다.')}}else d.full=0}}
 // 전투 승리: 희귀품은 바닥으로, 강화석 굴림
 const _onWin2=onWin;onWin=async function(){lootMode=true;dropSaid=false;try{await _onWin2()}finally{lootMode=false}
-gemRoll(player.x,player.y,Math.max(...B.en.map(e=>(e.i===2?2:1)*(e.boss||e.el||e.dgb?3:1))),GEM_H);
+gemRoll(player.x,player.y,Math.max(...B.en.map(e=>(e.i===2?2:1)*(e.boss||e.el||e.dgb?3:1)))*(1+DXB.r(6)),GEM_H);
 if(B.sem&&shEq('gold')){const g=Math.round(B.en.reduce((s,e)=>s+(e.g||0),0)*shEq('gold'));if(g){money+=g;await say(`해골 선수상의 위엄! 금화 ${g}개를 더 얻었다.`)}}
 if(dropSaid)await say('빛나는 무언가가 바닥에 떨어졌다!')};
 // 채집: 나무·돌·수확·낚시·던전 채광
@@ -2860,7 +2865,7 @@ for(const id in IA2){try{const c=IA2[id]();ICON[id]=c;ICONURL[id]=c.toDataURL()}
 // 전설 어종 (필요 낚싯대 등급 + 조건) · 낚싯대 등급이 높을수록 고급·희귀 어종 가중치 ↑
 FISHT.push(['arowana',3,.08,k=>gT('rod')>=3&&(k===0||k===1)&&wx.on&&isNight()],['anglerfish',3,.08,k=>gT('rod')>=3&&k<0&&isNight()],['sturgeon',3,.07,k=>gT('rod')>=4&&k===8&&!isNight()],['shadowray',3,.06,k=>gT('rod')>=5&&k===9&&isNight()]);
 const FTIER={bream:'h',tuna:'h',marlin:'r'};
-const fW=f=>{const t=gT('rod'),r=FTIER[f[0]],bt=(QS.bt||0)>0&&r?2:1;return f[1]*bt*(r==='h'?1+.5*t:r==='r'?1+.8*t:1)};
+const fW=f=>{const t=gT('rod'),r=FTIER[f[0]],bt=(QS.bt||0)>0&&r?2:1;return f[1]*bt*(r==='h'?1+.5*t:r==='r'?1+.8*t:1)*(r?1+DXB.r(2):1)};
 // 낚시 미끼: 낚시 의뢰 전용 보상. 사용하면 10회 던지는 동안 고급·희귀 어종 가중치 ×2 (QS.bt에 남은 횟수, 최대 40)
 {const icn=mk(16,16,g=>{P(g,'#c8c8d8',10,2,1,9);P(g,'#c8c8d8',8,11,3,1);P(g,'#c8c8d8',7,9,1,2);P(g,'#c8c8d8',9,2,2,1);P(g,'#e8809a',3,10,3,2);P(g,'#e8809a',5,9,3,2);P(g,'#c85a78',4,10,1,1);P(g,'#c85a78',7,9,1,1);P(g,'#000',3,10)});
  ICON.bait=icn;ICONURL.bait=icn.toDataURL();ITEMS.bait={name:'낚시 미끼'};DESC.bait='사용하면 10회 던지는 동안 고급·희귀 어종이 잘 낚인다. (낚시 의뢰 보상 · 판매 불가)';USABLE.push('bait');
@@ -3181,8 +3186,8 @@ function bskHit(e,live){const k=BSK[e.base],R2=()=>rnd(.9,1.1),out=[];let heal=0
  const live=B.party.filter(p=>p.hp>0),[hits,heal]=bskHit(e,live),s=SK[k];
  await say(`${e.name}의 ${s.n}!`);flash(s.kind==='mag'||s.kind==='drain'?'#a040ff':'#ff5030');SFX.magic();
  const st=$('bstage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
- for(const[t,n0]of hits){let n=n0;if(t.hp<=0)continue;if(t._wd>0){const ab=Math.min(t._wd,n);t._wd-=ab;n-=ab;if(n<=0)continue}t.hp=Math.max(0,t.hp-n);SFX.ehit();pmFx(t,'hurt');popNum(t.el,n,'red');
-  await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);if(t.hp<=0){await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`);await nbrRev(t)}}
+ for(const[t,n0]of hits){let n=n0;if(t.hp<=0)continue;if(t._wd>0){const ab=Math.min(t._wd,n);t._wd-=ab;n-=ab;if(n<=0)continue}n=DXB.inc(t,n);t.hp=Math.max(0,t.hp-n);SFX.ehit();pmFx(t,'hurt');popNum(t.el,n,'red');
+  await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);await DXB.told();if(t.hp<=0){await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`);await nbrRev(t)}}
  if(heal){e.hp=Math.min(e.maxhp,e.hp+heal);await say(`${e.name}의 HP가 ${heal} 회복되었다.`)}
  if(B.party.every(p=>p.hp<=0)){const g=countInv('gold'),lost=Math.floor(g/2);if(lost)removeItem('gold',lost);B.tone='cs';await say(`주인공 일행은 전멸했다… 금화 ${lost}개를 잃었다.`);endBattle('dead');return true}
  return false}}
@@ -3554,7 +3559,7 @@ pkLayout=function(){const st=$('bstage');if(!st||!B)return;const W=st.clientWidt
 setInterval(()=>{const st=$('bstage');if(st&&B)st.classList.toggle('f1',(BANI^=1)===1)},330);
 // ---------- 속성·스킬·상태이상 (mon_skill.js) ----------
 if(window.MSK){const W=MSK.init({SK,PET_SK,R,ri,rnd,cl,josa,B:()=>B,say:t=>say(t),liveE,hitE:(...a)=>hitE(...a),hitChk:(a,d)=>hitChk(a,d),dmg:(...a)=>dmg(...a),flash:c=>flash(c),get SFX(){return SFX},
- pmFx:(...a)=>pmFx(...a),popNum:(...a)=>popNum(...a),shake:()=>{const st=$('bstage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake')},countInv:k=>countInv(k),removeItem:(k,n)=>removeItem(k,n),add:(k,n)=>add(k,n),
+ pmFx:(...a)=>pmFx(...a),inc:(t,n)=>DXB.inc(t,n),told:()=>DXB.told(),psnBlock:t=>DXB.poisonBlock(t),popNum:(...a)=>popNum(...a),shake:()=>{const st=$('bstage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake')},countInv:k=>countInv(k),removeItem:(k,n)=>removeItem(k,n),add:(k,n)=>add(k,n),
  endBattle:r=>endBattle(r),victory:()=>victory(),fxDissolve:e=>fxDissolve(e),vfx:(...a)=>bVfx(...a)});
  enemyAct=W.ea(enemyAct);partyAct=W.pa(partyAct);hitE=W.he(hitE);afterTurn=W.at(afterTurn);startBattle=W.sb(startBattle);skTxt=W.st(skTxt);renderBParty=W.rp(renderBParty);
  document.head.insertAdjacentHTML('beforeend','<style>#bparty .mst{color:#d8a0ff;font-size:11px;font-weight:normal}</style>')}
@@ -3738,7 +3743,7 @@ function slPay(s){if(s[0]===s[1]&&s[1]===s[2])return SLP[s[0]];if(s.filter(v=>v=
 CZ.sl={r:[0,3,5],off:[0,0,0],stop:[1,1,1],win:0};CZ.hist.sl=[];
 // 칩 베팅으로 전환
 refund=function(){const t=tot();if(t)addC(t);CZ.bets={}};
-bet=function(k){if(CZ.busy)return;const c=CZ.chip;if(chips()<c){CZ.res='칩이 부족하다. 환전소에서 칩을 사자.';renderCz();return}if(tot()+c>500){CZ.res='한 판 최대 베팅은 500칩.';renderCz();return}addC(-c);CZ.bets[k]=(CZ.bets[k]||0)+c;SFX.slash();renderCz()};
+bet=function(k){if(CZ.busy)return;const c=CZ.chip;if(chips()<c){CZ.res='칩이 부족하다. 환전소에서 칩을 사자.';renderCz();return}if(tot()+c>czMax()){CZ.res=`한 판 최대 베팅은 ${czMax()}칩.`;renderCz();return}addC(-c);CZ.bets[k]=(CZ.bets[k]||0)+c;SFX.slash();renderCz()};
 settle=function(win){let w=0;for(const[k,v]of Object.entries(CZ.bets)){const m=win(k);if(m>0)w+=v*(m+1)}CZ.last={...CZ.bets};CZ.bets={};if(w)addC(w);return w};
 finish=function(t,w){CZ.busy=false;const st=Object.values(CZ.last).reduce((a,b)=>a+b,0);CZ.res=`${t}<br>${w?`<b class="up">+${w}칩 획득!</b> (베팅 ${st}칩)`:`<b class="dn">-${st}칩</b>`}`;w?SFX.win():SFX.hit();renderCz();save()};
 {const _pl=play;play=function(){if(CZ.g==='sl')return slSpin();if(CZ.g==='ex'||CZ.g==='pz')return;return _pl.apply(this,arguments)}}
@@ -3758,22 +3763,22 @@ function czExchange(){const g0=gold(),c0=chips(),mb=Math.floor(g0/CHIP_BUY);
  return`<div class="czx"><div class="xr"><b>칩 사기</b> <small>1칩 = ${CHIP_BUY}G</small><div class="xb">${[10,50,100,500].map(bb).join('')}<button data-xb="${mb}" ${mb<1?'disabled':''}>최대 ${mb}칩</button></div></div>
  <div class="xr"><b>칩 → 금화</b> <small>1칩 = ${CHIP_SELL}G (산 값의 절반)</small><div class="xb">${[10,50,100,500].map(sb).join('')}<button data-xs="${c0}" ${c0<1?'disabled':''}>전부 ${c0}칩</button></div></div>
  <div class="hint">칩을 금화로 바꾸면 절반만 돌려받는다. 칩은 카지노 게임과 경품 교환에 쓰자.</div></div>`}
-function czPrize(){return'<div class="czp">'+CZP.map(([id,p])=>{const I=ITEMS[id];return`<div class="prow"><span>${ic(id)}<b>${I.name}</b> <small>${DESC[id]}</small></span><span class="pr">${chipI}${p} <button data-pz="${id}" ${chips()<p?'disabled':''}>교환</button></span></div>`}).join('')+
- '</div><div class="hint">경품은 카지노에서만 구할 수 있다. 상점에 팔면 칩 가치의 10%만 받는다.</div>'}
+function czPrize(){return'<div class="czp">'+CZP.filter(([id])=>!czSmall()||CZP_S.includes(id)).map(([id,p])=>{const I=ITEMS[id];return`<div class="prow"><span>${ic(id)}<b>${I.name}</b> <small>${DESC[id]}</small></span><span class="pr">${chipI}${p} <button data-pz="${id}" ${chips()<p?'disabled':''}>교환</button></span></div>`}).join('')+
+ '</div><div class="hint">'+(czSmall()?'더 귀한 경품은 먼 사막의 큰 카지노에 있다고 한다. ':'')+'경품은 카지노에서만 구할 수 있다. 상점에 팔면 칩 가치의 10%만 받는다.</div>'}
 renderCz=function(){const g=CZ.g,rl=g==='rl',game=g==='rl'||g==='sb'||g==='sl',H=game?CZ.hist[g].slice(-12):[];
  const tabs=[['rl','룰렛'],['sb','시크보'],['sl','슬롯'],['ex','환전소'],['pz','경품']].map(([k,l])=>`<button data-g="${k}" class="${g===k?'on':''}">${l}</button>`).join('');
- let h=`<div class="t">🎰 카지노<span><span class="gd">${chipI}${chips()}칩</span> &nbsp;<span class="gd">${ic('gold')}${gold()} G</span></span></div><div class="stabs">${tabs}</div>`;
+ let h=`<div class="t">🎰 ${czSmall()?'벨라 간이 카지노':'카지노'}<span><span class="gd">${chipI}${chips()}칩</span> &nbsp;<span class="gd">${ic('gold')}${gold()} G</span></span></div><div class="stabs">${tabs}</div>`;
  if(g==='ex')h+=czExchange();else if(g==='pz')h+=czPrize();
  else{const cv=g==='rl'?'width="120" height="120" class="wh"':g==='sb'?'width="160" height="72" class="tr"':'width="72" height="30" class="sl"';
   h+=`<div class="czt"><canvas id="czc" ${cv}></canvas><div class="czr"><div class="res">${CZ.res}</div><div class="hist">${H.map(v=>g==='rl'?`<b class="hn ${v===0?'g':RED.has(v)?'r':'b'}">${v}</b>`:g==='sb'?`<b class="hn d">${v.join('')}</b>`:`<b class="hn d">${v.map(i=>`<img class="sh" src="${SLU[i]}">`).join('')}</b>`).join('')}</div>
-  <div class="chips">${[1,5,10,50,100,500].filter(v=>g!=='sl'||v<=100).map(v=>`<button data-chip="${v}" class="${v===CZ.chip?'on':''}">${v}</button>`).join('')}</div></div></div>`;
+  <div class="chips">${[1,5,10,50,100,500].filter(v=>v<=(g==='sl'?czSlMax():czMax())).map(v=>`<button data-chip="${v}" class="${v===CZ.chip?'on':''}">${v}</button>`).join('')}</div></div></div>`;
   if(g==='sl')h+=`<div class="slt">${SLN.map((n,i)=>`<span><img src="${SLI[i].toDataURL()}">×3 <b>${SLP[i]}배</b></span>`).join('')}<span><img src="${SLI[5].toDataURL()}">×2 <b>2배</b></span><span><img src="${SLI[5].toDataURL()}">첫 칸 <b>1배</b></span></div>
    <div class="cza"><span>베팅 <b class="gd">${CZ.chip}칩</b></span><button data-a="go" class="big" ${CZ.busy?'disabled':''}>레버 당기기 (Space)</button><button data-a="x">나가기</button></div>`;
   else h+=`${rl?boardRL():boardSB()}<div class="cza"><span>베팅 <b class="gd">${tot()}칩</b></span><button data-a="clr">취소</button><button data-a="re">재베팅</button><button data-a="go" class="big" ${CZ.busy||!tot()?'disabled':''}>${rl?'스핀':'굴리기'} (Space)</button><button data-a="x">나가기</button></div>`;
   h+=`<div class="hint">결과는 공정한 난수로 정해진다. 길게 보면 항상 집이 이긴다 (기대 회수율: 룰렛 97.3% · 슬롯 약 96%).</div>`}
  if(!game)h+='<div class="cza"><button data-a="x">나가기</button></div>';
  cz.innerHTML=h;
- cz.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(CZ.busy)return;refund();CZ.g=b.dataset.g;if(CZ.g==='sl'&&CZ.chip>100)CZ.chip=10;CZ.res=CZ.g==='sl'?'칩을 고르고 레버를 당기세요.':'칩을 고르고 판을 눌러 베팅하세요.';renderCz()});
+ cz.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(CZ.busy)return;refund();CZ.g=b.dataset.g;if(CZ.chip>(CZ.g==='sl'?czSlMax():czMax()))CZ.chip=10;CZ.res=CZ.g==='sl'?'칩을 고르고 레버를 당기세요.':'칩을 고르고 판을 눌러 베팅하세요.';renderCz()});
  cz.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{CZ.chip=+b.dataset.chip;renderCz()});
  cz.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>bet(b.dataset.bk));
  cz.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='x')closeCasino();else if(a==='go')play();else if(CZ.busy)return;else if(a==='clr'){refund();renderCz()}
@@ -3783,7 +3788,9 @@ renderCz=function(){const g=CZ.g,rl=g==='rl',game=g==='rl'||g==='sb'||g==='sl',H
  cz.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>{const id=b.dataset.pz,p=CZP.find(x=>x[0]===id)[1];if(chips()<p)return;if(!canAdd(id)){msg('가방이 가득 찼다!');CZ.res='가방이 가득 찼다!';return}
   askYN(`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 칩 ${p}개로 교환할까?`,()=>{if(chips()<p||!canAdd(id))return;addC(-p);add(id,1);SFX.win();msg(`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 받았다!`);renderCz();renderBar();save()})});
  drawCz();slDraw()};
-{const _oc=openCasino;openCasino=function(){if(typeof hero.cz!=='number')hero.cz=0;_oc.apply(this,arguments)}}
+// 지점: 벨라 등대(섬3) 간이 카지노는 베팅 한도가 낮고 고급 경품이 없다
+const czSmall=()=>!!room&&room.k===2,czMax=()=>czSmall()?20:500,czSlMax=()=>czSmall()?10:100,CZP_S=['czdagger','czvest','czslot','czwheel','czcat','czneon'];
+{const _oc=openCasino;openCasino=function(){if(typeof hero.cz!=='number')hero.cz=0;CZ.last={};if(CZ.chip>(CZ.g==='sl'?czSlMax():czMax()))CZ.chip=5;_oc.apply(this,arguments)}}
 document.head.insertAdjacentHTML('beforeend',`<style>
 #casino canvas.sl{width:288px;height:120px;background:#5a0a1a}
 #casino .slt{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 6px;font-size:var(--fs-s)}#casino .slt img{width:18px;height:18px;image-rendering:pixelated;vertical-align:middle}#casino .slt b{color:#ffd84a}#casino img.sh{width:12px;height:12px;image-rendering:pixelated;vertical-align:middle}
@@ -4466,7 +4473,7 @@ const t3InnOut=t=>{const b=t3Lay(t.lid).bl.find(b=>b.kind==='inn');return b?{x:t
 function t3Conv(k){const t=towns[k]||{kind:'none'},Ly=t3Lay(k),had=t.kind!=='none'&&t.x!=null,[ow,oh]=had?DIM(t):[0,0],near=had?{x:t.x+ow/2,y:t.y+oh/2}:{x:islands[k].x,y:islands[k].y};
  const sp=had&&spawn.x>=t.x-3&&spawn.x<=t.x+ow+2&&spawn.y>=t.y-2&&spawn.y<=t.y+oh+1;t3Wipe(t,k);
  const n=Object.assign({},t);['fk','ring','stock','port','_tl','_up','x','y'].forEach(f=>delete n[f]);
- Object.assign(n,{kind:'town',v2:1,v3:1,lid:k,w:Ly.w,h:Ly.h,th:T3TH[k]||'farm',nm:Ly.d.nm,lv:t.kind==='town'?t.lv||0:0,b:[...new Set(Ly.bl.filter(b=>b.kind==='shop').map(b=>b.tp))]});
+ Object.assign(n,{kind:'town',v2:1,v3:1,lid:k,w:Ly.w,h:Ly.h,th:T3TH[k]||'farm',nm:Ly.d.nm,lv:t.kind==='town'?t.lv||0:0,b:[...new Set(Ly.bl.filter(b=>b.kind==='shop').map(b=>b.tp))].slice(0,3)}); // 옛 마을 코드는 상점 3칸까지만 가정(벨라의 카지노는 배치도로 동작)
  const p=t3Find(k,n.w,n.h,near)||Object.assign(placeTown(k,n.w,n.h),{g:null});n.x=p.x;n.y=p.y;towns[k]=n;t3Stamp(n);
  const g=p.g||gateCoast(k,n.x,n.y,n.w,n.h);if(g){n.port={x:g.x,y:g.y,d:g.d,road:[g.gx,g.gy]};buildPort(n.port)}else{n.port=placePort(k,{x:n.x+(n.w>>1),y:n.y+(n.h>>1)});if(n.port)buildPort(n.port)}
  if(sp||solid(spawn.x,spawn.y)){const o=t3InnOut(n);if(sp||(spawn.x>=n.x&&spawn.x<n.x+n.w&&spawn.y>=n.y&&spawn.y<n.y+n.h))spawn={x:o.x,y:o.y}}n._new=1}
@@ -4485,7 +4492,12 @@ function t3Post(){towns.forEach((t,k)=>{if(!t||!t.v3)return;const Ly=t3Lay(t.lid
 {const _st=stampTown;stampTown=function(t){if(t&&t.v3)return t3Stamp(t);return _st.apply(this,arguments)}}
 {const _ev=ensureVillages;ensureVillages=function(){const r=_ev.apply(this,arguments);if(!towns)return r;let ch=0;
  try{for(let k=0;k<towns.length&&k<TOWN3.length;k++)if(!towns[k]||!towns[k].v3){t3Conv(k);ch=1}}catch(e){console.error(e)}
- if(ch){_ev.apply(this,arguments);try{wvClearTowns()}catch(e){}}try{t3Post()}catch(e){console.error(e)}return r}}
+ if(ch){_ev.apply(this,arguments);try{wvClearTowns()}catch(e){}}try{t3Post();t3AddCasino()}catch(e){console.error(e)}return r}}
+// 배치도에 새로 생긴 벨라 카지노를 기존 세이브의 마을에도 덧찍는다
+function t3AddCasino(){const t=towns&&towns.find(t=>t&&t.v3&&t.lid===2);if(!t)return;const b=t3Lay(2).bl.find(b=>b.tp===8);if(!b)return;const di=idx(t.x+b.dx,t.y+b.dy);if(obj[di]===O.INNDOOR)return;
+ const inB=(x,y)=>x>=t.x+b.x&&x<t.x+b.x+b.w&&y>=t.y+b.y&&y<t.y+b.y+b.h,ox=t.x+b.dx,oy=t.y+b.dy+1;
+ for(let y=t.y+b.y;y<t.y+b.y+b.h;y++)for(let x=t.x+b.x;x<t.x+b.x+b.w;x++){const i=idx(x,y);wet[i]=0;crops.delete(i);ground[i]=G.TOWN;obj[i]=O.BLD}obj[di]=O.INNDOOR;
+ folk.forEach(f=>{if(inB(f.tx,f.ty))Object.assign(f,{x:ox*T+8,y:oy*T+12,tx:ox,ty:oy,mv:0})});if(inB(spawn.x,spawn.y))spawn={x:ox,y:oy}}
 // 밤: 창문 불빛
 {const _dt=drawTowns;drawTowns=function(){_dt.apply(this,arguments);if(nightA()<=0)return;for(const b of blds){if(!b.t3||!b.img.win||!b.img.win.length)continue;const sx=b.x*T-camX,sy=b.y*T-camY;if(sx<-90||sy<-70||sx>VW+10||sy>VH+10)continue;const w=b.img.win[0];XL.push([sx+w[0],sy+w[1]])}}}
 // ---- 실내: 여관·상점·카지노·민가 ----
@@ -5307,7 +5319,7 @@ function ssTalk(q){const o=ssO(),st=ssSt(q),k=q.k;
 
 // ---------- 4막 · 섬10 「흑일의 끝」: 흑일의 제단(한 줄기 맵) · 제물의 잔영 · 3페이즈 최종전 · 엔딩 ----------
 // 상태: QS.sto.fin(엔딩을 본 적 있음) · 제단은 dg(k=9) 재사용(지하 층 없이 길 하나), 잔영 = 선택으로 떠난 사람들
-DGN.push('흑일의 제단');DGM.push(['고대 수호자','발키리','심연의 마도사']);
+DGN.push('흑일의 제단');DGM.push(['타락 천사','만티코어','그리모어']); // 도감 던전 3종(필드 6종은 섬10 필드에서)
 {const r=a2Row('원초의 용');DGB.push({n:'원초의 용',type:r[1],lv:r[2],hp:Math.round(r[3]*6.5),atk:Math.round(r[4]*1.12),df:Math.round(r[5]*1.1),agi:Math.round(r[6]*.7),xp:Math.round(r[7]*3.2),g:Math.round(r[8]*10),sp:r[9]?r[9].map(v=>Math.round(v*1.15)):null,c:['#e8d8c0','#2a0a10','#ff3020','#c82030']})}
 DGT.push({f:'#2a1418',f2:'#1c0c10',wt:'#08040a',wf:'#3a1a24',wm:'#180a10',ac:'#c82030'});
 {const k=9,c=DGT[k];DGI[k]={fl:[0,1,2,3].map(v=>mk(16,16,g=>{P(g,c.f,0,0,16,16);P(g,c.f2,0,7,16,1);P(g,c.f2,7,0,1,7);P(g,c.f2,3,8,1,8);P(g,c.f2,12,8,1,8);P(g,c.f2,0,15,16,1);
@@ -5369,7 +5381,7 @@ function altPre(){const F=sto().f||{},n=a3Nm(),P=[stNar('제단 위에 왕관을
 function altFight(m){const F=sto().f||{},r=a2Row('원초의 용'),B0=DGB[9],lv1=96,rep=!!sto().fin;
  const base=(n,lv,hp,atk,df,x)=>Object.assign({base:n,type:'일반',lv,hp,maxhp:hp,atk,df,agi:r[6],xp:Math.round(r[7]*.5),g:Math.round(r[8]*3),sp:null,luk:MLUK['일반'],k:9,i:0,spr:ACACHE[n],boss:1,dgb:1,notame:1,_hf:1},x||{});
  const k1=base('엘데라 3세',lv1,Math.round(refHP(lv1)*(F.h8==='C'?3:4.3)),Math.round(r[4]*.9*(F.h9==='A'?.9:1)),Math.round(r[5]*.85));
- const p2=()=>{B.ph2=p3;const e={...B0,base:'원초의 용',spr:ACACHE['원초의 용'],k:9,i:0,boss:1,dgb:1,notame:1,luk:MLUK[B0.type]};e.maxhp=e.hp;if(F.h9==='B')e.df=Math.round(e.df*.8);if(F.h9==='A')e.atk=Math.round(e.atk*.9);e._intro='왕의 몸이 갈라지고, 영원의 대가로 얻은 원초의 용이 제단을 찢고 일어섰다!'+(F.h9==='B'?' 용의 가슴에 각인과 같은 문양이 드러난다 — 약점이다!':'');return e};
+ const p2=()=>{B.ph2=p3;const e={...B0,noTame:rep?0:1,base:'원초의 용',spr:ACACHE['원초의 용'],k:9,i:0,boss:1,dgb:1,notame:1,luk:MLUK[B0.type]};e.maxhp=e.hp;if(F.h9==='B')e.df=Math.round(e.df*.8);if(F.h9==='A')e.atk=Math.round(e.atk*.9);e._intro='왕의 몸이 갈라지고, 영원의 대가로 얻은 원초의 용이 제단을 찢고 일어섰다!'+(F.h9==='B'?' 용의 가슴에 각인과 같은 문양이 드러난다 — 약점이다!':'');return e};
  const p3=()=>{const e={...B0,base:'흑일의 불꽃',spr:ACACHE['흑일의 불꽃']||ACACHE['원초의 용'],k:9,i:0,boss:1,dgb:1,notame:1,luk:MLUK[B0.type],_hf:1};e.hp=e.maxhp=Math.round(B0.hp*.7);e.atk=Math.round(B0.atk*(F.h9==='A'?1.1:1.25));e.df=Math.round(B0.df*.9);e.xp=Math.round(B0.xp*.5);e.g=Math.round(B0.g*.5);e._intro='「끝나지 않는다… 끝나게 두지 않는다!」 용의 몸이 흑일의 불꽃으로 타오른다!';return e};
  dg.inv=Infinity;dg.fm=m;const go=()=>{startBattle({k:9,z:3},{en:[k1],o:{bg:dgBg(9),noflee:1,dgm:0,sty:'fin',ph2:p2}});
   try{blog((F.h8==='C'?'기록이 고쳐 쓰여 왕의 힘이 약해졌다. ':'')+(F.h9==='A'?'얼음의 군단이 용의 발톱을 막아 준다. ':''))}catch(e){}};
@@ -5883,6 +5895,14 @@ requestAnimationFrame(loop);
 // 늦게 덧씌운 직업 기술(성검·성역·각인)도 행동 문맥(VA)을 갖게 해 돌진·복귀·스킬 이펙트가 동작하도록
 {const _pa=partyAct,K2=['hblade','sanct','pact',...MKS];partyAct=async function(m,c){const s=c&&c.k==='sk'&&SK[c.s];if(VA||!BS||!s||!K2.includes(s.kind))return _pa.apply(this,arguments);
  VA={u:m._u,m,c};try{return await _pa.apply(this,arguments)}finally{const v=VA;vq(async()=>{if(!BS||!v||!v.u)return;if(v.dashed)await BX().jumpBack(BS,v.u);v.u.aura=null;BS.tw(v.u,{ox:0,oy:0},180);BS.camReset();BS.dimTo(0,180)});await VQ;VA=null}}}
+// ---------- 도감 버프 연결 (dexbuff.js) ----------
+DXB.init({hero:()=>hero,B:()=>B,say:t=>say(t),josa,save:()=>save(),
+ inTown:()=>{if(room)return true;if(dg||player.boat||!towns)return false;const x=Math.floor(player.x/T),y=Math.floor(player.y/T);return towns.some(t=>{if(t.kind==='none')return false;const[w,h]=DIM(t);return x>=t.x-1&&x<=t.x+w&&y>=t.y-1&&y<=t.y+h})}});
+// 잿불의 투지: 행동 중인 아군을 기억해 두고 적 피해에 반영
+{const _pa=partyAct;partyAct=async function(m,c){const b=B;if(b)b._dxa=m;try{return await _pa.apply(this,arguments)}finally{if(b)b._dxa=null}}}
+{const _he=hitE;hitE=function(e,n,k){const m=B&&B._dxa;if(m&&!e.ref&&m.hp<=m.maxhp*.5){const f=DXB.r(7);if(f)n=Math.max(1,Math.round(n*(1+f)))}return _he.call(this,e,n,k)}}
+// 턴 경과(서리 장막) · 각인의 공명
+{const _at=afterTurn;afterTurn=function(){if(B&&!B.done){B._dxt=(B._dxt||0)+1;const f=DXB.r(9);if(f)B.party.forEach(m=>{if(m.hp>0&&m.mp<m.maxmp)m.mp=Math.min(m.maxmp,m.mp+Math.max(1,Math.round(m.maxmp*f)))})}return _at.apply(this,arguments)}}
 })();
 </script>
 <style id="ui-v2">
