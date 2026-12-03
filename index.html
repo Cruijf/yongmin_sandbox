@@ -4240,7 +4240,7 @@ function stTalk(id){const o=sto(),s=o.s,F=o.f;
   stSp('marta','백 년 전 엘데라의 왕이 백성을 모두 바친 <b>흑일(黑日)</b>의 밤… 그때 바쳐지지 못한 제물에게 남는 표식이라더군. 어머니가 입버릇처럼 하시던 얘기야. 나도 흘려듣고 말았는데.'),
   stSp('marta','그 각인은 밤마다 괴물을 끌어당길 걸세. 조심하게, 자네.'),
   stSp('marta','요즘 하젤 항은 흉년이야. 항만장 <b>볼크</b>가 굶은 사람들에게 붉은 통행증을 주며 묘지에서 \'배급\'을 받으라 하는데… 돌아온 사람이 없어. 저기 리네라는 아이의 오빠도 그랬지.')],()=>{s[0]=1;if(sto().tu===0)setTimeout(tuOffer,300)})}
-  else if(s[0]>=ST_END[0])stDlg([stSp('marta',F.h1==='B'?'리네는 그날 이후로 보이지 않아. 배에 실려 갔다는 소문도 있고… 묻지 말게.':F.h1==='A'?'볼크가 바다에 던져진 날, 항구 사람들은 아무도 울지 않았지. 다들 배가 고팠으니까.':'묘지에서 비명이 들렸다는 사람이 있었네. …자네가 한 일은 묻지 않겠네.'),stSp('marta','각인은 아직 그대로지? 계약이 하나 끊어져도 제물의 표식은 남는 법이야. 바다 너머에도 자네를 부르는 것들이 있을 걸세.')]);
+  else if(s[0]>=ST_END[0])stDlg([stSp('marta',F.h1==='B'?'리네는 그날 이후로 보이지 않아. 배에 실려 갔다는 소문도 있고… 묻지 말게.':F.h1==='A'?'볼크가 바다에 던져진 날, 항구 사람들은 아무도 울지 않았지. 다들 배가 고팠으니까.':'묘지에서 비명이 들렸다는 사람이 있었네. …자네가 한 일은 묻지 않겠네.'),stSp('marta','각인은 아직 그대로지? 계약이 하나 끊어져도 제물의 표식은 남는 법이야. 바다 너머에도 자네를 부르는 것들이 있을 걸세.'),...(isGL()?[stSp('marta',isGL())]:[])]);
   else stDlg([stSp('marta','각인을 숨기게. 밤에는 특히.')]);return}
  if(id==='rine'){if(s[0]===0)stDlg([stSp('rine','…오빠가 안 와. 마르타 할머니가 낯선 사람을 찾고 있었어.')]);
   else if(s[0]===1)stDlg([stSp('rine','오빠가 볼크 아저씨한테 빨간 통행증을 받았어. 묘지에 가면 빵을 준대서… 사흘 전에 갔는데 안 와.'),
@@ -6037,6 +6037,24 @@ setInterval(()=>{try{enTick()}catch(e){console.error(e)}},500);
   if(t){const line=`<div>· <b>강화</b> ${t}</div>`;if(stTr.style.display==='block'&&stTr.innerHTML.indexOf('· <b>강화</b>')<0)stTr.insertAdjacentHTML('beforeend',line);
    else if(stTr.style.display!=='block'){const rc=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${line}`;stTr.style.display='block';stTr.style.top=(rc.bottom+6)+'px';stTr.style.left=rc.left+'px'}
    qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}}}catch(e){}return r}}
+// ---- 다음 섬 안내: 이야기(마르타·이야기 패널·알림)·해도 표시 + 권장 Lv 위험 경고. 항해는 막지 않음 ----
+const isRec=k=>MLV(MONS[k][0][2]);
+function isDirTo(k){const[px,py]=ptile(),l=islands[k],a=Math.atan2(l.y-py,l.x-px);return DIR8[((Math.round(a/(Math.PI/4))%8)+8)%8]}
+function nextIsle(){try{if(!hero||!QS||!QS.sto)return -1;const o=sto(),s=o.s;let k=0;while(k<9&&(s[k]||0)>=ST_END[k])k++;if(k<1||k>8||disc.includes(k)||isTierK(k)>isTier())return -1;return k}catch(e){return -1}}
+function isGL(){const k=nextIsle();if(k<0)return null;const l=islands[k],oth=[...Array(9).keys()].some(j=>j>k&&!disc.includes(j)&&isTierK(j)<=isTier());
+ return `<b>${isDirTo(k)}쪽</b> 바다로 나가 <b>${l.name.replace(/\(.*\)/,'')}</b>을 찾아보게. 권장 Lv ${isRec(k)}.${oth?' 다른 섬은 훨씬 위험하니 순서대로 가야 하네.':''}`}
+{const _sn=stNote;stNote=function(){const r=_sn.apply(this,arguments);try{const k=nextIsle(),h=$('hud');if(k>=0&&h&&!uiOpen){const line=`<div>· <b>항로</b> ${isDirTo(k)}쪽 ${islands[k].name.replace(/\(.*\)/,'')} (권장 Lv ${isRec(k)})</div>`;
+  if(stTr.style.display==='block'&&stTr.innerHTML.indexOf('· <b>항로</b>')<0)stTr.insertAdjacentHTML('beforeend',line);
+  else if(stTr.style.display!=='block'){const rc=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${line}`;stTr.style.display='block';stTr.style.top=(rc.bottom+6)+'px';stTr.style.left=rc.left+'px'}
+  qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}}catch(e){}return r}}
+{const _dm=drawMap;drawMap=function(c,sc,full){_dm.apply(this,arguments);if(!full||!hero)return;try{const x=c.getContext('2d'),k=nextIsle();x.save();x.font='bold 11px sans-serif';x.textAlign='center';x.lineWidth=3;
+  islands.forEach((is,j)=>{if(!disc.includes(j)||j===0)return;const rc=isRec(j),bad=hero.lv<rc;x.strokeStyle='#000';x.fillStyle=bad?'#ff7a7a':'#9fe29f';const t=`권장 Lv ${rc}`,tx=is.x*sc,ty=(is.y-is.r)*sc+10;x.strokeText(t,tx,ty);x.fillText(t,tx,ty)});
+  if(k>=0){const l=islands[k],cx=l.x*sc,cy=l.y*sc,R=(l.r+24)*sc,p=(performance.now()/400|0)%2;x.strokeStyle=p?'#ffd84a':'#fff';x.lineWidth=3;x.setLineDash([10,8]);x.beginPath();x.arc(cx,cy,R,0,6.283);x.stroke();x.setLineDash([]);
+   x.font='bold 14px sans-serif';x.fillStyle='#ffd84a';x.strokeStyle='#000';x.lineWidth=4;const t=`▶ 다음 목적지 (${isDirTo(k)}쪽)`;x.strokeText(t,cx,cy-R-6);x.fillText(t,cx,cy-R-6)}
+  x.restore()}catch(e){}}}
+{let ann=-1;const warnT={};setInterval(()=>{try{if(!hero||!QS||!QS.sto||uiOpen||busy||(typeof B!=='undefined'&&B))return;const k=nextIsle();if(k>=0&&k!==ann){ann=k;const o=sto();if(o.gd!==k){o.gd=k;msg(`🧭 다음 목적지: ${isDirTo(k)}쪽 ${islands[k].name.replace(/\(.*\)/,'')} (권장 Lv ${isRec(k)}) — 해도(M)에 표시했다.`)}}
+  if(player&&player.boat){const[px,py]=ptile(),now=performance.now();islands.forEach((l,j)=>{if(j===0||j===9)return;const rc=isRec(j);if(hero.lv>=rc||Math.hypot(px-l.x,py-l.y)>l.r+30||now-(warnT[j]||-1e9)<25000)return;warnT[j]=now;
+   msg(`⚠ ${l.name.replace(/\(.*\)/,'')} — 몬스터 Lv${rc}~. 지금 Lv${hero.lv}${hero.lv<rc-5?'로는 매우 위험하다. 순서대로 다른 섬부터 가자.':'은 아직 이르다.'}`)})}}catch(e){console.error(e)}},1000)}
 // ---- 첫 전투 튜토리얼(슬라임): 공격 → 도구 → 스킬(강타) → 마무리 → 동료. 행동을 제한하고 결과를 고정해 반드시 같은 순서로 진행 ----
 const TCH=['<b>전투 배우기 1/4 · 공격</b><br>전투는 <b>턴제</b>다. 한 턴에 행동을 고르면 양쪽이 빠른 쪽부터 차례로 행동한다.<br><b>「싸운다」</b>로 슬라임을 공격해 보자.',
  '<b>전투 배우기 2/4 · 도구</b><br>슬라임의 반격으로 HP가 줄었다. <b>「도구」</b>에서 <b>약초</b>를 써서 회복하자. 도구를 쓴 턴에도 상대는 공격한다.',
