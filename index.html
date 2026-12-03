@@ -593,23 +593,31 @@ else{for(let y=8;y<23;y++){const w=Math.floor((y-6)*.7);Pp(y===22?dk:col,12-w,y,
 return c}
 let B=null,skip=null;
 const wait=ms=>new Promise(r=>{const t=setTimeout(r,ms);skip=()=>{clearTimeout(t);r()}});
-function fmtLog(t,tone){let h=t,cls='',gl='▶',side=tone==='ce'?'sl':'sr';
-h=h.replace(/(\d+)(의 데미지)/,(m,n,r)=>`<b class="dn${n.length>=3?' big':''}">${n}</b>${r}`).replace(/(HP|MP)가 (\d+) 회복/,'$1가 <b class="hn">$2</b> 회복');
-if(/회심의 일격/.test(t)){cls='lcrit';gl='★'}
-else if(/레벨이 .*올랐다/.test(t)){cls='llv';gl='▲';side='sc'}
-else if(/데미지를 입었다|\d+의 데미지/.test(t)){gl='◆'}
-else if(/회복되었다|회복했다/.test(t)&&/HP|MP/.test(t)){cls='lheal';gl='♥'}
-else if(/^미스!|피했다|피해냈다/.test(t)){cls='lmiss';gl='～'}
-else if(/쓰러졌다|전멸/.test(t)){cls='ldown';gl='✕'}
-else{const m=t.match(/^(.+?)의 (.+?)(!+)$/);if(m){if(m[2]!=='공격'){gl='✦';h=`${m[1]}의 <b class="sn">${m[2]}</b>${m[3]}`}}else if(tone==='cs'||tone==='ct'){gl=tone==='ct'?'♡':'※';side='sc'}else gl='·'}
-return `<span class="ln ${tone||''} ${side} ${cls}"><span class="bb"><i class="gl">${gl}</i><span>${h}</span></span></span>`}
-const LG_ANN=/^(.+?)의 (.+?)(!+)$/,LG_RES=/데미지를 입었다|\d+의 데미지|회복되었다|회복했다|피했다|피해냈다|주지 못했다|흡수했다|되살아났다|^미스!/,lgG=x=>x==='ce'?'e':x==='cs'||x==='ct'?'s':'p';
-function fmtMerged(parts,tone){let h=fmtLog(parts.join(' '),tone);const a=parts[0],m=a.match(LG_ANN);if(m&&m[2]!=='공격')h=h.replace(a,`${m[1]}의 <b class="sn">${m[2]}</b>${m[3]}`);return h}
-function blog(t){const tn=B.tone,m=B.mg;let mg=0;
-if(m&&lgG(tn)===lgG(m.tone)&&lgG(tn)!=='s'){if(/^회심의 일격/.test(t)){m.parts.push(t);mg=1}else if(!m.res&&LG_RES.test(t)){m.parts.push(t);m.res=1;mg=1}}
-if(mg)B.lines[B.lines.length-1]=fmtMerged(m.parts,tn);
-else{B.lines.push(fmtLog(t,tn));B.mg=lgG(tn)!=='s'&&LG_ANN.test(t)&&!LG_RES.test(t)&&!/회심의 일격/.test(t)?{tone:tn,parts:[t],res:0}:null}
-B.lines=B.lines.slice(-5);const n=B.lines.length,el=$('blog');el.innerHTML=B.lines.map((l,i)=>l.replace('class="ln',i===n-1?(mg?'class="ln upd':'class="ln new'):`class="ln o${Math.min(3,n-1-i)}`)).join('');el.scrollTop=el.scrollHeight;renderBParty()}
+const LG_RES=/데미지를 입었다|\d+의 데미지|회복되었다|회복했다|피했다|피해냈다|주지 못했다|흡수했다|되살아났다|^미스!/,lgG=x=>x==='ce'?'e':x==='cs'||x==='ct'?'s':'p';
+const lgNm=(n,g)=>`<span class="lg${g==='e'?'e':'a'}">${n}</span>`,lgNum=t=>t.replace(/(\d+)/g,'<b class="lgn">$1</b>');
+function lgAnn(t){if(/레벨이 .*올랐다|데미지|회복|HP|MP|회심/.test(t))return null;let m=t.match(/^(.+?)의 (.+?)!+$/);if(m)return{a:m[1],s:m[2]};m=t.match(/^(.+?)[은는] 주문을 외쳤다!$/);return m?{a:m[1],s:'주문'}:null}
+function lgRes(t,g){const og=g==='e'?'a':'e',N=(n,c)=>lgNm(n,c==='a'?'p':'e');let m,k=/쓰러뜨렸다/.test(t);
+if(m=t.match(/^(.+?)에게 (\d+)의 데미지!/)||t.match(/^(.+?)[은는] (\d+)의 데미지를 입었다!?$/))return{h:`${N(m[1],og)}에게 <b class="lgn">${m[2]}</b> 피해${k?' · <span class="lgk">쓰러뜨렸다</span>':''}`,s:`${N(m[1],og)} <b>−${m[2]}</b>${k?' · 쓰러짐':''}`};
+if(m=t.match(/^미스! (.+?)[은는] /)||t.match(/^(.+?)[은는] 재빨리 몸을 피했다/))return{h:`${N(m[1],og)}에게 <span class="lgm">빗나감</span>`,s:`${N(m[1],og)} <span class="lgm">빗나감</span>`};
+if(m=t.match(/^(.+?)에게 데미지를 주지 못했다/))return{h:`${N(m[1],og)}에게 <span class="lgm">피해 없음</span>`,s:`${N(m[1],og)} <span class="lgm">피해 없음</span>`};
+if(m=t.match(/^(.+?)의 (HP|MP)가 (\d+) 회복/)){const x=`<b class="lgh">+${m[3]}${m[2]==='MP'?' MP':''}</b>`;return{h:`${N(m[1],g==='e'?'e':'a')}의 ${m[2]==='MP'?'MP':'HP'} ${x}`,s:`${N(m[1],g==='e'?'e':'a')} ${x}`}}
+if(m=t.match(/^(.+?)[이가] 되살아났다/))return{h:`${N(m[1],'a')} <b class="lgh">되살아났다</b>`,s:`${N(m[1],'a')} <b class="lgh">되살아났다</b>`};
+if(m=t.match(/^(.+?)[은는] 쓰러졌다/))return{h:`${N(m[1],g==='e'?'a':'e')} <span class="lgk">쓰러졌다</span>`,s:`${N(m[1],g==='e'?'a':'e')} <span class="lgk">쓰러짐</span>`};
+return{h:lgNum(t),s:t}}
+function lgCard(en,fx){const cls=`lgc ${en.g} ${en.crit?'crit':''} ${fx||''}`;
+if(en.g==='s'){const t=en.parts.join(' ');return`<div class="lgc s ${en.tone} ${/레벨이 .*올랐다/.test(t)?'lv':''} ${fx||''}"><i>${en.tone==='ct'?'♡':/레벨이 .*올랐다/.test(t)?'▲':'※'}</i><span>${lgNum(t)}</span></div>`}
+const A=lgAnn(en.parts[0]),R=en.parts.slice(A?1:0),tag=en.crit?'<span class="lgcr">치명타!</span>':'';let h='';
+if(A)h+=`<div class="lgt">${lgNm(A.a,en.g)}의 ${A.s==='공격'?'공격':`<b>${A.s}</b>`}!${tag}</div>`;
+h+=R.map((p,i)=>`<div class="lgr">${lgRes(p,en.g).h}${!A&&i===0?tag:''}</div>`).join('');
+return`<div class="${cls}">${h}</div>`}
+function lgLine(en,i){const t=en.parts.join(' ');if(en.g==='s')return`<div class="lgo o${i}"><span class="lgm">※</span> ${t}</div>`;
+const A=lgAnn(en.parts[0]),R=en.parts.slice(A?1:0).map(p=>lgRes(p,en.g).s);
+return`<div class="lgo o${i}">${A?`${lgNm(A.a,en.g)} ${A.s}`:''}${A&&R.length?' ▸ ':''}${R.length?R[0]:A?'':t}${en.crit?' <span class="lgcr">치명</span>':''}</div>`}
+function lgRender(fx){const E=B.ents||[],cur=E[E.length-1];if(!cur)return;const el=$('blog');el.innerHTML=lgCard(cur,fx)+E.slice(-4,-1).reverse().map((e,i)=>lgLine(e,i+1)).join('')}
+function blog(t){const tn=B.tone,g=lgG(tn),E=B.ents||(B.ents=[]),m=B.mg,cr=/^회심의 일격/.test(t);let fx='new';
+if(m&&g===m.g&&g!=='s'&&(cr||(!m.res&&LG_RES.test(t)))){if(cr)m.crit=1;else{m.parts.push(t);m.res=1}m.tone=tn;fx='upd'}
+else{const sys=g==='s'||/레벨이 .*올랐다/.test(t),en={g:sys?'s':g,tone:tn,parts:[t],res:0,crit:cr?1:0};E.push(en);if(E.length>6)E.shift();B.mg=!sys&&lgAnn(t)?en:null}
+lgRender(fx);renderBParty()}
 async function say(t){blog(t);await wait(620)}
 function renderBParty(){const el=$('bparty');if(el.children.length!==B.party.length){el.innerHTML='';B.party.forEach(()=>{const d=document.createElement('div');d.innerHTML='<div class="nm"></div><div class="s"></div><div class="hpb"><i></i></div>';el.appendChild(d)})}
 B.party.forEach((m,i)=>{const d=el.children[i];m.el=d;const keep=[...d.classList].filter(c=>c==='hurt'||c==='healfx');d.className=['pm',...keep,m.hp<=0?'dead':m.hp<m.maxhp/4?'low':'',B.cur===i?'act':''].join(' ');
@@ -710,7 +718,7 @@ return false}
 // 스킬 습득 알림: 화면 중앙 배너 + 효과음 + 전투 로그
 function skLearn(who,k){const s=SK[k];if(!s)return Promise.resolve();SFX.skill();
  try{const d=document.createElement('div');d.className='sklb';d.innerHTML=`<i>✦ NEW SKILL ✦</i><b>${s.n}</b><small>${who}${josa(who,'이','가')} 새 스킬을 익혔다!${s.cost?` · MP ${s.cost(1)}~`:''}</small>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}catch(e){}
- if(typeof B!=='undefined'&&B&&B.lines){B.tone='cs';blog(`✦ ${who}${josa(who,'은','는')} 「${s.n}」${josa(s.n,'을','를')} 익혔다! ✦`)}
+ if(typeof B!=='undefined'&&B){B.tone='cs';blog(`✦ ${who}${josa(who,'은','는')} 「${s.n}」${josa(s.n,'을','를')} 익혔다! ✦`)}
  return wait(1900)}
 function tameBanner(n){try{if(window.SND)SND.play('discover');const d=document.createElement('div');d.className='sklb tmb';d.innerHTML=`<i>♥ TAMING ♥</i><b>${n}</b><small>동료가 되고 싶어 한다!</small>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}catch(e){}}
 function rwPanel(rw){const p=document.createElement('div');p.id='rwp';const R=[],e0=rw.exp[0];
@@ -5921,6 +5929,14 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #mbody .scard .sh{color:#fff}#mbody .scard .sgrid b{color:#fff}#mbody .scard .t2{color:var(--sub)}
 #bcmd{display:flex!important;flex-direction:column!important;gap:4px!important;min-height:0!important;overflow-y:auto}#bcmd .t{margin-bottom:1px}#bcmd button{padding-top:4px!important;padding-bottom:4px!important;min-height:32px;margin:0!important}
 @media(pointer:coarse),(max-width:600px){#bcmd button{min-height:36px}}
+#blog{display:flex!important;flex-direction:column;gap:3px;overflow:hidden;min-height:0}
+#blog .lgc{padding:6px 9px 7px;border-left:3px solid #4a8ae0;border-bottom:1px solid #2a2a3a;line-height:1.55;font-size:var(--fs-l,17px)}
+#blog .lgc.e{border-left-color:#d08850}#blog .lgc.crit{border-left-color:#ff6a86}#blog .lgc.s{border:0;text-align:center;color:#ffe9a0;font-size:var(--fs-m)}#blog .lgc.s i{font-style:normal;margin-right:6px;color:#e8dcb0}#blog .lgc.s.ct{color:#ffc0dc}#blog .lgc.s.lv{color:#ffd84a}
+#blog .lgt{color:#e8e8ee}#blog .lgt b{color:#fff;font-weight:700}#blog .lgr{color:#e8e8ee}#blog .lgn{color:#fff;font-size:1.3em;font-weight:700;margin:0 1px}#blog .lgh{color:#7be08a;font-size:1.15em}
+#blog .lga{color:#7fb8ff;font-weight:700}#blog .lge{color:#e8a878;font-weight:700}#blog .lgm{color:#8a93a6}#blog .lgk{color:#c8c8d4}#blog .lgcr{margin-left:8px;color:#ff8aa6;font-size:.8em;font-weight:700}
+#blog .lgo{font-size:var(--fs-s,12px);color:#b8b8c8;padding:0 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#blog .lgo b{color:#e8e8ee;font-weight:500}#blog .lgo.o1{opacity:.9}#blog .lgo.o2{opacity:.65}#blog .lgo.o3{opacity:.45}
+#blog .lgc.new{animation:lgIn .2s ease-out}#blog .lgc.upd .lgn{animation:lgPop .25s}#blog .lgc.crit.new,#blog .lgc.crit.upd{animation:lgShake .35s}
+@keyframes lgIn{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:none}}@keyframes lgPop{0%{transform:scale(1.8)}100%{transform:none}}@keyframes lgShake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}100%{transform:none}}
 @media(max-width:600px){#mbody .swg{grid-template-columns:1fr}}
 @media(pointer:coarse),(max-width:600px){#mbody .strow button{min-width:46px;min-height:40px}}
 </style>`);
