@@ -5949,6 +5949,8 @@ Object.assign(SK,{ward:{n:'마력 장벽',cost:L=>8+(L/8|0),tgt:'all',kind:'ward
  m._wd=Math.max(m._wd||0,Math.round((3+1.5*m.lv)*spMul(m)));try{pmFx(m,'healfx')}catch(e){}await say(`마력의 장벽이 ${m.name}을(를) 감싼다! (피해 ${m._wd} 흡수)`)}}
 // 후반 레벨업 피로도 완화(2026-12-03): 적 Lv45 이상 경험치 배율 — Lv51까지 ×1.0 → Lv63 ×1.25 → Lv75 이후 ×1.6 (레벨당 전투 수 후반 19→약 12회)
 {const _xg=XG;const XR=[[45,1],[51,1],[63,1.25],[75,1.6],[99,1.6]];XG=function(lv){const v=_xg.apply(this,arguments);lv=Math.max(1,lv||1);if(lv<=XR[0][0])return v;let i=0;while(i<XR.length-2&&XR[i+1][0]<lv)i++;const a=XR[i],b=XR[i+1],t=Math.min(1,(lv-a[0])/(b[0]-a[0]));return v*(a[1]+(b[1]-a[1])*t)}}
+// 10시간 클리어 밸런스: 적 Lv20→30 구간에서 획득 경험치(전투·의뢰) 배율 1→XMUL(2.7) — Lv20 이하(초반)는 무변경. 필요 경험치·몬스터 능력치 그대로, 기존 세이브에도 즉시 적용
+const XMUL=2.7;{const _x2=XG;XG=function(lv){const v=_x2.apply(this,arguments);lv=lv||1;return v*(lv<=20?1:lv>=30?XMUL:1+(XMUL-1)*(lv-20)/10)}}
 // 창 닫기 버튼 통일: 열린 창 중 가장 위 창의 오른쪽 위에 빨간 ✕ 하나를 고정 표시 (창 안의 기존 닫기 버튼·탭은 숨김)
 (()=>{const st=document.createElement('style');st.textContent=`
 #xclose{position:fixed;z-index:9999;display:none;width:40px;height:40px;padding:0;border-radius:8px;background:#c0392b;border:2px solid #fff;color:#fff;font:bold 22px/1 sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.6);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
