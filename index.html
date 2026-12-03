@@ -1863,8 +1863,9 @@ const ob=new MutationObserver(()=>{if(h.style.display==='block')helpRender($('hb
 kbHelp=function(){const k=a=>kName(KB[a]);document.querySelectorAll('.hpg .kb').forEach(s=>s.innerHTML=`<b>이동</b> ${k('up')}${k('left')}${k('down')}${k('right')} / 방향키 · <b>사용</b> ${k('use')}<br><b>메뉴</b> ${k('menu')} · <b>가방</b> ${k('bag')} · <b>능력치</b> ${k('stats')} · <b>장비</b> ${k('equip')}<br><b>제작</b> ${k('craft')} · <b>지도</b> ${k('map')} · <b>맨손</b> ${k('tool')} · <b>도움말</b> ${k('help')}<br><b>단축칸</b> 1–6 · ${k('next')} 다음 · ${k('prev')} 이전 · 휠<br><b>닫기</b> Esc · 단축키 변경은 메뉴 → 설정`)};
 
 // 필드 HUD: 장소·시간 + 파티 상태
+const RLOC=()=>{try{if(!room)return'';const t=towns[room.k];return`${t?t.nm:''} · ${room.kind==='inn'?'여관':room.kind==='shop'?(SHOPNM[room.b]||'상점'):'민가'}`}catch(e){return''}};
 function renderHud(){const h=Math.floor(time/60)%24,mi=Math.floor(time%60/10)*10,k=nearIsle(player.x/T,player.y/T),
-loc=dg?`${DGN[dg.k]} · ${dg.f===4?'최심부':'지하 '+dg.f+'층'}`:k<0?'먼 바다':`${islands[k].name} · ${SEASON[islands[k].s]}`;
+loc=RLOC()||(dg?`${DGN[dg.k]} · ${dg.f===4?'최심부':'지하 '+dg.f+'층'}`:k<0?'먼 바다':`${islands[k].name} · ${SEASON[islands[k].s]}`);
 let t=`<div class="loc">${loc}</div><div class="sub">${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')} · ${money} G</div>`;
 if(hero){const u=heroU(),row=(n,lv,hp,mx,sx)=>`<div class="pr${hp<=0?' dead':hp<mx*.3?' low':''}"><span>${n} <small>Lv${lv}</small>${sx?`<small class="sx ${sx}">${sx==='psn'?'독':'화상'}</small>`:''}</span><span>${hp}/${mx}</span></div>`;
 t+=`<div class="pst">${row(JOBS[hero.job].n,hero.lv,hero.hp,u.maxhp,hero.sx)}${ptyPets().map(p=>row(spec(p)[0],p.lv,p.hp,petU(p).maxhp,p.sx)).join('')}</div>`+(hero.pts?`<div class="pt">▲ 능력치 포인트 ${hero.pts}</div>`:'')}
@@ -3346,7 +3347,7 @@ function roomAct(tg){const[tx,ty]=tg||target();const c=roomCh(tx,ty),pt=room.pat
  else if(c==='C'||c==='k'||c==='B')return roomInnTalk();if(c==='D')return transition(roomLeave);
  if(c==='F')return msg('장작이 탁탁 타오른다. 몸이 녹는다.');if(c==='H')return msg(room.kind==='inn'?'선반에 술병과 식기가 가지런히 놓여 있다.':room.b===7?'벽에 검과 방패가 걸려 있다.':'선반에 물건이 빼곡하다.');
  const it=selIt();}
-function roomUpdate(dt){let mx=Math.max(-1,Math.min(1,(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jx)),my=Math.max(-1,Math.min(1,(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+jy));
+function roomUpdate(dt){time+=dt*10;if(time>=1440){time-=1440;newDay()}let mx=Math.max(-1,Math.min(1,(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jx)),my=Math.max(-1,Math.min(1,(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+jy));
  if(mx||my){hoverT=null;if(mx)player.dir=mx<0?2:3;else player.dir=my<0?1:0;const l=Math.hypot(mx,my),s=64*dt,nx=player.x+mx/l*s,ny=player.y+my/l*s;if(!roomBlk(nx,player.y))player.x=nx;if(!roomBlk(player.x,ny))player.y=ny;player.anim+=dt;player.f=(player.anim*7|0)%2}else player.f=0;
  if(Math.floor((player.y-3)/T)>=room.h-1&&!busy)transition(roomLeave)}
 const RF={fl:['#a8743c','#966434'],wall:'#c8a878',wd:'#8a5a2b'};
@@ -3357,7 +3358,7 @@ function roomDraw(now){const D2=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.
  for(const[,e]of ents){if(e===null){ctx.drawImage(PS[player.dir][player.f],Math.round(player.x-camX-8),Math.round(player.y-camY)-15);continue}
   if(e==='k'){const s=(FOLKS.inn||FOLKS.woman)[0][(now/700|0)%2];ctx.drawImage(room.ks?room.ks[0][(now/700|0)%2]:room.kind==='inn'?s:(KEEP[tob(room.b)]||s),room.kp[0]*T-camX,room.kp[1]*T-camY-4);continue}
   ctx.drawImage(e.s[e.d][0],e.x*T-camX,e.y*T-camY-3)}
- const g=ctx.createRadialGradient(VW/2,VH/2,40,VW/2,VH/2,Math.max(VW,VH)*.7);g.addColorStop(0,'rgba(255,170,60,0.06)');g.addColorStop(1,'rgba(20,8,0,0.45)');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
+ const g=ctx.createRadialGradient(VW/2,VH/2,40,VW/2,VH/2,Math.max(VW,VH)*.7);g.addColorStop(0,'rgba(255,170,60,0.06)');g.addColorStop(1,'rgba(20,8,0,0.45)');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);renderHud()}
 {const _u=update;update=function(dt){if(room){if(busy||craftOpen||uiOpen)return;roomUpdate(dt);return}
  if(!dg&&!busy&&!craftOpen&&!uiOpen&&player&&!player.boat&&(keys.KeyW||keys.ArrowUp||jy<-.5)){const[px,py]=ptile();if(inb(px,py-1)&&obj[idx(px,py-1)]===O.INNDOOR&&(player.y-3)%T<6){const go=doorAt(px,py-1);if(go){go();return}}}
  return _u.apply(this,arguments)}}
