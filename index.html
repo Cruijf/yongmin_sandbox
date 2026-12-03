@@ -6013,20 +6013,25 @@ function enOffer(openShop){const o=sto();stDlg([stSp('smith','자네가 전직�
  stSp('smith','돌은 몬스터나 채집, 낚시에서 가끔 떨어지네. 첫 섬에서는 <b>수정</b>뿐이고, <b>두 번째 섬부터 루비</b>, <b>세 번째 섬부터는 다이아</b>까지 나오지.'),
  {t:stSp('smith','여기 <b>대장간</b>에서 하면 성공률도 금화도 우대해 주네. 메뉴의 강화로도 할 수는 있지만. 연습용으로 수정 하나를 줄 테니 지금 쓰는 무기를 +1로 만들어 보게.'),c:[
   ['받겠다',()=>{const w=hero.gear&&hero.gear.w;if(!w){stDlg([stSp('smith','맨손인가? 무기부터 장비하고 오게.')]);return}
-    o.eb={id:w,l:enLv(w)};o.et=1;add('crys',1);const need=enC(enLv(w),false).g;let ex='';if(gold()<need){add('gold',need-gold());ex=` 강화 비용이 모자라 금화도 ${need}G가 되도록 보태 줬다.`}
-    msg('수정 1개를 받았다.'+ex+' 메뉴 › 강화 또는 대장간에서 무기를 +1 강화하자.');try{SFX.heal()}catch(e){}renderBar&&renderBar()}],
+    o.eb={id:w,l:enLv(w),s:enSum()};o.et=1;add('crys',1);const need=enC(enLv(w),false).g;let ex='';if(gold()<need){add('gold',need-gold());ex=` 강화 비용이 모자라 금화도 ${need}G가 되도록 보태 줬다.`}
+    msg('수정 1개를 받았다.'+ex+' 무기의 [강화] 버튼을 눌러 +1로 만들어 보자.');try{SFX.heal()}catch(e){}renderBar&&renderBar();if(openShop)setTimeout(openShop,0)}],
   ['나중에',()=>{}],
   ['이미 알고 있다',()=>{o.et=9}]]}])}
-function enTick(){const o=sto();if(!hero||!o||o.et!==1||uiOpen||busy||!o.eb)return;if(enLv(o.eb.id)<=o.eb.l)return;
- o.et=9;o.ex=1;add('crys',2);try{SFX.heal()}catch(e){}msg('✔ 강화 튜토리얼 완료! 보상: 수정 2 — 수정은 +4까지 항상 성공하니 마음껏 써 보자.');save()}
+const enSum=()=>Object.values(hero.en||{}).reduce((a,b)=>a+(+b||0),0);
+function enTick(){const o=sto();if(!hero||!o||o.et!==1||busy||ENHB||!o.eb)return;if(enLv(o.eb.id)<=o.eb.l&&enSum()<=(o.eb.s!=null?o.eb.s:o.eb.l))return;
+ o.et=9;o.ex=1;add('crys',2);try{SFX.heal()}catch(e){}msg('✔ 강화 튜토리얼 완료! 보상: 수정 2 — 수정은 +4까지 항상 성공하니 마음껏 써 보자.');save();if(uiOpen&&npcOpen&&npcOpen.t===7)try{renderNpc()}catch(e){}}
 setInterval(()=>{try{enTick()}catch(e){console.error(e)}},500);
 {const _on=openNpc;openNpc=function(o,i){const t=shopT(o);if(t===7&&hero){const q=sto();
-  if(!q.et&&jobOK()){enOffer();return}
+  if(!q.et&&jobOK()){enOffer(()=>{_on.call(this,o,i);shopTab='smith';shopSel=-1;renderNpc()});return}
   if(q.et===1){const w=q.eb&&q.eb.id?gnm(q.eb.id):'무기';stDlg([stSp('smith',`${w}${josa(w,'을','를')} +1로 만들어 보게. 메뉴 › 강화나 이 대장간에서 할 수 있네.`)],()=>_on.call(this,o,i));return}
   if(q.ex){q.ex=0;stDlg([stSp('smith','잘했네. 한 가지만 더 일러 주지. +5부터는 실패할 수 있고, 실패하면 한 단계 떨어지네.'),stSp('smith','실패해도 단계를 지켜 주는 <b>보호석</b>과 성공률을 올려 주는 <b>축복석</b>을 챙겨 두게. 정예 몬스터가 가끔 떨구지.')],()=>_on.call(this,o,i));return}}
   return _on.apply(this,arguments)}}
+{const _rn2=renderNpc;renderNpc=function(){const lk=!!(npcOpen&&npcOpen.t===7&&hero&&sto().et===1);if(lk){shopTab='smith';shopSel=-1}const r=_rn2.apply(this,arguments);
+  if(lk){sp.querySelectorAll('[data-st2],[data-st]').forEach(b=>{if(b.dataset.st2!=='smith'){b.disabled=true;b.style.opacity='.4'}});
+   const t0=sp.querySelector('.stabs')||sp.querySelector('.t');if(t0&&!sp.querySelector('.entut'))t0.insertAdjacentHTML('afterend','<div class="note entut" style="background:#3a2f10;border:1px solid #f0d060;padding:6px;margin:6px 0">📘 튜토리얼 · 아래 무기 카드의 <b>[강화]</b> 버튼을 눌러 +1로 만들어 보자.</div>')}
+  return r}}
 {const _sn=stNote;stNote=function(){const r=_sn.apply(this,arguments);try{const o=sto(),h=$('hud');if(hero&&h&&!uiOpen&&o){let t=null;
-  if(!o.et&&jobOK())t='무기·방어구점 주인에게 말을 걸자 (장비 강화)';else if(o.et===1)t='튜토리얼 · 무기를 +1 강화하자 (메뉴 › 강화 또는 대장간)';
+  if(!o.et&&jobOK())t='무기·방어구점 주인에게 말을 걸자 (장비 강화)';else if(o.et===1)t='튜토리얼 · 무기를 +1 강화하자 (대장간의 강화 탭)';
   if(t){const line=`<div>· <b>강화</b> ${t}</div>`;if(stTr.style.display==='block'&&stTr.innerHTML.indexOf('· <b>강화</b>')<0)stTr.insertAdjacentHTML('beforeend',line);
    else if(stTr.style.display!=='block'){const rc=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${line}`;stTr.style.display='block';stTr.style.top=(rc.bottom+6)+'px';stTr.style.left=rc.left+'px'}
    qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}}}catch(e){}return r}}
