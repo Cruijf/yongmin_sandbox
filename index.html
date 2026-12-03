@@ -5053,9 +5053,9 @@ setInterval(()=>{try{if(!QS||!hero)return;if(QS.sto)s3();const F=QS.sto&&QS.sto.
 
 // 전투 밸런스 보정(시뮬레이터 산출, 14_밸런스_분석): 같은 레벨 기준 일반 사망률≈5%·깊은 곳≈15%·보스 승률≈80%
 // BALT [적Lv, 강인함T(체력·방어), 위력P(공격·주문)] / BALD 섬별 깊은 곳 공격 배율 / BALB 보스 [Lv,T,P]
-const BALT=[[3,.51,1.06],[14,.9,1.44],[24,.87,1.47],[34,1.16,1.55],[44,.96,1.7],[54,1.1,1.62],[64,1.12,1.63],[74,1,1.68],[84,.99,1.51],[94,1.2,1.61]];
-const BALD=[1.55,1.08,1.14,1.19,.93,1.22,1.22,.97,1.21,1.19];
-const BALB=[[10,1.03,2.6],[24,1.02,1.53],[34,1.02,2.16],[44,1.22,1.54],[54,.79,1.47],[64,1.91,2.38],[74,1.89,2.54],[84,.84,1.44],[94,1.69,2.24],[98,2.09,2.38]];
+const BALT=[[3,.51,1.06],[14,.89,1.27],[24,.86,1.32],[34,1.17,1.48],[44,.98,1.61],[54,1.1,1.63],[64,1.11,1.68],[74,1.02,1.75],[84,1.01,1.7],[94,1.2,1.78]];
+const BALD=[1.55,1.17,1.22,1.25,1.08,1.18,1.2,1.08,1.2,1.21];
+const BALB=[[10,1.03,2.6],[24,1.02,1.33],[34,.98,1.93],[44,1.3,1.51],[54,.92,1.42],[64,1.86,2.41],[74,1.84,2.57],[84,.9,1.6],[94,1.67,2.49],[98,2.03,2.66]];
 const balI=(A,lv)=>{lv=lv||1;if(lv<=A[0][0])return A[0];for(let j=1;j<A.length;j++)if(lv<=A[j][0]){const x=A[j-1],y=A[j],t=(lv-x[0])/(y[0]-x[0]);return x.map((v,q)=>v+(y[q]-v)*t)}return A[A.length-1]};
 const balM=(e,t,p)=>{e.hp=e.maxhp=Math.max(1,Math.round(e.maxhp*t));e.df=Math.max(0,Math.round(e.df*t));e.atk=Math.max(1,Math.round(e.atk*p));if(Array.isArray(e.sp))e.sp=e.sp.map(v=>Math.max(1,Math.round(v*p)))};
 {const _hf=hpFix;hpFix=function(e){_hf(e);if(e._ls)return;e._ls=1;const[,t,p]=balI(e.boss?BALB:BALT,e.lv);balM(e,t,p)}}
@@ -5720,6 +5720,8 @@ Object.assign(SK,{ward:{n:'마력 장벽',cost:L=>8+(L/8|0),tgt:'all',kind:'ward
 {const _pa=partyAct;partyAct=async function(m,c){const s=c&&c.k==='sk'&&SK[c.s];if(!s||s.kind!=='ward')return _pa.apply(this,arguments);
  B.tone='cp';const cost=s.cost(m.lv);if(m._wu){await say('이번 전투에서는 이미 장벽을 펼쳤다!');return}if(m.mp<cost){await say('MP가 모자라다!');return}m.mp-=cost;m._wu=1;await say(`${m.name}의 ${s.n}!`);flash('#8fd0ff');SFX.heal();
  m._wd=Math.max(m._wd||0,Math.round((3+1.5*m.lv)*spMul(m)));try{pmFx(m,'healfx')}catch(e){}await say(`마력의 장벽이 ${m.name}을(를) 감싼다! (피해 ${m._wd} 흡수)`)}}
+// 후반 레벨업 피로도 완화(2026-12-03): 적 Lv45 이상 경험치 배율 — Lv51까지 ×1.0 → Lv63 ×1.25 → Lv75 이후 ×1.6 (레벨당 전투 수 후반 19→약 12회)
+{const _xg=XG;const XR=[[45,1],[51,1],[63,1.25],[75,1.6],[99,1.6]];XG=function(lv){const v=_xg.apply(this,arguments);lv=Math.max(1,lv||1);if(lv<=XR[0][0])return v;let i=0;while(i<XR.length-2&&XR[i+1][0]<lv)i++;const a=XR[i],b=XR[i+1],t=Math.min(1,(lv-a[0])/(b[0]-a[0]));return v*(a[1]+(b[1]-a[1])*t)}}
 // 스테이터스 상한 999: 능력치 포인트(힘·민첩·지혜·행운) 및 파생 수치(HP·MP·공격·방어·마공) — 주인공·펫
 const STMAX=999;
 {const _ap=addPt;addPt=function(i,n,q){n=Math.min(n,STMAX-(hero.st[i]||0));if(n<=0)return;return _ap.call(this,i,n,q)}}
