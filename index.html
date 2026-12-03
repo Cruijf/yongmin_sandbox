@@ -6269,7 +6269,12 @@ body.touch #qdlg{bottom:calc(228px + env(safe-area-inset-bottom))!important;font
 #mgold{display:none}
 #mtabs #mclose{margin:0!important;order:99}
 #mbody{top:83px!important}
+/* 탭이 몇 줄이 되든 본문이 겹치지 않게: 메뉴를 세로 flex로, 탭·본문을 흐름 배치 */
+#menu[style*="block"]{display:flex!important;flex-direction:column}
+#menu #mtabs{position:relative!important;flex:0 0 auto;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;border-bottom:3px solid #fff;padding:6px 56px 6px 6px!important}
+#menu #mbody{position:relative!important;flex:1 1 auto;min-height:0;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important}
 }
+@media(max-width:350px){#menu #mtabs button{white-space:nowrap;font-size:var(--fs-s)!important;padding:0 1px!important;letter-spacing:-.5px}}
 /* 한글 단어 중간 줄바꿈 방지 */
 body{word-break:keep-all;overflow-wrap:anywhere}
 /* 모바일: 창이 열리면 HUD·미니맵·?를 숨겨 겹침 제거 */
