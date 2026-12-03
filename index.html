@@ -1383,8 +1383,12 @@ const BDESC=['왕관을 쓴 거대한 점액 덩어리','늪에서 올라오는 
 function qText(q){const nm=q.id?ITEMS[q.id].name:'';if(q.kind==='dgm')return`${DGN[q.k]}에서 몬스터 ${q.n}마리 쓰러뜨리기`;if(q.kind==='dgc')return`${DGN[q.k]}의 ${(QS.dc&&QS.dc[q.k]||0)>=2?DGB[q.k].n:'최심부 주인'} 쓰러뜨리기`;return q.kind==='hunt'?`${islands[q.k].name}의 몬스터 ${q.n}마리 쓰러뜨리기`:q.kind==='boss'?`${BDESC[q.k]||BOSS[q.k].n} 물리치기`:`${nm} ${q.n}개 가져오기`+(q.kind==='cook'?' (요리)':'')}
 function qAsk(q){if(q.kind==='dgm')return`섬의 동굴, ${DGN[q.k]}에서 몬스터가 기어 나오고 있어… 안에서 ${q.n}마리만 처치해 주겠나?`;if(q.kind==='dgc')return`${DGN[q.k]} 가장 깊은 곳에 ${(QS.dc&&QS.dc[q.k]||0)>=2?DGB[q.k].n+josa(DGB[q.k].n,'이','가'):'무언가가'} 도사리고 있다네. 부디 쓰러뜨려 주게!`;return q.kind==='hunt'?`요즘 몬스터가 너무 많아… ${islands[q.k].name}의 몬스터를 ${q.n}마리만 쓰러뜨려 주겠나?`:q.kind==='boss'?`밤마다 제단에 ${BDESC[q.k]||BOSS[q.k].n}${josa(BDESC[q.k]||BOSS[q.k].n,'이','가')} 나타난다네. 놈을 물리쳐 주게!`:
 q.kind==='cook'?`${ITEMS[q.id].name}${josa(ITEMS[q.id].name,'이','가')} 먹고 싶은데… ${q.n}개만 만들어 줄 수 있어요?`:`${ITEMS[q.id].name}${josa(ITEMS[q.id].name,'이','가')} ${q.n}개 필요한데, 구해 줄 수 있을까?`}
-function questDay(){folk.forEach(f=>{const key=qKey(f);if(QS.of[key]||QS.ac.some(q=>qKey(q)===key))return;if(Math.random()<.35){const q=genQuest(f);if(q)QS.of[key]=q}})}
-function questInit(){if(QS.init)return;QS.init=1;folk.forEach(f=>{if(Math.random()<.5){const q=genQuest(f);if(q)QS.of[qKey(f)]=q}})}
+const QREROLL=3; // 수락하지 않은 일반 의뢰는 3일(게임 내)이 지나면 다른 내용으로 바뀐다. 메인·이야기 의뢰는 별개
+function questDay(){const act=new Set(QS.ac.map(qKey));
+ for(const key of Object.keys(QS.of)){const cur=QS.of[key];if(!cur||act.has(key))continue;if(cur.d==null){cur.d=day;continue}
+  if(day-cur.d>=QREROLL){let q=null;for(let i=0;i<10&&!q;i++){const c=genQuest(cur);if(c&&(c.kind!==cur.kind||c.id!==cur.id))q=c}if(q){q.d=day;QS.of[key]=q}}}
+ folk.forEach(f=>{const key=qKey(f);if(QS.of[key]||act.has(key))return;if(Math.random()<.35){const q=genQuest(f);if(q){q.d=day;QS.of[key]=q}}})}
+function questInit(){if(QS.init)return;QS.init=1;folk.forEach(f=>{if(Math.random()<.5){const q=genQuest(f);if(q){q.d=day;QS.of[qKey(f)]=q}}})}
 const qd=document.createElement('div');qd.id='qdlg';qd.className='win';document.body.appendChild(qd);let qdOk=null;
 function qDialog(html,btns){uiOpen=true;for(const k in keys)keys[k]=false;jx=jy=0;qd.innerHTML=`<div class="qt">${html}</div><div class="qb">${btns.map((b,j)=>`<button data-qb="${j}" class="${j?'':'big'}">${b[0]}</button>`).join('')}</div>`;qd.style.display='block';
 const close=()=>{qd.style.display='none';uiOpen=false;qdOk=null;renderBar()};qdOk=()=>{close();btns[0][1]()};qd.querySelectorAll('[data-qb]').forEach(b=>b.onclick=()=>{close();btns[+b.dataset.qb][1]()})}
