@@ -6096,7 +6096,7 @@ function isl8(dx,dy){return DIR8[((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+
    if(full){x.font='bold 12px sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeText('제단',cx,cy-r-4);x.fillStyle='#fff';x.fillText('제단',cx,cy-r-4)}});x.restore()}catch(e){}}}
 {const o0={};setInterval(()=>{try{if(!hero||uiOpen||busy||(typeof B!=='undefined'&&B))return;const L=lairNeed(),o=sto();o.la=o.la||{};L.forEach(k=>{if(!o.la[k]){o.la[k]=1;msg(`🗺 제단은 마을에서 꽤 떨어진 섬 안쪽에 있다. 해도(M)에 표시했다. (밤에만 나타난다)`)}})}catch(e){}},1500)}
 // ---- 이야기 탭(히스토리): 섬별 메인 퀘스트 단계 + 중요 장면(발견·보스·전직·제단·선택) 기록. 기존 세이브는 현재 진행도로 소급 ----
-const hlEsc=t=>String(t).replace(/<[^>]*>/g,'').replace(/[<>&]/g,'');
+const hlEsc=t=>String(t).replace(/<br>/g,' ').replace(/<[^>]*>/g,'').replace(/[<>&]/g,'');
 function hlog(t,k,d){const o=sto();o.hl=o.hl||[];o.hl.push([d==null?day:d,k==null?-1:k,hlEsc(t)]);if(o.hl.length>400)o.hl.splice(0,o.hl.length-400)}
 const hlStep=(k,i)=>k===0&&i===1?ST1:ST_TXT[k]&&ST_TXT[k][i];
 function hlTick(){if(!hero||!QS||!QS.sto||!towns)return;const o=sto(),s=o.s;
@@ -6126,6 +6126,25 @@ const QOFFMAX=3;
 function qTrim(){if(!hero||!QS||!QS.of||!QS.ac)return;const act=new Set(QS.ac.map(qKey)),by={};for(const key of Object.keys(QS.of)){const q=QS.of[key];if(!q||act.has(key))continue;(by[q.k]=by[q.k]||[]).push([key,q.d==null?1e9:q.d])}
  for(const k in by){const a=by[k];if(a.length<=QOFFMAX)continue;a.sort((x,y)=>x[1]-y[1]||(x[0]<y[0]?-1:1));a.slice(QOFFMAX).forEach(([key])=>delete QS.of[key])}}
 setInterval(()=>{try{qTrim()}catch(e){console.error(e)}},2000);
+// ---- 섬 이야기 완료 시 다음 섬 소문 + 방향 안내(1회). 이야기 탭에도 기록 ----
+const RUMOR=['동쪽 늪 위의 수상 마을 모레나에서는 해마다 「녹색 혼례」를 치른다더군. 이방인이 오면 잔을 권한다는데… 그 잔을 받고 돌아온 사람 얘기는 들어 본 적이 없어.',
+ '남쪽 산호 해안 벨라 등대의 등대지기가 제 수명을 태워 불을 켠대. 불이 약해지면 물에 빠져 죽은 자들이 신전에서 기어 나온다는 소문이야.',
+ '숲의 섬 네블은 먹을 것이 넘치는데 아이 울음소리가 없대. 숲 어귀에서 이름 없는 그림자가 사람을 부른다는 얘기도 있어.',
+ '무덤 섬의 성 아우렐 수도원은 병을 고쳐 준다더군. 그런데 낫고 돌아온 순례자들이 하나같이 가족의 이름을 잊어버린대.',
+ '사막 오아시스 사이라의 샘물은 가장 행복했던 날을 보여 준다던데, 한 번 들여다본 사람들이 말라 가면서도 샘을 떠나지 못한다는군.',
+ '동굴 섬 크롬발의 광부들은 눈을 잃고도 광맥을 판대. 검은 광석이 나오는 날이면 갱도 깊은 곳에서 무언가 숨 쉬는 소리가 들린다고.',
+ '화산 섬 이그니에는 붉은 달이 뜰 때마다 똑같은 하루가 되풀이되는 마을이 있대. 그 마을 서기가 모든 걸 받아 적고 있다더군.',
+ '설원의 발하임 요새에는 왕을 기다리다 그대로 얼어붙은 군단이 아직도 서 있다더라. 그 왕비의 이름을 아는 사람이 하나쯤 남아 있을지도 몰라.',
+ '마지막 섬, 흑일의 제단이 있는 고대 섬은 마지막 폭풍이 지키고 있어. 네 개의 문 — 섬 3·5·7·9의 제단을 정화해야 폭풍이 걷힌다더군.'];
+function rumorShow(k){const o=sto(),n=k+1,nm=islands[n].name.replace(/\(.*\)/,''),d=isl8(islands[n].x-islands[k].x,islands[n].y-islands[k].y),lock=isTierK(n)>isTier();
+ const g=n===9?`고대 섬은 ${d}쪽 아득한 바다 너머에 있다고 한다. 지금은 폭풍에 가려 보이지 않는다.`:`<b>${d}쪽</b> 바다에 <b>${nm}</b>이 있다. (권장 Lv ${isRec(n)})${lock?'<br>다만 그 바다는 아직 폭풍에 막혀 있다. 이 해역의 섬을 모두 찾고 밤의 보스를 쓰러뜨려야 걷힌다.':''}`;
+ o.ru=(o.ru||0)|1<<k;hlog('소문을 들었다 — '+RUMOR[k],k);hlog('다음 목적지 — '+hlEsc(g),k);
+ stDlg([stNar('부두와 술집에 소문이 흘러들었다…'),stNar('「'+RUMOR[k]+'」'),stNar('🧭 '+g)])}
+setInterval(()=>{try{if(!hero||!QS||!QS.sto||!towns||uiOpen||busy||(typeof B!=='undefined'&&B)||(typeof dg!=='undefined'&&dg)||(typeof room!=='undefined'&&room))return;const o=sto(),s=o.s;
+ for(let k=0;k<9;k++){if((s[k]||0)<ST_END[k]||((o.ru||0)&1<<k))continue;
+  if(!o.hs)return; // 기록 초기화 후에 처리
+  if(k<8&&disc.includes(k+1)||k===8&&disc.includes(9)){o.ru=(o.ru||0)|1<<k;continue} // 이미 다음 섬에 간 세이브는 건너뜀
+  rumorShow(k);return}}catch(e){console.error(e)}},1500);
 // ---- 첫 전투 튜토리얼(슬라임): 공격 → 도구 → 스킬(강타) → 마무리 → 동료. 행동을 제한하고 결과를 고정해 반드시 같은 순서로 진행 ----
 const TCH=['<b>전투 배우기 1/4 · 공격</b><br>전투는 <b>턴제</b>다. 한 턴에 행동을 고르면 양쪽이 빠른 쪽부터 차례로 행동한다.<br><b>「싸운다」</b>로 슬라임을 공격해 보자.',
  '<b>전투 배우기 2/4 · 도구</b><br>슬라임의 반격으로 HP가 줄었다. <b>「도구」</b>에서 <b>약초</b>를 써서 회복하자. 도구를 쓴 턴에도 상대는 공격한다.',
