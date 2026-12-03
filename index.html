@@ -6083,6 +6083,49 @@ function isGL(){const k=nextIsle();if(k<0)return null;const l=islands[k],oth=[..
 {let ann=-1;const warnT={};setInterval(()=>{try{if(!hero||!QS||!QS.sto||uiOpen||busy||(typeof B!=='undefined'&&B))return;const k=nextIsle();if(k>=0&&k!==ann){ann=k;const o=sto();if(o.gd!==k){o.gd=k;msg(`🧭 다음 목적지: ${isDirTo(k)}쪽 ${islands[k].name.replace(/\(.*\)/,'')} (권장 Lv ${isRec(k)}) — 해도(M)에 표시했다.`)}}
   if(player&&player.boat){const[px,py]=ptile(),now=performance.now();islands.forEach((l,j)=>{if(j===0||j===9)return;const rc=isRec(j);if(hero.lv>=rc||Math.hypot(px-l.x,py-l.y)>l.r+30||now-(warnT[j]||-1e9)<25000)return;warnT[j]=now;
    msg(`⚠ ${l.name.replace(/\(.*\)/,'')} — 몬스터 Lv${rc}~. 지금 Lv${hero.lv}${hero.lv<rc-5?'로는 매우 위험하다. 순서대로 다른 섬부터 가자.':'은 아직 이르다.'}`)})}}catch(e){console.error(e)}},1000)}
+// ---- 밤의 제단 안내: 이야기가 '밤에 제단으로'일 때 해도에 제단 위치 표시 + 이야기 패널에 방향·거리 ----
+function lairNeed(){try{if(!hero||!QS||!QS.sto||!towns)return[];const s=sto().s,r=[];for(let k=0;k<9;k++){const t=towns[k];if(t&&t.lair&&(s[k]||0)===ST_NIGHT[k]&&QS.bn[k]!==nightId())r.push(k)}return r}catch(e){return[]}}
+{const _sn=stNote;stNote=function(){const r=_sn.apply(this,arguments);try{const h=$('hud'),L=lairNeed();if(L.length&&h&&!uiOpen){const[px,py]=ptile();
+  const line=L.map(k=>{const q=towns[k].lair,d=Math.round(Math.hypot(q.x-px,q.y-py));return `<div>· <b>제단</b> ${islands[k].name.replace(/\(.*\)/,'')} · ${isl8(q.x-px,q.y-py)}쪽 약 ${d}칸 (해도 M · 밤에만)</div>`}).join('');
+  if(stTr.style.display==='block'&&stTr.innerHTML.indexOf('· <b>제단</b>')<0)stTr.insertAdjacentHTML('beforeend',line);
+  else if(stTr.style.display!=='block'){const rc=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${line}`;stTr.style.display='block';stTr.style.top=(rc.bottom+6)+'px';stTr.style.left=rc.left+'px'}
+  qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}}catch(e){}return r}}
+function isl8(dx,dy){return DIR8[((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8]}
+{const _dm=drawMap;drawMap=function(c,sc,full){_dm.apply(this,arguments);if(!hero)return;try{const L=lairNeed();if(!L.length)return;const x=c.getContext('2d'),[px0,py0]=ptile(),n=c.width/sc,ox=full?0:Math.max(0,Math.min(W-n,px0-n/2)),oy=full?0:Math.max(0,Math.min(H-n,py0-n/2)),p=(performance.now()/300|0)%2;
+  x.save();L.forEach(k=>{const q=towns[k].lair,cx=(q.x-ox)*sc,cy=(q.y-oy)*sc;if(cx<0||cy<0||cx>c.width||cy>c.height)return;x.fillStyle=p?'#ff2040':'#ffd84a';x.strokeStyle='#000';x.lineWidth=2;const r=full?7:5;x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r,cy);x.closePath();x.fill();x.stroke();
+   if(full){x.font='bold 12px sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeText('제단',cx,cy-r-4);x.fillStyle='#fff';x.fillText('제단',cx,cy-r-4)}});x.restore()}catch(e){}}}
+{const o0={};setInterval(()=>{try{if(!hero||uiOpen||busy||(typeof B!=='undefined'&&B))return;const L=lairNeed(),o=sto();o.la=o.la||{};L.forEach(k=>{if(!o.la[k]){o.la[k]=1;msg(`🗺 제단은 마을에서 꽤 떨어진 섬 안쪽에 있다. 해도(M)에 표시했다. (밤에만 나타난다)`)}})}catch(e){}},1500)}
+// ---- 이야기 탭(히스토리): 섬별 메인 퀘스트 단계 + 중요 장면(발견·보스·전직·제단·선택) 기록. 기존 세이브는 현재 진행도로 소급 ----
+const hlEsc=t=>String(t).replace(/<[^>]*>/g,'').replace(/[<>&]/g,'');
+function hlog(t,k,d){const o=sto();o.hl=o.hl||[];o.hl.push([d==null?day:d,k==null?-1:k,hlEsc(t)]);if(o.hl.length>400)o.hl.splice(0,o.hl.length-400)}
+const hlStep=(k,i)=>k===0&&i===1?ST1:ST_TXT[k]&&ST_TXT[k][i];
+function hlTick(){if(!hero||!QS||!QS.sto||!towns)return;const o=sto(),s=o.s;
+ if(!o.hs){o.hl=o.hl||[];for(let k=0;k<9;k++)for(let i=0;i<(s[k]||0)&&i<ST_END[k];i++){const t=hlStep(k,i);if(t)hlog('✔ '+t,k,0)}
+  disc.forEach(k=>{if(k>0)hlog('새로운 섬을 발견했다 — '+islands[k].name.replace(/\(.*\)/,''),k,0)});for(const k in QS.bf)if(QS.bf[k])hlog('밤의 보스를 쓰러뜨렸다 — '+BOSS[k].n,+k,0);
+  o.hs=s.slice(0,9).map(v=>v||0);o.hd=disc.slice();o.hb=Object.assign({},QS.bf);o.hj=hero.job;o.ha=altN();return}
+ for(let k=0;k<9;k++){const a=o.hs[k]||0,b=s[k]||0;if(b>a){for(let i=a;i<b&&i<ST_END[k];i++){const t=hlStep(k,i);if(t)hlog('✔ '+t,k)}o.hs[k]=b}}
+ disc.forEach(k=>{if(!o.hd.includes(k)){o.hd.push(k);if(k>0)hlog('새로운 섬을 발견했다 — '+islands[k].name.replace(/\(.*\)/,''),k)}});
+ for(const k in QS.bf)if(QS.bf[k]&&!o.hb[k]){o.hb[k]=1;hlog('밤의 보스를 쓰러뜨렸다 — '+BOSS[k].n,+k)}
+ if(hero.job!==o.hj){if(JOBS[hero.job]&&hero.job!=='wan')hlog('전직했다 — '+JOBS[hero.job].n,-1);o.hj=hero.job}
+ {const n=altN();if(n>o.ha){hlog(`제단의 악마를 정화했다 (${n}/${altReq()})`,-1);o.ha=n}}}
+setInterval(()=>{try{hlTick()}catch(e){console.error(e)}},1000);
+{const _sd=stDlg;stDlg=function(pages,end){const pg=Array.isArray(pages)?pages.map(p=>{if(!p||typeof p!=='object'||!p.c)return p;
+  return Object.assign({},p,{c:p.c.map(([l,fn])=>[l,function(){const o=sto(),b=JSON.stringify(o.f),pt=ptile(),zk=nearIsle(pt[0],pt[1]);const r=fn&&fn.apply(this,arguments);setTimeout(()=>{try{if(JSON.stringify(sto().f)!==b)hlog('선택 — '+l,zk>=0&&zk<9?zk:-1)}catch(e){}},60);return r}])})}):pages;
+  return _sd.call(this,pg,end)}}
+function renderStory(el){const o=sto(),s=o.s,hl=o.hl||[];let h=`<div class="note"><b class="hl">이야기</b> · 섬별 메인 퀘스트 진행과 중요한 장면의 기록</div>`;
+ const cur=[];for(let k=0;k<9;k++){if((s[k]||0)>=ST_END[k]||(k>0&&!disc.includes(k)))continue;const t=hlStep(k,s[k]||0)||ST_TXT[k][s[k]||0];if(t)cur.push(`<div>▶ <b>${islands[k].name.replace(/\(.*\)/,'')}</b> ${hlEsc(k===0&&(s[0]||0)===1?ST1:t)}</div>`)}
+ const nk=nextIsle();if(nk>=0)cur.push(`<div>🧭 <b>다음 목적지</b> ${isDirTo(nk)}쪽 ${islands[nk].name.replace(/\(.*\)/,'')} (권장 Lv ${isRec(nk)})</div>`);
+ h+=`<div class="rcard"><b>지금 할 일</b>${cur.join('')||'<div>이어지는 이야기가 없다.</div>'}</div>`;
+ const grp=k=>hl.filter(e=>e[1]===k);const sec=(title,es,sub)=>es.length?`<div class="rcard"><b>${title}${sub?` <small>${sub}</small>`:''}</b>${es.map(e=>`<div><small>${e[0]>0?e[0]+'일':'—'}</small> ${e[2]}</div>`).join('')}</div>`:'';
+ for(let k=0;k<9;k++){const es=grp(k);if(!es.length)continue;h+=sec(islands[k].name.replace(/\(.*\)/,''),es,`${Math.min(s[k]||0,ST_END[k])}/${ST_END[k]}`)}
+ h+=sec('그 밖의 기록',grp(-1));if(!hl.length)h+='<div class="note">아직 기록이 없다.</div>';el.innerHTML=h;el.scrollTop=0}
+(()=>{const t=$('mtabs'),rc=t.querySelector('[data-t="rec"]'),b=document.createElement('button');b.dataset.t='story';b.textContent='이야기';t.insertBefore(b,rc||t.querySelector('[data-t="ship"]'));b.onclick=()=>{mtab='story';renderMenu()}})();
+{const _rm=renderMenu;renderMenu=function(){if(mtab!=='story')return _rm.apply(this,arguments);const el=$('mbody');renderStory(el);document.querySelectorAll('#mtabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='story'))}}
+// ---- 마을 주민 의뢰 제한: 마을(섬)당 동시에 제안되는 의뢰는 최대 QOFFMAX명 — 나머지 주민은 일반 대화만 ----
+const QOFFMAX=3;
+function qTrim(){if(!hero||!QS||!QS.of||!QS.ac)return;const act=new Set(QS.ac.map(qKey)),by={};for(const key of Object.keys(QS.of)){const q=QS.of[key];if(!q||act.has(key))continue;(by[q.k]=by[q.k]||[]).push([key,q.d==null?1e9:q.d])}
+ for(const k in by){const a=by[k];if(a.length<=QOFFMAX)continue;a.sort((x,y)=>x[1]-y[1]||(x[0]<y[0]?-1:1));a.slice(QOFFMAX).forEach(([key])=>delete QS.of[key])}}
+setInterval(()=>{try{qTrim()}catch(e){console.error(e)}},2000);
 // ---- 첫 전투 튜토리얼(슬라임): 공격 → 도구 → 스킬(강타) → 마무리 → 동료. 행동을 제한하고 결과를 고정해 반드시 같은 순서로 진행 ----
 const TCH=['<b>전투 배우기 1/4 · 공격</b><br>전투는 <b>턴제</b>다. 한 턴에 행동을 고르면 양쪽이 빠른 쪽부터 차례로 행동한다.<br><b>「싸운다」</b>로 슬라임을 공격해 보자.',
  '<b>전투 배우기 2/4 · 도구</b><br>슬라임의 반격으로 HP가 줄었다. <b>「도구」</b>에서 <b>약초</b>를 써서 회복하자. 도구를 쓴 턴에도 상대는 공격한다.',
