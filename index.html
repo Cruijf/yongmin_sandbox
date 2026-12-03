@@ -6174,6 +6174,15 @@ setInterval(()=>{try{if(!hero||!QS||!QS.sto||!towns||uiOpen||busy||(typeof B!=='
 // ---- 섬3 이야기 보정: 은반지 단계 전에 신전 보스(사하긴 프리스트)를 이미 쓰러뜨린 세이브는 보스가 다시 나타나도 이야기가 진행되지 않아 막힘 → 이미 처치한 것으로 인정 ----
 setInterval(()=>{try{if(!hero||!QS||!QS.sto||!QS.dc||uiOpen||busy||(typeof B!=='undefined'&&B)||(typeof dg!=='undefined'&&dg)||(typeof room!=='undefined'&&room))return;const o=sto(),s=o.s;
  if(s[2]===2&&QS.dc[2]>0){s[2]=ST_NIGHT[2];save();stDlg([stNar('신전의 사제는 이미 쓰러뜨렸다. 은반지를 손에 쥐자, 목덜미의 각인이 바다 밑의 무언가와 공명한다…'),stNar(`오늘 밤, ${STTN[2]} 근처의 제단에 무언가가 찾아올 것이다.`)],()=>{try{stSpawn()}catch(e){}})}}catch(e){console.error(e)}},2000);
+// ---- 도적 전직 퀘스트 안내: '볼크의 창고'는 건물이 아니라 마을 가장자리의 창고 경비병 → 이야기 패널 방향·거리, 해도 표시, 머리 위 '!' ----
+function jqTargets(){try{if(!hero||!QS||!QS.sto||hero.job!=='wan'&&hero.job!=='thf')return[];const o=sto();if(o.jt!=='thf'&&hero.job!=='thf')return[];const id=o.jq===1?'whg':o.jq===2?'nix':null;if(!id)return[];const f=folk.find(x=>x.sid===id);return f?[[SPK[id],f.tx,f.ty]]:[]}catch(e){return[]}}
+{const _sw=stWant;stWant=function(id){if(id==='whg'){const o=sto();return o.jq===1&&nightA()>=.3}return _sw.apply(this,arguments)}}
+{const _sn=stNote;stNote=function(){const r=_sn.apply(this,arguments);try{const h=$('hud'),L=jqTargets();if(L.length&&h&&!uiOpen){const[px,py]=ptile();
+  const line=L.map(([n,x,y])=>`<div>· <b>${n}</b> ${isl8(x-px,y-py)}쪽 약 ${Math.round(Math.hypot(x-px,y-py))}칸 (마을 안)</div>`).join('');
+  if(stTr.style.display==='block'&&stTr.innerHTML.indexOf('(마을 안)')<0)stTr.insertAdjacentHTML('beforeend',line);
+  else if(stTr.style.display!=='block'){const rc=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${line}`;stTr.style.display='block';stTr.style.top=(rc.bottom+6)+'px';stTr.style.left=rc.left+'px'}
+  qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}}catch(e){}return r}}
+{const _dm=drawMap;drawMap=function(c,sc,full){_dm.apply(this,arguments);if(!hero||!full)return;try{const L=jqTargets();if(!L.length)return;const x=c.getContext('2d'),p=(performance.now()/300|0)%2;x.save();L.forEach(([n,tx,ty])=>{const cx=tx*sc,cy=ty*sc;x.fillStyle=p?'#ffd84a':'#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.arc(cx,cy,6,0,6.283);x.fill();x.stroke();x.font='bold 12px sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeText(n,cx,cy-10);x.fillStyle='#fff';x.fillText(n,cx,cy-10)});x.restore()}catch(e){}}}
 // ---- 첫 전투 튜토리얼(슬라임): 공격 → 도구 → 스킬(강타) → 마무리 → 동료. 행동을 제한하고 결과를 고정해 반드시 같은 순서로 진행 ----
 const TCH=['<b>전투 배우기 1/4 · 공격</b><br>전투는 <b>턴제</b>다. 한 턴에 행동을 고르면 양쪽이 빠른 쪽부터 차례로 행동한다.<br><b>「싸운다」</b>로 슬라임을 공격해 보자.',
  '<b>전투 배우기 2/4 · 도구</b><br>슬라임의 반격으로 HP가 줄었다. <b>「도구」</b>에서 <b>약초</b>를 써서 회복하자. 도구를 쓴 턴에도 상대는 공격한다.',
