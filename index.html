@@ -536,7 +536,7 @@ const MONS=[[["슬라임","일반",1,10,7,6,5,3,4,null],["자이언트 래트","
 const JOBS={war:{n:'전사',d:'힘이 세고 튼튼하다. 강타',st:[9,5,2,4],atk:1.2,sp:.7,auto:[3,1,0,1],sk:[['bash',1]]},
 mag:{n:'마법사',d:'몸은 약하지만 주문이 강력하다. 불씨·화염',st:[3,5,9,3],atk:.8,sp:1.3,auto:[0,1,3,1],sk:[['fire',1],['blaze',8]]},
 pri:{n:'승려',d:'회복 주문으로 파티를 지킨다. 치유·부활',st:[5,4,8,3],atk:.9,sp:1.1,auto:[1,1,2,1],sk:[['heal',1],['rev',15]]},
-thf:{n:'도적',d:'빠르고 운이 좋다. 테이밍·드롭에 유리. 급소 찌르기',st:[6,8,2,4],atk:1,sp:.7,luk:1.5,auto:[1,2,0,2],sk:[['stab',1]]}};
+thf:{n:'도적',d:'행운으로 치명타를 터뜨리는 단일 대상 딜러. 치명률 최대 100%. 테이밍·드롭에 유리. 급소 찌르기',st:[6,8,2,4],atk:1,sp:.7,luk:1.5,auto:[1,2,0,2],sk:[['stab',1]]}};
 const SK={bash:{n:'강타',cost:L=>2+(L/10|0),tgt:'enemy',kind:'phys',mul:1.6},stab:{n:'급소 찌르기',cost:L=>2+(L/10|0),tgt:'enemy',kind:'pierce',mul:.75},
 fire:{n:'불씨',cost:L=>2+(L/10|0),tgt:'enemy',kind:'mag',base:L=>6+3.2*L},blaze:{n:'화염',cost:L=>6+(L/6|0),tgt:'all',kind:'mag',base:L=>4+2*L},
 heal:{n:'치유',cost:L=>3+(L/10|0),tgt:'ally',kind:'heal',base:L=>10+6*L},rev:{n:'부활',cost:()=>12,tgt:'dead',kind:'rev'}};
@@ -1546,10 +1546,10 @@ const tfx=(id,l)=>(TFX[id.replace(/2$/,'')]||(()=>''))(l);
 ICON[id]=mk(16,16,g=>{for(let k=0;k<11;k++)P(g,c1,3+k,14-k,2,1);D(g,13,3,3,c2);P(g,'#fff',12,2,1,1)});ICONURL[id]=ICON[id].toDataURL();ITEMS[id]={name:nm,gear:'w',v,mg};DESC[id]=`지팡이. 마법공격력 +${mg} (주문·회복 위력 상승)`;VAL[id]=Math.round(p/3)});
 STOCK.farm.push(['wstaff',80]);STOCK.fish.push(['wstaff',80]);STOCK.bazaar.push(['rstaff',600]);EXTRA.mine.push(['rstaff',600]);LV3.bazaar.push(['cstaff',2400]);CAMPPOOL.push(['wstaff',90]);
 const gm=id=>id&&ITEMS[id].mg?ITEMS[id].mg+enLv(id)*Math.max(1,Math.ceil(ITEMS[id].mg*.15)):0;
-const crOf=u=>Math.min(.35,.03+.0015*(u.agi+u.luk));
+const crOf=u=>u.cd>=1.8?Math.min(1,.03+.0036*u.luk):Math.min(.35,.03+.0015*(u.agi+u.luk));// 도적(cd 1.8)은 행운 중심 치명, 상한 100%
 function derive(lv,st,o){const[s,a,w,l]=st;const u={lv,maxhp:Math.round(10+3*lv+1.2*s),maxmp:Math.round(lv+2*w),atk:Math.round(.9*s*o.atk+o.w),df:Math.round(o.a+.8*lv+.3*s*(o.def||1)),agi:a,luk:l*(o.luk||1),wis:w,spC:o.sp,st,
 mat:Math.round(2*w*o.sp+(o.m||0)),cd:o.cd||1.5};u.cr=crOf(u);return u}
-function heroU0(j){return Object.assign(derive(hero.lv,hero.st,{atk:j.atk,sp:j.sp,luk:j.luk,w:gv(hero.gear.w),a:gv(hero.gear.a),m:gm(hero.gear.w),cd:hero.job==='thf'?1.8:1.5}),{name:'주인공',ref:hero,skills:j.sk.filter(x=>hero.lv>=x[1]).map(x=>x[0])})}
+function heroU0(j){return Object.assign(derive(hero.lv,hero.st,{atk:j.atk,sp:j.sp,luk:j.luk,w:gv(hero.gear.w),a:gv(hero.gear.a),m:gm(hero.gear.w),cd:hero.job==='thf'?2:1.5}),{name:'주인공',ref:hero,skills:j.sk.filter(x=>hero.lv>=x[1]).map(x=>x[0])})}
 function heroU(){const j=JOBS[hero.job];const u=heroU0(j);if(hero.gear.r)u.luk+=gv(hero.gear.r);if(buffOn('a'))u.atk=Math.round(u.atk*1.15);if(buffOn('d'))u.df=Math.round(u.df*1.15);if(buffOn('l'))u.luk+=30;u.cr=crOf(u);return u}
 function dmg(a,d,crit,cr,cd){if(crit&&R()<(cr==null?1/32:cr))return[Math.max(1,Math.round(a/2*(cd||1.5)*rnd(.95,1.05))),true];const x=(a/2-d/4)*rnd(.875,1.125);return[Math.max(Math.round(x),R()<.5?1:0),false]}
 // stats tab
@@ -5064,7 +5064,7 @@ dmg=function(a,d,crit,cr,cd){if(crit&&R()<(cr==null?1/32:cr))return[Math.max(1,M
 {const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);if(hero&&hero.job==='war'){const w=Math.max(0,Math.min(1,(100-hero.lv)/85));u.maxhp=Math.round(u.maxhp*(1+.15*w));u.df=Math.round(u.df*(1+.2*w))}return u}}
 // 올인 방지(2026-12-03): A) HP는 힘 단독이 아니라 레벨·힘·민첩 분산 B) 전사·도적 공격력에 민첩 가중 (소프트캡 적용 후 값 기준, 주인공만)
 {const _d=derive;derive=function(lv,st,o){const u=_d.apply(this,arguments);if(o&&o.cd!=null&&Array.isArray(st)){const[s,a]=st,j=hero&&hero.job;u.maxhp=Math.round(10+4*lv+.9*s+.4*a);
- if(j==='war')u.atk=Math.round(.9*(s+.3*a)*o.atk+o.w);else if(j==='thf')u.atk=Math.round(.9*(.5*s+.6*a)*o.atk+o.w)}return u}}
+ if(j==='war')u.atk=Math.round(.9*(s+.3*a)*o.atk+o.w);else if(j==='thf')u.atk=Math.round(.9*(.15*s+.45*a)*o.atk+o.w)}return u}}
 // 스탯 소프트캡(주인공만): 한 스탯이 (8+2.5×Lv)를 넘으면 초과분은 효과 50%. 몰빵 완화, 자동 분배는 거의 영향 없음
 const STCAP=lv=>8+2.5*lv;
 {const _d=derive;derive=function(lv,st,o){if(o&&o.cd!=null&&Array.isArray(st)){const c=STCAP(lv),u=_d(lv,st.map(v=>v<=c?v:c+(v-c)*.5),o);u.st=st;return u}return _d.apply(this,arguments)}}
@@ -5708,7 +5708,7 @@ const accW=id=>id?Math.round(1.5*Math.sqrt(Math.max(0,gv(id)))):0;
 const hitG=g=>g<=-30?0:g<0?.9+.03*g:g<20?.9+.005*g:1;
 const MX=u=>.5*u.agi,AX=u=>u.acc!=null?u.acc:MX(u),EX=u=>u.eva!=null?u.eva:MX(u);
 const hitCalc=(a,d,mg)=>{let p=hitG((mg&&a.macc!=null?a.macc:AX(a))-EX(d));if(d.boss)p=Math.max(.1,p);else if(d.ref||d.pet)p=Math.max(.6,p);return p};
-{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments),W=accW(hero.gear.w);u.acc=Math.round(.5*u.agi+.5*hero.lv+W);u.macc=Math.round(.5*u.luk+.5*hero.lv+W);u.eva=Math.round(.4*u.agi+.25*u.luk+.4*hero.lv+(hero.job==='thf'?5:0));return u}}
+{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments),W=accW(hero.gear.w);u.acc=Math.round(.5*u.agi+.5*hero.lv+W);u.macc=Math.round(.5*u.luk+.5*hero.lv+W);u.eva=Math.round(.4*u.agi+.25*u.luk+.4*hero.lv+0);return u}}
 {const _pu=petU;petU=function(p){const u=_pu.apply(this,arguments),W=1.5*Math.sqrt(Wt(Math.ceil(p.lv/10)));u.acc=Math.round(.5*u.agi+.5*p.lv+W);u.macc=Math.round(.5*u.luk+.5*p.lv+W);u.eva=Math.round(.4*u.agi+.25*u.luk+.4*p.lv);return u}}
 hitChk=function(a,d){return R()<hitCalc(a,d,0)};
 let hitSp=function(a,d){return R()<hitCalc(a,d,1)};
