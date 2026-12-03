@@ -327,7 +327,7 @@ init(A){const{SK,PET_SK,R,ri,rnd,cl,josa}=A,gB=()=>A.B(),V=(...x)=>{try{A.vfx&&A
   if(P(t)){A.pmFx(t,'hurt');A.popNum(t.el,n,'red')}else{A.popNum(t.el,n);if(t.hp<=0){gB().last=t;t.el&&t.el.classList.add('dead');try{A.fxDissolve(t)}catch(e){}}}
   await say(`${t.name}${josa(t.name,'은','는')} ${why} ${n}의 데미지를 입었다!`);if(t.hp<=0)await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`)}finally{B0._ms=ms0}}
  async function heal(t,n){n=Math.min(Math.round(n),t.maxhp-t.hp);if(t.hp<=0||n<=0)return;t.hp+=n;A.SFX.heal();V('heal',t,n);if(P(t))A.pmFx(t,'healfx');await say(`${t.name}의 HP가 ${n} 회복되었다!`)}
- const effMsg=async(m,t)=>{if(m>1)await say('효과가 굉장했다!');else if(m>0&&m<1)await say('효과가 별로인 듯하다…')};
+ const effMsg=async(m,t)=>{if(m>1){A.SFX.super&&A.SFX.super();await say('효과가 굉장했다!')}else if(m>0&&m<1){A.SFX.weak&&A.SFX.weak();await say('효과가 별로인 듯하다…')}};
  async function wipe(){const B=gB();if(B.done||!B.party.every(p=>p.hp<=0))return false;B.done=1;A.SFX.wipe();const g=A.countInv('gold'),lost=Math.floor(g/2);if(lost)A.removeItem('gold',lost);B.tone='cs';
   await say(`주인공 일행은 전멸했다… 금화 ${lost}개를 잃었다.`);A.endBattle('dead');return true}
  // --- 스킬 실행 ---

@@ -2,7 +2,7 @@
 // 공개 API: SND.play(효과음) · SND.bgm(곡|null) · SND.jingle(곡) · SND.rain(bool) · SND.set({b,s}) · SND.tone/noise(구 코드 호환)
 (() => {
   'use strict';
-  let ac = null, master, bgmBus, sfxBus, echoIn, NB;
+  let ac = null, master, bgmBus, sfxBus, punchBus, dst, echoIn, NB;
   const lv = v => Math.max(0, Math.min(1, +v || 0)); // 볼륨 0~1 (예전 저장값 1/0 호환)
   const opt = (() => { try { return Object.assign({ b: 1, s: 1 }, JSON.parse(localStorage.getItem('sbx_snd'))) } catch (e) { return { b: 1, s: 1 } } })();
   const SONGS = {};
@@ -14,6 +14,9 @@
     master = ac.createGain(); master.gain.value = .8; const cp = ac.createDynamicsCompressor(); cp.threshold.value = -6; cp.ratio.value = 3; cp.attack.value = .003; cp.release.value = .25; master.connect(cp); cp.connect(ac.destination); // 클리핑 방지
     bgmBus = ac.createGain(); bgmBus.gain.value = .7 * lv(opt.b); bgmBus.connect(master);
     sfxBus = ac.createGain(); sfxBus.gain.value = .9 * lv(opt.s); sfxBus.connect(master);
+    // 전투용 펀치 버스: 소프트 새츄레이션으로 배음·밀도를 더해 같은 피크에서도 더 크고 묵직하게 들림
+    const sh = ac.createWaveShaper(), cv = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; cv[i] = Math.tanh(x * 2.4) / Math.tanh(2.4) } sh.curve = cv; sh.oversample = '2x';
+    punchBus = ac.createGain(); punchBus.connect(sh); sh.connect(sfxBus); dst = sfxBus;
     // SNES 에코: 딜레이 + 피드백 + 저역 통과
     echoIn = ac.createGain(); const dl = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter(), wet = ac.createGain();
     dl.delayTime.value = .27; fb.gain.value = .32; lp.type = 'lowpass'; lp.frequency.value = 2200; wet.gain.value = .35;
@@ -124,23 +127,29 @@
     if (!s.loop && now > cur.t0 + s.tot * s.step + 1.5) { stop(cur, .1); cur = null }
   }
 
+  // 타격 순간 BGM을 잠깐 낮춰(덕킹) 효과음이 뚫고 나오게 함: 같은 음량이라도 타격이 훨씬 세게 들린다
+  function duck(d = .6, t = .25, dl = 0) { if (!ac || !opt.b) return; const f = () => { const b = .7 * lv(opt.b), n = ac.currentTime, g = bgmBus.gain; g.cancelScheduledValues(n); g.setValueAtTime(b * d, n); g.linearRampToValueAtTime(b, n + t) }; dl > 0 ? setTimeout(f, dl * 1000) : f() }
   // ---------- 효과음 헬퍼 ----------
   let sg = 1, pvr = 1; // 효과음별 음량 보정(GAIN) / 재생마다 음정 미세 변화(단조로움 방지)
-  const GAIN = { skill: 3, slash: 3, miss: 3, enc: 4, craft: 3, win: 3, heal: 3, harvest: 3, pickup: 6, coin: 4, chest: 3, sleep: 3, wipe: 4, menu: 3, close: 4, cursor: 4, ehit: 2, magic: 1, discover: 2.5, bite: 2, water: 2, crit: 1.1, hit: 1.5, chop: .8 };
-  function tn(f, d, o = {}) { if (!ac) return; const t = ac.currentTime + (o.dl || 0), out = o.ech ? (() => { const x = ac.createGain(); x.connect(sfxBus); const e = ac.createGain(); e.gain.value = .5; x.connect(e).connect(echoIn); return x })() : sfxBus;
+  const GAIN = { skill: 3, slash: 3, miss: 3, enc: 4, craft: 3, win: 3, heal: 3, harvest: 3, pickup: 6, coin: 4, chest: 3, sleep: 3, wipe: 4, menu: 3, close: 4, cursor: 4, ehit: 2.4, magic: 1, discover: 2.5, bite: 2, water: 2, crit: 1.3, hit: 2.2, super: 2, weak: 2.5, chop: .8 };
+  function tn(f, d, o = {}) { if (!ac) return; const t = ac.currentTime + (o.dl || 0), out = o.ech ? (() => { const x = ac.createGain(); x.connect(dst); const e = ac.createGain(); e.gain.value = .5; x.connect(e).connect(echoIn); return x })() : dst;
     const g = amp(t, o.a || .003, (o.v || .05) * sg, o.h || .01, d, out), oo = osc(o.type || 'square', f * pvr, t, t + d + .05); if (o.to) oo.frequency.exponentialRampToValueAtTime(Math.max(20, o.to * pvr), t + d); oo.connect(g) }
-  function nz(d, o = {}) { if (!ac) return; const t = ac.currentTime + (o.dl || 0), g = amp(t, o.a || .003, (o.v || .2) * sg, o.h || .01, d, sfxBus), b = filt(o.ft || 'lowpass', o.ff || 1500, o.q || .7);
+  function nz(d, o = {}) { if (!ac) return; const t = ac.currentTime + (o.dl || 0), g = amp(t, o.a || .003, (o.v || .2) * sg, o.h || .01, d, dst), b = filt(o.ft || 'lowpass', o.ff || 1500, o.q || .7);
     if (o.ff2) b.frequency.exponentialRampToValueAtTime(o.ff2, t + d); nsrc(t, d + (o.h || 0)).connect(b).connect(g) }
   const arp = (ns, gap, o) => ns.forEach((n, i) => tn(mf(note(n)), o.d || .25, Object.assign({}, o, { dl: (o.dl || 0) + i * gap })));
+  const PUNCH = new Set(['slash', 'hit', 'crit', 'ehit', 'heavy', 'super', 'weak']), DUCK = { hit: [.7, .16], ehit: [.72, .16], crit: [.4, .4], heavy: [.35, .5], super: [.55, .35] };
   const VAR = { hit: .12, ehit: .1, slash: .1, crit: .06, miss: .12, heavy: .08 };
   const SFX = {
     // 타격: 저음 쿵(몸통) + 노이즈 타격 + 고음 딱(찰나) 3층. i = 강도(기본 1)
     slash: (i = 1) => { nz(.16, { v: .3, ft: 'bandpass', ff: 600, ff2: 4200, q: 1.4 }); tn(1500, .09, { type: 'sawtooth', v: .025, to: 450 }); tn(3400, .05, { type: 'sine', v: .03, dl: .06, to: 1800 }) },
-    hit: (i = 1) => { tn(150 * (.8 + i * .2), .16, { type: 'sine', v: .2 * i, to: 48 }); nz(.12, { v: .36, ff: 2200, ff2: 260 }); nz(.05, { v: .3, ft: 'bandpass', ff: 3000, ff2: 900, q: 1 }); tn(2200, .025, { v: .04 }) },
-    crit: (i = 1) => { tn(110, .45, { type: 'sine', v: .36, to: 32 }); nz(.34, { v: .5, ff: 3600, ff2: 160 }); tn(1900, .16, { type: 'square', v: .05, to: 600 }); tn(3300, .2, { type: 'sine', v: .05, dl: .02, to: 2400, ech: 1 });
-      tn(85, .3, { type: 'sine', v: .24, dl: .1, to: 30 }); nz(.18, { v: .25, ft: 'bandpass', ff: 1200, ff2: 400, q: 2, dl: .1 }) },
-    ehit: (i = 1) => { tn(210, .2, { type: 'sine', v: .24, to: 62 }); nz(.14, { v: .24, ff: 1400, ff2: 200 }); tn(340, .16, { type: 'sawtooth', v: .04, dl: .05, to: 150 }); nz(.05, { v: .18, ft: 'bandpass', ff: 2000, ff2: 700, q: 1 }) },
-    heavy: () => { tn(78, .65, { type: 'sine', v: .42, to: 26 }); nz(.55, { v: .45, ff: 1000, ff2: 70 }); nz(.06, { v: .35, ft: 'bandpass', ff: 2500, ff2: 600 }); tn(52, .5, { type: 'sawtooth', v: .07, dl: .02, to: 28 }) },
+    hit: (i = 1) => { tn(150 * (.8 + i * .2), .18, { type: 'sine', v: .3 * i, to: 44 }); tn(62, .22, { type: 'sine', v: .3, to: 34 }); nz(.14, { v: .5, ff: 2400, ff2: 220 }); nz(.06, { v: .45, ft: 'bandpass', ff: 3200, ff2: 900, q: 1 }); tn(2400, .03, { v: .06 }); tn(1100, .05, { type: 'sawtooth', v: .05, to: 300 }) },
+    crit: (i = 1) => { tn(110, .5, { type: 'sine', v: .5, to: 30 }); tn(55, .45, { type: 'sine', v: .4, to: 28 }); nz(.38, { v: .65, ff: 4000, ff2: 150 }); tn(1900, .18, { type: 'square', v: .07, to: 600 }); tn(3300, .24, { type: 'sine', v: .07, dl: .02, to: 2400, ech: 1 });
+      tn(85, .32, { type: 'sine', v: .35, dl: .1, to: 28 }); nz(.2, { v: .35, ft: 'bandpass', ff: 1200, ff2: 400, q: 2, dl: .1 }); tn(1568, .5, { type: 'triangle', v: .05, dl: .08, ech: 1 }); tn(2349, .45, { type: 'triangle', v: .04, dl: .12, ech: 1 }) },
+    ehit: (i = 1) => { tn(210, .22, { type: 'sine', v: .34, to: 56 }); tn(70, .25, { type: 'sine', v: .28, to: 34 }); nz(.16, { v: .38, ff: 1500, ff2: 180 }); tn(340, .18, { type: 'sawtooth', v: .06, dl: .05, to: 140 }); nz(.06, { v: .3, ft: 'bandpass', ff: 2000, ff2: 700, q: 1 }) },
+    heavy: () => { tn(78, .7, { type: 'sine', v: .6, to: 24 }); tn(46, .6, { type: 'sine', v: .45, to: 24 }); nz(.6, { v: .6, ff: 1200, ff2: 60 }); nz(.07, { v: .5, ft: 'bandpass', ff: 2500, ff2: 600 }); tn(52, .5, { type: 'sawtooth', v: .09, dl: .02, to: 28 }); nz(.25, { v: .25, ft: 'bandpass', ff: 600, ff2: 200, dl: .12 }) },
+    // 효과가 굉장했다 / 별로: 약점을 찌르는 쾌감의 상승 스팅 / 맥빠지는 하강음
+    super: () => { tn(98, .35, { type: 'sine', v: .4, to: 40 }); nz(.2, { v: .4, ft: 'bandpass', ff: 3000, ff2: 900, q: 1 }); arp(['G5', 'D6', 'G6', 'B6', 'D7'], .045, { type: 'triangle', v: .06, d: .35, ech: 1, dl: .04 }); tn(3500, .3, { type: 'sine', v: .05, dl: .2, to: 5000, ech: 1 }) },
+    weak: () => { tn(220, .3, { type: 'triangle', v: .12, to: 110 }); nz(.2, { v: .2, ft: 'bandpass', ff: 900, ff2: 300, q: 1.5 }); tn(165, .25, { type: 'sine', v: .1, dl: .12, to: 80 }) },
     miss: () => nz(.18, { v: .18, ft: 'bandpass', ff: 2600, ff2: 600, q: 2 }),
     magic: () => { arp(['C5', 'E5', 'G#5', 'C6', 'E6', 'G#6'], .045, { type: 'triangle', v: .05, d: .3, ech: 1 }); nz(.45, { v: .07, ft: 'highpass', ff: 3500, ff2: 8000 }) },
     heal: () => arp(['G5', 'C6', 'E6', 'G6', 'C7'], .06, { type: 'triangle', v: .05, d: .35, ech: 1 }),
@@ -191,9 +200,9 @@
     songs: SONGS, sfx: Object.keys(SFX), _gen: gen, _sched: sched,
     add(o) { Object.assign(SONGS, o) },
     ac: () => init(), out: () => (init(), sfxBus),
-    play(k, ...a) { if (!init() || !opt.s) return; sg = GAIN[k] || 1; pvr = VAR[k] ? 1 + (Math.random() - .5) * VAR[k] : 1; try { SFX[k] && SFX[k](...a) } catch (e) { } sg = 1; pvr = 1 },
+    play(k, ...a) { if (!init() || !opt.s) return; sg = GAIN[k] || 1; pvr = VAR[k] ? 1 + (Math.random() - .5) * VAR[k] : 1; dst = PUNCH.has(k) ? punchBus : sfxBus; if (DUCK[k]) duck(DUCK[k][0], DUCK[k][1]); try { SFX[k] && SFX[k](...a) } catch (e) { } sg = 1; pvr = 1; dst = sfxBus },
     // 스킬 효과음 키트: SND.kit(fn,gain,vari) 안에서 tn/nz/arp 등 사용 (skill_sfx.js)
-    kit(fn, g = 1, vari = .1) { if (!init() || !opt.s) return; sg = g; pvr = 1 + (Math.random() - .5) * vari; try { fn({ tn, nz, arp, note, mf, ac, echoIn, sfxBus, rnd: Math.random }) } catch (e) { console.error('snd', e) } sg = 1; pvr = 1 },
+    kit(fn, g = 1, vari = .1) { if (!init() || !opt.s) return; sg = g; pvr = 1 + (Math.random() - .5) * vari; dst = punchBus; try { fn({ tn, nz, arp, note, mf, duck, ac, echoIn, sfxBus, rnd: Math.random }) } catch (e) { console.error('snd', e) } sg = 1; pvr = 1; dst = sfxBus },
     preview(k) { pv = k || null; if (k && ac) { stop(cur); cur = null; jEnd = 0 } },
     bgm(name) { want = pv || name || null; if (!ac || cur && cur.name === want || ac.currentTime < jEnd) return; stop(cur); cur = want ? start(want) : null },
     jingle(n) { try { jingle(n) } catch (e) { } },
