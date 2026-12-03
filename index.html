@@ -215,7 +215,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
 <div id="fade"></div><canvas id="mini" width="192" height="192"></canvas><div id="fmap"><div class="win"><div class="ft">세계 지도 <small>N / 터치로 닫기 · <b style="color:#ffd84a">■</b> 부활 지점 · <b style="color:#ff3030">■</b> 나 · <b style="color:#ff9a30">■</b> 마을</small></div><canvas id="fmc" width="576" height="576"></canvas></div></div>
-<script src="cutscene.js?v=20261203a"></script><script src="town_data.js?v=20261203b"></script><script src="town_gfx.js?v=20261203a"></script><script src="room_gfx.js?v=20261203a"></script><script src="expand_data.js?v=20261203c"></script><script src="audio.js?v=20261203b"></script><script src="music.js?v=20261203a"></script><script src="battle_stage.js?v=20261203c"></script><script src="battle_bg.js?v=20261203a"></script><script src="battle_fx.js?v=20261203a"></script><script src="skill_fx.js?v=20261203a"></script><script src="skill_fx2.js?v=20261203a"></script><script src="skill_fx_map.js?v=20261203a"></script><script src="field_gfx.js?v=20261203a"></script><script src="hero_gfx.js?v=20261203a"></script><script src="mon_data.js?v=20261203a"></script><script src="mon_art.js?v=20261203a"></script><script src="mon_skill.js?v=20261203b"></script><script src="dex.js?v=20261203a"></script><script src="dexbuff.js?v=20261203b"></script>
+<script src="cutscene.js?v=20261203a"></script><script src="town_data.js?v=20261203b"></script><script src="town_gfx.js?v=20261203a"></script><script src="room_gfx.js?v=20261203a"></script><script src="expand_data.js?v=20261203d"></script><script src="audio.js?v=20261203b"></script><script src="music.js?v=20261203a"></script><script src="battle_stage.js?v=20261203c"></script><script src="battle_bg.js?v=20261203a"></script><script src="battle_fx.js?v=20261203a"></script><script src="skill_fx.js?v=20261203a"></script><script src="skill_fx2.js?v=20261203a"></script><script src="skill_fx_map.js?v=20261203a"></script><script src="field_gfx.js?v=20261203a"></script><script src="hero_gfx.js?v=20261203a"></script><script src="mon_data.js?v=20261203a"></script><script src="mon_art.js?v=20261203a"></script><script src="mon_skill.js?v=20261203b"></script><script src="dex.js?v=20261203a"></script><script src="dexbuff.js?v=20261203b"></script>
 <script>
 (()=>{
 const WSZ=(()=>{try{if(location.search.includes('sample'))return 700;const w=+localStorage.getItem('sbx_mvp_v1_w');if(w===700||w===560)return w;return localStorage.getItem('sbx_mvp_v1')?560:700}catch(e){return 560}})();
@@ -1260,7 +1260,7 @@ tuna:[fishIc('#2a3a6a','#c8d0e0','#1a2a4a',1),{name:'참치'},'먼 바다나 산
 marlin:[fishIc('#1a4a9a','#d0e0ff','#ffd84a',1),{name:'폭풍 청새치'},'폭풍이 칠 때만 낚이는 전설의 대물.',200],
 kelp:[mk(16,16,g=>{for(let k=0;k<3;k++)for(let y=2;y<15;y++)P(g,k===1?'#3a8a3a':'#2a6a2a',4+k*3+Math.round(Math.sin(y*.7+k)),y,2,1)}),{name:'해초'},'바다에서 건진 해초. 수프 재료.',3],
 mushroom:[mk(16,16,g=>{D(g,8,7,5,'#c84030');P(g,'#fff',5,5,2,2);P(g,'#fff',9,4,2,2);P(g,'#f0e0c0',6,10,4,5)}),{name:'버섯'},'숲 근처에서 자란다. 매일 새로 돋아난다.',6],
-shell:[mk(16,16,g=>{D(g,8,9,5,'#f0d0c0');for(let k=0;k<5;k++)P(g,'#d0a090',4+k*2,6+Math.abs(2-k),1,7-Math.abs(2-k));P(g,'#e0b0a0',6,13,4,2)}),{name:'조개'},'모래사장에서 줍는다.',7],
+shell:[FXO.shell(),{name:'조개'},'모래사장에서 줍는다.',7],
 wflower:[mk(16,16,g=>{P(g,'#3a8a3a',7,8,2,7);[[5,4],[10,4],[7,2],[7,6],[4,7],[10,7]].forEach(([x,y],k)=>P(g,k%2?'#ff8ab0':'#ffd84a',x,y,3,3));P(g,'#fff',7,5,2,2)}),{name:'들꽃'},'계절마다 피는 들꽃. 주민들이 좋아한다.',8],
 gfish:[dishIc('#c08050','#7a9ab8'),{name:'생선구이'},'HP 40% 회복.',20],
 mstew:[dishIc('#c86a2a','#3a8a9a'),{name:'고등어 조림'},'HP 70% 회복 + 공격력 15% 증가 (3전투).',55],
@@ -1306,7 +1306,7 @@ return`<div class="ccard ${ok?'':'no'}"><img src="${ICONURL[id]}"><div><b>${ITEM
 $('ckc').onclick=closeCook;ck.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{const[id,req]=COOK[+b.dataset.ck];if(!canAdd(id)){msg(ITEMS[id].tool?'이미 가진 도구다.':'가방이 가득 찼다!');return}for(const[m,n]of Object.entries(req))removeItem(m,n);add(id,1);SFX.heal();msg(`${ITEMS[id].name}${josa(ITEMS[id].name,'을','를')} 만들었다!`);renderCook()})}
 addEventListener('keydown',e=>{if(cookOpen&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeCook()}},true);
 // foraging
-const FORI={[O.MUSH]:mk(16,16,g=>{D(g,6,9,3,'#c84030');P(g,'#fff',5,8);P(g,'#f0e0c0',5,11,2,3);D(g,11,11,2,'#d85a40');P(g,'#f0e0c0',10,13,2,2)}),[O.SHELL]:mk(16,16,g=>{D(g,8,10,3,'#f0d0c0');P(g,'#d0a090',6,9,1,3);P(g,'#d0a090',9,9,1,3);D(g,12,13,1,'#f0f0ff')}),
+const FORI={[O.MUSH]:mk(16,16,g=>{D(g,6,9,3,'#c84030');P(g,'#fff',5,8);P(g,'#f0e0c0',5,11,2,3);D(g,11,11,2,'#d85a40');P(g,'#f0e0c0',10,13,2,2)}),[O.SHELL]:FXO.shell(),
 [O.WFLOW]:mk(16,16,g=>{P(g,'#3a8a3a',5,9,1,5);P(g,'#3a8a3a',10,8,1,6);[[4,7,'#ff8ab0'],[9,6,'#ffd84a'],[12,10,'#b07ae0']].forEach(([x,y,c])=>{P(g,c,x,y,3,3);P(g,'#fff',x+1,y+1)})}),
 [O.ORE]:FXO.ore(['#6a6a78','#8a8a96'],['#e08a3a','#ffd070','#c86a2a'],'verd'),
 [O.STUMP]:outline(mk(16,16,g=>{P(g,'#6b4226',4,8,8,6);D(g,8,8,4,'#c9925a');D(g,8,8,2,'#a8743c');P(g,'#3fa03a',11,6,2,2)})),
