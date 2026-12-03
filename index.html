@@ -537,7 +537,7 @@ const JOBS={war:{n:'전사',d:'힘이 세고 튼튼하다. 강타',st:[9,5,2,4],
 mag:{n:'마법사',d:'몸은 약하지만 주문이 강력하다. 불씨·화염',st:[3,5,9,3],atk:.8,sp:1.15,auto:[0,1,3,1],sk:[['fire',1],['blaze',8]]},
 pri:{n:'승려',d:'회복 주문으로 파티를 지킨다. 치유·부활',st:[5,4,8,3],atk:.9,sp:1.1,auto:[1,1,2,1],sk:[['heal',1],['rev',15]]},
 thf:{n:'도적',d:'행운으로 치명타를 터뜨리는 단일 대상 딜러. 치명률 최대 100%. 테이밍·드롭에 유리. 급소 찌르기',st:[6,8,2,4],atk:1,sp:.7,luk:1.5,auto:[1,2,0,2],sk:[['stab',1]]}};
-const SK={bash:{n:'강타',cost:L=>2+(L/10|0),tgt:'enemy',kind:'phys',mul:1.6},stab:{n:'급소 찌르기',cost:L=>2+(L/10|0),tgt:'enemy',kind:'pierce',mul:.75},
+const SK={bash:{n:'강타',cost:L=>2+(L/10|0),tgt:'enemy',kind:'phys',mul:1.75},stab:{n:'급소 찌르기',cost:L=>2+(L/10|0),tgt:'enemy',kind:'pierce',mul:.75},
 fire:{n:'불씨',cost:L=>2+(L/10|0),tgt:'enemy',kind:'mag',base:L=>6+3.2*L},blaze:{n:'화염',cost:L=>6+(L/6|0),tgt:'all',kind:'mag',base:L=>4+2*L},
 heal:{n:'치유',cost:L=>3+(L/10|0),tgt:'ally',kind:'heal',base:L=>10+6*L},rev:{n:'부활',cost:()=>12,tgt:'dead',kind:'rev'}};
 const PTYPE={'일반':[2,1,1,1],'돌격':[3,2,0,0],'방어':[4,0,0,1],'주술':[0,1,3,1]},MLUK={'일반':5,'돌격':5,'방어':3,'주술':8};
@@ -675,13 +675,14 @@ if(ty==='mp'){const h=Math.min(Math.ceil(t.maxmp*v),t.maxmp-t.mp);t.mp+=h;SFX.he
 const s=SK[c.s],cost=s.cost(m.lv);if(m.mp<cost){await say(`MP가 모자라다!`);return}m.mp-=cost;await say(`${m.name}의 ${s.n}!`);
 if(s.kind==='heal'){B.tone='ch';const t=c.t.hp>0?c.t:m,h=Math.min(Math.round(s.base(m.lv)*spMul(m)*rnd(.9,1.1)),t.maxhp-t.hp);t.hp+=h;SFX.heal();pmFx(t,'healfx');await say(`${t.name}의 HP가 ${h} 회복되었다!`)}
 else if(s.kind==='rev'){B.tone='ch';const t=c.t;if(t.hp>0){await say('그러나 아무 일도 일어나지 않았다.');return}t.hp=Math.round(t.maxhp/2);SFX.heal();pmFx(t,'healfx');await say(`${t.name}${josa(t.name,'이','가')} 되살아났다!`)}
-else if(s.kind==='mag'){if(s.tgt==='all')flash('#ff8030');for(const e of s.tgt==='all'?liveE():[pick(c.t)]){if(!hitSp(m,e)){SFX.miss();await say(`미스! ${e.name}${josa(e.name,'은','는')} 주문을 피했다.`);continue}await hitE(e,Math.max(1,Math.round(s.base(m.lv)*spMul(m)*rnd(.9,1.1))),'fire')}}
+else if(s.kind==='mag'){if(s.tgt==='all')flash('#ff8030');for(const e of s.tgt==='all'?liveE():[pick(c.t)]){if(!hitSp(m,e)){SFX.miss();await say(`미스! ${e.name}${josa(e.name,'은','는')} 주문을 피했다.`);continue}await hitE(e,Math.max(1,Math.round(s.base(m.lv)*spMul(m)*(e.boss?1.1:1)*rnd(.9,1.1))),'fire')}}
 else{const t=pick(c.t);if(!hitChk(m,t)){SFX.miss();await say(`미스! ${t.name}${josa(t.name,'은','는')} 공격을 피했다.`);return}
 const n=s.kind==='pierce'?Math.round(m.atk*s.mul*rnd(.9,1.1)):Math.max(1,dmg(m.atk*s.mul,t.df,false)[0]);await hitE(t,n,'heavy')}}
 async function enemyAct(e){B.tone='ce';const live=B.party.filter(p=>p.hp>0),t=live[ri(0,live.length-1)];let n;e.el.classList.remove('lunge');void e.el.offsetWidth;e.el.classList.add('lunge');
 if(e.sp&&R()<.35){await say(`${e.name}${josa(e.name,'은','는')} 주문을 외쳤다!`);n=ri(e.sp[0],e.sp[1]);flash('#a040ff');SFX.magic()}
 else{await say(`${e.name}의 공격!`);if(!hitChk(e,t)){SFX.miss();await say(`${t.name}${josa(t.name,'은','는')} 재빨리 몸을 피했다!`);return false}n=dmg(e.atk,t.df,false)[0]}
 if(n<=0){await say(`${t.name}에게 데미지를 주지 못했다.`);return false}
+if(t._wd>0){const ab=Math.min(t._wd,n);t._wd-=ab;n-=ab;await say(`마력 장벽이 피해 ${ab}을(를) 흡수했다!${t._wd>0?'':' (장벽 소멸)'}`);if(n<=0){SFX.hit();return false}}
 t.hp=Math.max(0,t.hp-n);SFX.ehit();pmFx(t,'hurt');popNum(t.el,n,'red');const st=$('bstage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
 await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);if(t.hp<=0)await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`);if(t.hp<=0)await nbrRev(t);
 if(B.party.every(p=>p.hp<=0)){B.done=1;SFX.wipe();const g=countInv('gold'),lost=Math.floor(g/2);if(lost)removeItem('gold',lost);B.tone='cs';await say(`주인공 일행은 전멸했다… 금화 ${lost}개를 잃었다.`);endBattle('dead');return true}
@@ -3155,7 +3156,7 @@ function bskHit(e,live){const k=BSK[e.base],R2=()=>rnd(.9,1.1),out=[];let heal=0
  const live=B.party.filter(p=>p.hp>0),[hits,heal]=bskHit(e,live),s=SK[k];
  await say(`${e.name}의 ${s.n}!`);flash(s.kind==='mag'||s.kind==='drain'?'#a040ff':'#ff5030');SFX.magic();
  const st=$('bstage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
- for(const[t,n]of hits){if(t.hp<=0)continue;t.hp=Math.max(0,t.hp-n);SFX.ehit();pmFx(t,'hurt');popNum(t.el,n,'red');
+ for(const[t,n0]of hits){let n=n0;if(t.hp<=0)continue;if(t._wd>0){const ab=Math.min(t._wd,n);t._wd-=ab;n-=ab;if(n<=0)continue}t.hp=Math.max(0,t.hp-n);SFX.ehit();pmFx(t,'hurt');popNum(t.el,n,'red');
   await say(`${t.name}${josa(t.name,'은','는')} ${n}의 데미지를 입었다!`);if(t.hp<=0){await say(`${t.name}${josa(t.name,'은','는')} 쓰러졌다!`);await nbrRev(t)}}
  if(heal){e.hp=Math.min(e.maxhp,e.hp+heal);await say(`${e.name}의 HP가 ${heal} 회복되었다.`)}
  if(B.party.every(p=>p.hp<=0)){const g=countInv('gold'),lost=Math.floor(g/2);if(lost)removeItem('gold',lost);B.tone='cs';await say(`주인공 일행은 전멸했다… 금화 ${lost}개를 잃었다.`);endBattle('dead');return true}
@@ -3535,7 +3536,7 @@ if(window.MSK){const W=MSK.init({SK,PET_SK,R,ri,rnd,cl,josa,B:()=>B,say:t=>say(t
 // 아군 행동: 물리 = 적 쪽으로 돌진 후 복귀, 주문 = 앞으로 한 걸음 + 시전 빛
 // 전직 고유 스킬: 저주의 낙인(brand) · 축복(bless) · 그림자 일격(shadow) — 회전베기는 physall 재사용
 Object.assign(SK,{
- whirl:{n:'회전베기',cost:L=>4+(L/10|0),tgt:'all',kind:'physall',mul:.8},
+ whirl:{n:'회전베기',cost:L=>4+(L/10|0),tgt:'all',kind:'physall',mul:.9},
  brand:{n:'저주의 낙인',cost:L=>5+(L/10|0),tgt:'enemy',kind:'brand'},
  bless:{n:'축복',cost:L=>6+(L/10|0),tgt:'all',kind:'bless'},
  shadow:{n:'그림자 일격',cost:L=>4+(L/10|0),tgt:'enemy',kind:'shadow',mul:1.3}});
@@ -5064,7 +5065,7 @@ dmg=function(a,d,crit,cr,cd){if(crit&&R()<(cr==null?1/32:cr))return[Math.max(1,M
 {const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);if(hero&&hero.job==='war'){const w=Math.max(0,Math.min(1,(100-hero.lv)/85));u.maxhp=Math.round(u.maxhp*(1+.15*w));u.df=Math.round(u.df*(1+.2*w))}return u}}
 // 올인 방지(2026-12-03): A) HP는 힘 단독이 아니라 레벨·힘·민첩 분산 B) 전사·도적 공격력에 민첩 가중 (소프트캡 적용 후 값 기준, 주인공만)
 {const _d=derive;derive=function(lv,st,o){const u=_d.apply(this,arguments);if(o&&o.cd!=null&&Array.isArray(st)){const[s,a]=st,j=hero&&hero.job;u.maxhp=Math.round((10+4*lv+.9*s+.4*a)*(j==='mag'?1.1:1));
- if(j==='war')u.atk=Math.round(.9*(s+.3*a)*o.atk+o.w);else if(j==='thf')u.atk=Math.round(.9*(.3*s+.5*a)*o.atk+o.w)}return u}}
+ if(j==='war'){u.atk=Math.round(.9*(s+.3*a)*o.atk+o.w);u.df=Math.round(o.a+.8*lv+.35*s*(o.def||1))}else if(j==='thf')u.atk=Math.round(.9*(.3*s+.5*a)*o.atk+o.w)}return u}}
 // 스탯 소프트캡(주인공만): 한 스탯이 (8+2.5×Lv)를 넘으면 초과분은 효과 50%. 몰빵 완화, 자동 분배는 거의 영향 없음
 const STCAP=lv=>8+2.5*lv;
 {const _d=derive;derive=function(lv,st,o){if(o&&o.cd!=null&&Array.isArray(st)){const c=STCAP(lv),u=_d(lv,st.map(v=>v<=c?v:c+(v-c)*.5),o);u.st=st;return u}return _d.apply(this,arguments)}}
@@ -5712,6 +5713,13 @@ const hitCalc=(a,d,mg)=>{let p=hitG((mg&&a.macc!=null?a.macc:AX(a))-EX(d));if(d.
 {const _pu=petU;petU=function(p){const u=_pu.apply(this,arguments),W=1.5*Math.sqrt(Wt(Math.ceil(p.lv/10)));u.acc=Math.round(.5*u.agi+.5*p.lv+W);u.macc=Math.round(.5*u.luk+.5*p.lv+W);u.eva=Math.round(.4*u.agi+.25*u.luk+.4*p.lv);return u}}
 hitChk=function(a,d){return R()<hitCalc(a,d,0)};
 let hitSp=function(a,d){return R()<hitCalc(a,d,1)};
+// 마법사 마력 장벽(2026-12-03): 1차 전직 이후 습득. 시전자에게 피해 흡수 장벽(3+1.5×Lv)×주문위력, 깨질 때까지 유지
+Object.assign(SK,{ward:{n:'마력 장벽',cost:L=>8+(L/8|0),tgt:'all',kind:'ward'}});
+{const _h=heroU0;heroU0=function(j){const u=_h.apply(this,arguments);if(hero&&hero.job==='mag'&&hero.cls>=1&&!u.skills.includes('ward'))u.skills.push('ward');return u}}
+{const _sx=skTxt;skTxt=function(id,u,L){const s=SK[id];if(s&&s.kind==='ward')return`시전자에게 피해 약 ${Math.round((3+1.5*L)*spMul(u))}을 흡수하는 장벽 (전투당 1회, 깨질 때까지)`;return _sx.apply(this,arguments)}}
+{const _pa=partyAct;partyAct=async function(m,c){const s=c&&c.k==='sk'&&SK[c.s];if(!s||s.kind!=='ward')return _pa.apply(this,arguments);
+ B.tone='cp';const cost=s.cost(m.lv);if(m._wu){await say('이번 전투에서는 이미 장벽을 펼쳤다!');return}if(m.mp<cost){await say('MP가 모자라다!');return}m.mp-=cost;m._wu=1;await say(`${m.name}의 ${s.n}!`);flash('#8fd0ff');SFX.heal();
+ m._wd=Math.max(m._wd||0,Math.round((3+1.5*m.lv)*spMul(m)));try{pmFx(m,'healfx')}catch(e){}await say(`마력의 장벽이 ${m.name}을(를) 감싼다! (피해 ${m._wd} 흡수)`)}}
 // 스테이터스 상한 999: 능력치 포인트(힘·민첩·지혜·행운) 및 파생 수치(HP·MP·공격·방어·마공) — 주인공·펫
 const STMAX=999;
 {const _ap=addPt;addPt=function(i,n,q){n=Math.min(n,STMAX-(hero.st[i]||0));if(n<=0)return;return _ap.call(this,i,n,q)}}
