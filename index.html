@@ -529,6 +529,7 @@ drawFolk(ty);if(ty===prow){drawPets();const px=Math.round(player.x-camX-8),py=Ma
 if(player.boat){const fl=player.dir===2?1:0;ctx.drawImage(BOATB[fl],px,py-14+bob);ctx.drawImage(PS[player.dir][0],px,py-16+bob);ctx.drawImage(BOATH[fl],px,py-14+bob)}
 else ctx.drawImage(PS[player.dir][player.f],px,py-15)}}
 drawSeaE(now);drawDrops();if(!craftOpen&&!busy){const[fx,fy]=target(),cp=canPlace(fx,fy);ctx.strokeStyle=cp===null?'rgba(255,255,255,.7)':cp?'rgba(90,255,120,.95)':'rgba(255,80,80,.95)';if(cp!==null){ctx.fillStyle=cp?'rgba(90,255,120,.18)':'rgba(255,80,80,.18)';ctx.fillRect(fx*T-camX,fy*T-camY,16,16)}ctx.lineWidth=1;ctx.strokeRect(fx*T-camX+.5,fy*T-camY+.5,15,15)}
+moodDraw();
 const a=nightA();
 if(a>0){dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,VW,VH);dctx.fillStyle=`rgba(10,8,40,${a})`;dctx.fillRect(0,0,VW,VH);dctx.globalCompositeOperation='destination-out';
 const glow=(x,y,r,s)=>{const gr=dctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=gr;dctx.fillRect(x-r,y-r,r*2,r*2)};
@@ -873,6 +874,14 @@ d.onmouseenter=()=>{$('cinfo').textContent=needTxt(r)};
 d.onclick=()=>{if(!(hasMats(r)&&(!benchReq(r)||big))){$('cinfo').textContent=needTxt(r);return}if(!canAdd(r.out)){msg(ITEMS[r.out].tool?'이미 가진 도구다.':'가방이 가득 찼다!');return}
 const m=needs(r);for(const k in m)removeItem(k,m[k]);add(r.out,r.n);msg(`${ITEMS[r.out].name}${josa(ITEMS[r.out].name,'을','를')} 만들었다!`);renderCraft();$('cinfo').textContent=needTxt(r)};L.appendChild(d)})}
 function isNight(){return time>=1080||time<300}
+// 시간대 색감: 새벽(4~8시) · 정오(8~16시) · 석양(16~20시) · 밤(20~4시). 키프레임 사이를 선형 보간한 상하 그라데이션을 덮는다
+const MOOD=[[240,[120,110,210,0],[255,150,175,0]],[330,[120,110,210,.24],[255,150,175,.32]],[420,[255,200,150,.12],[255,170,100,.28]],[510,[255,240,210,.04],[255,235,190,.07]],[600,[255,240,210,0],[255,235,190,0]],
+[930,[255,215,150,0],[255,190,110,0]],[1000,[255,215,150,.06],[255,190,110,.14]],[1080,[160,80,150,.22],[255,115,45,.38]],[1140,[95,55,150,.24],[235,85,70,.3]],[1230,[40,30,90,.1],[120,50,70,.1]],[1290,[40,30,90,0],[120,50,70,0]]];
+const MULT=[[240,190,185,245,0],[330,190,185,245,.5],[420,255,205,170,.5],[510,255,245,225,.18],[600,255,255,255,0],[930,255,255,255,0],[1000,255,225,175,.3],[1080,255,160,105,.62],[1140,215,115,150,.62],[1230,150,110,190,.3],[1290,150,110,190,0]];
+function moodDraw(){const t=time;if(t<MOOD[0][0]||t>=MOOD[MOOD.length-1][0]){return}
+{let i=0;while(MULT[i+1][0]<=t)i++;const A=MULT[i],B=MULT[i+1],u=(t-A[0])/(B[0]-A[0]),v=j=>A[j]+(B[j]-A[j])*u;if(v(4)>.01){ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgba(${v(1)|0},${v(2)|0},${v(3)|0},${v(4).toFixed(3)})`;ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='source-over'}}let i=0;while(MOOD[i+1][0]<=t)i++;const A=MOOD[i],B=MOOD[i+1],u=(t-A[0])/(B[0]-A[0]),L=(p,q)=>p.map((v,j)=>v+(q[j]-v)*u),tp=L(A[1],B[1]),bt=L(A[2],B[2]);
+if(tp[3]>.004||bt[3]>.004){const g=ctx.createLinearGradient(0,0,0,VH);g.addColorStop(0,`rgba(${tp[0]|0},${tp[1]|0},${tp[2]|0},${tp[3].toFixed(3)})`);g.addColorStop(1,`rgba(${bt[0]|0},${bt[1]|0},${bt[2]|0},${bt[3].toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
+const w=t>=480&&t<=960?1:t>=420&&t<480?(t-420)/60:t>960&&t<1020?(1020-t)/60:0;if(w>0){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=`rgba(255,248,225,${(.16*w).toFixed(3)})`;ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='source-over'}}
 function nightA(){return time<240?.72:time<360?(360-time)/120*.72:time<1080?0:Math.min(1,(time-1080)/180)*.72}
 function sleep(bx,by){SFX.sleep();transition(()=>{spawn=inb(bx,by+1)&&!solid(bx,by+1)?{x:bx,y:by+1}:{x:Math.floor(player.x/T),y:Math.floor(player.y/T)};
 const n=isNight();if(n){if(time>=360)newDay();time=360}fullHeal();toSpawn();grace=10;const sv=save();msg((n?'아침이 밝았다. ':'잠시 쉬었다. ')+(sv?'침대에 기록했다!':'(이 브라우저에서는 저장할 수 없다)'))})}
