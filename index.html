@@ -4525,7 +4525,7 @@ function tuCheck(){const o=sto();if(!hero||o.tu==null)return;tuMig(o);
 
 // ---- 1차 전직 퀘스트 ----
 const JQT={war:'경비대장 가르드와 1:1 대련 (가르드에게 말을 걸기)',mag:['밤(20시 이후)에 몬스터를 쓰러뜨려 원념을 모으자','세라에게 돌아가 저주받은 화물을 정화하자','세라에게 보고하자'],
- pri:'순무 스튜 2개와 나무열매 5개를 이브에게 가져가자',thf:['밤에 볼크의 창고에 숨어들어 장부를 훔치자 (창고 경비병)','장부를 닉스에게 가져가자']};
+ pri:'순무 스튜 2개와 나무열매 5개를 이브에게 가져가자',thf:['밤(20시 이후)에 마을 가장자리의 창고 경비병에게 다가가 장부를 훔치자','장부를 닉스에게 가져가자']};
 function jqLine(){const o=sto(),j=jqJ(),g=SPK[JQG[j]];if(o.jq===0)return hero.lv<10?`Lv10까지 단련하자 (지금 Lv${hero.lv}) · 전직 시험이 기다린다`:'하젤 항의 가르드(전사)·세라(마법사)·이브(승려)·닉스(도적) 중 한 명에게 전직 시험을 받자';
  if(j==='war')return o.jq>=3?`${g}에게 보고하자`:JQT.war;if(j==='pri')return JQT.pri;if(j==='mag')return o.jq===1?`${JQT.mag[0]} (${o.jk||0}/5)`:JQT.mag[o.jq===2?1:2];return JQT.thf[o.jq===1?0:1]}
 function mkFoe(nm,lv,mul,o){const P=fieldPool(0,3),d=P.reduce((a,b)=>b[2]>a[2]?b:a,P[0]),e={base:nm,type:'일반',lv,hp:1,maxhp:1,atk:Math.round(d[4]*mul),df:Math.round(d[5]*mul),agi:d[6],xp:Math.round(d[7]*1.5),g:Math.round(d[8]*1.5),sp:null,luk:MLUK['일반'],k:0,i:0,spr:ACACHE[nm],notame:1,_hf:1,...o};
@@ -4551,13 +4551,13 @@ function jqTalk(id){const o=sto(),j=jqJ();
   else if(countInv('stew')>=2&&countInv('berry')>=5){removeItem('stew',2);removeItem('berry',5);renderBar();
    jqPromote([stNar('따뜻한 스튜를 나누자 앓던 사람들의 얼굴에 핏기가 돌아왔다.'),stSp('eve',`한 할아버지가 이걸 쥐고 있었어요. ${VCLUE}… 손자에게 이걸 주고 묘지로 보냈대요. 손자는 돌아오지 않았고요.`),stSp('eve','당신은 이미 승려예요. 사람을 살리는 손을 가졌으니까요.')])}
   else stDlg([stSp('eve',`순무 스튜 ${countInv('stew')}/2, 나무열매 ${countInv('berry')}/5… 부탁드려요.`)]);return}
- if(j==='thf'){if(o.jq===0)stDlg([stSp('nix','볼크 창고에 뭐가 있는지 궁금하지 않아? 굶는 항구에 그 창고만 늘 꽉 차 있거든.'),
-   {t:stSp('nix','밤에 경비병이 졸 때 숨어들어 <b>장부</b>를 가져와. 해내면 진짜 도적으로 인정해 주지.'),c:[['맡겠다',()=>{o.jq=1;stSpawn();msg(JQT.thf[0])}],['나중에',()=>{}]]}]);
+ if(j==='thf'){if(o.jq===0)stDlg([stSp('nix','볼크가 쌓아 둔 곡식 창고가 있어. 굶는 항구에서 그 창고만 늘 꽉 차 있지. 건물은 눈에 안 띄는데, 마을 가장자리에 서 있는 <b>창고 경비병</b>이 바로 그 문지기야.'),
+   {t:stSp('nix','<b>밤(20시 이후)</b>에 그 경비병이 졸 때 말을 걸고 숨어들어 <b>장부</b>를 가져와. 경비병 위치는 이야기 패널과 해도에 표시해 주지. 해내면 진짜 도적으로 인정해 주마.'),c:[['맡겠다',()=>{o.jq=1;stSpawn();msg(JQT.thf[0]+' (위치: 이야기 패널·해도)')}],['나중에',()=>{}]]}]);
   else if(countInv('ledger')>0){removeItem('ledger',1);renderBar();jqPromote([stSp('nix','어디 보자…'),stNar('장부에는 사람 이름이 빼곡했다. 이름 옆마다 붉은 도장과 한 단어 — <b>「바침」</b>.'),
    stSp('nix',`${VCLUE}를 받은 사람들 명단이군. 배급이 아니라 제물 명단이었어.`),stSp('nix','좋아, 넌 이제 도적이다. 그림자 속에서 급소를 노리는 법을 알려 주지.')])}
-  else stDlg([stSp('nix','장부는? 밤에 경비병이 졸 때를 노려.')]);return}}
-function whgTalk(){const o=sto();if(o.jq!==1){stDlg([stSp('whg','볼크 나리의 창고다. 꺼져.')]);return}
- if(nightA()<.3){stDlg([stSp('whg','볼크 나리의 창고다. 얼씬거리지 마라.'),stNar('경비병이 눈을 부릅뜨고 있다. 밤이 깊어지면 졸지도 모른다.')]);return}
+  else stDlg([stSp('nix','장부는? <b>밤(20시 이후)</b>에 창고 경비병이 졸 때를 노려. 마을 가장자리에 서 있는 놈이야.')]);return}}
+function whgTalk(){const o=sto();if(o.jq!==1){stDlg([stSp('whg','볼크 나리의 창고를 지키는 중이다. 꺼져.')]);return}
+ if(nightA()<.3){stDlg([stSp('whg','볼크 나리의 창고다. 얼씬거리지 마라.'),stNar('경비병이 눈을 부릅뜨고 있다. 이 사람이 창고 문지기다. 밤(20시 이후)이 깊어지면 졸지도 모른다. 그때 다시 오자.')]);return}
  stDlg([stNar('경비병이 창에 기댄 채 꾸벅꾸벅 졸고 있다.'),{t:stNar('뒤쪽 문으로 숨어들까?'),c:[['숨어든다',()=>{const ok=Math.random()<Math.min(.85,.45+heroU().luk/200);
   if(ok){add('ledger',1);o.jq=2;stGone('whg');stDlg([stNar('소리 없이 창고에 들어가 두꺼운 장부를 품에 넣었다. 경비병은 끝내 깨지 않았다.')])}
   else stDlg([stSp('whg','누구냐!'),stNar('발소리에 경비병이 깨어났다! 동료를 부른다!')],()=>jqFight([mkFoe('볼크의 경비병',10,.95,{hm:1}),mkFoe('볼크의 경비병',10,.95,{hm:1})],'jthf'))}],['그만둔다',()=>{}]]}])}
@@ -6175,7 +6175,9 @@ setInterval(()=>{try{if(!hero||!QS||!QS.sto||!towns||uiOpen||busy||(typeof B!=='
 setInterval(()=>{try{if(!hero||!QS||!QS.sto||!QS.dc||uiOpen||busy||(typeof B!=='undefined'&&B)||(typeof dg!=='undefined'&&dg)||(typeof room!=='undefined'&&room))return;const o=sto(),s=o.s;
  if(s[2]===2&&QS.dc[2]>0){s[2]=ST_NIGHT[2];save();stDlg([stNar('신전의 사제는 이미 쓰러뜨렸다. 은반지를 손에 쥐자, 목덜미의 각인이 바다 밑의 무언가와 공명한다…'),stNar(`오늘 밤, ${STTN[2]} 근처의 제단에 무언가가 찾아올 것이다.`)],()=>{try{stSpawn()}catch(e){}})}}catch(e){console.error(e)}},2000);
 // ---- 도적 전직 퀘스트 안내: '볼크의 창고'는 건물이 아니라 마을 가장자리의 창고 경비병 → 이야기 패널 방향·거리, 해도 표시, 머리 위 '!' ----
-function jqTargets(){try{if(!hero||!QS||!QS.sto||hero.job!=='wan'&&hero.job!=='thf')return[];const o=sto();if(o.jt!=='thf'&&hero.job!=='thf')return[];const id=o.jq===1?'whg':o.jq===2?'nix':null;if(!id)return[];const f=folk.find(x=>x.sid===id);return f?[[SPK[id],f.tx,f.ty]]:[]}catch(e){return[]}}
+function jqTargets(){try{if(!hero||!QS||!QS.sto||jobOK())return[];const o=sto();if(o.tu!==9)return[];const j=jqJ();let ids=[];
+ if(!j){if(hero.lv>=10)ids=['garde','sera','eve','nix']}else if(j==='war')ids=['garde'];else if(j==='mag')ids=o.jq===1?[]:['sera'];else if(j==='pri')ids=['eve'];else if(j==='thf')ids=[o.jq===1?'whg':'nix'];
+ return ids.map(id=>{const f=folk.find(x=>x.sid===id);return f?[SPK[id],f.tx,f.ty]:null}).filter(Boolean)}catch(e){return[]}}
 {const _sw=stWant;stWant=function(id){if(id==='whg'){const o=sto();return o.jq===1&&nightA()>=.3}return _sw.apply(this,arguments)}}
 {const _sn=stNote;stNote=function(){const r=_sn.apply(this,arguments);try{const h=$('hud'),L=jqTargets();if(L.length&&h&&!uiOpen){const[px,py]=ptile();
   const line=L.map(([n,x,y])=>`<div>· <b>${n}</b> ${isl8(x-px,y-py)}쪽 약 ${Math.round(Math.hypot(x-px,y-py))}칸 (마을 안)</div>`).join('');
