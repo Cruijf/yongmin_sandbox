@@ -102,16 +102,16 @@ body.touch #btns{display:block;position:absolute;right:18px;bottom:90px;width:14
 @keyframes sklb{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}22%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 #blog .ln{display:flex;margin:3px 0}#blog .ln.sl{justify-content:flex-start}#blog .ln.sr{justify-content:flex-end}#blog .ln.sc{justify-content:center}
 #blog .ln .bb{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:14px;max-width:88%;color:#ece6d4;background:#26324a;line-height:1.5}
-#blog .ln.sl .bb{border-bottom-left-radius:4px}#blog .ln.sr .bb{background:#4a2e2a;border-bottom-right-radius:4px}#blog .ln.sc .bb{background:#4a3f16;color:#ffe9a0}
+#blog .ln.sr .bb{border-bottom-right-radius:4px}#blog .ln.sl .bb{background:#4a2e2a;border-bottom-left-radius:4px}#blog .ln.sc .bb{background:#4a3f16;color:#ffe9a0}
 #blog .ln.o1{opacity:.82}#blog .ln.o2{opacity:.64}#blog .ln.o3{opacity:.46}
-#blog .ln.new.sl{animation:bIn1 .26s ease-out}#blog .ln.new.sr{animation:bIn2 .26s ease-out}#blog .ln.new.sc{animation:bIn3 .3s ease-out}
+#blog .ln.new.sl{animation:bIn1 .26s ease-out}#blog .ln.new.sr{animation:bIn2 .26s ease-out}#blog .ln.upd .bb{animation:lnUpd .22s}@keyframes lnUpd{0%{filter:brightness(1.7)}100%{filter:none}}#blog .ln.new.sc{animation:bIn3 .3s ease-out}
 @keyframes bIn1{0%{opacity:0;transform:translateX(-16px) scale(.92)}100%{opacity:1;transform:none}}@keyframes bIn2{0%{opacity:0;transform:translateX(16px) scale(.92)}100%{opacity:1;transform:none}}@keyframes bIn3{0%{opacity:0;transform:scale(.8)}60%{transform:scale(1.06)}100%{opacity:1;transform:none}}
 #blog .gl{font-style:normal;color:#e8dcb0;font-size:.85em}
 #blog .dn{color:#fff;font-size:1.2em}#blog .dn.big{font-size:1.45em;display:inline-block;animation:dnb .32s}@keyframes dnb{0%{transform:scale(2.2)}100%{transform:none}}
 #blog .hn{color:#7be08a;font-size:1.2em}#blog .sn{color:#fff}
 #blog .lheal .bb{background:#1f3a2a}#blog .lheal .gl{color:#9af0aa}#blog .lmiss .bb{background:#262a34;color:#8a93a6}#blog .lmiss .gl{color:#8a93a6}#blog .ldown .bb{background:#33333c;color:#aab}
 #blog .lcrit .bb{background:#5a1f34;box-shadow:0 0 0 1px #ff6a86;color:#ff9ab0;font-size:1.12em}#blog .lcrit .gl{color:#ff6a86}#blog .lcrit.new .bb{animation:lnCrit .45s}@keyframes lnCrit{0%{transform:scale(1.5);filter:brightness(2.6)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}100%{transform:none;filter:none}}
-#blog .ln.sr.new .bb{animation:lnHurt .35s}@keyframes lnHurt{0%,50%{background:#8a1a1a}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}100%{}}
+#blog .ln.sl.new .bb{animation:lnHurt .35s}@keyframes lnHurt{0%,50%{background:#8a1a1a}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}100%{}}
 #blog .llv .bb{background:#5a4a14;color:#ffd84a;box-shadow:0 0 8px #ff9a2a66}#blog .ln.ct .bb{background:#4a2040;color:#ffc0dc}#blog .ln.ct .gl{color:#ff8ac0}
 .tmb{border-color:#ff7ac0!important;box-shadow:0 0 0 2px #000,0 0 28px #ff5aa8,inset 0 0 18px #ff5aa8!important;background:linear-gradient(#4a1a3a,#20081a)!important}.tmb i{color:#ff9ad0!important;text-shadow:0 0 8px #ff3a8a!important}.tmb small{color:#ffc8e4!important}
 #rwp{position:absolute;left:50%;top:21%;transform:translateX(-50%);width:min(92%,430px);z-index:30;background:rgba(8,8,28,.94);border:3px solid #ffd84a;border-radius:10px;box-shadow:0 0 0 2px #000,0 0 22px #ffd84a88;padding:8px 10px;pointer-events:none;box-sizing:border-box;max-height:60%;overflow:hidden}
@@ -593,17 +593,23 @@ else{for(let y=8;y<23;y++){const w=Math.floor((y-6)*.7);Pp(y===22?dk:col,12-w,y,
 return c}
 let B=null,skip=null;
 const wait=ms=>new Promise(r=>{const t=setTimeout(r,ms);skip=()=>{clearTimeout(t);r()}});
-function fmtLog(t,tone){let h=t,cls='',gl='▶',side=tone==='ce'?'sr':'sl';
+function fmtLog(t,tone){let h=t,cls='',gl='▶',side=tone==='ce'?'sl':'sr';
 h=h.replace(/(\d+)(의 데미지)/,(m,n,r)=>`<b class="dn${n.length>=3?' big':''}">${n}</b>${r}`).replace(/(HP|MP)가 (\d+) 회복/,'$1가 <b class="hn">$2</b> 회복');
 if(/회심의 일격/.test(t)){cls='lcrit';gl='★'}
 else if(/레벨이 .*올랐다/.test(t)){cls='llv';gl='▲';side='sc'}
-else if(/데미지를 입었다/.test(t)){gl='◆'}
+else if(/데미지를 입었다|\d+의 데미지/.test(t)){gl='◆'}
 else if(/회복되었다|회복했다/.test(t)&&/HP|MP/.test(t)){cls='lheal';gl='♥'}
 else if(/^미스!|피했다|피해냈다/.test(t)){cls='lmiss';gl='～'}
 else if(/쓰러졌다|전멸/.test(t)){cls='ldown';gl='✕'}
 else{const m=t.match(/^(.+?)의 (.+?)(!+)$/);if(m){if(m[2]!=='공격'){gl='✦';h=`${m[1]}의 <b class="sn">${m[2]}</b>${m[3]}`}}else if(tone==='cs'||tone==='ct'){gl=tone==='ct'?'♡':'※';side='sc'}else gl='·'}
 return `<span class="ln ${tone||''} ${side} ${cls}"><span class="bb"><i class="gl">${gl}</i><span>${h}</span></span></span>`}
-function blog(t){B.lines.push(fmtLog(t,B.tone));B.lines=B.lines.slice(-5);const n=B.lines.length,el=$('blog');el.innerHTML=B.lines.map((l,i)=>l.replace('class="ln',i===n-1?'class="ln new':`class="ln o${Math.min(3,n-1-i)}`)).join('');el.scrollTop=el.scrollHeight;renderBParty()}
+const LG_ANN=/^(.+?)의 (.+?)(!+)$/,LG_RES=/데미지를 입었다|\d+의 데미지|회복되었다|회복했다|피했다|피해냈다|주지 못했다|흡수했다|되살아났다|^미스!/,lgG=x=>x==='ce'?'e':x==='cs'||x==='ct'?'s':'p';
+function fmtMerged(parts,tone){let h=fmtLog(parts.join(' '),tone);const a=parts[0],m=a.match(LG_ANN);if(m&&m[2]!=='공격')h=h.replace(a,`${m[1]}의 <b class="sn">${m[2]}</b>${m[3]}`);return h}
+function blog(t){const tn=B.tone,m=B.mg;let mg=0;
+if(m&&lgG(tn)===lgG(m.tone)&&lgG(tn)!=='s'){if(/^회심의 일격/.test(t)){m.parts.push(t);mg=1}else if(!m.res&&LG_RES.test(t)){m.parts.push(t);m.res=1;mg=1}}
+if(mg)B.lines[B.lines.length-1]=fmtMerged(m.parts,tn);
+else{B.lines.push(fmtLog(t,tn));B.mg=lgG(tn)!=='s'&&LG_ANN.test(t)&&!LG_RES.test(t)&&!/회심의 일격/.test(t)?{tone:tn,parts:[t],res:0}:null}
+B.lines=B.lines.slice(-5);const n=B.lines.length,el=$('blog');el.innerHTML=B.lines.map((l,i)=>l.replace('class="ln',i===n-1?(mg?'class="ln upd':'class="ln new'):`class="ln o${Math.min(3,n-1-i)}`)).join('');el.scrollTop=el.scrollHeight;renderBParty()}
 async function say(t){blog(t);await wait(620)}
 function renderBParty(){const el=$('bparty');if(el.children.length!==B.party.length){el.innerHTML='';B.party.forEach(()=>{const d=document.createElement('div');d.innerHTML='<div class="nm"></div><div class="s"></div><div class="hpb"><i></i></div>';el.appendChild(d)})}
 B.party.forEach((m,i)=>{const d=el.children[i];m.el=d;const keep=[...d.classList].filter(c=>c==='hurt'||c==='healfx');d.className=['pm',...keep,m.hp<=0?'dead':m.hp<m.maxhp/4?'low':'',B.cur===i?'act':''].join(' ');
@@ -643,7 +649,7 @@ const liveE=()=>B.en.filter(e=>e.hp>0);
 function btns(title,list,back){const c=$('bcmd');c.innerHTML=`<div class="t">${title}</div>`;B.bl=[];B.back=null;
 const mk=(t,f,dis)=>{const b=document.createElement('button');b.textContent=t;b.disabled=!!dis;b.onclick=f;b.onmouseenter=()=>{if(!b.disabled&&!B.tg)setCur(B.bl.indexOf(b))};c.appendChild(b);B.bl.push(b);return b};
 list.forEach(([t,f,dis])=>mk(t,()=>{endTgt();c.querySelectorAll('button').forEach(x=>x.disabled=true);f()},dis));
-if(back)B.back=mk('◀ 돌아가기',()=>{endTgt();back()});c.classList.toggle('g2',B.bl.length>=4&&B.bl.length<=6);setCur(B.bl.findIndex(b=>!b.disabled))}
+if(back)B.back=mk('◀ 돌아가기',()=>{endTgt();back()});setCur(B.bl.findIndex(b=>!b.disabled))}
 function setCur(i){B.ci=i;B.bl.forEach((b,j)=>b.classList.toggle('cur',j===i))}
 function tgCur(j){if(!B.tg)return;B.tg.i=j;B.tg.L.forEach((e,k)=>e.el.classList.toggle('tcur',k===j))}
 function endTgt(){if(!B||!B.tg)return;B.tg.L.forEach(e=>{e.el.classList.remove('tgt','tcur');e.el.onclick=null;e.el.onmouseenter=null});B.tg=null}
@@ -5879,7 +5885,6 @@ ${qk?`<div class="qrow"><span class="note">단축칸 등록</span>${[0,1,2,3,4,5
  $('idall').onclick=()=>{if(!YES){askYN(`${I.name} ${it.n}개를 모두 버릴까?`,()=>{YES=1;try{$('idall').onclick()}finally{YES=0}});return}inv[mSel]=null;renderBar();renderMenu()}}
 document.head.insertAdjacentHTML('beforeend',`<style>.qrow{display:flex;gap:4px;align-items:center;margin:4px 0}.qrow .note{white-space:nowrap;margin-right:2px}#idet .qrow button{flex:1;width:auto!important;display:inline-block!important;margin:0!important;padding:3px 0}#idet .qrow button.on{border-color:#ffd84a;color:#ffd84a}</style>`);
 document.head.insertAdjacentHTML('beforeend',`<style>
-#bcmd.g2{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;align-content:start}#bcmd.g2 .t{grid-column:1/-1}#bcmd.g2 button{margin:0!important}
 #bstage .en span,#bstage.sv .en span,#bstage.pk.many .en span{display:block!important;white-space:nowrap}#bstage.pk.many .en span,#bstage.many .en span{font-size:var(--fs-xs,11px)}
 #btns .a.off{opacity:.55;filter:grayscale(.6);color:#9aa}
 #idet .ichips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 4px}#idet .ichips i{font-style:normal;font-size:var(--fs-s);padding:1px 8px;border-radius:10px;background:#2a2a6a;color:#dcdcff}#idet .ichips i.g{background:#4a3f16;color:#ffd84a}#idet .ichips i.u{background:#1f3a4a;color:#8fd0ff}
@@ -5897,6 +5902,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #mbody #auto{display:block;width:100%;margin:8px 0 2px;background:transparent;border:1px solid var(--line);color:#ddd}#mbody #auto:disabled{color:#666;border-color:#444}
 #mbody .swd{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line-soft)}#mbody .swd:last-child{border-bottom:0}#mbody .swd span{color:var(--sub)}#mbody .swd b{color:#fff;font-weight:normal}
 #mbody .scard .sh{color:#fff}#mbody .scard .sgrid b{color:#fff}#mbody .scard .t2{color:var(--sub)}
+#bcmd{display:flex!important;flex-direction:column!important;gap:4px!important;min-height:0!important;overflow-y:auto}#bcmd .t{margin-bottom:1px}#bcmd button{padding-top:4px!important;padding-bottom:4px!important;min-height:32px;margin:0!important}
+@media(pointer:coarse),(max-width:600px){#bcmd button{min-height:36px}}
 @media(max-width:600px){#mbody .swg{grid-template-columns:1fr}}
 @media(pointer:coarse),(max-width:600px){#mbody .strow button{min-width:46px;min-height:40px}}
 </style>`);
