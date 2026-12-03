@@ -942,8 +942,8 @@ USABLE.push('reset');
 const VAL={wood:2,stone:2,fiber:1,seed:2,herb:4,berry:3,turnip:18,hide:10,scale:20,coral:30,pearl:150,potion:6,hipotion:18,ether:25,stew:20,incense:10,wing:15,torch:3,path:1,floor:1,wall:1,door:4,fence:1,swall:1,bench:6,bed:15,box:10,boat:30,pack:120,
 hoe:5,can:5,axe:5,pick:5,axe2:20,pick2:20,club:5,sword:50,spear:150,csword:300,cloth:3,leather:60,scalemail:170,cmail:280,charm:200,necklace:450,honey:12,mosstea:18,salt:24,reset:200};
 const SHOPS=[[['seed',6],['potion',15],['torch',10],['wing',40],['incense',30],['pack',400]],
-[['seed',6],['potion',15],['hipotion',45],['ether',60],['wing',40],['sword',150],['leather',180],['reset',800]],
-[['potion',15],['hipotion',45],['ether',60],['wing',40],['incense',30],['spear',400],['scalemail',450],['pack',400]]];
+[['seed',6],['potion',15],['ether',60],['wing',40],['sword',150],['leather',180],['reset',800]],
+[['potion',15],['ether',60],['wing',40],['incense',30],['spear',400],['scalemail',450],['pack',400]]];
 const gold=()=>countInv('gold');
 function hops(a,b){return Math.max(1,Math.round(Math.hypot(islands[a].x-islands[b].x,islands[a].y-islands[b].y)/60))}
 function mktInit(){mkt={b:GOODS.map(()=>1),s:islands.map(()=>GOODS.map(()=>1))}}
@@ -1027,11 +1027,11 @@ mine:{nm:['쇠망치 마을','검은바위 마을'],roof:['#4a4a58','#6a6a7a'],r
 bazaar:{nm:['모래바람 시장','황금 시장'],roof:['#c83a3a','#f0e4c8'],rs:'tent',ws:'tent',wall:O.TWALL,gr:['#c8a868','#e8d098','#f4e4b8','#d0b478'],deco:[O.PALM,O.BARREL],mid:O.WELL,blds:[8,1,0],folk:['dancer','woman','old','kid','fisher']},
 camp:{gr:'dirt'}};
 const THK=Object.keys(THEMES);
-const STOCK={farm:[['seed',5],['stew',50],['potion',15],['torch',10],['incense',30],['pack',400]],
-fish:[['potion',15],['hipotion',45],['wing',40],['boat',150],['incense',30],['pack',400]],
+const STOCK={farm:[['seed',5],['potion',15],['torch',10],['incense',30],['pack',400]],
+fish:[['potion',15],['wing',40],['boat',150],['incense',30],['pack',400]],
 mine:[['potion',15],['sword',150],['leather',180],['spear',400]],
-bazaar:[['hipotion',45],['ether',60],['wing',40],['scalemail',450],['charm',700],['reset',800],['pack',400]]};
-const CAMPPOOL=[['seed',7],['potion',18],['hipotion',50],['wing',45],['incense',35],['torch',12],['ether',70]];
+bazaar:[['ether',60],['wing',40],['scalemail',450],['charm',700],['reset',800],['pack',400]]};
+const CAMPPOOL=[['seed',7],['potion',18],['wing',45],['incense',35],['torch',12],['ether',70]];
 // ore item
 ICON.ore=mk(16,16,g=>{D(g,8,9,5,'#5a5a66');D(g,7,8,4,'#7a7a88');P(g,'#e08a3a',5,7,2,2);P(g,'#c86a2a',9,9,2,2);P(g,'#f0b070',8,6,1,1);P(g,'#e08a3a',6,11,2,1)});ICONURL.ore=mk(16,16,g=>g.drawImage(ICON.ore,0,0)).toDataURL();
 ITEMS.ore={name:'철광석'};DESC.ore='철 광맥(섬 5·6)에서 캔다. 철 도구 승급·배 개조·방어구 재료.';VAL.ore=12;
@@ -1245,6 +1245,10 @@ eelbowl:[dishIc('#f0f0e0','#4a5a2a'),{name:'장어 덮밥'},'HP 60% 회복 + 방
 kelpsoup:[dishIc('#3a7a5a','#c84030'),{name:'해초 버섯 수프'},'MP 60% 회복.',30],
 sashimi:[dishIc('#f07040','#ffffff'),{name:'산호어 회'},'HP 전부 회복 + 행운 +30 (3분).',80],
 tsteak:[dishIc('#8a3a2a','#c84050'),{name:'참치 스테이크'},'HP 전부 회복 + 공격·방어 15% 증가 (5분).',200],
+fstew:[dishIc('#d8c8a0','#3a8a9a'),{name:'생선 스튜'},'HP 60% 회복 + 방어력 15% 증가 (5분).',90],
+risotto:[dishIc('#e8d8a8','#a06030'),{name:'버섯 리조또'},'HP 70% 회복 + 공격력 15% 증가 (5분).',90],
+paella:[dishIc('#e0a030','#c84030'),{name:'해물 파에야'},'HP 80% 회복 + 공격·방어 15% 증가 (5분).',130],
+feast:[dishIc('#c84a3a','#f0d060'),{name:'모험가의 만찬'},'HP 전부 회복 + 공격·방어·경험치 증가 (5분).',350],
 mskewer:[dishIc('#a06030','#c84030'),{name:'버섯 꼬치'},'HP 50% 회복.',18],
 squidfry:[dishIc('#e0b060','#e8a0b0'),{name:'오징어 튀김'},'HP 60% 회복 + 얻는 경험치 30% 증가 (5분).',70],
 jcrown:[mk(16,16,g=>{P(g,'#f0c040',3,6,10,6);[3,7,11].forEach(x=>P(g,'#f0c040',x,3,2,3));P(g,'#5ac8f0',7,8,2,2);P(g,'#c89020',3,11,10,1)}),{name:'슬라임 왕관',gear:'r',v:25},'킹 슬라임이 쓰던 왕관. 행운이 오른다.',300],
@@ -1264,8 +1268,8 @@ function fishTick(now){if(!fishing)return;if(fishing.st==='wait'&&now>fishing.t)
 if(fishing&&fishing.st==='bite'){if(now>fishing.t){endFish('물고기가 도망쳤다…');return}const sp=.9+(1-fZ())*1.4;fishing.pos+=fishing.dir*sp*.016;if(fishing.pos>1){fishing.pos=1;fishing.dir=-1}if(fishing.pos<0){fishing.pos=0;fishing.dir=1}const c=$('fcur');if(c)c.style.left=(fishing.pos*100)+'%'}}
 addEventListener('keydown',e=>{if(!fishing)return;if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)fishPress()}else if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();endFish('낚싯대를 거두었다.')}},true);
 // cooking
-const COOK=[['gfish',{fish:1}],['mskewer',{mushroom:2,wood:1}],['kelpsoup',{kelp:2,mushroom:1}],['mstew',{mackerel:1,turnip:1}],['eelbowl',{eel:1,herb:1}],['squidfry',{squid:1,berry:2}],['sashimi',{coralfish:1,salt:1}],['tsteak',{tuna:1,berry:2}]];
-const FOOD={gfish:{hp:.4},mskewer:{hp:.5},kelpsoup:{mp:.6},mstew:{hp:.7,b:'a',s:180},eelbowl:{hp:.6,b:'d',s:180},squidfry:{hp:.6,b:'x',s:300},sashimi:{hp:1,b:'l',s:180},tsteak:{hp:1,b:'ad',s:300}};
+const COOK=[['gfish',{fish:1}],['mskewer',{mushroom:2,wood:1}],['kelpsoup',{kelp:2,mushroom:1}],['mstew',{mackerel:1,turnip:1}],['eelbowl',{eel:1,herb:1}],['squidfry',{squid:1,berry:2}],['sashimi',{coralfish:1,salt:1}],['tsteak',{tuna:1,berry:2}],['fstew',{fish:2,turnip:1,herb:1}],['risotto',{mushroom:3,turnip:1,berry:1}],['paella',{fish:2,kelp:2,herb:1}],['feast',{fstew:1,risotto:1}]];
+const FOOD={gfish:{hp:.4},mskewer:{hp:.5},kelpsoup:{mp:.6},mstew:{hp:.7,b:'a',s:180},eelbowl:{hp:.6,b:'d',s:180},squidfry:{hp:.6,b:'x',s:300},sashimi:{hp:1,b:'l',s:180},tsteak:{hp:1,b:'ad',s:300},fstew:{hp:.6,b:'d',s:300},risotto:{hp:.7,b:'a',s:300},paella:{hp:.8,b:'ad',s:300},feast:{hp:1,b:'adx',s:300}};
 USABLE.push(...Object.keys(FOOD));
 const BUFN={a:'공격↑',d:'방어↑',l:'행운↑',x:'경험치↑'};
 function buffOn(b){return hero&&hero.bf&&hero.bf[b]>Date.now()}
@@ -1487,7 +1491,7 @@ function decoShop(k){const lv=(towns[k]&&towns[k].lv)||0;return DECO.map(([id,,p
 function decoAct(i,o,it){const id=DECOID[o];if(!id)return false;if(ground[i]===G.TOWN){msg('마을의 장식이다. 아름답다.');return true}rcConfirm(i,id,o===O.D_chair||o===O.D_gbench||o===O.D_sofa?'잠시 앉아 쉬었다. 편안하다.<br>':'');return true}
 // ---- town investment ----
 const INV=[0,1000,3000,8000],LV3={farm:[['necklace',2500]],fish:[['hmail',5000]],mine:[['cblade',8000]],bazaar:[['jcrown',3000],['necklace',2500]]};
-const EXTRA={farm:[['hipotion',45]],fish:[['ether',60],['stew',45]],mine:[['hipotion',45],['scalemail',450]],bazaar:[['spear',400],['csword',900]]};
+const EXTRA={farm:[],fish:[['ether',60]],mine:[['scalemail',450]],bazaar:[['spear',400],['csword',900]]};
 function shopList(k){const t=towns[k];if(!t||t.kind==='none')return[];if(t.kind==='camp')return t.stock;const lv=t.lv||0,d=lv>=1?.9:1;let L=STOCK[t.th].concat(lv>=1?EXTRA[t.th]:[]).concat(lv>=3?LV3[t.th]:[]);return L.map(([id,p])=>[id,Math.round(p*d)])}
 function investInfo(t){const lv=t.lv||0;if(t.kind==='camp')return{cost:2000,txt:'야영지에 투자하면 <b>새 마을</b>로 성장한다. (테마는 정해지지 않은 것 중에서 무작위)'};
 return{cost:INV[lv+1],txt:['','<b>1단계</b>: 상점 10% 할인 · 상품 추가','<b>2단계</b>: 분수와 가로등 · 주민 증가 · ★고급 장식 판매','<b>3단계</b>: 이 마을 교역 시세 +15% · 특산물 매입 10% 할인 · 전설 장비 판매'][lv+1]}}
@@ -2446,6 +2450,10 @@ eelbowl:()=>ic3(s=>bowl3(s,RP(40,15,92),s=>{s.r(4,7,8,2,RP(30,60,35)[2]);s.l(4,7
 kelpsoup:()=>ic3(s=>bowl3(s,RP(110,40,40),s=>{s.p(5,8,RP(30,30,70)[2]);s.p(10,7,RP(30,30,70)[2]);s.p(8,8,RP(120,50,25)[2])})),
 sashimi:()=>ic3(s=>dish3(s,s=>{[[4,9],[7,8.5],[10,9]].forEach(([x,y])=>{s.E(x+1,y,2,1.6,RP(15,75,68));s.p(x,y-1,RP(30,40,92)[3])});s.p(13,10,'#60c040');s.p(13,9,'#60c040')})),
 tsteak:()=>ic3(s=>dish3(s,s=>{s.E(8,8.5,5,3,RP(15,45,32));s.l(5,8,9,7,RP(20,40,20)[1]);s.l(7,10,11,8,RP(20,40,20)[1]);s.p(12,11,'#60c040')})),
+fstew:()=>ic3(s=>bowl3(s,RP(35,40,75),s=>{s.E(6,8,2,1,RP(15,60,60),{ne:1});s.p(10,8,RP(120,45,40)[2]);s.p(8,7,RP(30,80,60)[3])})),
+risotto:()=>ic3(s=>bowl3(s,RP(45,45,82),s=>{s.p(5,8,RP(25,50,40)[3]);s.p(9,7,RP(25,50,40)[3]);s.p(11,8,RP(120,45,40)[2])})),
+paella:()=>ic3(s=>dish3(s,s=>{s.E(8,8.5,5.5,3,RP(40,85,60));s.E(5,8,1.6,1.4,RP(10,70,55));s.E(10,9,1.6,1.4,RP(10,70,55));s.p(8,7,'#60c040');s.p(12,9,RP(120,45,40)[2])})),
+feast:()=>ic3(s=>dish3(s,s=>{s.E(8,8.5,5.5,3,RP(15,50,38));s.E(5,8,2,1.6,RP(40,85,60));s.E(11,9,2,1.6,RP(30,60,70));s.p(8,6,'#ffe060');s.p(13,8,'#60c040')})),
 mskewer:()=>ic3(s=>{s.l(2,15,14,1,RP(35,30,70)[2]);[[5,11],[8,8],[11,5]].forEach(([x,y])=>{s.E(x,y,2.4,1.8,RP(25,50,40));s.p(x-1,y-1,RP(25,50,40)[4])})}),
 squidfry:()=>ic3(s=>dish3(s,s=>{[[5,8.5],[9,8],[11,10]].forEach(([x,y])=>{s.E(x,y,2.4,2,RP(40,80,60));s.Pe([[x-.8,y-.6],[x+.8,y-.6],[x+.8,y+.6],[x-.8,y+.6]])});s.p(13,8,'#ffe060')})),
 sail1:()=>ic3(s=>{s.l(3,1,3,15,WD3[2]);s.l(2,15,13,15,WD3[1]);s.P([[4,2],[13,4],[12,13],[4,12]],RP(40,30,85));s.l(5,7,12,8,RP(40,30,85)[1])}),
@@ -3913,7 +3921,7 @@ const ISGEAR=[ // id,이름,기반,수치,가격,색,섬
  ['phring','그림자의 반지','necklace',80,0,'rgba(150,70,210,.55)',-1]];
 ISGEAR.forEach(([id,nm,base,v,p,col,k])=>{const B_=ITEMS[base]||{};ITEMS[id]=Object.assign({},B_,{name:nm,v});ICON[id]=isTint(base,col);ICONURL[id]=ICON[id].toDataURL();
  const sl=B_.gear==='w'?'공격':B_.gear==='a'?'방어':'행운';DESC[id]=k<0?`${sl} +${v}. 밤의 보스를 쓰러뜨리면 얻는 전리품.`:`${sl} +${v}. ${(ISD.find(d=>d[0]===k)||[0,'먼 섬'])[1]} 상점 장비.`;VAL[id]=p?Math.round(p/3):Math.round(v*60)});
-for(let k=3;k<10;k++){const g=ISGEAR.filter(r=>r[6]===k).map(r=>[r[0],r[4]]);SHOPS[k]=[['potion',15],['hipotion',40],['ether',55],['wing',40],...g,...(k===5||k===9?[['pack',400],['reset',800]]:[])]}
+for(let k=3;k<10;k++){const g=ISGEAR.filter(r=>r[6]===k).map(r=>[r[0],r[4]]);SHOPS[k]=[['potion',15],['ether',55],['wing',40],...g,...(k===5||k===9?[['pack',400],['reset',800]]:[])]}
 
 // ---- 해역 해금 ----
 function isQS(){if(!QS)return;['kc','bk','bf'].forEach(a=>{QS[a]=QS[a]||[];while(QS[a].length<10)QS[a].push(0)});QS.bn=QS.bn||[];while(QS.bn.length<10)QS.bn.push(-1);QS.tier=QS.tier||1;
@@ -5622,9 +5630,9 @@ function wtreeAct(p){const o=s2(),F=o.f,s=o.s;
  HEALI.elixir={hp:1,mp:1};
  RECIPES.push({out:'antidote',n:1,p:[['herb','mushroom']]},{out:'burnheal',n:1,p:[['herb','kelp']]},{out:'panacea',n:1,p:[['antidote','burnheal']]},{out:'elixir',n:1,p:[['hipotion','ether']]});
  const A=()=>['antidote',20],B2=()=>['burnheal',20];
- STOCK.farm.push(A(),B2());STOCK.fish.push(A(),B2());STOCK.mine.push(A(),B2());STOCK.bazaar.push(A(),B2(),['panacea',70],['elixir',300]);
+ STOCK.farm.push(A(),B2());STOCK.fish.push(A(),B2());STOCK.mine.push(A(),B2());STOCK.bazaar.push(A(),B2(),['panacea',70]);
  CAMPPOOL.push(['antidote',22],['burnheal',22]);
- for(let k=0;k<10;k++){const L=SHOPS[k];if(!L)continue;L.push(A(),B2());if(k>=1)L.push(['panacea',70]);if(k>=5)L.push(['elixir',300])}
+ for(let k=0;k<10;k++){const L=SHOPS[k];if(!L)continue;L.push(A(),B2());if(k>=1)L.push(['panacea',70]);}
  const _u=useItem;useItem=function(k){const it=inv[k];if(!it)return _u.apply(this,arguments);const id=it.id;
   if(id==='antidote'||id==='burnheal'||id==='panacea'){const kind=id==='antidote'?'psn':id==='burnheal'?'brn':'all',nm=ITEMS[id].name;let n=0;[hero,...ptyPets()].forEach(r=>{if(r&&r.sx&&(kind==='all'||r.sx===kind)){r.sx=null;n++}});
    if(!n){msg(kind==='psn'?'독에 걸린 동료가 없다.':kind==='brn'?'화상을 입은 동료가 없다.':'상태이상에 걸린 동료가 없다.');return}
