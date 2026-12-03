@@ -531,7 +531,7 @@ else ctx.drawImage(PS[player.dir][player.f],px,py-15)}}
 drawSeaE(now);drawDrops();if(!craftOpen&&!busy){const[fx,fy]=target(),cp=canPlace(fx,fy);ctx.strokeStyle=cp===null?'rgba(255,255,255,.7)':cp?'rgba(90,255,120,.95)':'rgba(255,80,80,.95)';if(cp!==null){ctx.fillStyle=cp?'rgba(90,255,120,.18)':'rgba(255,80,80,.18)';ctx.fillRect(fx*T-camX,fy*T-camY,16,16)}ctx.lineWidth=1;ctx.strokeRect(fx*T-camX+.5,fy*T-camY+.5,15,15)}
 moodDraw();
 const a=nightA();
-if(a>0){dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,VW,VH);dctx.fillStyle=`rgba(10,8,40,${a})`;dctx.fillRect(0,0,VW,VH);dctx.globalCompositeOperation='destination-out';
+if(a>0){dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,VW,VH);{const u=time>=1080&&time<1260?(time-1080)/180:time>=240&&time<360?1-(time-240)/120:1,nc=time<360?[90,50,100]:[100,35,60],mx=(p,q)=>Math.round(p+(q-p)*u);dctx.fillStyle=`rgba(${mx(nc[0],10)},${mx(nc[1],8)},${mx(nc[2],40)},${a})`}dctx.fillRect(0,0,VW,VH);dctx.globalCompositeOperation='destination-out';
 const glow=(x,y,r,s)=>{const gr=dctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=gr;dctx.fillRect(x-r,y-r,r*2,r*2)};
 torches.push(...XL);torches.forEach(([x,y])=>glow(x,y,56+tf*2,1));glow(player.x-camX,player.y-camY-6,22,.5);ctx.drawImage(dark,0,0);
 ctx.globalCompositeOperation='lighter';torches.forEach(([x,y])=>{const gr=ctx.createRadialGradient(x,y,0,x,y,40);gr.addColorStop(0,`rgba(120,60,0,${.35*a})`);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(x-40,y-40,80,80)});ctx.globalCompositeOperation='source-over'}drawWeather(now);
@@ -876,11 +876,13 @@ const m=needs(r);for(const k in m)removeItem(k,m[k]);add(r.out,r.n);msg(`${ITEMS
 function isNight(){return time>=1080||time<300}
 // 시간대 색감: 새벽(4~8시) · 정오(8~16시) · 석양(16~20시) · 밤(20~4시). 키프레임 사이를 선형 보간한 상하 그라데이션을 덮는다
 const MOOD=[[240,[120,110,210,0],[255,150,175,0]],[330,[120,110,210,.24],[255,150,175,.32]],[420,[255,200,150,.12],[255,170,100,.28]],[510,[255,240,210,.04],[255,235,190,.07]],[600,[255,240,210,0],[255,235,190,0]],
-[930,[255,215,150,0],[255,190,110,0]],[1000,[255,215,150,.06],[255,190,110,.14]],[1080,[160,80,150,.22],[255,115,45,.38]],[1140,[95,55,150,.24],[235,85,70,.3]],[1230,[40,30,90,.1],[120,50,70,.1]],[1290,[40,30,90,0],[120,50,70,0]]];
-const MULT=[[240,190,185,245,0],[330,190,185,245,.5],[420,255,205,170,.5],[510,255,245,225,.18],[600,255,255,255,0],[930,255,255,255,0],[1000,255,225,175,.3],[1080,255,160,105,.62],[1140,215,115,150,.62],[1230,150,110,190,.3],[1290,150,110,190,0]];
+[930,[255,215,150,0],[255,190,110,0]],[1000,[255,215,150,.06],[255,190,110,.16]],[1060,[170,70,130,.2],[255,110,35,.42]],[1110,[170,60,120,.26],[255,95,30,.48]],[1170,[100,50,150,.28],[235,75,70,.36]],[1230,[40,30,90,.1],[120,50,70,.1]],[1290,[40,30,90,0],[120,50,70,0]]];
+const MULT=[[240,190,185,245,0],[330,190,185,245,.5],[420,255,205,170,.5],[510,255,245,225,.18],[600,255,255,255,0],[930,255,255,255,0],[1000,255,215,150,.35],[1060,255,165,85,.68],[1110,255,135,60,.74],[1170,225,100,125,.64],[1230,150,100,190,.3],[1290,150,110,190,0]];
 function moodDraw(){const t=time;if(t<MOOD[0][0]||t>=MOOD[MOOD.length-1][0]){return}
 {let i=0;while(MULT[i+1][0]<=t)i++;const A=MULT[i],B=MULT[i+1],u=(t-A[0])/(B[0]-A[0]),v=j=>A[j]+(B[j]-A[j])*u;if(v(4)>.01){ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgba(${v(1)|0},${v(2)|0},${v(3)|0},${v(4).toFixed(3)})`;ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='source-over'}}let i=0;while(MOOD[i+1][0]<=t)i++;const A=MOOD[i],B=MOOD[i+1],u=(t-A[0])/(B[0]-A[0]),L=(p,q)=>p.map((v,j)=>v+(q[j]-v)*u),tp=L(A[1],B[1]),bt=L(A[2],B[2]);
 if(tp[3]>.004||bt[3]>.004){const g=ctx.createLinearGradient(0,0,0,VH);g.addColorStop(0,`rgba(${tp[0]|0},${tp[1]|0},${tp[2]|0},${tp[3].toFixed(3)})`);g.addColorStop(1,`rgba(${bt[0]|0},${bt[1]|0},${bt[2]|0},${bt[3].toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
+const gs=t>=1000&&t<=1230?(t<1100?(t-1000)/100:(1230-t)/130):0,gd=t>=300&&t<=480?(t<390?(t-300)/90:(480-t)/90):0;
+if(gs>0||gd>0){const c=gs>0?[255,120,35,.42*gs]:[255,150,170,.3*gd],g=ctx.createLinearGradient(0,VH,0,VH*.2);g.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${c[3].toFixed(3)})`);g.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);ctx.globalCompositeOperation='screen';ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='source-over'}
 const w=t>=480&&t<=960?1:t>=420&&t<480?(t-420)/60:t>960&&t<1020?(1020-t)/60:0;if(w>0){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=`rgba(255,248,225,${(.16*w).toFixed(3)})`;ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='source-over'}}
 function nightA(){return time<240?.72:time<360?(360-time)/120*.72:time<1080?0:Math.min(1,(time-1080)/180)*.72}
 function sleep(bx,by){SFX.sleep();transition(()=>{spawn=inb(bx,by+1)&&!solid(bx,by+1)?{x:bx,y:by+1}:{x:Math.floor(player.x/T),y:Math.floor(player.y/T)};
