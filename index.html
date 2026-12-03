@@ -619,6 +619,10 @@ if(m&&g===m.g&&g!=='s'&&(cr||(!m.res&&LG_RES.test(t)))){if(cr)m.crit=1;else{m.pa
 else{const sys=g==='s'||/레벨이 .*올랐다/.test(t),en={g:sys?'s':g,tone:tn,parts:[t],res:0,crit:cr?1:0};E.push(en);if(E.length>6)E.shift();B.mg=!sys&&lgAnn(t)?en:null}
 lgRender(fx);renderBParty()}
 async function say(t){blog(t);await wait(620)}
+// 메인 스토리 문구: 말풍선을 읽을 시간을 주고 클릭/Space/Enter로 넘김
+async function sayS(t){await say(t);if(typeof B==='undefined'||!B)return;const bl=document.getElementById('blog');if(location.search.includes('autoadv'))return;
+ await new Promise(res=>{let done=0;const fin=e=>{if(done)return;if(e&&e.type==='keydown'&&!/^( |Enter|Spacebar)$/.test(e.key))return;done=1;if(e){e.stopPropagation();e.preventDefault()}document.removeEventListener('click',fin,true);document.removeEventListener('keydown',fin,true);bl&&bl.classList.remove('wt');res()};
+  bl&&bl.classList.add('wt');document.addEventListener('click',fin,true);document.addEventListener('keydown',fin,true)})}
 function renderBParty(){const el=$('bparty');if(el.children.length!==B.party.length){el.innerHTML='';B.party.forEach(()=>{const d=document.createElement('div');d.innerHTML='<div class="nm"></div><div class="s"></div><div class="hpb"><i></i></div>';el.appendChild(d)})}
 B.party.forEach((m,i)=>{const d=el.children[i];m.el=d;const keep=[...d.classList].filter(c=>c==='hurt'||c==='healfx');d.className=['pm',...keep,m.hp<=0?'dead':m.hp<m.maxhp/4?'low':'',B.cur===i?'act':''].join(' ');
 d.querySelector('.nm').textContent=m.name;d.querySelector('.s').innerHTML=`Lv${m.lv} HP ${Math.max(0,m.hp)}/${m.maxhp}<br>MP ${m.mp}/${m.maxmp}`;d.querySelector('.hpb i').style.width=Math.max(0,m.hp)/m.maxhp*100+'%'})}
@@ -4329,12 +4333,12 @@ let STB=null;
  try{SFX.enc()}catch(x){}afterTurn()}}
 {const _bt=bTheme;bTheme=function(){if(B&&B.altBg)return'hell';if(B&&B.cave)return'cave';return _bt.apply(this,arguments)}}
 {const _ow=onWin;onWin=async function(){await _ow.apply(this,arguments);const o=sto(),s=o.s,F=o.f,ty=B.sty;
- if(ty==='toby'){add('pendant',1);s[0]=3;await say('쓰러진 구울의 목에 파란 돌이 박힌 펜던트가 걸려 있다… 리네가 말한 펜던트다.')}
- else if(ty==='roan'){add('ering',1);s[2]=2;await say('쓰러진 사하긴의 손가락에 은반지가 끼워져 있다. 안쪽에 「엘레나에게」라고 새겨져 있다.')}
+ if(ty==='toby'){add('pendant',1);s[0]=3;await sayS('쓰러진 구울의 목에 파란 돌이 박힌 펜던트가 걸려 있다… 리네가 말한 펜던트다.')}
+ else if(ty==='roan'){add('ering',1);s[2]=2;await sayS('쓰러진 사하긴의 손가락에 은반지가 끼워져 있다. 안쪽에 「엘레나에게」라고 새겨져 있다.')}
  else if(ty==='h1'||ty==='h3'||ty==='h2'){const k=ty==='h1'?0:ty==='h2'?1:2;s[k]=ST_NIGHT[k];
-  await say(k===0?'계약의 기사가 무너지자, 목덜미의 각인이 불에 덴 듯 타오른다…':k===1?'이졸데가 덩굴 더미로 무너졌다. 목덜미의 각인이 늪 깊은 곳과 공명한다…':'사제가 물거품이 되어 흩어졌다. 목덜미의 각인이 바다 밑의 무언가와 공명한다…');
-  await say(`오늘 밤, ${STTN[k]} 근처의 제단에 무언가가 찾아올 것이다.`);stSpawn()}
- for(const e of B.en)if(e.boss&&!e.dgb&&e.k<3&&s[e.k]===ST_NIGHT[e.k]){s[e.k]=ST_END[e.k];await say('목덜미의 열기가 가라앉았다. 하지만 각인은 사라지지 않았다… 바다 너머의 안개가 조금 옅어진 것 같다.')}}}
+  await sayS(k===0?'계약의 기사가 무너지자, 목덜미의 각인이 불에 덴 듯 타오른다…':k===1?'이졸데가 덩굴 더미로 무너졌다. 목덜미의 각인이 늪 깊은 곳과 공명한다…':'사제가 물거품이 되어 흩어졌다. 목덜미의 각인이 바다 밑의 무언가와 공명한다…');
+  await sayS(`오늘 밤, ${STTN[k]} 근처의 제단에 무언가가 찾아올 것이다.`);stSpawn()}
+ for(const e of B.en)if(e.boss&&!e.dgb&&e.k<3&&s[e.k]===ST_NIGHT[e.k]){s[e.k]=ST_END[e.k];await sayS('목덜미의 열기가 가라앉았다. 하지만 각인은 사라지지 않았다… 바다 너머의 안개가 조금 옅어진 것 같다.')}}}
 // 밤의 보스: 이야기가 있는 섬은 흑막(던전 보스)을 쓰러뜨린 뒤에만 나타남
 {const _la=lairAct;lairAct=function(tx,ty,i){const k=lairK(i);if(k>=0&&!stNight(k)){msg('불길한 제단이다. 각인이 희미하게 욱신거릴 뿐, 아직 아무 기척도 없다… (이 섬의 이야기를 진행하자)');return}return _la.apply(this,arguments)}}
 {const _gq=genQuest;genQuest=function(f){const q=_gq.apply(this,arguments);return q&&q.kind==='boss'&&!stNight(q.k)?null:q}}
@@ -5007,23 +5011,23 @@ let A2B_=null;
  const r=_sb.apply(this,arguments);if(pre)try{blog(pre)}catch(e){}return r}}
 // 전투 결과
 {const _ow=onWin;onWin=async function(){const ty=B&&B.sty,o=s2(),s=o.s,F=o.f,ens=B?B.en.slice():[],fd=B&&B.last&&DEXN[String(B.last.base||'').replace(/^정예 /,'')];await _ow.apply(this,arguments);
- if(ty==='a2s3'){add('ntag',1);s[3]=3;await say('쓰러진 늑대의 목에 나무 이름패가 걸려 있다. 「할」이라고 새겨져 있다.')}
- else if(ty==='a2s4'){add('plist',1);s[4]=3;await say('미라가 품에 안고 있던 두꺼운 명부가 바닥에 떨어졌다. 표지에 「순례자 명부」라고 적혀 있다.')}
- else if(ty==='a2s5'){add('medal',1);s[5]=3;await say('모래 속에서 메달 다섯 개가 굴러 나왔다. 모래시계가 새겨진 용병단의 메달이다.')}
+ if(ty==='a2s3'){add('ntag',1);s[3]=3;await sayS('쓰러진 늑대의 목에 나무 이름패가 걸려 있다. 「할」이라고 새겨져 있다.')}
+ else if(ty==='a2s4'){add('plist',1);s[4]=3;await sayS('미라가 품에 안고 있던 두꺼운 명부가 바닥에 떨어졌다. 표지에 「순례자 명부」라고 적혀 있다.')}
+ else if(ty==='a2s5'){add('medal',1);s[5]=3;await sayS('모래 속에서 메달 다섯 개가 굴러 나왔다. 모래시계가 새겨진 용병단의 메달이다.')}
  else if(ty==='a2h3'||ty==='a2h4'||ty==='a2h5'){const k=+ty[3];s[k]=6;
-  await say(k===3?'숲의 신이 쓰러지자 굴 안의 나무뿌리들이 한꺼번에 말라 버렸다. 목덜미의 각인이 숲 너머 하늘과 공명한다…':k===4?'리치가 무너지자 벽 속의 이름들이 일제히 숨을 내쉬었다. 목덜미의 각인이 무덤 섬 깊은 곳과 공명한다…':'파라오 미라가 모래로 무너졌다. 샘 쪽에서 물소리가 크게 울린다. 목덜미의 각인이 사막 아래와 공명한다…');
-  await say(`오늘 밤, ${STTN[k]} 근처의 제단에 무언가가 찾아올 것이다.`);stSpawn()}
+  await sayS(k===3?'숲의 신이 쓰러지자 굴 안의 나무뿌리들이 한꺼번에 말라 버렸다. 목덜미의 각인이 숲 너머 하늘과 공명한다…':k===4?'리치가 무너지자 벽 속의 이름들이 일제히 숨을 내쉬었다. 목덜미의 각인이 무덤 섬 깊은 곳과 공명한다…':'파라오 미라가 모래로 무너졌다. 샘 쪽에서 물소리가 크게 울린다. 목덜미의 각인이 사막 아래와 공명한다…');
+  await sayS(`오늘 밤, ${STTN[k]} 근처의 제단에 무언가가 찾아올 것이다.`);stSpawn()}
  else if(ty==='j2war'){o.jq2=3;await say('오스릭이 검을 내려놓았다. "…이야기를 하지."')}
  else if(ty==='j2mag'){o.jq2=3;await say('망령들이 흩어지며 잿빛 낱장 한 장이 남았다…')}
  else if(ty==='j2thf'){add('prec',1);o.jq2=2;stGone('wmonk');await say('경비 수도사들을 쓰러뜨리고 정화 기록부를 손에 넣었다!')}
  else if(!ty&&hero&&hero.job==='mag'&&(hero.cls||0)===1&&o.jq2===1){const n=ens.filter(e=>e.k===4&&!e.boss&&!e.sea).length;if(n){o.jk2=Math.min(8,(o.jk2||0)+n);await say(`금서의 낱장을 주웠다. (${o.jk2}/8)`);if(o.jk2>=8){o.jq2=2;await say('낱장이 충분히 모였다. 이그나에게 돌아가자.')}}}
  for(const e of ens)if(e.boss&&!e.dgb&&e.k>=3&&e.k<6&&s[e.k]===6){const k=e.k;s[k]=7;
-  await say(k===3?(F.h4==='A'?'그날 새벽, 네블의 그림자들이 하나둘 흩어졌다. 아침 숲에 이름이 새겨진 서른두 개의 작은 돌이 놓여 있었다.':F.h4==='B'?'숲 입구에서 사냥꾼 할이 손을 흔든다. 그 뒤로, 그림자 아이들이 여전히 말없이 서 있다.':'각인 속의 이름들이 조용해졌다. 가끔, 모르는 아이의 웃음소리가 들리는 것 같다.')
+  await sayS(k===3?(F.h4==='A'?'그날 새벽, 네블의 그림자들이 하나둘 흩어졌다. 아침 숲에 이름이 새겨진 서른두 개의 작은 돌이 놓여 있었다.':F.h4==='B'?'숲 입구에서 사냥꾼 할이 손을 흔든다. 그 뒤로, 그림자 아이들이 여전히 말없이 서 있다.':'각인 속의 이름들이 조용해졌다. 가끔, 모르는 아이의 웃음소리가 들리는 것 같다.')
    :k===4?(F.h5==='A'?'수도원의 종이 울렸다. 이번에는 아무도 납골당으로 내려가지 않았다.':F.h5==='B'?'성흔이 된 각인이 밤새 욱신거렸다. 무언가를 얻은 대신, 어머니의 목소리 같은 것을 하나 잃은 기분이 든다.':'묘비 앞에서 오드릭이 아침까지 이름들을 읽고 있었다.')
    :'개미귀신의 둥지 바닥에서 가렌을 찾았다. 그는 끝까지 검을 놓지 않았다. 둥지 깊은 곳에 메달 다섯 개가 나란히 놓여 있었다.');
-  if(k===3&&F.h4==='A'&&!o.nbg){o.nbg=1;add('nbr',1);await say('돌 앞에 작은 나무 팔찌가 하나 놓여 있었다. 서른두 개의 이름이 안쪽에 빼곡히 새겨져 있다. 「이름의 팔찌」를 손에 넣었다!')}
-  if(k===5){add('gsword',1);await say('가렌의 맹세검을 손에 넣었다!')}
-  await say('목덜미의 열기가 가라앉았다. 하지만 각인은 사라지지 않았다… 바다 너머의 안개가 조금 옅어진 것 같다.')}
+  if(k===3&&F.h4==='A'&&!o.nbg){o.nbg=1;add('nbr',1);await sayS('돌 앞에 작은 나무 팔찌가 하나 놓여 있었다. 서른두 개의 이름이 안쪽에 빼곡히 새겨져 있다. 「이름의 팔찌」를 손에 넣었다!')}
+  if(k===5){add('gsword',1);await sayS('가렌의 맹세검을 손에 넣었다!')}
+  await sayS('목덜미의 열기가 가라앉았다. 하지만 각인은 사라지지 않았다… 바다 너머의 안개가 조금 옅어진 것 같다.')}
  if(fd&&countInv('hflute')>0)food*=1.3}}
 // 밤의 보스: 섬4~6도 흑막(던전 보스)을 쓰러뜨린 뒤에만 (이미 쓰러뜨린 세이브는 그대로)
 const a2Night=k=>k<3||k>5||QS.bf[k]||s2().s[k]>=6;
@@ -5226,7 +5230,7 @@ const mkPow=(m,t,mul)=>Math.max(dmg(m.atk*mul,t.df,true,0,m.cd)[0],Math.round((9
  if(s.kind==='mk3'){B._mk3=1;flash('#000');await say('하늘에 검은 해가 떠오른다…');for(const e of liveE())await hitE(e,Math.max(1,mkPow(m,e,2.2)),'heavy');return}
  flash('#8020c0');for(const e of liveE())await hitE(e,Math.max(1,mkPow(m,e,1.2)),'heavy')}}
 async function a3Awake(k){const id=MKS[k-6];hero.lsk=hero.lsk||[];if(hero.lsk.includes(id))return;hero.lsk.push(id);try{SND.jingle('fanfare')}catch(e){}
- await say(`목덜미의 각인이 깨어났다! 새 기술 「${SK[id].n}」 — ${skTxt(id)}`)}
+ await sayS(`목덜미의 각인이 깨어났다! 새 기술 「${SK[id].n}」 — ${skTxt(id)}`)}
 
 // ---- 던전 속 이야기 전투 · 흑막 2페이즈 ----
 const A3SP={6:{i:0,n:'눈을 바친 트롤'},7:{i:2,n:'석판을 지키는 이프리트'},8:{i:1,n:'얼어붙은 백인대장'}};
@@ -5249,27 +5253,27 @@ let A3B_=null;
  const r=_sb.apply(this,arguments);if(pre)try{blog(pre)}catch(e){}return r}}
 // 전투 결과
 {const _ow=onWin;onWin=async function(){const ty=B&&B.sty,o=s3(),s=o.s,F=o.f,ens=B?B.en.slice():[];await _ow.apply(this,arguments);const n=a3Nm();
- if(ty==='a3s6'){add('mhammer',1);s[6]=3;await say('쓰러진 트롤의 손에 작은 망치가 쥐여 있었다. 손잡이에 동방의 문양이 새겨져 있다.')}
- else if(ty==='a3s7'){add('slab',1);s[7]=3;await say('이프리트의 불꽃이 꺼지자 붉은 글씨의 석판 조각이 남았다.')}
- else if(ty==='a3s8'){add('dtag',1);s[8]=3;await say('백인대장의 얼음이 부서지며 군번줄 묶음이 떨어졌다.')}
+ if(ty==='a3s6'){add('mhammer',1);s[6]=3;await sayS('쓰러진 트롤의 손에 작은 망치가 쥐여 있었다. 손잡이에 동방의 문양이 새겨져 있다.')}
+ else if(ty==='a3s7'){add('slab',1);s[7]=3;await sayS('이프리트의 불꽃이 꺼지자 붉은 글씨의 석판 조각이 남았다.')}
+ else if(ty==='a3s8'){add('dtag',1);s[8]=3;await sayS('백인대장의 얼음이 부서지며 군번줄 묶음이 떨어졌다.')}
  else if(ty==='a3h6'||ty==='a3h7'||ty==='a3h8'){const k=+ty[3];s[k]=6;
-  if(k===6)await say(F.h7==='B'?'미노타우로스가 쓰러지자 광맥의 흑광석이 한꺼번에 빛을 잃었다.':'미노타우로스가 무너지자 광맥의 흑광석이 한꺼번에 빛을 잃었다. 바르토는 끝내 주인과 함께 묻혔다.');
-  else if(k===7){await say(F.h8==='C'?'염마 장군이 재가 되었다. 카시안은 서고에서 새 석판을 펴고 있을 것이다.':'염마 장군이 재가 되어 흩어졌다. 서기의 깃털 하나가 불티 속에 타 버렸다.');
-   if(F.h8==='B'){await say('레온이 장군의 재 위에 섰다. 「끝났어.」 그는 뒤돌아보지 않고 용암 쪽으로 걸어갔다. 붙잡을 틈도 없었다.');stGone('leon')}}
-  else if(F.h9==='B'){await say(`냉기가 걷히자 얼음 갑옷 속에서 왕비가 무릎을 꿇었다. 「${n?n+'… ':''}이번엔 놓지 않으마.」`);
-   const lv=Math.max(1,Math.min(hero.lv,95));newPet(8,0,lv,DEXN['아이스 퀸'].no);await say('아이스 퀸이 동료가 되었다!')}
-  else{await say('아이스 퀸이 산산이 부서졌다. 흩어지는 얼음 속에서 왕비가 마지막으로 당신을 올려다보았다.');
-   await say(`「${n?n+'… ':''}미안하구나. 너를 지키려던 서리가 백 년 동안 너를 가두고 있었어.」`);
-   await say('「제단에서 기다리는 사람을… 부디 미워하지 말아 다오. 그리고 이름을 잊지 마렴.」');
-   if(countInv('sbell')||(hero.gear&&Object.values(hero.gear).includes('sbell')))await say('품속의 시녀의 은방울이 저절로 울렸다. 왕비의 얼굴이 아주 잠깐 어린 소녀처럼 풀어졌다. 「…그 노래. 아직 기억하는 아이가 있었구나.」');
-   else await say('목덜미의 각인이 아프도록 뜨거워졌다. 왕비의 손끝이 당신의 뺨에 닿았다가 얼음 알갱이로 흩어졌다.')}
-  await say(`오늘 밤, ${STTN[k]} 근처의 제단에 무언가가 찾아올 것이다.`);stSpawn()}
- else if(!ty){for(const e of ens)if(e.dgb&&e.k===8&&!e.sea){add('orih',2);await say('얼음 궁전 깊은 곳에서 오리하르콘 2개를 주웠다.');break}}
+  if(k===6)await sayS(F.h7==='B'?'미노타우로스가 쓰러지자 광맥의 흑광석이 한꺼번에 빛을 잃었다.':'미노타우로스가 무너지자 광맥의 흑광석이 한꺼번에 빛을 잃었다. 바르토는 끝내 주인과 함께 묻혔다.');
+  else if(k===7){await sayS(F.h8==='C'?'염마 장군이 재가 되었다. 카시안은 서고에서 새 석판을 펴고 있을 것이다.':'염마 장군이 재가 되어 흩어졌다. 서기의 깃털 하나가 불티 속에 타 버렸다.');
+   if(F.h8==='B'){await sayS('레온이 장군의 재 위에 섰다. 「끝났어.」 그는 뒤돌아보지 않고 용암 쪽으로 걸어갔다. 붙잡을 틈도 없었다.');stGone('leon')}}
+  else if(F.h9==='B'){await sayS(`냉기가 걷히자 얼음 갑옷 속에서 왕비가 무릎을 꿇었다. 「${n?n+'… ':''}이번엔 놓지 않으마.」`);
+   const lv=Math.max(1,Math.min(hero.lv,95));newPet(8,0,lv,DEXN['아이스 퀸'].no);await sayS('아이스 퀸이 동료가 되었다!')}
+  else{await sayS('아이스 퀸이 산산이 부서졌다. 흩어지는 얼음 속에서 왕비가 마지막으로 당신을 올려다보았다.');
+   await sayS(`「${n?n+'… ':''}미안하구나. 너를 지키려던 서리가 백 년 동안 너를 가두고 있었어.」`);
+   await sayS('「제단에서 기다리는 사람을… 부디 미워하지 말아 다오. 그리고 이름을 잊지 마렴.」');
+   if(countInv('sbell')||(hero.gear&&Object.values(hero.gear).includes('sbell')))await sayS('품속의 시녀의 은방울이 저절로 울렸다. 왕비의 얼굴이 아주 잠깐 어린 소녀처럼 풀어졌다. 「…그 노래. 아직 기억하는 아이가 있었구나.」');
+   else await sayS('목덜미의 각인이 아프도록 뜨거워졌다. 왕비의 손끝이 당신의 뺨에 닿았다가 얼음 알갱이로 흩어졌다.')}
+  await sayS(`오늘 밤, ${STTN[k]} 근처의 제단에 무언가가 찾아올 것이다.`);stSpawn()}
+ else if(!ty){for(const e of ens)if(e.dgb&&e.k===8&&!e.sea){add('orih',2);await sayS('얼음 궁전 깊은 곳에서 오리하르콘 2개를 주웠다.');break}}
  for(const e of ens)if(e.boss&&!e.dgb&&e.k>=6&&e.k<9&&s[e.k]===6){const k=e.k;s[k]=7;
-  await say(k===6?(F.h7==='A'?'갱도 입구에 광부들이 모여 서로의 이름을 불렀다. 그들은 다시는 광맥에 내려가지 않기로 했다.':F.h7==='B'?'흑광석이 더는 나오지 않는다. 바르토의 창고에는 팔리지 않는 흑강철만 쌓여 간다.':'드레이크의 피를 마신 각인검이 낮게 울었다. 칼이 자랄수록 각인도 깊어진다.')
+  await sayS(k===6?(F.h7==='A'?'갱도 입구에 광부들이 모여 서로의 이름을 불렀다. 그들은 다시는 광맥에 내려가지 않기로 했다.':F.h7==='B'?'흑광석이 더는 나오지 않는다. 바르토의 창고에는 팔리지 않는 흑강철만 쌓여 간다.':'드레이크의 피를 마신 각인검이 낮게 울었다. 칼이 자랄수록 각인도 깊어진다.')
    :k===7?(F.h8==='A'?'붉은 달이 지고, 이그니에 백 년 만의 아침이 왔다. 사람들이 처음으로 어제를 기억해 냈다.':F.h8==='B'?'레온이 서 있던 용암 가장자리에 그의 칼만 꽂혀 있었다. 붉은 달은 지고 없다.':'붉은 달은 아직 하늘에 걸려 있다. 하지만 석판의 마지막 줄은 여전히 「아직」이다.')
    :(F.h9==='A'?'아침 햇살이 닿자 성벽 위의 병사들이 하나둘 눈처럼 흩어졌다. 헬가가 마지막으로 경례했다.':F.h9==='B'?'얼음 왕비가 곁에서 성벽을 올려다본다. 아직 아무 말도 하지 않지만, 손이 따뜻하다.':'창을 잃은 병사들은 여전히 성벽 위에 서 있다. 무엇을 기다리는지 이제 아무도 모른다.'));
-  await a3Awake(k);await say('바다 너머의 안개가 조금 더 옅어진 것 같다.')}}}
+  await a3Awake(k);await sayS('바다 너머의 안개가 조금 더 옅어진 것 같다.')}}}
 // 밤의 보스: 섬7~9도 흑막(던전 보스)을 쓰러뜨린 뒤에만 (이미 쓰러뜨린 세이브는 그대로)
 const a3Night=k=>k<6||k>8||QS.bf[k]||s3().s[k]>=6;
 {const _la=lairAct;lairAct=function(tx,ty,i){const k=lairK(i);if(k>=0&&!a3Night(k)){msg('불길한 제단이다. 각인이 희미하게 욱신거릴 뿐, 아직 아무 기척도 없다… (이 섬의 이야기를 진행하자)');return}return _la.apply(this,arguments)}}
@@ -5418,8 +5422,8 @@ function sqTalk(k,st){const o=sdo(),q=SQ[k],w0=q.who(),w=w0==='shade'?'hal':w0;
 
 // ---- 전투 결과 · 진행 표시 ----
 {const _ow=onWin;onWin=async function(){const ty=B&&B.sty,ens=B?B.en.slice():[];await _ow.apply(this,arguments);
- if(ty==='sdbell'){sdo().hm=2;await say('잔영이 흩어지며 은방울 하나가 바닥에 떨어졌다. 「…전하, 돌아오셨군요.」 희미한 목소리가 남았다.')}
- for(const e of ens)if(e.boss&&!e.dgb&&!e.sea&&e.k>=0&&e.k<9&&mfGain(e.k)){await say('목덜미의 각인이 서늘하게 식는다… 무언가가 떠오르려 한다.');break}}}
+ if(ty==='sdbell'){sdo().hm=2;await sayS('잔영이 흩어지며 은방울 하나가 바닥에 떨어졌다. 「…전하, 돌아오셨군요.」 희미한 목소리가 남았다.')}
+ for(const e of ens)if(e.boss&&!e.dgb&&!e.sea&&e.k>=0&&e.k<9&&mfGain(e.k)){await sayS('목덜미의 각인이 서늘하게 식는다… 무언가가 떠오르려 한다.');break}}}
 function sdLines(){const o=sdo(),L=[];if(hmOK()&&o.hm>0&&o.hm<3)L.push(o.hm===1?'잊힌 지하 묘지(지하 2층 이하)에서 시녀의 은방울을 찾자':'은방울을 마르타에게 가져가자');else if(hmOK()&&o.hm===0&&sto().s[0]>=ST_END[0])L.push('하젤 항의 마르타를 찾아가자 (귀향)');
  for(const k of SQK){const st=o.sq[k]||0,q=SQ[k];if(st===1)L.push(`${ITEMS['lt_'+k].name}를 ${SPK[q.to]}에게 전하자`);else if(st===2)L.push(`${ITEMS['rp_'+k].name}을 ${SPK[q.who()==='shade'?'hal':q.who()]}에게 가져가자`)}return L}
 {const _n=a2Note;a2Note=function(){_n.apply(this,arguments);try{if(!hero||!QS||uiOpen)return;const L=sdLines();if(!L.length)return;const h=$('hud');if(!h)return;
@@ -5454,7 +5458,7 @@ function renderRec(el){const m=sto().pf||0,n=pfN();
 {const _rm=renderMenu;renderMenu=function(){if(mtab!=='rec')return _rm.apply(this,arguments);const el=$('mbody');el.scrollTop=0;renderRec(el);document.querySelectorAll('#mtabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='rec'))}}
 document.head.insertAdjacentHTML('beforeend','<style>.enmat{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 8px;padding:5px 10px;border:1px solid var(--line)}.enmat b{color:var(--accent)}.enmat small{margin-left:auto}.rcard{border:2px solid var(--line);padding:6px 10px;margin:6px 0;line-height:1.6}.rcard b{color:var(--accent)}.rcard div{color:#ddd}.rcard.lock{opacity:.5}.rcard.lock b{color:var(--sub)}</style>');
 {const _ow=onWin;onWin=async function(){const k=B&&B.dgm&&dg&&dg.fm&&dg.fm.boss&&!dg.fm.guard?dg.k:-1;await _ow.apply(this,arguments);if(k<0||k>8)return;const o=sto();o.pf=o.pf||0;if(o.pf&1<<k)return;o.pf|=1<<k;const n=pfN();
- await say(`흑막이 남긴 계약서 조각을 주웠다. (${n}/9) 메뉴의 「기록」 탭에서 읽을 수 있다.`);if(n===3)await say('…세 번째 조각이다. 하젤 항의 마르타에게 보여 주자.')}}
+ await sayS(`흑막이 남긴 계약서 조각을 주웠다. (${n}/9) 메뉴의 「기록」 탭에서 읽을 수 있다.`);if(n===3)await sayS('…세 번째 조각이다. 하젤 항의 마르타에게 보여 주자.')}}
 {const _lp=load;load=function(){const r=_lp.apply(this,arguments);if(r)try{if(QS&&QS.sto&&QS.dc){const o=QS.sto;o.pf=o.pf||0;for(let k=0;k<9;k++)if(QS.dc[k]>0)o.pf|=1<<k;}}catch(e){console.error(e)}return r}}
 {const _tk=stTalk;stTalk=function(id){const o=sto();if(id==='marta'&&!o.pm&&pfN()>=3&&(o.tu==null||o.tu>=9)){o.pm=1;o.pm2=1;
   stDlg([stSp('marta','「그 계약서… 인장을 보여 주게.」'),stNar('마르타가 조각들을 한참 들여다본다. 손끝이 조금 떨린다.'),stSp('marta','「검은 해의 인장. 백 년 전 왕의 것이야. 계약자는 섬마다 한 명씩이었고, 마지막 서약은 왕이 서 있던 흑일의 제단에서 끝나겠지.」'),stSp('marta','「자네는 결국 그 흑일의 제단으로 가게 될 걸세. 각인이 자네를 그리로 끌 테니. …다만 서두르지 말게. 계약자를 하나씩 끊을 때마다 왕의 힘도 줄어드니까.」'),stSp('marta','「서약은 의식이 끝나지 않아 아직 살아 있네. 대가를 치르는 동안 계약자들은 늙지 않지. 백 년 전 서약한 자가 지금도 항만장 노릇을 하는 까닭이야.」'),stSp('marta','「어머니가 남긴 말이 하나 더 있네. 네 번의 종이 울리면 문이 닫힌다고. 왕이 바친 수명·기억·눈·이름이 문이 되어 바다에 남았고, 그 문들이 마지막 폭풍을 붙들고 있다더군.」'),stSp('marta','「문을 닫으려면 그것들이 쌓인 제단을 찾아가 잠재워야 하네. 섬 셋·다섯·일곱·아홉 — 그 섬까지의 계약자를 모두 끊어야 제단이 응할 걸세. 각인이 자네를 이끌 거야.」'),stNar('네 개의 제단을 정화하면 마지막 폭풍이 걷힌다.')]);return}
@@ -5621,8 +5625,8 @@ function altCredits(cb){const d=document.createElement('div');d.style.cssText='p
  d.innerHTML=`<style>@keyframes csr{from{transform:translateY(100vh)}to{transform:translateY(-110%)}}</style><div style="position:absolute;left:0;right:0;animation:csr 26s linear forwards;font-size:clamp(14px,3vw,24px);line-height:2.2">${rows.map((r,i)=>`<div style="${i===0||r==='THE END'?'color:#ffd84a;font-size:1.6em;margin:.6em 0':''}">${r||'&nbsp;'}</div>`).join('')}</div>`;
  document.body.appendChild(d);let done=0;const fin=()=>{if(done)return;done=1;d.remove();removeEventListener('keydown',kd,true);cb&&cb()};const kd=e=>{if(e.code==='Escape'||e.code==='Enter'||e.code==='Space'){e.stopImmediatePropagation();fin()}};addEventListener('keydown',kd,true);d.onclick=fin;setTimeout(fin,27500)}
 {const _ow=onWin;onWin=async function(){const fin=B&&B.sty==='fin';await _ow.apply(this,arguments);if(!fin)return;const o=sto(),first=!o.fin;o.fin=1;
- if(!first){await say('원초의 용이 다시 어둠으로 돌아갔다… 제단에는 고요만 남았다.');SDQ.push(nx=>{transition(()=>{dgLeave(1);fullHeal();save()});setTimeout(nx,1200)});return}
- await say('원초의 용이 쓰러졌다. 제단의 불꽃이 하나씩 꺼진다…');
+ if(!first){await sayS('원초의 용이 다시 어둠으로 돌아갔다… 제단에는 고요만 남았다.');SDQ.push(nx=>{transition(()=>{dgLeave(1);fullHeal();save()});setTimeout(nx,1200)});return}
+ await sayS('원초의 용이 쓰러졌다. 제단의 불꽃이 하나씩 꺼진다…');
  SDQ.push(nx=>stDlg([stNar('용의 몸이 재가 되어 흩어지자, 그 속에서 왕관을 쓴 사내가 무릎을 꿇은 채 남았다.'),stSp('king','「…아이야. 영원이란 이렇게 외로운 것이었구나.」'),stSp('king','「백 년 동안 한 번도 네 이름을 부르지 못했다. 이제야… 부를 수 있겠구나.」'),stNar(`왕은 마지막으로 당신의 이름을 불렀다. 목덜미의 각인이 뜨겁게 맥박치다가 잠잠해진다.`)],()=>{
   transition(()=>{dgLeave(1);fullHeal();save()});setTimeout(()=>stDlg(altEpilogue(),()=>altCredits(()=>{save();msg('엔딩을 보았다. 이야기는 끝났지만, 바다는 아직 열려 있다. 자유롭게 항해하자.');nx()})),1500)}))}}
 // ---------- field v3: 섬 확장(월드 v3: 섬 면적 약 1.5배) · 지형(호수·강·습지·숲 군락·평원) · 필드 이벤트/야영지 의뢰/유적 수호자 (데이터·도트: expand_data.js) ----------
@@ -5803,7 +5807,7 @@ function altRitual(){if(!dg||!dg.sh)return;const{p:pi,di}=dg.sh,p=QS.xp.p[pi],D=
  if(a<0||a==null)return;const p=QS.xp.p[a];if(!p||p.d===1)return;const di=altD(p.k),D=ALT.D[di];p.d=1;
  await say(ALT.win[di]);const g=Math.round(800*(di+1)*GSK(p.k)),ore=islOreId(p.k);add('gold',g);add(ore,5);add('hipotion',3);await say(`금화 ${g}, ${ITEMS[ore].name} 5개, ${ITEMS.hipotion.name} 3개를 손에 넣었다.`);
  const n=altN();await say(n>=altReq()?ALT.done:`제단 정화 ${n}/${altReq()}`);
- if(n>=altReq()){const so=sto();if(!so.nb){so.nb=1;try{SND.jingle('bells')}catch(e){}await say('…먼 바다 어딘가에서 종이 울린다. 한 번, 두 번, 세 번, 네 번.');await say('짙게 깔려 있던 안개가 서서히 갈라진다. 마르타에게 알리러 가자.')}}
+ if(n>=altReq()){const so=sto();if(!so.nb){so.nb=1;try{SND.jingle('bells')}catch(e){}await sayS('…먼 바다 어딘가에서 종이 울린다. 한 번, 두 번, 세 번, 네 번.');await sayS('짙게 깔려 있던 안개가 서서히 갈라진다. 마르타에게 알리러 가자.')}}
  if(dg)for(const[i,o]of dg.ob)if(o.t==='al')dg.ob.set(i,{t:'pt'});save()}}
 {const _xa=xpAct;xpAct=function(tx,ty){const p=QS.xp&&QS.xp.p.find(q=>q.x===tx&&q.y===ty);if(p&&p.t==='shrine'){altEnter(p);return}return _xa.apply(this,arguments)}}
 {const _dd=dgDraw;dgDraw=function(now){_dd.apply(this,arguments);if(!dg||!dg.sh)return;const w=VW,h=VH,gr=ctx.createRadialGradient(w/2,h/2,h*.25,w/2,h/2,h*.85);gr.addColorStop(0,'rgba(90,0,10,0)');gr.addColorStop(1,'rgba(60,0,8,.55)');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
@@ -5937,6 +5941,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #blog .lgo{font-size:var(--fs-s,12px);color:#b8b8c8;padding:0 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#blog .lgo b{color:#e8e8ee;font-weight:500}#blog .lgo.o1{opacity:.9}#blog .lgo.o2{opacity:.65}#blog .lgo.o3{opacity:.45}
 #blog .lgc.new{animation:lgIn .2s ease-out}#blog .lgc.upd .lgn{animation:lgPop .25s}#blog .lgc.crit.new,#blog .lgc.crit.upd{animation:lgShake .35s}
 @keyframes lgIn{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:none}}@keyframes lgPop{0%{transform:scale(1.8)}100%{transform:none}}@keyframes lgShake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}100%{transform:none}}
+#blog.wt::after{content:'▼ 클릭 / Space';align-self:flex-end;font-size:.72em;color:#e8c860;animation:lgBl 1s infinite;margin-top:2px}@keyframes lgBl{50%{opacity:.25}}
 @media(max-width:600px){#mbody .swg{grid-template-columns:1fr}}
 @media(pointer:coarse),(max-width:600px){#mbody .strow button{min-width:46px;min-height:40px}}
 </style>`);
