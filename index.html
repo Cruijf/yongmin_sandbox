@@ -11,7 +11,7 @@
 <style>
 :root{--fs-xs:10px;--fs-s:12px;--fs-m:15px;--fs-l:17px;--line:#555;--line-soft:#333;--accent:#ffd84a;--sub:#a8a8a8}
 body.touch{--fs-m:14px;--fs-l:16px}
-*{touch-action:manipulation}html{-webkit-text-size-adjust:100%}
+*{touch-action:manipulation}html,body{touch-action:manipulation}html{-webkit-text-size-adjust:100%}
 html,body{margin:0;height:100%;background:#0b1a4a;overflow:hidden;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#fff;user-select:none}
 #game{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
 .win{position:absolute;background:#08082a;border:3px solid #f4f4f4;border-radius:6px;box-shadow:0 0 0 3px #08082a,0 6px 18px rgba(0,0,0,.5);padding:8px 14px;font-weight:bold;letter-spacing:1px}
@@ -375,7 +375,14 @@ let VW=480,VH=270,S=3;
 function resize(){const IW=Math.max(innerWidth,document.documentElement.clientWidth||0),IH=innerHeight;S=Math.floor(Math.min(IW/400,IH/240));if(S<2)S=Math.max(1,Math.floor(Math.min(IW/180,IH/160)));VW=Math.ceil(IW/S);VH=Math.ceil(IH/S);
 cv.width=dark.width=VW;cv.height=dark.height=VH;cv.style.width=VW*S+'px';cv.style.height=VH*S+'px';ctx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);
-['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false})); // iOS Safari 핀치 확대 방지 (더블탭 확대는 CSS touch-action:manipulation)
+['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));
+// iOS Safari 더블탭 확대 2차 방어: CSS가 안 먹는 경우 대비. 조작부(캔버스·패드·버튼)는 터치 시작을 항상 막고(포인터 이벤트는 그대로 동작),
+// 그 밖의 곳은 350ms 안의 두 번째 터치를 막는다. 단, 창(.win)·버튼·입력창 안은 click 연타(수량 +/− 등)가 필요해 제외.
+{let lt=0;const UI='.win,button,input,select,textarea,a,label,#fmap,#xclose';
+document.addEventListener('touchend',()=>{lt=Date.now()},{passive:true,capture:true});
+document.addEventListener('touchstart',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t||e.touches.length>1)return;
+if(t.closest('#pad,#btns,#game,#mini')){if(e.cancelable)e.preventDefault();return}
+if(Date.now()-lt<350&&!t.closest(UI)&&e.cancelable)e.preventDefault()},{passive:false,capture:true})} // iOS Safari 핀치 확대 방지 (더블탭 확대는 CSS touch-action:manipulation)
 {const rz=()=>{resize();setTimeout(resize,150);setTimeout(resize,500)};addEventListener('orientationchange',rz);addEventListener('pageshow',rz);addEventListener('load',()=>setTimeout(resize,300));if(window.visualViewport)visualViewport.addEventListener('resize',resize)}
 function slotEl(it,key){const d=document.createElement('div');d.className='slot';
 if(it){const im=new Image();im.src=ICONURL[it.id];d.appendChild(im);if(!ITEMS[it.id].tool||it.n>1){const n=document.createElement('span');n.className='n';n.textContent=it.n;d.appendChild(n)}}
