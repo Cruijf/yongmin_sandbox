@@ -23,9 +23,14 @@
     setInterval(() => sched(), 25);
     return ac;
   }
-  const unlock = () => { if (init() && ac.state === 'suspended') ac.resume() };
-  ['pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, unlock, { passive: true }));
-  document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : ac.resume() });
+  // 모바일: touchstart·터치 pointerdown은 '사용자 활성화'로 인정되지 않아 AudioContext가 계속 suspended → touchend·pointerup·click에서도 해제.
+  // iOS는 'interrupted' 상태(통화·잠금 복귀)도 있고, 무음 스위치가 켜져 있으면 Web Audio가 묵음이라 audioSession을 playback으로 지정.
+  const unlock = () => {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch (e) {}
+    if (init() && ac.state !== 'running') { const r = ac.resume(); if (r && r.catch) r.catch(() => {}) }
+  };
+  ['pointerdown', 'pointerup', 'keydown', 'touchstart', 'touchend', 'click'].forEach(e => addEventListener(e, unlock, { passive: true, capture: true }));
+  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else { const r = ac.resume(); if (r && r.catch) r.catch(() => {}) } });
 
   // ---------- 기본 부품 ----------
   const mf = m => 440 * Math.pow(2, (m - 69) / 12);
