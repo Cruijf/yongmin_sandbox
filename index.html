@@ -5736,7 +5736,7 @@ if(SAMPLE){load=function(){return false};save=function(){return false};startBatt
   d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='d')time=720;else if(a==='n')time=1200;else location.search=''});
   samTp(0,'town')},700))}
 // ---------- 잔재의 제단 (흑일 의식의 네 가지 잔재: 수명·기억·눈·이름 · 섬 3·5·7·9에 하나씩) ----------
-const ALT=XD.alt,ALTK=ALT.k,ALT_BOSS=3.2,ALT_E=1,ALT_PATROL=8;
+const ALT=XD.alt,ALTK=ALT.k,ALT_BOSS=3.2,ALT_E=1,ALT_PATROL=8,ALT_HP=[1700,2000,2200,2400],ALT_AT=[163,172,180,185],ALT_DF=[64,70,100,130],ALT_ES=.25,ALT_EH=.5;
 const altD=k=>ALTK.indexOf(k);
 const altMonSpr=ALT.mon.map((m,t)=>mk(24,24,g=>{P(g,'rgba(0,0,0,.4)',5,21,14,2);
  if(t===0){P(g,'#8a1818',17,17,4,1);P(g,'#8a1818',20,15,2,2);P(g,'#ff9030',21,13,2,2);P(g,'#7a1010',9,18,2,4);P(g,'#7a1010',13,18,2,4);P(g,'#3a0808',8,21,3,1);P(g,'#3a0808',13,21,3,1);
@@ -5776,10 +5776,12 @@ function altN(){return altPs().filter(p=>p.d===1).length}
 function altReq(){return altPs().length}
 function altAll(){return altN()>=altReq()}
 // 적
-function altEn(k,t,rw){const e0=dgEnemy(k,3,2,true),m=ALT.mon[t],ty=m[1],lv=e0.lv+t-1,f=1+.08*t,hp=Math.round(refHP(lv)*2*1.3*f),atk=Math.round(e0.atk*1.1*f);
- return{base:'정예 '+m[0],type:ty,lv,hp,maxhp:hp,atk,df:Math.round(e0.df*1.1),agi:e0.agi+2,xp:rw?Math.round(e0.xp*.6):0,g:rw?Math.round(e0.g*.6):0,sp:ty==='주술'?[Math.round(atk*.5),Math.round(atk*.75)]:null,luk:MLUK[ty],k:10,i:t,spr:DSPR[[ty,10,t,true].join()],dg:1,notame:1,_hf:1}}
-function altBoss(k,di){const D=ALT.D[di],b=DGB[k],e0=dgEnemy(k,3,2,true),lv=[40,60,80,90][di],hp=Math.round(refHP(lv)*5*ALT_BOSS),atk=Math.round(Math.max(b.atk*1.55,e0.atk*1.5));
- return{base:D.n,type:D.ty,lv,hp,maxhp:hp,atk,df:Math.round(Math.max(b.df*1.35,e0.df*1.2)),agi:b.agi+10,xp:Math.round(b.xp*4),g:Math.round(b.g*4),sp:[Math.round(atk*.55),Math.round(atk*.85)],luk:MLUK[D.ty],k:10,i:0,spr:altDemonSpr[di],boss:1,dgb:1,notame:1,alt:1,_hf:1}}
+function altEn(k,t,rw,esc){const e0=dgEnemy(k,3,2,true),m=ALT.mon[t],ty=m[1],lv=e0.lv+t-1,f=1+.08*t,hp=Math.round(refHP(lv)*2*1.3*f),atk=Math.round(e0.atk*1.1*f);
+ return{base:'정예 '+m[0],type:ty,lv,hp,maxhp:hp,atk,df:Math.round(e0.df*1.1),agi:e0.agi+2,xp:rw?Math.round(e0.xp*.6):0,g:rw?Math.round(e0.g*.6):0,sp:ty==='주술'?[Math.round(atk*.5),Math.round(atk*.75)]:null,luk:MLUK[ty],k:10,i:t,spr:DSPR[[ty,10,t,true].join()],dg:1,notame:1,_hf:1,_es:esc?1:0}}
+function altBoss(k,di){const D=ALT.D[di],b=DGB[k],lv=[40,60,80,90][di];
+ // 악마 순서(세로스<므네<옵트<누밀)가 항상 유지되도록 절대값 표 사용 (시뮬: 파티 Lv=표기 Lv, 승률 약 50~90%)
+ const hp=ALT_HP[di],atk=ALT_AT[di];
+ return{base:D.n,type:D.ty,lv:MLV(lv),sl:lv,hp,maxhp:hp,atk,df:ALT_DF[di],agi:b.agi+10,xp:Math.round(b.xp*4),g:Math.round(b.g*4),sp:[Math.round(atk*.55),Math.round(atk*.85)],luk:MLUK[D.ty],k:10,i:0,spr:altDemonSpr[di],boss:1,dgb:1,notame:1,alt:1,_hf:1,_ls:1,_ml:1}}
 // 던전 생성
 function altGenSh(p){const d=dgGen(10,1);let dn=-1;d.ob.forEach((o,i)=>{if(o.t==='dn')dn=i});
  for(const[i,o]of[...d.ob])if(o.t!=='up'&&(o.t!=='ch'||p.ch))d.ob.delete(i);
@@ -5801,7 +5803,7 @@ function altFx(){const f=document.createElement('div');f.style.cssText='position
 function altRitual(){if(!dg||!dg.sh)return;const{p:pi,di}=dg.sh,p=QS.xp.p[pi],D=ALT.D[di],cost=Math.ceil(heroU().maxhp*.3);
  askYN(`제단 위에서 ${D.t}의 잔재가 맴돈다.<br>의식에는 <b>제물</b>이 필요하다.<br><small>HP ${cost}를 바친다 · 도망칠 수 없다 · 이 악마는 한 번만 쓰러뜨릴 수 있다</small>`,()=>{
   hero.hp=Math.max(1,hero.hp-cost);altFx();
-  const go=()=>{const en=[altBoss(p.k,di),altEn(p.k,3,false),altEn(p.k,2,false)];en.forEach(e=>e.maxhp=e.hp);
+  const go=()=>{const en=[altBoss(p.k,di),altEn(p.k,3,false,1),altEn(p.k,2,false,1)];en.forEach(e=>e.maxhp=e.hp);
    startBattle({k:p.k,z:3},{en,o:{bg:dgBg(10),noflee:1,alt:1,altP:pi,altBg:1}})};
   // 악마 등장 컷신: 제단별 첫 1회만(재도전 땐 기존 대사). 이미지가 없으면 대사로 진행
   setTimeout(()=>{if(!p.cs&&window.CS&&CS.has('alt'+di)){p.cs=1;save();csPlay('alt'+di,go)}
@@ -5831,6 +5833,7 @@ setInterval(()=>{try{altMigrate()}catch(e){console.error('alt',e)}},1500);
 {const _lb=load;load=function(){const r=_lb.apply(this,arguments);try{if(r&&hero&&hero.xv!==2){[hero,...pets].forEach(q=>{if(q&&q.lv&&q.xp)q.xp=Math.min(XPN(q.lv)-1,Math.round(q.xp*XPN(q.lv)/XPN0(q.lv)))});hero.xv=2}}catch(e){}return r}}
 // 몬스터 Lv 압축·후반 능력치 완화: 전투 시작 시(hpFix 이후) 1회 적용. e.sl=원래(능력치 기준) Lv
 {const _hz=hpFix;hpFix=function(e){_hz(e);if(!e||e._ml)return;e._ml=1;const L=e.lv||1,m=SMUL(L);e.sl=L;e.lv=MLV(L);if(m<1){e.hp=Math.max(1,Math.round(e.hp*m));e.maxhp=Math.max(1,Math.round(e.maxhp*m));e.atk=Math.round(e.atk*m);if(e.sp)e.sp=e.sp.map(v=>Math.round(v*m))}}}
+{const _he=hpFix;hpFix=function(e){_he(e);if(e&&e._es&&!e._esd){e._esd=1;e.hp=e.maxhp=Math.max(1,Math.round(e.maxhp*ALT_EH));e.atk=Math.round(e.atk*ALT_ES);if(Array.isArray(e.sp))e.sp=e.sp.map(v=>Math.round(v*ALT_ES))}}}
 // ---- 「네 개의 문」: 정화 후 NPC 반응(오드릭·하르겐) · 네 번의 종 → 마르타 보고 ----
 {const _nt=stTalk;stTalk=function(id){const o=sto();o.nr=o.nr||{};let cl_=di=>{try{return altPs().some(p=>altD(p.k)===di&&p.d===1)}catch(e){return false}};
  if(id==='pilg'&&!o.nr.od&&cl_(1)){o.nr.od=1;stDlg([stNar('오드릭이 낡은 필사본을 덮는다. 비어 있던 장마다 희미하게 이름이 돌아와 있다.'),stSp('pilg','순례자들의 이름이 하나둘 떠오르네. 제단의 책장이 닫힌 모양이야. …자네가 한 일이로군.'),stSp('pilg','왕은 기억을 바쳤고, 그 값으로 사라진 건 그들을 기억하던 사람들까지였어. 이제야 돌려놓았군.'),stSp('pilg','각인이 새겨진 밤의 일이 하나 더 생각났네. 의식은 넷을 바치고도 모자라 다섯째를 찾았지. …바로 자네를.')]);save();return}
