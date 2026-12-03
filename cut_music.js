@@ -56,7 +56,7 @@
       mel: [{ i: 'choir', v: .1, n: 'C4+Eb4:16 Gb3+Db4:16 C4+Eb4:16 B3+D4:16' },
         { i: 'hat', v: .08, n: '(C4:1 r:7)*8' }, { i: 'bell', v: .07, n: 'r:34 Gb4:12' }],
       pad: ['strings', .03], bass: ['heart', 'bass', .3] },
-    cs_mem7: { bpm: 64, loop: false, chords: 'Dm:16 Bb:16 Gm:16 A:16', // 흑일 전야
+    cs_mem7: { bpm: 64, loop: false, chords: 'Dm:16 Bb:16 Gm:16 A:16', // 검은 해 전날 밤
       mel: [{ i: 'choir', v: .1, n: 'D4+A4:16 Bb3+F4:16 G3+D4:16 A3+E4:16' },
         { i: 'harp', v: .09, n: 'r:24 A4:4 D5:4 F5:8 | E5:4 D5:4 A4:8 | D5:8 C5:4 A4:4' },
         { i: 'bell', v: .08, n: 'r:4 D5:8 r:8 A4:8' }, { i: 'timp', v: .12, n: '(D2:1 r:7)*8' }],
@@ -111,7 +111,7 @@
       intro: [{ i: 'harp', v: .1, n: 'A4:4 C#5:4 F#5:8 | E5:4 C#5:4 A4:8 | B4:4 D5:4 F#5:8 | E5:8 C#5:8' }, { i: 'bell', v: .06, n: '(F#6:1 r:7)*8' }],
       after: [{ i: 'bell', v: .1, n: 'r:72 C#6:8 F#6:8 | E6:8 C#6:8 | A5:8' }] }),
 
-    // ───── 석판(10초): 이름이 불리는 순간 각인이 타오름 (32스텝 = 4.4초)
+    // ───── 석판(10초): 이름이 불리는 순간 낙인이 타오름 (32스텝 = 4.4초)
     cs_slab: { bpm: 109.09, loop: false, chords: 'Cm:32 Ab:16 G:16 Cm:24',
       mel: [{ i: 'choir', v: .08, n: 'C3+G3:32' }, { i: 'bell', v: .07, n: 'r:8 G4:8 r:8 Eb4:8' },
         { i: 'timp', v: .18, n: roll('C2', 20, 32) },
