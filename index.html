@@ -6083,6 +6083,18 @@ function isGL(){const k=nextIsle();if(k<0)return null;const l=islands[k],oth=[..
 {let ann=-1;const warnT={};setInterval(()=>{try{if(!hero||!QS||!QS.sto||uiOpen||busy||(typeof B!=='undefined'&&B))return;const k=nextIsle();if(k>=0&&k!==ann){ann=k;const o=sto();if(o.gd!==k){o.gd=k;msg(`🧭 다음 목적지: ${isDirTo(k)}쪽 ${islands[k].name.replace(/\(.*\)/,'')} (권장 Lv ${isRec(k)}) — 해도(M)에 표시했다.`)}}
   if(player&&player.boat){const[px,py]=ptile(),now=performance.now();islands.forEach((l,j)=>{if(j===0||j===9)return;const rc=isRec(j);if(hero.lv>=rc||Math.hypot(px-l.x,py-l.y)>l.r+30||now-(warnT[j]||-1e9)<25000)return;warnT[j]=now;
    msg(`⚠ ${l.name.replace(/\(.*\)/,'')} — 몬스터 Lv${rc}~. 지금 Lv${hero.lv}${hero.lv<rc-5?'로는 매우 위험하다. 순서대로 다른 섬부터 가자.':'은 아직 이르다.'}`)})}}catch(e){console.error(e)}},1000)}
+// ---- 밤의 제단 안내: 이야기가 '밤에 제단으로'일 때 해도에 제단 위치 표시 + 이야기 패널에 방향·거리 ----
+function lairNeed(){try{if(!hero||!QS||!QS.sto||!towns)return[];const s=sto().s,r=[];for(let k=0;k<9;k++){const t=towns[k];if(t&&t.lair&&(s[k]||0)===ST_NIGHT[k]&&QS.bn[k]!==nightId())r.push(k)}return r}catch(e){return[]}}
+{const _sn=stNote;stNote=function(){const r=_sn.apply(this,arguments);try{const h=$('hud'),L=lairNeed();if(L.length&&h&&!uiOpen){const[px,py]=ptile();
+  const line=L.map(k=>{const q=towns[k].lair,d=Math.round(Math.hypot(q.x-px,q.y-py));return `<div>· <b>제단</b> ${islands[k].name.replace(/\(.*\)/,'')} · ${isl8(q.x-px,q.y-py)}쪽 약 ${d}칸 (해도 M · 밤에만)</div>`}).join('');
+  if(stTr.style.display==='block'&&stTr.innerHTML.indexOf('· <b>제단</b>')<0)stTr.insertAdjacentHTML('beforeend',line);
+  else if(stTr.style.display!=='block'){const rc=h.getBoundingClientRect();stTr.innerHTML=`<div class="qh">이야기</div>${line}`;stTr.style.display='block';stTr.style.top=(rc.bottom+6)+'px';stTr.style.left=rc.left+'px'}
+  qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}}catch(e){}return r}}
+function isl8(dx,dy){return DIR8[((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8]}
+{const _dm=drawMap;drawMap=function(c,sc,full){_dm.apply(this,arguments);if(!hero)return;try{const L=lairNeed();if(!L.length)return;const x=c.getContext('2d'),[px0,py0]=ptile(),n=c.width/sc,ox=full?0:Math.max(0,Math.min(W-n,px0-n/2)),oy=full?0:Math.max(0,Math.min(H-n,py0-n/2)),p=(performance.now()/300|0)%2;
+  x.save();L.forEach(k=>{const q=towns[k].lair,cx=(q.x-ox)*sc,cy=(q.y-oy)*sc;if(cx<0||cy<0||cx>c.width||cy>c.height)return;x.fillStyle=p?'#ff2040':'#ffd84a';x.strokeStyle='#000';x.lineWidth=2;const r=full?7:5;x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r,cy);x.closePath();x.fill();x.stroke();
+   if(full){x.font='bold 12px sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeText('제단',cx,cy-r-4);x.fillStyle='#fff';x.fillText('제단',cx,cy-r-4)}});x.restore()}catch(e){}}}
+{const o0={};setInterval(()=>{try{if(!hero||uiOpen||busy||(typeof B!=='undefined'&&B))return;const L=lairNeed(),o=sto();o.la=o.la||{};L.forEach(k=>{if(!o.la[k]){o.la[k]=1;msg(`🗺 제단은 마을에서 꽤 떨어진 섬 안쪽에 있다. 해도(M)에 표시했다. (밤에만 나타난다)`)}})}catch(e){}},1500)}
 // ---- 첫 전투 튜토리얼(슬라임): 공격 → 도구 → 스킬(강타) → 마무리 → 동료. 행동을 제한하고 결과를 고정해 반드시 같은 순서로 진행 ----
 const TCH=['<b>전투 배우기 1/4 · 공격</b><br>전투는 <b>턴제</b>다. 한 턴에 행동을 고르면 양쪽이 빠른 쪽부터 차례로 행동한다.<br><b>「싸운다」</b>로 슬라임을 공격해 보자.',
  '<b>전투 배우기 2/4 · 도구</b><br>슬라임의 반격으로 HP가 줄었다. <b>「도구」</b>에서 <b>약초</b>를 써서 회복하자. 도구를 쓴 턴에도 상대는 공격한다.',
