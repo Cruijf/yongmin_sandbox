@@ -675,7 +675,7 @@ if(ty==='mp'){const h=Math.min(Math.ceil(t.maxmp*v),t.maxmp-t.mp);t.mp+=h;SFX.he
 const s=SK[c.s],cost=s.cost(m.lv);if(m.mp<cost){await say(`MP가 모자라다!`);return}m.mp-=cost;await say(`${m.name}의 ${s.n}!`);
 if(s.kind==='heal'){B.tone='ch';const t=c.t.hp>0?c.t:m,h=Math.min(Math.round(s.base(m.lv)*spMul(m)*rnd(.9,1.1)),t.maxhp-t.hp);t.hp+=h;SFX.heal();pmFx(t,'healfx');await say(`${t.name}의 HP가 ${h} 회복되었다!`)}
 else if(s.kind==='rev'){B.tone='ch';const t=c.t;if(t.hp>0){await say('그러나 아무 일도 일어나지 않았다.');return}t.hp=Math.round(t.maxhp/2);SFX.heal();pmFx(t,'healfx');await say(`${t.name}${josa(t.name,'이','가')} 되살아났다!`)}
-else if(s.kind==='mag'){if(s.tgt==='all')flash('#ff8030');for(const e of s.tgt==='all'?liveE():[pick(c.t)])await hitE(e,Math.max(1,Math.round(s.base(m.lv)*spMul(m)*rnd(.9,1.1))),'fire')}
+else if(s.kind==='mag'){if(s.tgt==='all')flash('#ff8030');for(const e of s.tgt==='all'?liveE():[pick(c.t)]){if(!hitSp(m,e)){SFX.miss();await say(`미스! ${e.name}${josa(e.name,'은','는')} 주문을 피했다.`);continue}await hitE(e,Math.max(1,Math.round(s.base(m.lv)*spMul(m)*rnd(.9,1.1))),'fire')}}
 else{const t=pick(c.t);if(!hitChk(m,t)){SFX.miss();await say(`미스! ${t.name}${josa(t.name,'은','는')} 공격을 피했다.`);return}
 const n=s.kind==='pierce'?Math.round(m.atk*s.mul*rnd(.9,1.1)):Math.max(1,dmg(m.atk*s.mul,t.df,false)[0]);await hitE(t,n,'heavy')}}
 async function enemyAct(e){B.tone='ce';const live=B.party.filter(p=>p.hp>0),t=live[ri(0,live.length-1)];let n;e.el.classList.remove('lunge');void e.el.offsetWidth;e.el.classList.add('lunge');
@@ -1557,14 +1557,14 @@ const pct=x=>Math.round(x*1000)/10+'%',evd=u=>Math.min(.25,u.luk/(u.luk+200))+(u
 function skTxt(id,u,L){const s=SK[id];if(!s)return id;const pw=s.base?Math.round(s.base(L)*spMul(u)):0;
 return s.kind==='phys'?`공격력 ×${s.mul} 물리 피해`:s.kind==='pierce'?`방어 무시 · 공격력 ×${s.mul}`:s.kind==='mag'?`${s.tgt==='all'?'적 전체':'적 1체'} 주문 피해 약 ${pw}`:s.kind==='heal'?`아군 HP 약 ${pw} 회복`:s.kind==='rev'?'쓰러진 아군을 되살린다':''}
 function skList(list,u,L){return list.map(([id,lv])=>{const s=SK[id];if(!s)return'';const ok=L>=lv;return`<div class="skr ${ok?'':'lock'}"><b>${s.n}</b><small>MP ${s.cost(L)} · ${ok?skTxt(id,u,L):`Lv${lv}에 습득`}</small></div>`}).join('')||'<div class="note">스킬 없음</div>'}
-function statGrid(u,hp,mp){return`<div class="sgrid"><span>HP</span><b>${hp}/${u.maxhp}</b><span>MP</span><b>${mp}/${u.maxmp}</b><span>공격력</span><b>${u.atk}</b><span>방어력</span><b>${u.df}</b><span>마법공격력</span><b>${u.mat}</b><span title="적중 확률 = 95% + (내 명중 − 적 민첩)×0.5% (최소 70%)">명중</span><b>${u.acc!=null?u.acc:u.agi}</b><span>치명률</span><b>${pct(u.cr)}</b><span>치명 피해</span><b>${Math.round(u.cd*100)}%</b><span>회피</span><b>${pct(evd(u))}</b></div>`}
+function statGrid(u,hp,mp){return`<div class="sgrid"><span>HP</span><b>${hp}/${u.maxhp}</b><span>MP</span><b>${mp}/${u.maxmp}</b><span>공격력</span><b>${u.atk}</b><span>방어력</span><b>${u.df}</b><span>마법공격력</span><b>${u.mat}</b><span title="물리 명중 = 민첩×0.5 + 레벨×0.5 + 무기 명중. 적 회피보다 30 이상 낮으면 전혀 맞지 않고, 회피와 같으면 90%, 20 이상 높으면 100%">명중</span><b>${u.acc!=null?u.acc:u.agi}</b><span title="주문 명중 = 행운×0.5 + 레벨×0.5 + 무기 명중">주문명중</span><b>${u.macc!=null?u.macc:u.agi}</b><span>치명률</span><b>${pct(u.cr)}</b><span>치명 피해</span><b>${Math.round(u.cd*100)}%</b><span title="회피 = 민첩×0.4 + 행운×0.25 + 레벨×0.4 (도적 +5). 상대 명중과의 차이로 피격 확률이 정해지며 최대 40%까지 회피">회피</span><b>${u.eva!=null?u.eva:Math.round(.5*u.agi)}</b></div>`}
 let stSub=0;
 function renderStats(el){const u=heroU(),j=JOBS[hero.job],ps=ptyPets(),cap=typeof STCAP==='function'?Math.round(STCAP(hero.lv)):999;
 const bar=(n,v,m,c)=>`<div class="swb ${c||''}"><span>${n}</span><div class="tr"><i style="width:${m?Math.max(0,Math.min(100,v/m*100)):0}%"></i></div><b>${v}/${m}</b></div>`;
 let h=`<div class="swh"><div class="swn"><b>${u.name||'주인공'}</b><span>${j.n}</span><em>Lv ${hero.lv}</em></div>${bar('HP',hero.hp,u.maxhp)}${bar('MP',hero.mp,u.maxmp)}${bar('EXP',hero.xp,XPN(hero.lv),'x')}</div>`+
 `<div class="msub">${['능력치','스킬','동료 상태'].map((n,i)=>`<button data-sub="${i}" class="${i===stSub?'on':''}">${n}</button>`).join('')}</div>`;
-if(stSub===0){const DS=['HP · 공격력','명중 · 치명 · 순서','MP · 주문 위력','회피 · 치명 · 드롭 · 테이밍'],
-D=[['공격력',u.atk],['마법공격력',u.mat],['방어력',u.df],['치명률',pct(u.cr)],['치명 피해',Math.round(u.cd*100)+'%'],['회피',pct(evd(u))]];
+if(stSub===0){const DS=['공격력 · HP','명중 · 회피 · 치명 · 순서','MP · 주문 위력','주문 명중 · 회피 · 치명 · 드롭'],
+D=[['공격력',u.atk],['마법공격력',u.mat],['방어력',u.df],['치명률',pct(u.cr)],['치명 피해',Math.round(u.cd*100)+'%'],['회피',u.eva!=null?u.eva:0]];
 h+=`<div class="swg"><div class="swp"><div class="swap"><span>남은 포인트</span><b class="${hero.pts?'on':''}">${hero.pts}</b></div>`+STN.map((n,i)=>`<div class="strow"><div class="swl"><span>${n}</span><small>${hero.st[i]>cap?`한계 ${cap} 초과 · 효율↓`:DS[i]}</small></div><b>${hero.st[i]}</b><button data-i="${i}" ${hero.pts?'':'disabled'}>+1</button><button data-i5="${i}" ${hero.pts>=5?'':'disabled'}>+5</button></div>`).join('')+
 `<button id="auto" ${hero.pts?'':'disabled'}>직업 추천대로 자동 분배</button></div><div class="swp"><div class="swt">상세 능력치</div>${D.map(([k,v])=>`<div class="swd"><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>`}
 else if(stSub===1)h+=`<div class="swp">${skList(j.sk,u,hero.lv)}</div>`;
@@ -3122,7 +3122,7 @@ SK.holy={n:'성광',cost:L=>2+(L/10|0),tgt:'enemy',kind:'mag',base:L=>5+2.6*L};
 JOBS.pri.sk=[['heal',1],['holy',3],['rev',15]];
 JOBS.pri.d='회복 주문으로 파티를 지킨다. 치유·성광·부활';
 JOBS.thf.d='빠르고 운이 좋다. 회피 +12%, 테이밍·드롭에 유리. 급소 찌르기';
-{const _h0=heroU0;heroU0=function(j){const u=_h0(j);if(hero.job==='thf')u.dod=.12;
+{const _h0=heroU0;heroU0=function(j){const u=_h0(j);
  const L=hero.lsk||[];if(L.length)u.skills=[...u.skills,...L.filter(x=>!u.skills.includes(x))];return u}}
 {const _pu=petU;petU=function(p){const u=_pu(p),L=p.lsk||[];if(L.length)u.skills=[...u.skills,...L.filter(x=>!u.skills.includes(x))];return u}}
 
@@ -5052,9 +5052,9 @@ setInterval(()=>{try{if(!QS||!hero)return;if(QS.sto)s3();const F=QS.sto&&QS.sto.
 
 // 전투 밸런스 보정(시뮬레이터 산출, 14_밸런스_분석): 같은 레벨 기준 일반 사망률≈5%·깊은 곳≈15%·보스 승률≈80%
 // BALT [적Lv, 강인함T(체력·방어), 위력P(공격·주문)] / BALD 섬별 깊은 곳 공격 배율 / BALB 보스 [Lv,T,P]
-const BALT=[[3,.39,.96],[14,.92,1.3],[24,.88,1.35],[34,1.08,1.44],[44,1.12,1.72],[54,1.09,1.72],[64,1.15,1.72],[74,1.09,1.76],[84,.95,1.62],[94,1.15,1.62]];
-const BALD=[2.17,1.15,1.18,1.23,1.15,1.3,1.28,1.15,1.25,1.25];
-const BALB=[[10,.97,1.9],[24,.88,1.36],[34,.79,1.74],[44,1.48,1.45],[54,1.63,1.48],[64,1.47,2.08],[74,1.64,1.95],[84,1.74,1.62],[94,1.52,1.84],[98,1.55,2.21]];
+const BALT=[[3,.54,1.08],[14,.92,1.42],[24,.89,1.44],[34,1.21,1.51],[44,1.04,1.58],[54,1.14,1.59],[64,1.19,1.58],[74,1.06,1.61],[84,1.08,1.52],[94,1.28,1.52]];
+const BALD=[1.48,1.09,1.13,1.2,.99,1.2,1.25,.99,1.19,1.22];
+const BALB=[[10,1.03,2.6],[24,1.02,1.53],[34,1.02,2.16],[44,1.22,1.54],[54,.79,1.47],[64,1.91,2.38],[74,1.89,2.54],[84,.84,1.44],[94,1.69,2.24],[98,2.09,2.38]];
 const balI=(A,lv)=>{lv=lv||1;if(lv<=A[0][0])return A[0];for(let j=1;j<A.length;j++)if(lv<=A[j][0]){const x=A[j-1],y=A[j],t=(lv-x[0])/(y[0]-x[0]);return x.map((v,q)=>v+(y[q]-v)*t)}return A[A.length-1]};
 const balM=(e,t,p)=>{e.hp=e.maxhp=Math.max(1,Math.round(e.maxhp*t));e.df=Math.max(0,Math.round(e.df*t));e.atk=Math.max(1,Math.round(e.atk*p));if(Array.isArray(e.sp))e.sp=e.sp.map(v=>Math.max(1,Math.round(v*p)))};
 {const _hf=hpFix;hpFix=function(e){_hf(e);if(e._ls)return;e._ls=1;const[,t,p]=balI(e.boss?BALB:BALT,e.lv);balM(e,t,p)}}
@@ -5062,6 +5062,9 @@ const balM=(e,t,p)=>{e.hp=e.maxhp=Math.max(1,Math.round(e.maxhp*t));e.df=Math.ma
 dmg=function(a,d,crit,cr,cd){if(crit&&R()<(cr==null?1/32:cr))return[Math.max(1,Math.round(a/2*(cd||1.5)*rnd(.95,1.05))),true];const x=Math.max(a/8,a/2-d/4)*rnd(.875,1.125);return[Math.max(Math.round(x),R()<.5?1:0),false]};
 // 전사·성기사 생존력 보정: 최대 HP ×1.15, 방어 ×1.2
 {const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);if(hero&&hero.job==='war'){const w=Math.max(0,Math.min(1,(100-hero.lv)/85));u.maxhp=Math.round(u.maxhp*(1+.15*w));u.df=Math.round(u.df*(1+.2*w))}return u}}
+// 올인 방지(2026-12-03): A) HP는 힘 단독이 아니라 레벨·힘·민첩 분산 B) 전사·도적 공격력에 민첩 가중 (소프트캡 적용 후 값 기준, 주인공만)
+{const _d=derive;derive=function(lv,st,o){const u=_d.apply(this,arguments);if(o&&o.cd!=null&&Array.isArray(st)){const[s,a]=st,j=hero&&hero.job;u.maxhp=Math.round(10+4*lv+.9*s+.4*a);
+ if(j==='war')u.atk=Math.round(.9*(s+.3*a)*o.atk+o.w);else if(j==='thf')u.atk=Math.round(.9*(.5*s+.6*a)*o.atk+o.w)}return u}}
 // 스탯 소프트캡(주인공만): 한 스탯이 (8+2.5×Lv)를 넘으면 초과분은 효과 50%. 몰빵 완화, 자동 분배는 거의 영향 없음
 const STCAP=lv=>8+2.5*lv;
 {const _d=derive;derive=function(lv,st,o){if(o&&o.cd!=null&&Array.isArray(st)){const c=STCAP(lv),u=_d(lv,st.map(v=>v<=c?v:c+(v-c)*.5),o);u.st=st;return u}return _d.apply(this,arguments)}}
@@ -5699,15 +5702,20 @@ const pAt=(p,m,t)=>{if(!(p._ab>0))p._at0=p.atk;p._am=Math.max(p._ab>0?p._am:1,m)
 {const _at=afterTurn;afterTurn=function(){try{if(B)B.party.forEach(p=>{if(p._ab>0&&--p._ab===0){p.atk=p._at0;p._am=1}})}catch(e){}return _at.apply(this,arguments)}}
 {const _ld=load;load=function(){const r=_ld.apply(this,arguments);try{if(r&&hero&&hero.job==='pri'&&hero.cls>=2&&hero.lsk&&!hero.lsk.includes('pact'))hero.lsk.push('pact')}catch(e){}return r}}
 JOBS.pri.d='회복·성광·부활, 펫을 강화하는 서포터';
-// 명중(2026-12-03): 명중 = 민첩×0.5 + 레벨×0.5 + 무기 명중(1.5×√무기 공격). 적중 확률 = 95% + (공격자 명중 − 방어자 민첩)×0.5%, 최소 70%·최대 100%. 몬스터는 민첩이 곧 명중.
+// 명중–회피(2026-12-03 v2): 간격 g=공격자 명중−방어자 회피. g≤−30 → 0%(무조건 회피), g=0 → 90%, g≥+20 → 100% (회피 쪽 간격당 3%p, 명중 쪽 0.5%p).
+// 물리 명중=민첩×0.5+Lv×0.5+무기 명중(1.5√무기 공격) / 주문 명중=행운×0.5+Lv×0.5+무기 명중 / 회피=민첩×0.4+행운×0.25+Lv×0.4(도적+5). 몬스터는 민첩×0.5가 명중·회피. 보스는 최소 10%, 몬스터→아군은 최소 60%(회피 최대 40%).
 const accW=id=>id?Math.round(1.5*Math.sqrt(Math.max(0,gv(id)))):0;
-{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments);u.acc=Math.round(.5*u.agi+.5*hero.lv+accW(hero.gear.w));return u}}
-{const _pu=petU;petU=function(p){const u=_pu.apply(this,arguments);u.acc=Math.round(.5*u.agi+.5*p.lv+1.5*Math.sqrt(Wt(Math.ceil(p.lv/10))));return u}}
-hitChk=function(a,d){return R()<cl(.95+((a.acc!=null?a.acc:a.agi)-d.agi)*.005,.7,1)&&R()>=Math.min(.25,d.luk/(d.luk+200))+(d.dod||0)};
+const hitG=g=>g<=-30?0:g<0?.9+.03*g:g<20?.9+.005*g:1;
+const MX=u=>.5*u.agi,AX=u=>u.acc!=null?u.acc:MX(u),EX=u=>u.eva!=null?u.eva:MX(u);
+const hitCalc=(a,d,mg)=>{let p=hitG((mg&&a.macc!=null?a.macc:AX(a))-EX(d));if(d.boss)p=Math.max(.1,p);else if(d.ref||d.pet)p=Math.max(.6,p);return p};
+{const _hu=heroU;heroU=function(){const u=_hu.apply(this,arguments),W=accW(hero.gear.w);u.acc=Math.round(.5*u.agi+.5*hero.lv+W);u.macc=Math.round(.5*u.luk+.5*hero.lv+W);u.eva=Math.round(.4*u.agi+.25*u.luk+.4*hero.lv+(hero.job==='thf'?5:0));return u}}
+{const _pu=petU;petU=function(p){const u=_pu.apply(this,arguments),W=1.5*Math.sqrt(Wt(Math.ceil(p.lv/10)));u.acc=Math.round(.5*u.agi+.5*p.lv+W);u.macc=Math.round(.5*u.luk+.5*p.lv+W);u.eva=Math.round(.4*u.agi+.25*u.luk+.4*p.lv);return u}}
+hitChk=function(a,d){return R()<hitCalc(a,d,0)};
+let hitSp=function(a,d){return R()<hitCalc(a,d,1)};
 // 스테이터스 상한 999: 능력치 포인트(힘·민첩·지혜·행운) 및 파생 수치(HP·MP·공격·방어·마공) — 주인공·펫
 const STMAX=999;
 {const _ap=addPt;addPt=function(i,n,q){n=Math.min(n,STMAX-(hero.st[i]||0));if(n<=0)return;return _ap.call(this,i,n,q)}}
-const capU=u=>{for(const a of['maxhp','maxmp','atk','df','mat','acc'])if(u[a]!=null&&u[a]>STMAX)u[a]=STMAX;return u};
+const capU=u=>{for(const a of['maxhp','maxmp','atk','df','mat','acc','macc','eva'])if(u[a]!=null&&u[a]>STMAX)u[a]=STMAX;return u};
 {const _hu=heroU;heroU=function(){return capU(_hu.apply(this,arguments))}}
 {const _pu=petU;petU=function(){return capU(_pu.apply(this,arguments))}}
 // ---------- start ----------
@@ -5787,6 +5795,7 @@ function tcShow(t){let d=$('tutc');if(!d){d=document.createElement('div');d.id='
 {const _at=afterTurn;afterTurn=function(){if(tutB())B.ts++;return _at.apply(this,arguments)}}
 {const _eb=endBattle;endBattle=function(){tcShow('');return _eb.apply(this,arguments)}}
 {const _hc=hitChk;hitChk=function(a,d){return tutB()?true:_hc.apply(this,arguments)}}
+{const _hs=hitSp;hitSp=function(a,d){return tutB()?true:_hs.apply(this,arguments)}}
 {const _dm=dmg;dmg=function(a,d,crit){if(!tutB())return _dm.apply(this,arguments);return[Math.max(2,Math.min(4,_dm(a,d,false)[0])),false]}}
 {const _he=hitE;hitE=function(e,n,k){if(tutB()){const s=B.ts;n=s>=3?Math.max(n,e.hp):Math.max(1,Math.min(e.hp-1,Math.ceil(e.maxhp*(s===2?.45:.3))))}return _he.call(this,e,n,k)}}
 if(!load()){try{const o=localStorage.getItem(KEY);if(o)localStorage.setItem(KEY+'_bak',o)}catch(e){}seed=Math.random()*1e9|0;gen()}
