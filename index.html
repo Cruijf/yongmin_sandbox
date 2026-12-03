@@ -634,7 +634,7 @@ const liveE=()=>B.en.filter(e=>e.hp>0);
 function btns(title,list,back){const c=$('bcmd');c.innerHTML=`<div class="t">${title}</div>`;B.bl=[];B.back=null;
 const mk=(t,f,dis)=>{const b=document.createElement('button');b.textContent=t;b.disabled=!!dis;b.onclick=f;b.onmouseenter=()=>{if(!b.disabled&&!B.tg)setCur(B.bl.indexOf(b))};c.appendChild(b);B.bl.push(b);return b};
 list.forEach(([t,f,dis])=>mk(t,()=>{endTgt();c.querySelectorAll('button').forEach(x=>x.disabled=true);f()},dis));
-if(back)B.back=mk('◀ 돌아가기',()=>{endTgt();back()});setCur(B.bl.findIndex(b=>!b.disabled))}
+if(back)B.back=mk('◀ 돌아가기',()=>{endTgt();back()});c.classList.toggle('g2',B.bl.length>=4&&B.bl.length<=6);setCur(B.bl.findIndex(b=>!b.disabled))}
 function setCur(i){B.ci=i;B.bl.forEach((b,j)=>b.classList.toggle('cur',j===i))}
 function tgCur(j){if(!B.tg)return;B.tg.i=j;B.tg.L.forEach((e,k)=>e.el.classList.toggle('tcur',k===j))}
 function endTgt(){if(!B||!B.tg)return;B.tg.L.forEach(e=>{e.el.classList.remove('tgt','tcur');e.el.onclick=null;e.el.onmouseenter=null});B.tg=null}
@@ -1531,7 +1531,7 @@ function cycleTool(){selQ=-1;sel=-1;renderBar()} // R키: 맨손으로
 function renderBar(){const b=$('bar');b.innerHTML='';if(selQ>=0&&!curTool)sel=qIdx(selQ);
 QK.forEach((id,j)=>{const n=id?countInv(id):0,d=slotEl(id&&n?{id,n}:null,String(j+1));if(id&&!n){const im=new Image();im.src=ICONURL[id];im.style.opacity='.3';d.insertBefore(im,d.firstChild)}
 if(j===selQ)d.classList.add('sel');d.title=id?ITEMS[id].name+' (우클릭: 해제)':'소비·설치 아이템을 등록 (가방 메뉴)';d.onclick=()=>qSel(j);d.oncontextmenu=e=>{e.preventDefault();QK[j]=null;if(selQ===j){selQ=-1;sel=-1}renderBar()};b.appendChild(d)});
-$('iname').textContent=sel>=0&&inv[sel]?ITEMS[inv[sel].id].name+(qUsable(inv[sel].id)?(document.body.classList.contains('touch')?' (다시 터치: 사용)':' (다시 누르면 사용)'):''):(selQ>=0&&QK[selQ]?ITEMS[QK[selQ]].name+' (없음)':'맨손')}
+$('iname').textContent=sel>=0&&inv[sel]?ITEMS[inv[sel].id].name+(qUsable(inv[sel].id)?(document.body.classList.contains('touch')?' (다시 터치: 사용)':' (다시 누르면 사용)'):''):(selQ>=0&&QK[selQ]?ITEMS[QK[selQ]].name+' (없음)':'맨손');{const ab=$('abtn'),off=!!(sel>=0&&inv[sel]&&qUsable(inv[sel].id));if(ab){ab.classList.toggle('off',off);ab.innerHTML=off?'A<br>칸 터치':'A<br>사용'}}}
 // tool effects
 const aTxt=l=>l>=6?'3×5':l>=4?'3×3':`일렬 ${l+1}칸`;
 function areaDo(tx,ty,l,f){if(l<1)return;const[px,py]=ptile();let dx=Math.sign(tx-px),dy=Math.sign(ty-py);if(dx&&dy)dy=0;if(!dx&&!dy)dy=1;const L=[];
@@ -1560,7 +1560,7 @@ function skList(list,u,L){return list.map(([id,lv])=>{const s=SK[id];if(!s)retur
 function statGrid(u,hp,mp){return`<div class="sgrid"><span>HP</span><b>${hp}/${u.maxhp}</b><span>MP</span><b>${mp}/${u.maxmp}</b><span>공격력</span><b>${u.atk}</b><span>방어력</span><b>${u.df}</b><span>마법공격력</span><b>${u.mat}</b><span>치명률</span><b>${pct(u.cr)}</b><span>치명 피해</span><b>${Math.round(u.cd*100)}%</b><span>회피</span><b>${pct(evd(u))}</b></div>`}
 function renderStats(el){const u=heroU(),j=JOBS[hero.job],ps=ptyPets();
 let h=`<div class="scol"><div class="scard"><div class="sh">🧑 주인공 · ${j.n} Lv${hero.lv} <small>경험치 ${hero.xp}/${XPN(hero.lv)}</small></div>${statGrid(u,hero.hp,hero.mp)}<div class="t2">스킬</div>${skList(j.sk,u,hero.lv)}
-<div class="pts">남은 포인트 <b>${hero.pts}</b></div>`+STN.map((n,i)=>`<div class="strow"><span>${n}</span><b>${hero.st[i]}</b><button data-i="${i}" ${hero.pts?'':'disabled'}>+1</button><button data-i5="${i}" ${hero.pts>=5?'':'disabled'}>+5</button></div>`).join('')+
+<div class="pts">남은 포인트 <b>${hero.pts}</b></div>`+STN.map((n,i)=>`<div class="strow s${i}"><span>${n}</span><div class="sbar"><i style="width:${Math.min(100,Math.round(hero.st[i]/(typeof STCAP==='function'?STCAP(hero.lv):50)*100))}%"></i></div><b>${hero.st[i]}</b><button data-i="${i}" ${hero.pts?'':'disabled'}>+1</button><button data-i5="${i}" ${hero.pts>=5?'':'disabled'}>+5</button></div>`).join('')+
 `<button id="auto" ${hero.pts?'':'disabled'}>직업 추천대로 자동 분배</button></div>`;
 if(ps.length)ps.forEach(p=>{const v=petU(p),d=spec(p);h+=`<div class="scard"><div class="sh">🐾 동료 · ${p.nn?p.nn+' ('+d[0]+')':d[0]} <small>${d[1]}</small> Lv${p.lv}</div>${statGrid(v,p.hp,p.mp==null?v.maxmp:p.mp)}<div class="t2">스킬</div>${skList(PET_SK[d[0]]||[],v,p.lv)}</div>`});
 else h+=`<div class="scard"><div class="sh">🐾 동료</div><div class="note">${pets.length?'동행 중인 동료가 없다. 동료 탭에서 고르자.':'아직 동료 몬스터가 없다.'}</div></div>`;
@@ -2900,7 +2900,7 @@ if(USABLE.includes(id))return['사용하기','use'];if(id==='seed')return['심�
 let cmp='';if(I.gear){const sl=I.gear,o=hero.gear[sl],b=heroU(),old=hero.gear[sl];hero.gear[sl]=it.id;const a=heroU();hero.gear[sl]=old;const df=(x,y,n)=>x===y?'':`<span>${n} ${x}→<b class="${y>x?'up':'dn'}">${y}</b></span>`;
 cmp=`<div class="icmp">${o?`지금: ${ITEMS[o].name}`:'지금: 없음'} ${df(b.atk,a.atk,'공격')}${df(b.df,a.df,'방어')}${df(b.mat,a.mat,'마공')}${df(b.luk,a.luk,'행운')}</div>`}
 const hold=()=>{if(mSel>=10){let e=inv.slice(0,10).findIndex(x=>!x);if(e<0)e=sel>=0?sel:0;const t=inv[e];inv[e]=inv[mSel];inv[mSel]=t;sel=e}else sel=mSel;renderBar();closeMenu()};
-dt.innerHTML=`<div class="ihd"><img src="${ICONURL[it.id]}"><div><b>${I.name}</b> ×${it.n}<div class="note">${DESC[it.id]||''}${I.gear?` (${gtxt(it.id)})`:''}</div>${cmp}</div></div>
+dt.innerHTML=`<div class="ihd"><img src="${ICONURL[it.id]}"><div><b>${I.name}</b><div class="ichips"><i>${TABN[tabOf(mSel)]}</i><i>보유 ${it.n}</i>${VAL[it.id]?`<i class="g">판매 ${VAL[it.id]}G</i>`:''}${qUsable(it.id)?'<i class="u">단축칸에서 한 번 더 눌러 사용</i>':''}</div><div class="note">${fxTxt(DESC[it.id]||'')}${I.gear?` (${gtxt(it.id)})`:''}</div>${cmp}</div></div>
 <div class="ibtn">${pa?`<button id="ipa" class="pri">${pa[0]}</button>`:''}${pa&&pa[1]==='hold'?'':`<button id="ihold">단축칸에 두고 들기</button>`}</div>
 <div class="drow">${I.tool?'':`<button id="idrop">1개 버리기</button>`}<button id="idall">모두 버리기</button></div><div class="note ihint">${touch?'':'칸을 더블클릭해도 '+(pa?pa[0]:'손에 들기')}</div>`;
 if(pa)$('ipa').onclick=()=>{if(pa[1]==='hold'){hold();return}if(it.id==='wing')closeMenu();useItem(mSel);if($('menu').style.display==='block')renderMenu()};
@@ -5631,6 +5631,7 @@ document.head.insertAdjacentHTML('beforeend','<style>.pr .sx{margin-left:4px;fon
 // ---- 가방 4분류 메뉴 (장비·소비·설치·기타) + 단축칸 등록 ----
 {const _rmI=renderMenu;renderMenu=function(){_rmI.apply(this,arguments);if(mtab==='inv')renderBag()}}
 function qHold(id){let j=QK.indexOf(id);if(j<0){j=QK.indexOf(null);if(j<0){msg('단축칸이 가득 찼다. 교체할 칸 번호를 눌러 등록하자.');return false}QK[j]=id}selQ=j;sel=qIdx(j);renderBar();closeMenu();return true}
+const fxTxt=t=>t.replace(/HP\s*\d+%?/g,m=>`<span class="fh">${m}</span>`).replace(/MP\s*\d+%?/g,m=>`<span class="fm">${m}</span>`).replace(/\d+(초|턴|분)/g,m=>`<span class="ft">${m}</span>`);
 function renderBag(){const el=$('mbody');if(!el)return;if(tabOf(mSel)!==btab||mSel%CAPK>=NSLOT)mSel=btab*CAPK;
  const a=btab*CAPK,cnt=inv.slice(a,a+NSLOT).filter(Boolean).length;
  el.innerHTML=`<div class="ibar"><div class="ctabs" style="margin:0">${TABN.map((nm,i)=>`<button data-bt="${i}" class="${i===btab?'on':''}">${nm}</button>`).join('')}</div><span class="note">${cnt}/${NSLOT}칸</span><button id="isort">정렬</button></div><div id="igrid"></div><div id="idet"></div>`;
@@ -5646,7 +5647,7 @@ function renderBag(){const el=$('mbody');if(!el)return;if(tabOf(mSel)!==btab||mS
  if(I.gear){const sl=I.gear,o=hero.gear[sl],b=heroU(),old=hero.gear[sl];hero.gear[sl]=it.id;const a2=heroU();hero.gear[sl]=old;const df=(x,y,n)=>x===y?'':`<span>${n} ${x}→<b class="${y>x?'up':'dn'}">${y}</b></span>`;
   cmp=`<div class="icmp">${o?`지금: ${ITEMS[o].name}`:'지금: 없음'} ${df(b.atk,a2.atk,'공격')}${df(b.df,a2.df,'방어')}${df(b.mat,a2.mat,'마공')}${df(b.luk,a2.luk,'행운')}</div>`}
  const qk=(btab===1||btab===2)&&!I.tool;
- dt.innerHTML=`<div class="ihd"><img src="${ICONURL[it.id]}"><div><b>${I.name}</b> ×${it.n}<div class="note">${DESC[it.id]||''}${I.gear?` (${gtxt(it.id)})`:''}</div>${cmp}</div></div>
+ dt.innerHTML=`<div class="ihd"><img src="${ICONURL[it.id]}"><div><b>${I.name}</b><div class="ichips"><i>${TABN[tabOf(mSel)]}</i><i>보유 ${it.n}</i>${VAL[it.id]?`<i class="g">판매 ${VAL[it.id]}G</i>`:''}${qUsable(it.id)?'<i class="u">단축칸에서 한 번 더 눌러 사용</i>':''}</div><div class="note">${fxTxt(DESC[it.id]||'')}${I.gear?` (${gtxt(it.id)})`:''}</div>${cmp}</div></div>
 <div class="ibtn">${pa?`<button id="ipa" class="pri">${pa[1]==='hold'?'단축칸에 두고 들기':pa[0]}</button>`:''}</div>
 ${qk?`<div class="qrow"><span class="note">단축칸 등록</span>${[0,1,2,3,4,5].map(j=>`<button data-q="${j}" class="${QK[j]===it.id?'on':''}" title="${QK[j]&&QK[j]!==it.id?ITEMS[QK[j]].name+' 교체':''}">${j+1}${QK[j]&&QK[j]!==it.id?'*':''}</button>`).join('')}</div>`:''}
 <div class="drow">${I.tool?'':`<button id="idrop">1개 버리기</button>`}<button id="idall">모두 버리기</button></div><div class="note ihint">${touch?'':'칸을 더블클릭해도 '+(pa?(pa[1]==='hold'?'단축칸에 등록':pa[0]):'선택')}</div>`;
@@ -5655,6 +5656,17 @@ ${qk?`<div class="qrow"><span class="note">단축칸 등록</span>${[0,1,2,3,4,5
  if(!I.tool)$('idrop').onclick=()=>{if(!YES){askYN(`${I.name} 1개를 버릴까?`,()=>{YES=1;try{$('idrop').onclick()}finally{YES=0}});return}it.n--;if(it.n<=0)inv[mSel]=null;renderBar();renderMenu()};
  $('idall').onclick=()=>{if(!YES){askYN(`${I.name} ${it.n}개를 모두 버릴까?`,()=>{YES=1;try{$('idall').onclick()}finally{YES=0}});return}inv[mSel]=null;renderBar();renderMenu()}}
 document.head.insertAdjacentHTML('beforeend',`<style>.qrow{display:flex;gap:4px;align-items:center;margin:4px 0}.qrow .note{white-space:nowrap;margin-right:2px}#idet .qrow button{flex:1;width:auto!important;display:inline-block!important;margin:0!important;padding:3px 0}#idet .qrow button.on{border-color:#ffd84a;color:#ffd84a}</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>
+#bcmd.g2{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;align-content:start}#bcmd.g2 .t{grid-column:1/-1}#bcmd.g2 button{margin:0!important}
+#bstage .en span,#bstage.sv .en span,#bstage.pk.many .en span{display:block!important;white-space:nowrap}#bstage.pk.many .en span,#bstage.many .en span{font-size:var(--fs-xs,11px)}
+#btns .a.off{opacity:.55;filter:grayscale(.6);color:#9aa}
+#idet .ichips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 4px}#idet .ichips i{font-style:normal;font-size:var(--fs-s);padding:1px 8px;border-radius:10px;background:#2a2a6a;color:#dcdcff}#idet .ichips i.g{background:#4a3f16;color:#ffd84a}#idet .ichips i.u{background:#1f3a4a;color:#8fd0ff}
+#idet .ihd .note{font-size:var(--fs-m);color:#ececff;line-height:1.5}#idet .fh{color:#7be08a;font-weight:bold}#idet .fm{color:#8fd0ff;font-weight:bold}#idet .ft{color:#ffb84a;font-weight:bold}
+#mbody .strow{gap:8px}#mbody .strow span{width:44px}#mbody .strow .sbar{flex:1;height:10px;background:#12124a;border:1px solid #3a3a7a;border-radius:6px;overflow:hidden;min-width:40px}#mbody .strow .sbar i{display:block;height:100%;border-radius:5px;background:#8fd0ff}
+#mbody .strow.s0 .sbar i{background:#ff7a6a}#mbody .strow.s1 .sbar i{background:#7be08a}#mbody .strow.s2 .sbar i{background:#8fb0ff}#mbody .strow.s3 .sbar i{background:#ffd84a}
+#mbody .strow b{width:30px;text-align:right}#mbody .strow button{min-width:48px;min-height:34px}
+@media(pointer:coarse),(max-width:600px){#mbody .strow button{min-width:56px;min-height:42px}}
+</style>`);
 // 승려 펫 서포터(2026-12-03): 패시브 조련의 가호(펫 공격·방어 +0.4%×Lv, 최대 +30%) · 축복(펫 공격 +30% 5턴) · 신성한 서약(대주교: 펫 공격 +50%·방어 +50% 6턴, 아군 HP 15% 회복)
 const pgBonus=()=>hero&&hero.job==='wan'?0:hero&&hero.job==='pri'?Math.min(.3,.004*hero.lv):0;
 {const _pu=petU;petU=function(){const u=_pu.apply(this,arguments),r=pgBonus();if(r>0){u.atk=Math.round(u.atk*(1+r));u.df=Math.round(u.df*(1+r));if(u.mat!=null)u.mat=Math.round(u.mat*(1+r))}return u}}

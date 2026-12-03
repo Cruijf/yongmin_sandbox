@@ -133,6 +133,7 @@ function create(host,opt={}){
   dg.save();dg.imageSmoothingEnabled=true;dg.globalCompositeOperation='lighter';dg.globalAlpha=.7;dg.drawImage(S.B,sh[0],sh[1],D.width,D.height);dg.restore();
   dg.drawImage(vig,0,0);
   S._v={sx0,sy0,k};const scr=(x,y)=>[(x-sx0)*k+sh[0],(y-sy0)*k+sh[1]];
+  for(const u of S.units){if(u.side!=='E'||u.gone||!u.name)continue;const a=S.at(u),[x,y]=scr(a.x,a.feet+2),fs=Math.max(11,Math.round(S.s*5));dg.globalAlpha=Math.min(1,u.al==null?1:u.al);dg.font=`bold ${fs}px sans-serif`;dg.textAlign='center';dg.textBaseline='top';dg.lineJoin='round';dg.lineWidth=Math.max(3,fs/4);dg.strokeStyle='#10081a';dg.strokeText(u.name,x,y);dg.fillStyle='#f4ecd0';dg.fillText(u.name,x,y);dg.textBaseline='alphabetic';dg.globalAlpha=1}
   for(const n of S.nums)drawNum(n,scr);for(const t of S.texts)drawTxt(t,scr);
   if(S.cut)drawCut();
   for(const f of S.flashes){dg.globalAlpha=f.a*(1-(S.rt-f.t)/f.d);dg.fillStyle=f.c;dg.fillRect(0,0,D.width,D.height)}dg.globalAlpha=1;
