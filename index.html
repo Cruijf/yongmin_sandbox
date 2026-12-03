@@ -387,7 +387,7 @@ if(key){const k=document.createElement('span');k.className='k';k.textContent=key
 function renderBar(){const b=$('bar');b.innerHTML='';inv.forEach((it,k)=>{const d=slotEl(it,k<10?String((k+1)%10):'');if(k===sel)d.classList.add('sel');d.onclick=()=>{sel=k;renderBar()};b.appendChild(d)});
 $('iname').textContent=inv[sel]?ITEMS[inv[sel].id].name:''}
 let msgT;function msg(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>m.style.display='none',2400)}
-let hudTxt='';function renderHud(){const h=Math.floor(time/60)%24,mi=Math.floor(time%60/10)*10,k=nearIsle(player.x/T,player.y/T),loc=dg?`${DGN[dg.k]} · ${dg.f===4?'최심부':'지하 '+dg.f+'층'}`:k<0?'먼 바다':`${islands[k].name} · ${SEASON[islands[k].s]}`,t=`${loc}<br>${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}<span class="sub"> · 금화 ${countInv('gold')}</span>`+(hero?`<br><span class="sub">${JOBS[hero.job].n} Lv${hero.lv} HP ${hero.hp}/${heroU().maxhp}${hero.pts?' · 포인트 '+hero.pts:''}${ptyPets().map(p=>` · ${spec(p)[0]} ${p.hp}`).join('')}</span>`:'');if(t!==hudTxt){$('hud').innerHTML=t;hudTxt=t}}
+let hudTxt='';function renderHud(){const h=Math.floor(time/60)%24,mi=Math.floor(time%60/10)*10,k=nearIsle(player.x/T,player.y/T),loc=dg?`${DGN[dg.k]} · ${dg.f===4?'가장 깊은 곳':'지하 '+dg.f+'층'}`:k<0?'먼 바다':`${islands[k].name} · ${SEASON[islands[k].s]}`,t=`${loc}<br>${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}<span class="sub"> · 금화 ${countInv('gold')}</span>`+(hero?`<br><span class="sub">${JOBS[hero.job].n} Lv${hero.lv} HP ${hero.hp}/${heroU().maxhp}${hero.pts?' · 포인트 '+hero.pts:''}${ptyPets().map(p=>` · ${spec(p)[0]} ${p.hp}`).join('')}</span>`:'');if(t!==hudTxt){$('hud').innerHTML=t;hudTxt=t}}
 
 // ---------- crafting ----------
 let craftOpen=false,cgrid=Array(9).fill(null),csel=null,big=false;
@@ -1407,7 +1407,7 @@ return{k,fi:f.fi,t:f.t,kind,id,n,g,bonus:fq?'bait':Math.random()<.3?['potion','h
 function qProg(q){if(q.kind==='dgm'||q.kind==='dgc'){qsd();return q.kind==='dgm'?Math.min(q.n,QS.dk[q.k]-q.base):Math.min(1,QS.dc[q.k]-q.base)}return q.kind==='hunt'?Math.min(q.n,QS.kc[q.k]-q.base):q.kind==='boss'?Math.min(1,QS.bk[q.k]-q.base):Math.min(q.n,countInv(q.id))}
 const qDone=q=>qProg(q)>=q.n;
 const BDESC=['왕관을 쓴 거대한 점액 덩어리','늪에서 올라오는 머리 여럿 달린 뱀','집채만 한 바위게','숲 위를 도는 날개 달린 사자','무덤에서 일어난 뼈만 남은 용','모래 구덩이 속 턱 큰 벌레','동굴에 도사린 날개 달린 도마뱀','화구 위를 나는 붉은 용','얼음 궁전 위를 도는 서리 용','아이 목소리로 속삭이는 그림자']; // 밤의 괴물 형태 묘사(의뢰 문구용)
-function qText(q){const nm=q.id?ITEMS[q.id].name:'';if(q.kind==='dgm')return`${DGN[q.k]}에서 몬스터 ${q.n}마리 쓰러뜨리기`;if(q.kind==='dgc')return`${DGN[q.k]}의 ${(QS.dc&&QS.dc[q.k]||0)>=2?DGB[q.k].n:'최심부 주인'} 쓰러뜨리기`;return q.kind==='hunt'?`${islands[q.k].name}의 몬스터 ${q.n}마리 쓰러뜨리기`:q.kind==='boss'?`${BDESC[q.k]||BOSS[q.k].n} 물리치기`:`${nm} ${q.n}개 가져오기`+(q.kind==='cook'?' (요리)':'')}
+function qText(q){const nm=q.id?ITEMS[q.id].name:'';if(q.kind==='dgm')return`${DGN[q.k]}에서 몬스터 ${q.n}마리 쓰러뜨리기`;if(q.kind==='dgc')return`${DGN[q.k]}의 ${(QS.dc&&QS.dc[q.k]||0)>=2?DGB[q.k].n:'던전 주인'} 쓰러뜨리기`;return q.kind==='hunt'?`${islands[q.k].name}의 몬스터 ${q.n}마리 쓰러뜨리기`:q.kind==='boss'?`${BDESC[q.k]||BOSS[q.k].n} 물리치기`:`${nm} ${q.n}개 가져오기`+(q.kind==='cook'?' (요리)':'')}
 function qAsk(q){if(q.kind==='dgm')return`섬의 동굴, ${DGN[q.k]}에서 몬스터가 기어 나오고 있어… 안에서 ${q.n}마리만 처치해 주겠나?`;if(q.kind==='dgc')return`${DGN[q.k]} 가장 깊은 곳에 ${(QS.dc&&QS.dc[q.k]||0)>=2?DGB[q.k].n+josa(DGB[q.k].n,'이','가'):'무언가가'} 도사리고 있다네. 부디 쓰러뜨려 주게!`;return q.kind==='hunt'?`요즘 몬스터가 너무 많아… ${islands[q.k].name}의 몬스터를 ${q.n}마리만 쓰러뜨려 주겠나?`:q.kind==='boss'?`밤마다 제단에 ${BDESC[q.k]||BOSS[q.k].n}${josa(BDESC[q.k]||BOSS[q.k].n,'이','가')} 나타난다네. 놈을 물리쳐 주게!`:
 q.kind==='cook'?`${ITEMS[q.id].name}${josa(ITEMS[q.id].name,'이','가')} 먹고 싶은데… ${q.n}개만 만들어 줄 수 있어요?`:`${ITEMS[q.id].name}${josa(ITEMS[q.id].name,'이','가')} ${q.n}개 필요한데, 구해 줄 수 있을까?`}
 const QREROLL=2; // 수락하지 않은 일반 의뢰는 2일(낮밤 2회, 게임 내)이 지나면 다른 내용으로 바뀐다. 메인·이야기 의뢰는 별개
@@ -1665,7 +1665,7 @@ for(let dy=1;dy<=2;dy++)ground[idx(best.x,best.y+dy)]=G.PATH;return best}
 const caveK=i=>towns.findIndex(t=>t.cave&&idx(t.cave.x,t.cave.y)===i);
 const qsd=()=>{QS.dc=QS.dc||[0,0,0];QS.dk=QS.dk||[0,0,0]};
 // 던전 정보는 클리어할 때마다 늘어난다: 0회 권장 Lv만 → 1회 구조 → 2회 보스 이름 → 3회 이상 보스 Lv·클리어 횟수
-function dgInfo(k,rec){const c=(QS.dc&&QS.dc[k])||0,L=[`권장 Lv ${MLV(rec)} 이상`];if(c>=1)L.push('지하 3층 + 최심부');if(c>=2)L.push(`보스 ${DGB[k].n}`);if(c>=3)L.push(`보스 Lv ${MLV(DGB[k].lv)} · 클리어 ${c}회`);
+function dgInfo(k,rec){const c=(QS.dc&&QS.dc[k])||0,L=[`권장 Lv ${MLV(rec)} 이상`];if(c>=1)L.push('지하 3층 + 가장 깊은 곳');if(c>=2)L.push(`보스 ${DGB[k].n}`);if(c>=3)L.push(`보스 Lv ${MLV(DGB[k].lv)} · 클리어 ${c}회`);
  return L.join(' · ')+(c>=1?'<br>들어갈 때마다 구조가 바뀐다.':'')}
 function caveAct(i){const k=caveK(i);if(k<0||!hero)return;qsd();const rec=MONS[k][2][2]+4;
 qDialog(`<b>${DGN[k]}</b><br>어둠 속에서 서늘한 기운이 흘러나온다…<br><small>${dgInfo(k,rec)}</small>`,[['들어간다',()=>dgEnter(k)],['그만둔다',()=>{}]])}
@@ -1711,7 +1711,7 @@ for(let r=0;r<10;r++)for(let x=(r%2)*8-8;x<160;x+=16){g.fillStyle=t.wf;g.fillRec
 function dgSet(k,f){const d=dgGen(k,f);Object.assign(dg,d);player.x=d.px;player.y=d.py;player.dir=1;dg.inv=performance.now()+1500;hoverT=null}
 function dgEnter(k){qsd();transition(()=>{dg={k,ret:{x:player.x,y:player.y}};dgSet(k,1);$('mini').style.display='none';SFX.enc();msg(`${DGN[k]} 지하 1층… 어둠이 짙다.`)})}
 function dgLeave(silent){if(!dg)return;const r=dg.ret;dg=null;player.x=r.x;player.y=r.y+T;player.dir=0;$('mini').style.display='';if(!silent)msg('지상으로 돌아왔다. 햇빛이 눈부시다.')}
-function dgNext(){transition(()=>{dgSet(dg.k,dg.f+1);msg(dg.f===4?`최심부… 무언가가 기다리고 있다.`:`지하 ${dg.f}층. 몬스터가 더 강해졌다.`)})}
+function dgNext(){transition(()=>{dgSet(dg.k,dg.f+1);msg(dg.f===4?`가장 깊은 곳… 무언가가 기다리고 있다.`:`지하 ${dg.f}층. 몬스터가 더 강해졌다.`)})}
 // update
 const dgSolid=(tx,ty)=>{if(tx<0||ty<0||tx>=dg.w||ty>=dg.h)return true;const i=tx+ty*dg.w;return dg.m[i]!==1||dg.ob.has(i)};
 const dgBlk=(x,y)=>dgSolid(Math.floor((x-5)/T),Math.floor((y-3)/T))||dgSolid(Math.floor((x+4)/T),Math.floor((y-3)/T))||dgSolid(Math.floor((x-5)/T),Math.floor((y+2)/T))||dgSolid(Math.floor((x+4)/T),Math.floor((y+2)/T));
@@ -1886,7 +1886,7 @@ const HELP=[['조작',()=>`<span class="kb"></span><span class="tc"><b>이동</b
 ['전투·동료',()=>`<b>조우</b> 풀밭을 걸으면 몬스터가 나온다. 길·밭·횃불·집 주변은 안전<br><b>전투</b> 방향키로 고르고 Space 결정 · Esc 뒤로<br><b>동료</b> 이기면 가끔 몬스터가 동료가 된다 (순무 = 먹이)<br><b>동행</b> 최대 3마리가 따라다니며 함께 싸운다. 나머지는 보관<br><b>경험치</b> 살아남은 전원이 전액 받는다<br><b>도감</b> 만난 몬스터는 그림자로, 동료로 삼은 몬스터는 카드로 도감에 남는다 (메뉴 › 도감)`],
 ['성장·장비',()=>`<b>능력치</b> 레벨업마다 포인트 5<br>힘: HP·공격 · 민첩: 명중·순서·치명<br>지혜: MP·마공 · 행운: 회피·치명·드롭·테이밍<br><b>강화</b> +1~4 수정 · +5~7 루비(실패 시 -1) · +8~9 다이아(실패 시 +7로)<br>어디서나 가능, 대장간은 성공률 +15%p·금화 할인 · 보호석: 하락 방지 · 축복석: +10%p<br><b>강화석</b> 사냥(특히 강한 몬스터)과 벌목·채광·수확·낚시에서 드물게 나온다. 빛기둥이 보이면 가서 줍자`],
 ['마을·항해',()=>`<b>마을</b> 잡화점·교역소(특산물 시세 차익)·항구(발견한 섬으로 이동)<br><b>배</b> 작업대 옆에서 제작 → 물을 보고 사용해 띄움 → 탑승/하선<br><b>바다</b> 해적선·유령선이 배를 발견하면 쫓아온다 (빨간 !)<br><b>함선</b> 메뉴 → 함선: 돛·장갑·선수상 장착(작업대에서 제작). 돛·선체 강화는 항구에서<br><b>크라켄</b> 산호 섬 해역의 주인. 위치는 매일 바뀐다. 선원 소문을 듣자`],
-['던전',()=>`<b>동굴</b> 섬마다 하나. 4층 최심부에 보스<br><b>정예</b> 붉게 빛나는 몬스터만 돌아다닌다. 그 외는 무작위 조우<br><b>채집</b> 흑요석·빛버섯·마력 수정 (맨손으로 캔다)<br><b>의뢰</b> 마을에서 던전 의뢰를 받을 수 있다<br><b>탈출</b> 보스 처치 후 포털 · 귀환 날개`]];
+['던전',()=>`<b>동굴</b> 섬마다 하나. 4층 가장 깊은 곳에 보스<br><b>정예</b> 붉게 빛나는 몬스터만 돌아다닌다. 그 외는 무작위 조우<br><b>채집</b> 흑요석·빛버섯·마력 수정 (맨손으로 캔다)<br><b>의뢰</b> 마을에서 던전 의뢰를 받을 수 있다<br><b>탈출</b> 보스 처치 후 포털 · 귀환 날개`]];
 function helpRender(d){d.innerHTML=`<div class="hcat">${HELP.map((h,i)=>`<button data-h="${i}" class="${i===hcat?'on':''}">${h[0]}</button>`).join('')}</div><div class="hpg">${HELP[hcat][1]()}</div>`;
 d.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hcat=+b.dataset.h;helpRender(d)});if(hcat===0)kbHelp()}
 // ? / H 도움말 창
@@ -1898,7 +1898,7 @@ kbHelp=function(){const k=a=>kName(KB[a]);document.querySelectorAll('.hpg .kb').
 // 필드 HUD: 장소·시간 + 파티 상태
 const RLOC=()=>{try{if(!room)return'';const t=towns[room.k];return`${t?t.nm:''} · ${room.kind==='inn'?'여관':room.kind==='shop'?(SHOPNM[room.b]||'상점'):'민가'}`}catch(e){return''}};
 function renderHud(){const h=Math.floor(time/60)%24,mi=Math.floor(time%60/10)*10,k=nearIsle(player.x/T,player.y/T),
-loc=RLOC()||(dg?`${DGN[dg.k]} · ${dg.f===4?'최심부':'지하 '+dg.f+'층'}`:k<0?'먼 바다':`${islands[k].name} · ${SEASON[islands[k].s]}`);
+loc=RLOC()||(dg?`${DGN[dg.k]} · ${dg.f===4?'가장 깊은 곳':'지하 '+dg.f+'층'}`:k<0?'먼 바다':`${islands[k].name} · ${SEASON[islands[k].s]}`);
 let t=`<div class="loc">${loc}</div><div class="sub">${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')} · ${money} G</div>`;
 if(hero){const u=heroU(),row=(n,lv,hp,mx,sx)=>`<div class="pr${hp<=0?' dead':hp<mx*.3?' low':''}"><span>${n} <small>Lv${lv}</small>${sx?`<small class="sx ${sx}">${sx==='psn'?'독':'화상'}</small>`:''}</span><span>${hp}/${mx}</span></div>`;
 t+=`<div class="pst">${row(JOBS[hero.job].n,hero.lv,hero.hp,u.maxhp,hero.sx)}${ptyPets().map(p=>row(spec(p)[0],p.lv,p.hp,petU(p).maxhp,p.sx)).join('')}</div>`+(hero.pts?`<div class="pt">▲ 능력치 포인트 ${hero.pts}</div>`:'')}
@@ -3236,7 +3236,7 @@ function qTips(q){const L=[],k=q.k,isl=islands[k]?islands[k].name:'';
   if(q.kind==='get')L.push(`가방에 ${q.n}개를 넣고 의뢰인에게 말을 걸면 건네준다.`)}
  else if(q.kind==='hunt'){const M=MONS[k]||[];L.push(`${isl}의 풀숲에서 싸우면 된다. 출현 몬스터 Lv ${M[0][2]}~${M[M.length-1][2]}.`,'섬 안쪽 깊은 곳일수록 강한 몬스터가 나온다. 수락한 뒤 쓰러뜨린 수만 센다.')}
  else if(q.kind==='boss'){const b=BOSS[k];L.push(`${isl}의 제단에 밤에만 나타난다. 보스 Lv ${MLV(b.lv)}.`,'도망칠 수 없는 전투다. 동료를 데려가고 회복약을 챙기자.')}
- else if(q.kind==='dgm'||q.kind==='dgc'){L.push(`${isl}의 동굴 「${DGN[k]}」에 들어가야 한다.`);if(q.kind==='dgc')L.push(((QS.dc&&QS.dc[k])||0)>=2?`최심부의 ${DGB[k].n}${((QS.dc[k])>=3?` · Lv ${DGB[k].lv}`:'')}. 보스방에서는 도망칠 수 없다.`:'동굴 최심부에 무언가 도사리고 있다. 보스방에서는 도망칠 수 없다.');else L.push('동굴 안 몬스터만 센다. 층이 깊을수록 강하다.')}
+ else if(q.kind==='dgm'||q.kind==='dgc'){L.push(`${isl}의 동굴 「${DGN[k]}」에 들어가야 한다.`);if(q.kind==='dgc')L.push(((QS.dc&&QS.dc[k])||0)>=2?`가장 깊은 곳의 ${DGB[k].n}${((QS.dc[k])>=3?` · Lv ${DGB[k].lv}`:'')}. 보스방에서는 도망칠 수 없다.`:'동굴 가장 깊은 곳에 무언가 도사리고 있다. 보스방에서는 도망칠 수 없다.');else L.push('동굴 안 몬스터만 센다. 층이 깊을수록 강하다.')}
  return L}
 function renderQuest(el){const A=QS.ac;let h=`<div class="t2">📜 받은 의뢰 <small class="note">${A.length}/${qCap(-1)} · 의뢰인에게 말을 걸어 받는다 · 완료 ${QS.done||0}건</small></div>`;
  if(!A.length)h+='<div class="note">받은 의뢰가 없다. 마을 사람 머리 위의 <b style="color:#ff8a2a">주황 검(전투)</b>·<b style="color:#5ac8f0">하늘색 잎(생활)</b> 표시를 찾아 말을 걸어 보자.</div>';
@@ -4283,9 +4283,9 @@ function stTalk(id){const o=sto(),s=o.s,F=o.f;
  if(id==='volk'){if(s[0]===4){stDlg([stSp('volk','흠, 묘지 아래까지 다녀왔다고? 그럼 다 봤겠군.'),
    stSp('volk','굶어 죽는 것보다는 나은 거래였네. 묘지의 \'그분\'께 사람을 보내면 항구에 고기가 돌아오지. 백 년 전 왕께서 가르쳐 주신 방식이야.'),
    {t:stSp('volk','자네도 조용히만 있어 준다면 섭섭지 않게 해 주지. 어떤가?'),c:[
-    ['광장에서 볼크를 고발한다',()=>stDlg([stNar('당신의 외침에 주민들이 몰려들었다. 굶주린 사람들의 눈에 불이 붙었다.'),stNar('성난 사람들이 볼크를 부두 끝으로 끌고 가 바다에 던졌다.'),stSp('volk','…바보들! 계약은 바다로도 끝나지 않아!'),stNar('배급이 끊기자 항구의 물가가 올랐다. (3일간 하젤 항 상점 가격 +20%)')],()=>{F.h1='A';s[0]=5;o.pu[0]=day+3;stGone('volk');stPrice();msg('잊힌 지하 묘지 최심부로 가자.')})],
-    ['입을 다물고 거래한다',()=>stDlg([stSp('volk','현명하군. 자, 수고비와… 덤으로 이걸 주지. 늪지와 산호 해안 쪽 해도 조각이야.'),stNar('금화 600개와 해도 조각을 받았다. 리네의 모습은 그날 이후 보이지 않았다.'),stSp('volk','그분께서 오늘 밤 자네를 보고 싶어 하시는군. 묘지 깊은 곳에서 기다리지.')],()=>{F.h1='B';s[0]=5;add('gold',600);stChart();stGone('rine');msg('잊힌 지하 묘지 최심부로 가자.')})],
-    ['볼크를 묘지로 끌고 가 바친다',()=>stDlg([stNar('볼크를 묶어 잊힌 지하 묘지의 가장 깊은 곳에 밀어 넣었다.'),stSp('volk','그, 그만둬! 나는 계약자다! 그분께서…'),stNar('비명이 어둠 속에서 뚝 끊겼다. 그 아래에서 무언가가 배불리 숨을 내쉬었다.')],()=>{F.h1='C';s[0]=5;stGone('volk');msg('잊힌 지하 묘지 최심부로 가자. (볼크는 이미 바쳐졌다)')})]]}])}
+    ['광장에서 볼크를 고발한다',()=>stDlg([stNar('당신의 외침에 주민들이 몰려들었다. 굶주린 사람들의 눈에 불이 붙었다.'),stNar('성난 사람들이 볼크를 부두 끝으로 끌고 가 바다에 던졌다.'),stSp('volk','…바보들! 계약은 바다로도 끝나지 않아!'),stNar('배급이 끊기자 항구의 물가가 올랐다. (3일간 하젤 항 상점 가격 +20%)')],()=>{F.h1='A';s[0]=5;o.pu[0]=day+3;stGone('volk');stPrice();msg('잊힌 지하 묘지 가장 깊은 곳으로 가자.')})],
+    ['입을 다물고 거래한다',()=>stDlg([stSp('volk','현명하군. 자, 수고비와… 덤으로 이걸 주지. 늪지와 산호 해안 쪽 해도 조각이야.'),stNar('금화 600개와 해도 조각을 받았다. 리네의 모습은 그날 이후 보이지 않았다.'),stSp('volk','그분께서 오늘 밤 자네를 보고 싶어 하시는군. 묘지 깊은 곳에서 기다리지.')],()=>{F.h1='B';s[0]=5;add('gold',600);stChart();stGone('rine');msg('잊힌 지하 묘지 가장 깊은 곳으로 가자.')})],
+    ['볼크를 묘지로 끌고 가 바친다',()=>stDlg([stNar('볼크를 묶어 잊힌 지하 묘지의 가장 깊은 곳에 밀어 넣었다.'),stSp('volk','그, 그만둬! 나는 계약자다! 그분께서…'),stNar('비명이 어둠 속에서 뚝 끊겼다. 그 아래에서 무언가가 배불리 숨을 내쉬었다.')],()=>{F.h1='C';s[0]=5;stGone('volk');msg('잊힌 지하 묘지 가장 깊은 곳으로 가자. (볼크는 이미 바쳐졌다)')})]]}])}
   else if(s[0]===5)stDlg([stSp('volk','묘지의 그분께서 기다리신다네.')]);
   else stDlg([stSp('volk','항구 일로 바쁘네. 용건 없으면 가 보게.')]);return}
  if(id==='kael'){if(s[1]===0)stDlg([stSp('kael','이방인이지? 당장 이 마을을 떠나.'),stSp('kael','오늘 밤은 <b>녹색 혼례</b>야. 제사장 이졸데가 이방인에게 잔을 권하면… 다음 날 그 사람은 늪의 신의 신부가 돼.'),stSp('kael','작년엔 내 동생이었어. 이방인이 없던 해라서.'),stSp('kael','늪의 신이 어떻게 생겼는지는 아무도 몰라. 밤마다 늪 깊은 곳에서 올라오는 그것을 모레나 사람들이 그렇게 부를 뿐이야.')],()=>{s[1]=1});
@@ -4363,9 +4363,9 @@ let STB=null;
 
 // ---- 진행 표시 ----
 const stTr=document.createElement('div');stTr.id='sttrack';document.body.appendChild(stTr);
-const ST_TXT=[['하젤 항의 늙은 어부 마르타를 찾아가자','하젤 항의 소녀 리네에게 말을 걸자','잊힌 지하 묘지(지하 2층 이하)에서 리네의 오빠를 찾자','펜던트를 리네에게 돌려주자','항만장 볼크를 만나자','잊힌 지하 묘지 최심부로','밤에 하젤 항 근처의 제단으로 (각인이 공명한다)'],
+const ST_TXT=[['하젤 항의 늙은 어부 마르타를 찾아가자','하젤 항의 소녀 리네에게 말을 걸자','잊힌 지하 묘지(지하 2층 이하)에서 리네의 오빠를 찾자','펜던트를 리네에게 돌려주자','항만장 볼크를 만나자','잊힌 지하 묘지 가장 깊은 곳으로','밤에 하젤 항 근처의 제단으로 (각인이 공명한다)'],
  ['모레나의 청년 카엘에게 말을 걸자','제사장 이졸데를 만나자',null,'이졸데를 쓰러뜨리자 (이졸데에게 다시 말을 걸기)','밤에 모레나 근처의 제단으로'],
- ['벨라 등대의 등대지기 오웬을 만나자','가라앉은 신전(지하 2층 이하)을 조사하자','가라앉은 신전 최심부의 사제를 쓰러뜨리자','오웬·엘레나에게 돌아가자 · 밤의 제단이 열렸다','밤에 벨라 등대 근처의 제단으로']];
+ ['벨라 등대의 등대지기 오웬을 만나자','가라앉은 신전(지하 2층 이하)을 조사하자','가라앉은 신전 가장 깊은 곳의 사제를 쓰러뜨리자','오웬·엘레나에게 돌아가자 · 밤의 제단이 열렸다','밤에 벨라 등대 근처의 제단으로']];
 function stNote(){const h=$('hud');if(!h||!hero||!QS||uiOpen){stTr.style.display='none';qtr.style.transform='';return}const o=sto(),L=[];
  for(let k=0;k<3;k++){if(k>0&&!disc.includes(k))continue;const t=ST_TXT[k][o.s[k]];if(t&&o.s[k]<ST_END[k])L.push(`<div>· <b>${['1','2','3'][k]}</b> ${t}</div>`)}
  if(!L.length){stTr.style.display='none';qtr.style.transform='';return}
@@ -4876,12 +4876,12 @@ function a2Bran(){const o=s2(),s=o.s,F=o.f;
  if(s[3]===4){stDlg([stSp('bran','…할이 말했군. 그래, 내가 바쳤소. 서른두 명의 이름을.'),
   stSp('bran','십수 년 전 그해 겨울 이 마을은 아이부터 굶어 죽고 있었소. 어차피 죽어 가던 아이들이었소. 이름을 가진 채 굶어 죽는 것과, 그 이름을 팔아 숲이 열매를 맺게 하는 것. 손님이라면 어느 쪽을 고르겠소?'),
   {t:stNar('브란의 품에서 검은 가죽 두루마리가 비죽 보인다. 숲의 신과 맺은 계약서다.'),c:[
-   ['계약을 끊고 이름을 돌려준다',()=>stDlg([stSp('bran','이름이 돌아가면 그림자는 사라지오. 그 아이들은 이미 죽은 지 오래니까.'),stSp('bran','그래도 하겠다면… 숲의 신께 직접 물어보시오!'),stNar('브란이 숲 쪽으로 달아났다. 이름 없는 굴 깊은 곳으로.')],()=>{F.h4='A';s[3]=5;stGone('bran');msg('이름 없는 굴 최심부로 가자.')})],
+   ['계약을 끊고 이름을 돌려준다',()=>stDlg([stSp('bran','이름이 돌아가면 그림자는 사라지오. 그 아이들은 이미 죽은 지 오래니까.'),stSp('bran','그래도 하겠다면… 숲의 신께 직접 물어보시오!'),stNar('브란이 숲 쪽으로 달아났다. 이름 없는 굴 깊은 곳으로.')],()=>{F.h4='A';s[3]=5;stGone('bran');msg('이름 없는 굴 가장 깊은 곳으로 가자.')})],
    ['할의 이름만이라도 되찾게 한다',()=>stDlg([stSp('bran','사냥꾼 하나쯤은 계약서에서 지워 주지. 대신 아이들은 그대로요.'),stNar('브란이 두루마리에서 한 줄을 긁어냈다. 마을 끝의 그림자에 천천히 살빛이 돌아온다.'),
     stSp('hal','…손이 보여. 내 손이.'),stSp('hal','이거 받아. 짐승들이 좋아하는 소리가 나는 피리야. 숲에서 살아남으려면 친구가 필요하지.'),stNar('사냥꾼의 피리를 받았다. (지니고 있으면 동료가 될 확률 ×1.3)'),
-    stSp('bran','이제 숲의 신께 인사하러 가시오. 그분이 그 각인을 몹시 원하시오.')],()=>{F.h4='B';s[3]=5;add('hflute',1);stGone('bran');stSpawn();msg('이름 없는 굴 최심부로 가자.')})],
+    stSp('bran','이제 숲의 신께 인사하러 가시오. 그분이 그 각인을 몹시 원하시오.')],()=>{F.h4='B';s[3]=5;add('hflute',1);stGone('bran');stSpawn();msg('이름 없는 굴 가장 깊은 곳으로 가자.')})],
    ['계약서를 빼앗는다',()=>stDlg([stNar('브란의 품에서 계약서를 낚아챘다. 서른두 개의 이름이 가죽 위에서 꿈틀거린다.'),stSp('bran','돌려주시오! 그게 없으면 숲이…!'),
-    stNar('계약서가 손바닥에서 녹아 각인으로 스며들었다. 이름들이 피 속에서 웅성거린다. (행운 +10)'),stNar('브란은 힘을 잃고 주저앉았다. 굴 깊은 곳에서 주인을 잃은 무언가가 울부짖는다.')],()=>{F.h4='C';s[3]=5;hero.slk=(hero.slk||0)+10;msg('이름 없는 굴 최심부로 가자. (브란은 이미 힘을 잃었다)')})]]}]);return}
+    stNar('계약서가 손바닥에서 녹아 각인으로 스며들었다. 이름들이 피 속에서 웅성거린다. (행운 +10)'),stNar('브란은 힘을 잃고 주저앉았다. 굴 깊은 곳에서 주인을 잃은 무언가가 울부짖는다.')],()=>{F.h4='C';s[3]=5;hero.slk=(hero.slk||0)+10;msg('이름 없는 굴 가장 깊은 곳으로 가자. (브란은 이미 힘을 잃었다)')})]]}]);return}
  if(s[3]>=5&&F.h4==='C'){stDlg([stSp('bran',s[3]>=6?'숲이 벌써 마르기 시작했소. 내년 겨울엔… 아니, 손님 탓은 하지 않겠소.':'계약서 없이 숲의 신은 굶주릴 거요. 굶주린 신이 무엇을 먹으러 나올지 아시오?')]);return}
  if(s[3]===5){stDlg([stSp('bran','숲의 신께서 기다리시오.')]);return}
  stDlg([stSp('bran','숲의 신께 감사하시오. 손님도 배불리 먹고 가시오.')])}
@@ -4919,12 +4919,12 @@ function a2Severin(){const o=s2(),s=o.s,F=o.f;
  if(s[4]===4){stDlg([stSp('severin','명부를 보았군. 그래, 기억은 고통의 뿌리요. 나는 그 뿌리를 뽑아 납골당의 \'그분\'께 바칠 뿐이오. 그분은 영원히 기억하시고, 순례자들은 가볍게 살아가지.'),
   stSp('severin','그대의 각인… 흑일의 제물이로군. 그대야말로 가장 무거운 기억을 짊어진 자요. <b>고통의 의식</b>을 받으시오. 각인이 성흔이 되어 힘을 줄 것이오.'),
   {t:stNar('세베린 뒤로 성흔의 제단이 보인다. 순례자들이 줄지어 무릎을 꿇고 있다.'),c:[
-   ['제단을 부수고 순례자들을 풀어 준다',()=>stDlg([stNar('성흔의 제단을 내리쳤다. 은침이 흩어지고, 순례자들이 비틀거리며 수도원 밖으로 흩어진다.'),stSp('severin','신성 모독이다! 납골당의 그분께서 그대를 심판하실 것이오!'),stNar('세베린이 납골당 아래로 사라졌다.')],()=>{F.h5='A';s[4]=5;stGone('severin');msg('성 아우렐 납골당 최심부로 가자.')})],
+   ['제단을 부수고 순례자들을 풀어 준다',()=>stDlg([stNar('성흔의 제단을 내리쳤다. 은침이 흩어지고, 순례자들이 비틀거리며 수도원 밖으로 흩어진다.'),stSp('severin','신성 모독이다! 납골당의 그분께서 그대를 심판하실 것이오!'),stNar('세베린이 납골당 아래로 사라졌다.')],()=>{F.h5='A';s[4]=5;stGone('severin');msg('성 아우렐 납골당 가장 깊은 곳으로 가자.')})],
    ['고통의 의식을 받는다',()=>stDlg([stNar('달군 은침이 각인을 따라 그어졌다. 비명이 목구멍에서 멈췄다.'),stNar('각인이 성흔처럼 붉게 빛난다. 무언가를 얻었고, 무언가가 빠져나갔다. (공격 +5% · 최대 MP −10%)'),
-    stSp('severin','보시오, 이것이 구원이오. 이제 납골당에서 그분을 뵈시오. 그분이 그대의 기억을 맛보고 싶어 하시니.')],()=>{F.h5='B';s[4]=5;hero.stg=1;stGone('severin');msg('성 아우렐 납골당 최심부로 가자.')})],
+    stSp('severin','보시오, 이것이 구원이오. 이제 납골당에서 그분을 뵈시오. 그분이 그대의 기억을 맛보고 싶어 하시니.')],()=>{F.h5='B';s[4]=5;hero.stg=1;stGone('severin');msg('성 아우렐 납골당 가장 깊은 곳으로 가자.')})],
    ['묘비에 이름을 되새긴다',()=>stDlg([stNar('밤새 명부의 이름들을 수도원 묘비에 한 자씩 다시 새겼다.'),stNar('새벽녘, 늙은 순례자 하나가 묘비 앞에 무릎을 꿇었다. 떨리는 손가락이 한 이름을 더듬는다.'),
     stSp('pilg','…오드릭. 내 이름은 오드릭이야.'),stSp('pilg','그리고 자네 목덜미의 그 표식… 흑일 날, 나는 왕궁 제단지기의 견습이었다네. 제단 위에 누운 아이가 그 표식을 하고 있었어. 울지도 않더군.'),
-    stSp('severin','쓸데없는 짓을… 그분께 직접 해명하시오!'),stNar('세베린이 납골당 아래로 사라졌다.')],()=>{F.h5='C';s[4]=5;stGone('severin');msg('성 아우렐 납골당 최심부로 가자.')})]]}]);return}
+    stSp('severin','쓸데없는 짓을… 그분께 직접 해명하시오!'),stNar('세베린이 납골당 아래로 사라졌다.')],()=>{F.h5='C';s[4]=5;stGone('severin');msg('성 아우렐 납골당 가장 깊은 곳으로 가자.')})]]}]);return}
  stDlg([stSp('severin',job2OK()?'성흔을 지닌 자여, 그대의 구원도 머지않았소.':'주님의 이름으로 환영하오, 순례자여. 성흔을 지닌 자는 이곳에서 구원받소.')])}
 function a2Pilg(){const F=s2().f;stDlg([stSp('pilg',F.h5==='C'?'오드릭이네. 흑일의 제단 위, 그 아이는 왕을 보고 있었지. 마지막 하나가 모자란다고 왕이 말했어. …그 아이가 자네였나?':'…여기가 어디더라. 나는 누구를 찾으러 왔더라.'),...(F.h5==='C'?[stSp('pilg','그날 견습이던 놈이 백스무 해를 넘겨 이 꼴이 됐지. 안개 속에선 시간이 더디 흐르니까.')]:[])])}
 
@@ -4936,12 +4936,12 @@ function a2Jafar(){const o=s2(),s=o.s,F=o.f;
   stSp('jafar','샘가의 용병 가렌에게 말을 걸어 보시오. 묘실에 들어갔다 혼자 살아 나온 자요.')],()=>{s[5]=1});return}
  if(s[5]===4){stDlg([stSp('jafar','가렌이 떠났군. 돌아오지 않겠지.'),stSp('jafar','손님, 샘을 어떻게 해야 하겠소? 이 마을 사람들은 샘 없이는 살아갈 이유를 잃었소. 샘과 함께라면 굶어 죽겠지만.'),
   {t:stNar('샘물이 햇빛을 받아 반짝인다. 들여다보면 무언가가 보일 것만 같다.'),c:[
-   ['샘을 봉인한다',()=>stDlg([stNar('돌을 굴려 샘을 덮었다. 샘가의 사람들이 울부짖으며 돌을 긁는다.'),stSp('jafar','…옳은 일이겠지. 하지만 내일이면 절반은 마을을 떠날 거요. 샘이 없는 사막에 남을 이유가 없으니.')],()=>{F.h6='A';s[5]=5;stSpawn();msg('잠든 왕의 묘실 최심부로 가자.')})],
+   ['샘을 봉인한다',()=>stDlg([stNar('돌을 굴려 샘을 덮었다. 샘가의 사람들이 울부짖으며 돌을 긁는다.'),stSp('jafar','…옳은 일이겠지. 하지만 내일이면 절반은 마을을 떠날 거요. 샘이 없는 사막에 남을 이유가 없으니.')],()=>{F.h6='A';s[5]=5;stSpawn();msg('잠든 왕의 묘실 가장 깊은 곳으로 가자.')})],
    ['샘을 그대로 둔다',()=>stDlg([stSp('jafar','…고맙소. 비겁한 늙은이의 부탁을 들어주었군.'),stSp('jafar','이건 내 할아버지의 모래시계요. 뒤집으면 하루에 한 번, 마지막으로 묵은 곳으로 데려다줄 거요.'),stNar('자파르의 모래시계를 받았다.'),
-    stSp('jafar','묘실의 주인을 쓰러뜨리면 샘이 사람들을 놓아줄지도 모르지.')],()=>{F.h6='B';s[5]=5;add('hglass',1);msg('잠든 왕의 묘실 최심부로 가자.')})],
+    stSp('jafar','묘실의 주인을 쓰러뜨리면 샘이 사람들을 놓아줄지도 모르지.')],()=>{F.h6='B';s[5]=5;add('hglass',1);msg('잠든 왕의 묘실 가장 깊은 곳으로 가자.')})],
    ['직접 샘물을 마신다',()=>stDlg([stNar('샘물을 한 모금 마셨다. 눈앞이 하얗게 바래고…'),stNar('거대한 검은 해 아래, 끝없이 늘어선 사람들. 높은 제단 위에 작은 아이가 누워 있다. 아이의 목덜미에서 지금 당신의 것과 같은 표식이 타오른다.'),
     stNar('왕관을 쓴 남자가 아이를 내려다본다. 「마지막 하나가 모자라는구나.」'),stNar('…정신을 차리니 샘가였다. 샘물이 당신을 거부하듯 탁해져 있다. 각인이 기억을 움켜쥐고 놓지 않는다.'),
-    stSp('jafar','…샘이 손님을 뱉어 냈군. 묘실의 주인도 손님의 기억은 마시지 못할 거요.')],()=>{F.h6='C';s[5]=5;msg('잠든 왕의 묘실 최심부로 가자. (각인이 기억을 지킨다)')})]]}]);return}
+    stSp('jafar','…샘이 손님을 뱉어 냈군. 묘실의 주인도 손님의 기억은 마시지 못할 거요.')],()=>{F.h6='C';s[5]=5;msg('잠든 왕의 묘실 가장 깊은 곳으로 가자. (각인이 기억을 지킨다)')})]]}]);return}
  if(s[5]>=5&&F.h6){stDlg([stSp('jafar',F.h6==='A'?(s[5]>=7?'남은 사람들이 다시 밭을 일구고 있소. 떠난 사람들 몫까지.':'떠난 자들을 원망하지 마시오. 기억 말고는 가진 게 없던 사람들이오.'):F.h6==='B'?'샘가의 사람들은 여전히 웃고 있소. …나도 가끔 들여다보오.':'손님이 본 것이 무엇이었는지는 묻지 않겠소.')]);return}
  stDlg([stSp('jafar',s[5]===1?'가렌은 샘가에 있소. 매일 거기 앉아 있지.':'묘실은 사막 어딘가, 모래 위로 입구만 드러나 있소.')])}
 function a2Garen(){const o=s2(),s=o.s;
@@ -5051,9 +5051,9 @@ const a2Night=k=>k<3||k>5||QS.bf[k]||s2().s[k]>=6;
 {const _gq=genQuest;genQuest=function(f){const q=_gq.apply(this,arguments);return q&&q.kind==='boss'&&!a2Night(q.k)?null:q}}
 
 // ---- 진행 표시 ----
-ST_TXT.push(['네블의 촌장 브란을 만나자','네블 마을 끝의 그림자에게 말을 걸자','이름 없는 굴(지하 2층 이하)에서 사냥꾼의 이름패를 찾자','이름패를 그림자에게 돌려주자','촌장 브란을 추궁하자','이름 없는 굴 최심부로','밤에 네블 근처의 제단으로 (각인이 공명한다)'],
- ['성 아우렐 수도원의 수녀 클라라를 만나자','클라라에게 다시 말을 걸자','성 아우렐 납골당(지하 2층 이하)에서 순례자 명부를 찾자','명부를 클라라에게 읽어 주자','대심문관 세베린을 만나자','성 아우렐 납골당 최심부로','밤에 수도원 근처의 제단으로 (각인이 공명한다)'],
- ['오아시스 사이라의 촌장 자파르를 만나자','샘가의 용병 가렌에게 말을 걸자','잠든 왕의 묘실(지하 2층 이하)에서 맹세 메달을 찾자','메달을 가렌에게 전하자','자파르에게 돌아가 샘의 일을 정하자','잠든 왕의 묘실 최심부로','밤에 사이라 근처의 제단으로 (각인이 공명한다)']);
+ST_TXT.push(['네블의 촌장 브란을 만나자','네블 마을 끝의 그림자에게 말을 걸자','이름 없는 굴(지하 2층 이하)에서 사냥꾼의 이름패를 찾자','이름패를 그림자에게 돌려주자','촌장 브란을 추궁하자','이름 없는 굴 가장 깊은 곳으로','밤에 네블 근처의 제단으로 (각인이 공명한다)'],
+ ['성 아우렐 수도원의 수녀 클라라를 만나자','클라라에게 다시 말을 걸자','성 아우렐 납골당(지하 2층 이하)에서 순례자 명부를 찾자','명부를 클라라에게 읽어 주자','대심문관 세베린을 만나자','성 아우렐 납골당 가장 깊은 곳으로','밤에 수도원 근처의 제단으로 (각인이 공명한다)'],
+ ['오아시스 사이라의 촌장 자파르를 만나자','샘가의 용병 가렌에게 말을 걸자','잠든 왕의 묘실(지하 2층 이하)에서 맹세 메달을 찾자','메달을 가렌에게 전하자','자파르에게 돌아가 샘의 일을 정하자','잠든 왕의 묘실 가장 깊은 곳으로','밤에 사이라 근처의 제단으로 (각인이 공명한다)']);
 function a2Note(){const h=$('hud');if(!h||!hero||!QS||uiOpen)return;const o=s2(),L=[];
  for(let k=0;k<6;k++){if(k>0&&!disc.includes(k))continue;let t=ST_TXT[k][o.s[k]];if(k===4&&o.s[4]===1&&!job2OK())t=jq2Line();if(t&&o.s[k]<ST_END[k])L.push(`<div>· <b>${k+1}</b> ${t}</div>`)}
  if(!L.length){stTr.style.display='none';qtr.style.transform='';return}
@@ -5152,12 +5152,12 @@ function a3Barto(){const o=s3(),s=o.s,F=o.f;
  if(s[6]===4){stDlg([stSp('barto','하르겐 영감이 보냈나? 흑강철 하나로 이 도시가 먹고산다. 광부들은 눈을 팔고, 나는 그 값을 정직하게 치르지.'),
   stSp('barto','그 목덜미의 각인… 흑일의 제물이로군. 광맥의 주인께서 백 년 동안 기다린 눈이 바로 그거다.'),
   {t:stNar('바르토의 창고 안쪽, 눈을 붕대로 감은 광부들이 쇠사슬에 묶인 채 광맥 입구로 끌려가고 있다.'),c:[
-   ['광부들을 풀어 준다',()=>stDlg([stNar('쇠사슬을 끊었다. 광부들이 서로의 어깨를 붙잡고 더듬더듬 밖으로 나간다.'),stSp('barto','은혜도 모르는 것들! 주인께 직접 바치겠다!'),stNar('바르토가 광맥 아래로 사라졌다.')],()=>{F.h7='A';s[6]=5;stGone('barto');msg('검은 광맥 최심부로 가자.')})],
+   ['광부들을 풀어 준다',()=>stDlg([stNar('쇠사슬을 끊었다. 광부들이 서로의 어깨를 붙잡고 더듬더듬 밖으로 나간다.'),stSp('barto','은혜도 모르는 것들! 주인께 직접 바치겠다!'),stNar('바르토가 광맥 아래로 사라졌다.')],()=>{F.h7='A';s[6]=5;stGone('barto');msg('검은 광맥 가장 깊은 곳으로 가자.')})],
    ['흑광석을 챙긴다',()=>stDlg([stSp('barto','현명하군. 저놈들은 어차피 남은 눈이 없어. 창고의 루비 원석을 나눠 주지.'),stNar('루비 8개를 받았다. 끌려가는 광부들의 발소리가 멀어진다.'),
-    stSp('barto','주인께서 그 각인을 보고 싶어 하신다. 광맥 깊은 곳으로 가 보게.')],()=>{F.h7='B';s[6]=5;add('ruby',8);renderBar();msg('검은 광맥 최심부로 가자.')})],
+    stSp('barto','주인께서 그 각인을 보고 싶어 하신다. 광맥 깊은 곳으로 가 보게.')],()=>{F.h7='B';s[6]=5;add('ruby',8);renderBar();msg('검은 광맥 가장 깊은 곳으로 가자.')})],
    ['하르겐에게 각인 검을 부탁한다',()=>stDlg([stNar('흑광석 한 덩이를 움켜쥐고 하르겐에게 달려갔다.'),stSp('hargen','각인의 피로 흑광석을 벼리면 칼이 주인을 먹으며 자라지. …그래도 하겠나?'),
     stNar('하르겐이 밤새 망치를 내리쳤다. 각인에서 흘러나온 피가 쇳물에 섞여 든다.'),stNar('각인검을 받았다! (공격 +110 · 저주: 전투마다 HP −2%)'),stSp('hargen','바르토는 광부들을 끌고 이미 광맥으로 내려갔네. 서두르게.')],
-    ()=>{F.h7='C';s[6]=5;add('mkblade',1);renderBar();stGone('barto');msg('검은 광맥 최심부로 가자.')})]]}]);return}
+    ()=>{F.h7='C';s[6]=5;add('mkblade',1);renderBar();stGone('barto');msg('검은 광맥 가장 깊은 곳으로 가자.')})]]}]);return}
  if(s[6]>=5){stDlg([stSp('barto',s[6]>=6?'주인이 쓰러졌다고? …흑강철은 이제 끝이로군. 상관없어, 벌 만큼 벌었으니.':'주인께서 기다리신다.')]);return}
  stDlg([stSp('barto','흑강철이 필요하면 금화를 가져오게. 눈도 받아 주지.')])}
 
@@ -5175,14 +5175,14 @@ function a3Leon(){const o=s3(),s=o.s,F=o.f;
   stSp('leon','웃기지 마. 내 가족을 태우는 건 석판이 아니라 염마 장군이야. 카시안은 그 장군과 계약해서 기록을 지키는 대가로 늙지 않는 거고.'),
   {t:stNar('카시안의 서고에서 석판이 붉게 맥박친다. 레온은 칼자루를 움켜쥐고 대답을 기다린다.'),c:[
    ['석판을 부순다',()=>stDlg([stNar('석판을 바닥에 내리쳤다. 백 년 치 기록이 산산이 흩어진다. 마지막 조각 뒷면에 바닷길이 새겨져 있다.'),stNar('흑일의 해도를 얻었다. 마지막 폭풍이 걷히면 고대 섬의 위치를 알려 줄 것이다.'),
-    stSp('leon','…붉은 달이 흔들려! 카시안이 화구로 달아났어!')],()=>{F.h8='A';s[7]=5;add('chart10',1);renderBar();stGone('cassian');msg('불타는 화구 최심부로 가자.')})],
+    stSp('leon','…붉은 달이 흔들려! 카시안이 화구로 달아났어!')],()=>{F.h8='A';s[7]=5;add('chart10',1);renderBar();stGone('cassian');msg('불타는 화구 가장 깊은 곳으로 가자.')})],
    ['레온의 복수를 돕는다',()=>stDlg([stNar('레온과 함께 서고로 들이닥쳐 카시안을 붙잡았다.'),stSp('cassian','…장군의 갑옷은 기록의 먹으로 쓴 글자입니다. 석판의 문장을 거꾸로 읽으면 벗겨지지요. 이제 놓아주십시오.'),
-    stNar('염마 장군의 약점을 알아냈다. (장군 방어 −25% · 공격 −10%)'),stSp('leon','카시안은 화구로 달아나겠지. 상관없어. 이번엔 내가 끝낸다.')],()=>{F.h8='B';s[7]=5;stGone('cassian');msg('불타는 화구 최심부로 가자.')})],
+    stNar('염마 장군의 약점을 알아냈다. (장군 방어 −25% · 공격 −10%)'),stSp('leon','카시안은 화구로 달아나겠지. 상관없어. 이번엔 내가 끝낸다.')],()=>{F.h8='B';s[7]=5;stGone('cassian');msg('불타는 화구 가장 깊은 곳으로 가자.')})],
    ['카시안의 시험을 받는다',()=>stDlg([stSp('cassian','흥미롭군요. 제물이 스스로 기록을 읽겠다니. 시험을 드리지요. 당신의 마지막 줄을 직접 쓰십시오.'),
     stNar('카시안이 깃펜을 내밀었다. 석판의 마지막 줄 끝에, 떨리는 손으로 한 단어를 적었다 — 「아직」.'),
     stSp('cassian','…좋습니다. 이제 기록은 당신이 쓰는 것이 되었군요. 이 깃펜을 가져가십시오. 흑일의 제단에서 폐하의 기록을 고쳐 쓸 수 있는 유일한 펜입니다.'),
     stNar('흑일의 깃펜을 받았다. (최종 결전에서 쓰인다)'),stSp('cassian','장군은 기록 밖으로 나오고 싶어 안달이 났지요. 화구 아래에서 직접 기다릴 겁니다.'),stSp('leon','…당신을 믿어 보지.')],
-    ()=>{F.h8='C';s[7]=5;add('quill',1);renderBar();msg('불타는 화구 최심부로 가자. (카시안은 서고에 남았다)')})]]}]);return}
+    ()=>{F.h8='C';s[7]=5;add('quill',1);renderBar();msg('불타는 화구 가장 깊은 곳으로 가자. (카시안은 서고에 남았다)')})]]}]);return}
  if(s[7]>=6){stDlg([stSp('leon',F.h8==='A'?(s[7]>=7?'붉은 달이 졌어. 오늘 처음으로 내일이 왔어. …가족 무덤부터 만들어야겠어.':'달이 아직 흔들려. 끝까지 가 줘.'):'붉은 달이 옅어졌어. 아직 완전히 끝나지는 않았지만.')]);return}
  if(s[7]===5){stDlg([stSp('leon',F.h8==='B'?'화구로 가자. 장군의 갑옷이 벗겨지는 걸 내 눈으로 볼 거야.':'장군은 화구 가장 깊은 곳에 있어.')]);return}
  stDlg([stSp('leon',s[7]>=3?'카시안이 석판을 읽어 줬어? …얼굴이 왜 그래.':'카시안은 마을 위쪽 서고에 있어.')])}
@@ -5211,11 +5211,11 @@ function a3Helga(){const o=s3(),s=o.s,F=o.f,n=a3Nm();
   stSp('helga',n?`그리고 자네 목덜미의 각인… 흑일 날 왕비님이 마지막까지 이름을 부르던 아이가 있었지. ${n}. …자네였군.`:'그리고 자네 목덜미의 각인… 흑일 날 왕비님이 마지막까지 품에 안으려던 아이에게도 그 표식이 있었지.'),
   {t:stNar('얼어붙은 병사들의 숨결이 하얗게 피어오른다. 헬가가 대답을 기다린다.'),c:[
    ['군단의 진혼제를 올린다',()=>stDlg([stNar('성벽 위에 불을 피우고 병사들의 이름을 하나씩 불렀다.'),stSp('helga','고맙네. 이제 기다리지 않아도 되겠군. …그래도 마지막 출정 명령은 자네가 내려 주게. 흑일의 제단에서, 우리는 한 번 더 창을 들겠네.'),
-    stNar('헬가가 남은 보급품을 내주었다. (하이포션 5 · 에테르 3)')],()=>{F.h9='A';s[8]=5;add('hipotion',5);add('ether',3);renderBar();msg('얼음 궁전 최심부로 가자.')})],
+    stNar('헬가가 남은 보급품을 내주었다. (하이포션 5 · 에테르 3)')],()=>{F.h9='A';s[8]=5;add('hipotion',5);add('ether',3);renderBar();msg('얼음 궁전 가장 깊은 곳으로 가자.')})],
    ['왕비를 살리러 간다',()=>stDlg([stSp('helga','왕비님을… 살릴 수 있다면. 냉기를 깨뜨려도 마음만 붙잡으면 돌아오실지도 몰라.'),stSp('helga','왕비님이 남긴 말이 있네. 「폐하의 심장은 용의 비늘 아래가 아니라 제단의 각인 속에 있다.」'),
-    stNar('왕의 약점에 대한 단서를 얻었다.')],()=>{F.h9='B';s[8]=5;msg('얼음 궁전 최심부로 가자. (왕비를 쓰러뜨리되 마음을 붙잡자)')})],
+    stNar('왕의 약점에 대한 단서를 얻었다.')],()=>{F.h9='B';s[8]=5;msg('얼음 궁전 가장 깊은 곳으로 가자. (왕비를 쓰러뜨리되 마음을 붙잡자)')})],
    ['병사들의 무기를 거둔다',()=>stDlg([stSp('helga','…창을 놓으라는 건가. 그 창은 왕국의 마지막 오리하르콘으로 벼린 것이네.'),stNar('얼어붙은 병사들의 손에서 창을 하나씩 빼냈다. 잔영들이 말없이 지켜본다.'),
-    stNar('오리하르콘 12개를 얻었다. 크롬발의 하르겐이라면 벼릴 수 있을 것이다.')],()=>{F.h9='C';s[8]=5;add('orih',12);renderBar();msg('얼음 궁전 최심부로 가자.')})]]}]);return}
+    stNar('오리하르콘 12개를 얻었다. 크롬발의 하르겐이라면 벼릴 수 있을 것이다.')],()=>{F.h9='C';s[8]=5;add('orih',12);renderBar();msg('얼음 궁전 가장 깊은 곳으로 가자.')})]]}]);return}
  if(s[8]>=5&&F.h9){stDlg([stSp('helga',F.h9==='A'?'우리는 마지막 명령을 기다리겠네.':F.h9==='B'?(s[8]>=6?'왕비님 곁에 있어 드리게. 백 년 만에 숨을 쉬시는 거니까.':'왕비님을 부탁하네.'):'창 없는 군단이라… 그래도 우리는 여기 서 있겠네.')]);return}
  stDlg([stSp('helga',s[8]<=1?'병사의 잔영은 성벽 쪽에 있네.':'얼음 궁전은 요새 너머 설원에 있지.')])}
 function a3Vet(){const o=s3(),s=o.s,F=o.f;
@@ -5296,9 +5296,9 @@ const a3Night=k=>k<6||k>8||QS.bf[k]||s3().s[k]>=6;
 {const _gq=genQuest;genQuest=function(f){const q=_gq.apply(this,arguments);return q&&q.kind==='boss'&&!a3Night(q.k)?null:q}}
 
 // ---- 진행 표시 ----
-ST_TXT.push(['광산 도시 크롬발의 광부 반장 토마스를 만나자','노대장장이 하르겐에게 말을 걸자','검은 광맥(지하 2층 이하)에서 미르의 망치를 찾자','망치를 하르겐에게 가져가자','수석 장인 바르토를 만나자','검은 광맥 최심부로','밤에 크롬발 근처의 제단으로 (각인이 공명한다)'],
- ['잿빛 마을 이그니의 레온을 만나자','궁정 서기 카시안을 만나자','불타는 화구(지하 2층 이하)에서 석판의 마지막 조각을 찾자','석판 조각을 카시안에게 가져가자','레온에게 돌아가자','불타는 화구 최심부로','밤에 이그니 근처의 제단으로 (각인이 공명한다)'],
- ['발하임 요새의 병참장교 헬가를 만나자','성벽 위 병사의 잔영에게 말을 걸자','얼음 궁전(지하 2층 이하)에서 군번줄을 찾자','군번줄을 병사의 잔영에게 돌려주자','헬가에게 돌아가자','얼음 궁전 최심부로','밤에 발하임 근처의 제단으로 (각인이 공명한다)']);
+ST_TXT.push(['광산 도시 크롬발의 광부 반장 토마스를 만나자','노대장장이 하르겐에게 말을 걸자','검은 광맥(지하 2층 이하)에서 미르의 망치를 찾자','망치를 하르겐에게 가져가자','수석 장인 바르토를 만나자','검은 광맥 가장 깊은 곳으로','밤에 크롬발 근처의 제단으로 (각인이 공명한다)'],
+ ['잿빛 마을 이그니의 레온을 만나자','궁정 서기 카시안을 만나자','불타는 화구(지하 2층 이하)에서 석판의 마지막 조각을 찾자','석판 조각을 카시안에게 가져가자','레온에게 돌아가자','불타는 화구 가장 깊은 곳으로','밤에 이그니 근처의 제단으로 (각인이 공명한다)'],
+ ['발하임 요새의 병참장교 헬가를 만나자','성벽 위 병사의 잔영에게 말을 걸자','얼음 궁전(지하 2층 이하)에서 군번줄을 찾자','군번줄을 병사의 잔영에게 돌려주자','헬가에게 돌아가자','얼음 궁전 가장 깊은 곳으로','밤에 발하임 근처의 제단으로 (각인이 공명한다)']);
 a2Note=function(){const h=$('hud');if(!h||!hero||!QS||uiOpen)return;const o=s3(),L=[];
  for(let k=0;k<9;k++){if(k>0&&!disc.includes(k))continue;let t=ST_TXT[k][o.s[k]];if(k===4&&o.s[4]===1&&!job2OK())t=jq2Line();if(t&&o.s[k]<ST_END[k])L.push(`<div>· <b>${k+1}</b> ${t}</div>`)}
  if(!L.length){stTr.style.display='none';qtr.style.transform='';return}
@@ -6186,13 +6186,13 @@ function jqTargets(){try{if(!hero||!QS||!QS.sto||jobOK())return[];const o=sto();
   qtr.style.transform=`translateY(${stTr.offsetHeight+6}px)`}}catch(e){}return r}}
 {const _dm=drawMap;drawMap=function(c,sc,full){_dm.apply(this,arguments);if(!hero||!full)return;try{const L=jqTargets();if(!L.length)return;const x=c.getContext('2d'),p=(performance.now()/300|0)%2;x.save();L.forEach(([n,tx,ty])=>{const cx=tx*sc,cy=ty*sc;x.fillStyle=p?'#ffd84a':'#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.arc(cx,cy,6,0,6.283);x.fill();x.stroke();x.font='bold 12px sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeText(n,cx,cy-10);x.fillStyle='#fff';x.fillText(n,cx,cy-10)});x.restore()}catch(e){}}}
 // ---- 메인 퀘스트 안내: 이야기 NPC 위치 + 던전 입구 + 문구 명확화 (상태 변경 없음) ----
-for(const t of ST_TXT)for(let i=0;i<t.length;i++){if(t[i])t[i]=t[i].replace(/\(지하 2층 이하\)에서 /,' 지하 2층 이하 몬스터와 싸워 ').replace(/\(지하 2층 이하\)을 조사하자/,' 지하 2층 이하에서 몬스터와 싸우며 조사하자').replace(/최심부로$/,'최심부의 보스를 쓰러뜨리자').replace(/최심부의 사제를 쓰러뜨리자/,'최심부로 내려가 사제를 쓰러뜨리자')}
+for(const t of ST_TXT)for(let i=0;i<t.length;i++){if(t[i])t[i]=t[i].replace(/\(지하 2층 이하\)에서 /,' 지하 2층 이하 몬스터와 싸워 ').replace(/\(지하 2층 이하\)을 조사하자/,' 지하 2층 이하에서 몬스터와 싸우며 조사하자').replace(/가장 깊은 곳으로$/,'가장 깊은 곳의 보스를 쓰러뜨리자').replace(/가장 깊은 곳의 사제를 쓰러뜨리자/,'가장 깊은 곳으로 내려가 사제를 쓰러뜨리자')}
 const MQM=['marta','rine','volk','kael','isolde','owen','elena','bran','shade','clara','severin','jafar','garen','thomas','hargen','barto','leon','cassian','helga','vet'];
 function mq2Ids(){try{const j=jq2J();if(!j||job2OK()||s2().s[4]!==1||hero.lv<40)return[];const o=s2();return j==='war'?['osric']:j==='mag'?(o.jq2===1?[]:['igna']):j==='pri'?['benet']:[o.jq2===1?'wmonk':'ren']}catch(e){return[]}}
 function mqTargets(){try{if(!hero||!QS||!QS.sto||dg)return[];const o=sto();if(o.tu!==9&&!(o.s[0]>=1))return[];const[qx,qy]=ptile(),ik=imap[idx(qx,qy)],r=[],j2=mq2Ids();for(const f of folk){if(j2.includes(f.sid)&&imap[idx(f.tx,f.ty)]===ik){r.push([SPK[f.sid],f.tx,f.ty]);continue}if(!f.sid||!MQM.includes(f.sid)||!SPK[f.sid]||imap[idx(f.tx,f.ty)]!==ik||!(stWant(f.sid)||f.sid==='marta'&&o.s[0]===1&&(o.tf||o.tn||o.td&&o.tu>=1&&o.tu<=6||o.tu<1)))continue;r.push([SPK[f.sid],f.tx,f.ty])}return r}catch(e){return[]}}
 {const _jt=jqTargets;jqTargets=function(){const a=_jt.apply(this,arguments),b=mqTargets();return b.length?a.concat(b.filter(x=>!a.some(y=>y[0]===x[0]))):a}}
 function mqCave(){try{if(!hero||!QS||!QS.sto||!towns||dg||player.boat)return null;const[px,py]=ptile(),k=imap[idx(px,py)];if(k<0||k>8||k>0&&!disc.includes(k))return null;const t=towns[k],c=t&&t.cave;if(!c||c.x==null)return null;const s=sto().s[k]||0,dk=k===2?[1,2]:[2,5];if(!dk.includes(s))return null;
- const h=s===dk[1]&&k!==2||k===2&&s===2?'최심부의 보스':'지하 2층 이하 몬스터와 전투';return[c.x,c.y,h]}catch(e){return null}}
+ const h=s===dk[1]&&k!==2||k===2&&s===2?'가장 깊은 곳의 보스':'지하 2층 이하 몬스터와 전투';return[c.x,c.y,h]}catch(e){return null}}
 {const _sn=stNote;stNote=function(){const r=_sn.apply(this,arguments);try{const h=$('hud'),m=mqCave();if(m&&h&&!uiOpen){const[px,py]=ptile();
   const line=`<div>· <b>던전 입구</b> ${isl8(m[0]-px,m[1]-py)}쪽 약 ${Math.round(Math.hypot(m[0]-px,m[1]-py))}칸 · ${m[2]} (해도 M)</div>`;
   if(stTr.style.display==='block'&&stTr.innerHTML.indexOf('· <b>던전 입구</b>')<0)stTr.insertAdjacentHTML('beforeend',line);
