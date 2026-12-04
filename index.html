@@ -457,7 +457,6 @@ let c=0;for(let k=0;k<obj.length;k++)if(obj[k]===O.DRIFT)c++;spawnDrift(Math.max
 function transition(fn){busy=true;closeCraft();$('fade').style.opacity=1;setTimeout(()=>{fn();$('fade').style.opacity=0;setTimeout(()=>busy=false,400)},500)}
 function sleep(bx,by){SFX.sleep();transition(()=>{spawn=inb(bx,by+1)&&!solid(bx,by+1)?{x:bx,y:by+1}:{x:Math.floor(player.x/T),y:Math.floor(player.y/T)};
 newDay();fullHeal();toSpawn();grace=10;msg(save()?`${day}일차 아침. 침대에 기록했다!`:`${day}일차 아침. (이 브라우저에서는 저장할 수 없다)`)})}
-function passOut(){transition(()=>{hero.sx=null;pets.forEach(p=>{p.sx=null});newDay();toSpawn();msg('너무 늦게까지 깨어 있다가 쓰러졌다… (저장되지 않음)')})}
 
 // ---------- input ----------
 const keys={};let lastAct=0;
@@ -1377,14 +1376,14 @@ function lairK(i){return towns.findIndex(t=>t.lair&&idx(t.lair.x,t.lair.y)===i)}
 function lairAct(tx,ty,i){const k=lairK(i);if(k<0)return;const b=BOSS[k];if(!isNight()){msg('불길한 제단이다… 밤이 되면 무언가 나타날 것 같다.');return}
 if(QS.bn[k]===nightId()){msg('제단이 조용하다. 다음 밤을 기다리자.');return}
 if(!YES){askYN(`${b.n} (Lv${MLV(b.lv)})${josa(b.n,'이','가')} 제단 위에서 노려보고 있다!<br>싸울까? (도망칠 수 없다)`,()=>{YES=1;try{lairAct(tx,ty,i)}finally{YES=0}});return}
-const rep=QS.bf[k]?.5:1,e={base:b.n,name:b.n,type:b.type,lv:b.lv,hp:b.hp,maxhp:b.hp,atk:b.atk,df:b.df,agi:b.agi,xp:Math.round(b.xp*rep),g:Math.round(b.g*rep),sp:b.sp,luk:MLUK[b.type],k,i:0,spr:bossSpr(k),boss:1,notame:1};
+const rep=QS.bf[k]?.5:1,e={base:b.n,name:b.n,type:b.type,lv:b.lv,hp:b.hp,maxhp:b.hp,atk:b.atk,df:b.df,agi:b.agi,xp:Math.round(b.xp*rep),g:Math.round(b.g*rep),sp:b.sp,luk:MLUK[b.type],k,i:0,spr:bossSpr(k),boss:1};
 startBattle({k,z:3},{en:[e],o:{noflee:1,boss:k}})}
 function seaBg(storm){const c=document.createElement('canvas');c.width=160;c.height=72;const g=c.getContext('2d'),n=isNight()||storm;
 const sky=g.createLinearGradient(0,0,0,40);sky.addColorStop(0,n?'#0a0a2a':'#5aa0e8');sky.addColorStop(1,n?'#2a2a4a':'#b8e0ff');g.fillStyle=sky;g.fillRect(0,0,160,40);
 g.fillStyle=n?'#0e2a5a':'#2456b8';g.fillRect(0,38,160,34);g.fillStyle=n?'#2a4a8a':'#5a8ae8';for(let y=42;y<72;y+=5)for(let x=(y*7)%12;x<160;x+=12)g.fillRect(x,y,6,1);
 if(storm){g.fillStyle='rgba(200,220,255,.5)';for(let k=0;k<60;k++)g.fillRect((k*37)%160,(k*23)%72,1,4)}return c.toDataURL()}
 function startSea(){const[px,py]=[player.x/T,player.y/T];let k=0,bd=1e9;islands.forEach((l,j)=>{const d=Math.hypot(px-l.x,py-l.y)-l.r;if(d<bd){bd=d;k=j}});k=Math.min(k,SEA.length-1);
-const pool=SEA[k],n=ri(1,Math.min(k===0?2:3,encCap()));const en=Array.from({length:n},()=>{const i=ri(0,pool.length-1),d=pool[i];return{base:d[0],type:d[1],lv:d[2],hp:d[3],maxhp:d[3],atk:d[4],df:d[5],agi:d[6],xp:d[7],g:d[8],sp:d[9],luk:MLUK[d[1]],k,i,spr:msprite(d[1],k,i+3),sea:1,notame:1}});
+const pool=SEA[k],n=ri(1,Math.min(k===0?2:3,encCap()));const en=Array.from({length:n},()=>{const i=ri(0,pool.length-1),d=pool[i];return{base:d[0],type:d[1],lv:d[2],hp:d[3],maxhp:d[3],atk:d[4],df:d[5],agi:d[6],xp:d[7],g:d[8],sp:d[9],luk:MLUK[d[1]],k,i,spr:msprite(d[1],k,i+3),sea:1}});
 startBattle({k,z:3},{en,o:{bg:seaBg(wx.on)}})}
 function seaTick(dt){if(!player.boat||!hero)return;
 if(wx.on){const pw=20*shipStorm(),nx=player.x+wx.wd[0]*pw*dt,ny=player.y+wx.wd[1]*pw*dt;if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny}
@@ -1702,7 +1701,7 @@ return{w,h,m,ob,mobs,tor,f,px:sx*T+8,py:sy*T+12,fl2:X2?X2.fl2:null,wd:X2?X2.wd:n
 function mkMob(k,f,x,y,el){const i=ri(0,2);return{x:x*T+8,y:y*T+10,i,el,dir:[0,0],t:0,stun:0,f}}
 const DGM=[['스켈레톤','구울','둠 아머'],['포이즌 토드','케이브 스파이더','마이코니드 메이지'],['사하긴','피라냐맨','가고일']];
 function dgEnemy(k,f,i,el){const d=MONS[k][i],e=el?1.45:1;return{base:(el?'정예 ':'')+DGM[k][i],type:d[1],lv:d[2]+2*f+(el?2:0),hp:Math.round(d[3]*(1.2+.25*f)*e),maxhp:0,atk:Math.round(d[4]*(1.15+.12*f)*(el?1.25:1)),df:Math.round(d[5]*(1.1+.1*f)),agi:d[6]+f,
-xp:Math.round(d[7]*(1.6+.4*f)*(el?2:1)),g:Math.round(d[8]*(1.5+.3*f)*(el?1.5:1)),sp:d[9],luk:MLUK[d[1]],k,i,spr:dgSpr(d[1],k,i,el),dg:1,notame:1}}
+xp:Math.round(d[7]*(1.6+.4*f)*(el?2:1)),g:Math.round(d[8]*(1.5+.3*f)*(el?1.5:1)),sp:d[9],luk:MLUK[d[1]],k,i,spr:dgSpr(d[1],k,i,el),dg:1}}
 const DSPR={};function dgSpr(type,k,i,el){const key=[type,k,i,el].join();if(DSPR[key])return DSPR[key];const c=msprite(type,k,i),g=c.getContext('2d');g.globalCompositeOperation='source-atop';g.fillStyle=el?'rgba(140,0,20,.45)':'rgba(30,0,50,.4)';g.fillRect(0,0,24,24);g.globalCompositeOperation='source-over';
 g.fillStyle=el?'#ffea40':'#ff3030';g.fillRect(9,12,1,1);g.fillRect(14,12,1,1);return DSPR[key]=c}
 function dgBossSpr(k){const[sk,rb,ey,or]=DGB[k].c;return mk(24,24,g=>{P(g,'#000',4,22,16,2);P(g,rb,5,10,14,13);P(g,or,5,10,14,1);P(g,rb,3,12,2,9);P(g,rb,19,12,2,9);P(g,'rgba(0,0,0,.35)',12,11,1,12);
@@ -1730,7 +1729,7 @@ const nx=m.x+vx*s*dt,ny=m.y+vy*s*dt;if(!dgSolid(Math.floor(nx/T),Math.floor((m.y
 if(now>dg.inv){const t=Math.floor(player.x/T)+Math.floor((player.y-3)/T)*dg.w;if(t!==dg.lt){dg.lt=t;if(!dg.sh&&now>repelUntil&&Math.random()<1/16){dgFight({f:dg.f,i:ri(0,2),el:false,enc:1});return}}}
 if(now>dg.inv)for(const m of dg.mobs){const r=m.boss?20:11;if(Math.abs(player.x-m.x)<r&&Math.abs(player.y-m.y)<r){dgFight(m);break}}}
 function dgFight(m){dg.inv=Infinity;dg.fm=m;const k=dg.k;let en;
-if(m.boss){const b=DGB[k];en=[{base:b.n,type:b.type,lv:b.lv,hp:b.hp,maxhp:b.hp,atk:b.atk,df:b.df,agi:b.agi,xp:b.xp,g:b.g,sp:b.sp,luk:MLUK[b.type],k,i:0,spr:dgBossSpr(k),boss:1,dgb:1,notame:1}];
+if(m.boss){const b=DGB[k];en=[{base:b.n,type:b.type,lv:b.lv,hp:b.hp,maxhp:b.hp,atk:b.atk,df:b.df,agi:b.agi,xp:b.xp,g:b.g,sp:b.sp,luk:MLUK[b.type],k,i:0,spr:dgBossSpr(k),boss:1,dgb:1}];
 const g=dg.mobs.filter(x=>x.guard&&!x.dead);g.forEach(x=>{en.push(dgEnemy(k,3,x.i,true));x.dead=1})}
 else{const n=Math.min(5,2+(Math.random()<.3+.15*m.f?1:0)+(m.f>=2&&Math.random()<.35?1:0)+(m.f>=3&&Math.random()<.3?1:0));en=[dgEnemy(k,m.f,m.i,m.el)];for(let q=1;q<n;q++)en.push(dgEnemy(k,m.f,ri(0,2),false))}
 en.forEach(e=>e.maxhp=e.hp);startBattle({k,z:3},{en,o:{bg:dgBg(k),noflee:m.boss?1:0,dgm:1}})}
@@ -1816,10 +1815,10 @@ const R_=(e.t==='gh'?8:7)*T*det;if(player.boat&&d<R_*(e.ch?1.7:1)&&now>sea.inv){
 const nx=e.x+vx*s*dt,ny=e.y+vy*s*dt;if(!solidSea(Math.floor(nx/T),Math.floor(e.y/T)))e.x=nx;else e.tm=0;if(!solidSea(Math.floor(e.x/T),Math.floor(ny/T)))e.y=ny;else e.tm=0;if(vx)e.fl=vx<0}
 if(player.boat&&now>sea.inv)for(const e of seaE){const r=e.t==='kr'?26:14;if(Math.abs(player.x-e.x)<r&&Math.abs(player.y-e.y)<r){seaFight(e);break}}}
 function crew(k,j,gh){const d=PIR[k][j],m=gh?1.4:1;return{base:(gh?['유령 선원','유령 검사','망령 선장'][j]:d[0]),type:gh&&j<2?'주술':d[1],lv:d[2]+(gh?4:0),hp:Math.round(d[3]*m*(gh&&j===2?1.4:1)),atk:Math.round(d[4]*(gh?1.25:1)),df:d[5],agi:d[6],
-xp:Math.round(d[7]*(gh?2:1)),g:Math.round(d[8]*(gh?1.6:1)),sp:gh&&j<2?[Math.round(d[2]*1.3),Math.round(d[2]*1.7)]:null,luk:MLUK[d[1]],k,i:j,spr:(gh?GHOS:CREWS)[j],sea:1,notame:1}}
+xp:Math.round(d[7]*(gh?2:1)),g:Math.round(d[8]*(gh?1.6:1)),sp:gh&&j<2?[Math.round(d[2]*1.3),Math.round(d[2]*1.7)]:null,luk:MLUK[d[1]],k,i:j,spr:(gh?GHOS:CREWS)[j],sea:1}}
 function seaFight(e){sea.inv=Infinity;sea.fm=e;const k=e.k;let en;
-if(e.t==='kr'){en=[{base:KRK.n,type:KRK.type,lv:KRK.lv,hp:KRK.hp,atk:KRK.atk,df:KRK.df,agi:KRK.agi,xp:KRK.xp,g:KRK.g,sp:null,luk:3,k:2,i:0,spr:KRS,boss:1,dgb:1,sea:1,notame:1}];
-for(let q=0;q<2;q++){const d=KTEN;en.push({base:d[0],type:d[1],lv:d[2],hp:d[3],atk:d[4],df:d[5],agi:d[6],xp:d[7],g:d[8],sp:null,luk:3,k:2,i:1,spr:KTS,sea:1,notame:1})}}
+if(e.t==='kr'){en=[{base:KRK.n,type:KRK.type,lv:KRK.lv,hp:KRK.hp,atk:KRK.atk,df:KRK.df,agi:KRK.agi,xp:KRK.xp,g:KRK.g,sp:null,luk:3,k:2,i:0,spr:KRS,boss:1,dgb:1,sea:1}];
+for(let q=0;q<2;q++){const d=KTEN;en.push({base:d[0],type:d[1],lv:d[2],hp:d[3],atk:d[4],df:d[5],agi:d[6],xp:d[7],g:d[8],sp:null,luk:3,k:2,i:1,spr:KTS,sea:1})}}
 else if(e.t==='gh')en=[crew(k,2,1),crew(k,ri(0,1),1),...(Math.random()<.6?[crew(k,ri(0,1),1)]:[]),...(k===2&&Math.random()<.4?[crew(k,ri(0,1),1)]:[])];
 else{en=Array.from({length:ri(2,2+k)},()=>crew(k,ri(0,1),0));if(Math.random()<.35)en.push(crew(k,2,0))}
 en.forEach(x=>x.maxhp=x.hp);SFX.enc();msg(e.t==='kr'?'바다가 소용돌이친다… 크라켄이다!':e.t==='gh'?'안개 속에서 유령선이 다가왔다!':'해적선이 배를 붙여 왔다!');
@@ -1996,7 +1995,6 @@ function stackClick(get,set,right){const s=get();
 if(right){if(!cur){if(s&&s.n>1){const h=Math.ceil(s.n/2);cur={id:s.id,n:h};s.n-=h}else if(s){cur=s;set(null)}}
 else if(!s){set({id:cur.id,n:1});if(--cur.n<=0)cur=null}else if(s.id===cur.id&&stackable(s.id)){s.n++;if(--cur.n<=0)cur=null}return}
 if(!cur){if(s){cur=s;set(null)}}else if(!s){set(cur);cur=null}else if(s.id===cur.id&&stackable(s.id)){s.n+=cur.n;cur=null}else{set(cur);cur=s}}
-function quickMove(k){}
 function craftOnce(toInv){const r=cMatch();if(!r)return false;if(toInv){if(!canAdd(r.out))return false}else if(cur&&(cur.id!==r.out||!stackable(r.out)))return false;
 cw.g.forEach((s,k)=>{if(s&&--s.n<=0)cw.g[k]=null});if(toInv)add(r.out,r.n);else if(cur)cur.n+=r.n;else cur={id:r.out,n:r.n};return r}
 function craftAll(){let c=0,r,q;while((q=craftOnce(true))&&c<99){r=q;c++}if(c){msg(`${ITEMS[r.out].name}${josa(ITEMS[r.out].name,'을','를')} ${c*r.n}개 만들었다!`)}else if(cMatch())msg('가방에 자리가 없다.');}
@@ -2714,9 +2712,6 @@ const fo=(x,y,a)=>{ctx.fillStyle=a?'#ffffff':'#a8d4ff';ctx.fillRect(sx+x,sy+y,1,
 for(let k=0;k<16;k++){const ph=(k+wf*2)%4;
 if(L(tx,ty-1)){fo(k,0,ph<2);if(ph===0)fo(k,1,0)}if(L(tx,ty+1)){fo(k,15,ph<2);if(ph===1)fo(k,14,0)}
 if(L(tx-1,ty)){fo(0,k,ph<2);if(ph===2)fo(1,k,0)}if(L(tx+1,ty)){fo(15,k,ph<2);if(ph===3)fo(14,k,0)}}}
-function dqEdge(i,tx,ty,sx,sy,gr){if(gr!==G.SAND)return;const N=[[0,-1],[0,1],[-1,0],[1,0]];
-for(let d=0;d<4;d++){const[dx,dy]=N[d],X=tx+dx,Y=ty+dy;if(!inb(X,Y)||ground[idx(X,Y)]!==G.GRASS)continue;const c=PAL[seasonAt(idx(X,Y))].g;
-for(let k=0;k<16;k++){const dep=1+(hash2(tx*16+k*(dx?0:1),ty*16+k*(dy?0:1),d)*3|0);for(let j=0;j<dep;j++){const x=dx?(dx>0?15-j:j):k,y=dy?(dy>0?15-j:j):k;ctx.fillStyle=j===dep-1?c[1]:c[0];ctx.fillRect(sx+x,sy+y,1,1)}}}}
 // ---- 캐릭터 (16×16, 큰 머리 · 2프레임) ----
 const HT={f:["................",".....hhhhhh.....","....hHHLLHHh....","...hHHLLHHHHh...","...rRRrrrrrrr...","...hsssssssSh...","...hsesssseSh...","....ssssssSS....",".....SssssS.....","....tbbttbbB....","...btbbbbbbBB...","...stbbbbbbBS...","....wwwyywww...."],
 b:["................",".....hhhhhh.....","....hHHHHHHh....","...hHLLHHHHHh...","...rrrrrrrrrr...","...hHHrRHHHHh...","...hHLHHHHHHh...","....hHHHHHHh....",".....hhhhhh.....","....bbbbbbbB....","...sbbbbbbbBs...","...sBbbbbbbBs...","....wwwwwwww...."],
@@ -2994,7 +2989,7 @@ const nx=e.x+vx*s*dt,ny=e.y+vy*s*dt;if(!neSolid(nx,e.y))e.x=nx;else e.tm=0;if(!n
 if(!player.boat&&now>NE.inv&&!uiOpen)for(const e of NE.list){if(Math.abs(player.x-e.x)<11&&Math.abs(player.y-e.y)<11){neFight(e);break}}}
 function neEnemy(k){const d=MONS[k][2],lv=d[2]+5,nx=d[7]*refHP(d[2])/d[3],ng=d[8]*refHP(d[2])/d[3],lf=refHP(lv)/refHP(d[2]),hp=refHP(lv)*2;
 return{base:'정예 '+d[0],type:d[1],lv,hp,maxhp:hp,_hf:1,atk:Math.round(d[4]*1.4),df:Math.round(d[5]*1.25),agi:d[6]+5,xp:Math.round(nx*2*lf),g:Math.round(ng*2*lf),
-sp:d[9]?d[9].map(v=>Math.round(v*1.3)):null,luk:MLUK[d[1]],k,i:2,spr:dgSpr(d[1],k,2,true),notame:1,nel:1}}
+sp:d[9]?d[9].map(v=>Math.round(v*1.3)):null,luk:MLUK[d[1]],k,i:2,spr:dgSpr(d[1],k,2,true),nel:1}}
 function neFight(e){NE.inv=Infinity;NE.fm=e;const k=e.k,pool=MONS[k];const en=[neEnemy(k)];
 const n=Math.min(Math.random()<.5?0:ri(1,2),encCap()-1);for(let q=0;q<n;q++){const i=ri(0,2),d=pool[i];en.push({base:d[0],type:d[1],lv:d[2],hp:d[3],maxhp:d[3],atk:d[4],df:d[5],agi:d[6],xp:d[7],g:d[8],sp:d[9],luk:MLUK[d[1]],k,i,spr:msprite(d[1],k,i)})}
 msg(`어둠 속에서 ${en[0].base}${josa(en[0].base,'이','가')} 덮쳐 왔다!`);startBattle({k,z:3},{en,o:{nem:1}})}
@@ -4324,9 +4319,9 @@ function stWed(){const o=sto(),F=o.f;stDlg([stNar('초록빛 잔에서 달콤한
   ['카엘을 먼저 풀어 준다',()=>stDlg([stNar('몰래 카엘의 덩굴을 끊었다.'),stSp('kael','…이 빚은 꼭 갚을게!'),stNar('카엘이 어둠 속으로 달아났다. 이졸데의 비명이 동굴을 울린다.')],()=>{F.h2='B';o.s[1]=3;stIsoFight()})],
   ['이졸데와 거래한다',()=>stDlg([stSp('isolde','영리하군요. 좋아요, 당신 대신 저 아이를 바치죠. 신께서는 신부가 하나여도 만족하실 테니.'),stSp('isolde','대가로 이걸 드릴게요. 마녀의 비약이랍니다.'),stNar('비약을 마시자 머릿속이 차갑게 맑아졌다. (최대 MP +10)'),stNar('카엘의 목소리가 늪 속으로 가라앉았다. 그날 밤, 늪 깊은 곳에서 무언가가 깨어났다.')],
    ()=>{F.h2='C';o.s[1]=ST_NIGHT[1];hero.smp=(hero.smp||0)+10;fullHeal();stGone('kael');msg('밤에 모레나 근처의 제단으로 가자.')})]]}])}
-function stIsoFight(){const b=DGB[1],e={base:'제사장 이졸데',type:'주술',lv:24,hp:1,maxhp:1,atk:Math.round(b.atk*.8),df:Math.round(b.df*.8),agi:b.agi,xp:Math.round(b.xp*.4),g:Math.round(b.g*.3),sp:b.sp,luk:MLUK['주술'],k:1,i:0,spr:ACACHE['제사장 이졸데'],boss:1,dgb:1,notame:1,_hf:1};
+function stIsoFight(){const b=DGB[1],e={base:'제사장 이졸데',type:'주술',lv:24,hp:1,maxhp:1,atk:Math.round(b.atk*.8),df:Math.round(b.df*.8),agi:b.agi,xp:Math.round(b.xp*.4),g:Math.round(b.g*.3),sp:b.sp,luk:MLUK['주술'],k:1,i:0,spr:ACACHE['제사장 이졸데'],boss:1,dgb:1,_hf:1};
  e.hp=e.maxhp=Math.round(refHP(24)*2.5);
- const ph2=()=>({base:b.n,type:b.type,lv:b.lv,hp:b.hp,maxhp:b.hp,atk:b.atk,df:b.df,agi:b.agi,xp:b.xp,g:b.g,sp:b.sp,luk:MLUK[b.type],k:1,i:0,spr:dgBossSpr(1),_art:'늪의 마녀 이졸데',_nm:'늪의 마녀 이졸데',boss:1,dgb:1,notame:1,
+ const ph2=()=>({base:b.n,type:b.type,lv:b.lv,hp:b.hp,maxhp:b.hp,atk:b.atk,df:b.df,agi:b.agi,xp:b.xp,g:b.g,sp:b.sp,luk:MLUK[b.type],k:1,i:0,spr:dgBossSpr(1),_art:'늪의 마녀 이졸데',_nm:'늪의 마녀 이졸데',boss:1,dgb:1,
   _intro:'이졸데의 몸이 덩굴처럼 비틀리며 부풀어 오른다… 늪의 마녀가 본모습을 드러냈다!'});
  startBattle({k:1,z:3},{en:[e],o:{noflee:1,cave:1,ph2,sty:'h2'}})}
 // 해도 조각: 섬 2·3 주변 해도를 밝힘
@@ -4344,7 +4339,7 @@ let STB=null;
 {const _sb=startBattle;startBattle=function(zn,custom){const T_=STB;STB=null;if(T_&&custom&&custom.o&&custom.o.dgm){const en=custom.en,F=sto().f;
  if(T_.sp){const e=dgEnemy(dg.k,dg.f,T_.sp==='toby'?1:0,true);e.base=T_.sp==='toby'?'창백한 구울':'반지를 낀 사하긴';e.maxhp=e.hp;en[0]=e;custom.o.sty=T_.sp}
  else if(T_.b===0){custom.o.sty='h1';if(F.h1!=='C'){const lord=en[0];lord._intro='볼크의 몸이 바스러지고, 그 뒤의 어둠에서 녹슨 갑옷의 기사가 일어선다!';
-   const nm=F.h1==='A'?'물에 불은 볼크':'항만장 볼크',v={base:nm,type:'일반',lv:13,hp:1,maxhp:1,atk:30,df:20,agi:14,xp:500,g:300,sp:null,luk:MLUK['일반'],k:0,i:0,spr:ACACHE[nm],boss:1,dgb:1,notame:1,_hf:1};
+   const nm=F.h1==='A'?'물에 불은 볼크':'항만장 볼크',v={base:nm,type:'일반',lv:13,hp:1,maxhp:1,atk:30,df:20,agi:14,xp:500,g:300,sp:null,luk:MLUK['일반'],k:0,i:0,spr:ACACHE[nm],boss:1,dgb:1,_hf:1};
    v.hp=v.maxhp=Math.round(refHP(13)*2.5);en[0]=v;custom.o.ph2=()=>lord}}
  else if(T_.b===2)custom.o.sty='h3'}
  const r=_sb.apply(this,arguments);if(T_&&T_.b===0&&sto().f.h1!=='C')blog(sto().f.h1==='A'?'묘지 아래 물길은 바다와 맞닿아 있다. 계약의 인장에 끌려 흘러든 볼크가 물에 불은 몸으로 일어서 있다. 젖은 옷에서 물이 뚝뚝 떨어진다…':'볼크가 제단 앞에서 기다리고 있었다.');return r}}
@@ -4533,7 +4528,7 @@ const JQT={war:'경비대장 가르드와 1:1 대련 (가르드에게 말을 걸
  pri:'순무 스튜 2개와 나무열매 5개를 이브에게 가져가자',thf:['밤(20시 이후)에 마을 가장자리의 창고 경비병에게 다가가 장부를 훔치자','장부를 닉스에게 가져가자']};
 function jqLine(){const o=sto(),j=jqJ(),g=SPK[JQG[j]];if(o.jq===0)return hero.lv<10?`Lv10까지 단련하자 (지금 Lv${hero.lv}) · 전직 시험이 기다린다`:'하젤 항의 가르드(전사)·세라(마법사)·이브(승려)·닉스(도적) 중 한 명에게 전직 시험을 받자';
  if(j==='war')return o.jq>=3?`${g}에게 보고하자`:JQT.war;if(j==='pri')return JQT.pri;if(j==='mag')return o.jq===1?`${JQT.mag[0]} (${o.jk||0}/5)`:JQT.mag[o.jq===2?1:2];return JQT.thf[o.jq===1?0:1]}
-function mkFoe(nm,lv,mul,o){const P=fieldPool(0,3),d=P.reduce((a,b)=>b[2]>a[2]?b:a,P[0]),e={base:nm,type:'일반',lv,hp:1,maxhp:1,atk:Math.round(d[4]*mul),df:Math.round(d[5]*mul),agi:d[6],xp:Math.round(d[7]*1.5),g:Math.round(d[8]*1.5),sp:null,luk:MLUK['일반'],k:0,i:0,spr:ACACHE[nm],notame:1,_hf:1,...o};
+function mkFoe(nm,lv,mul,o){const P=fieldPool(0,3),d=P.reduce((a,b)=>b[2]>a[2]?b:a,P[0]),e={base:nm,type:'일반',lv,hp:1,maxhp:1,atk:Math.round(d[4]*mul),df:Math.round(d[5]*mul),agi:d[6],xp:Math.round(d[7]*1.5),g:Math.round(d[8]*1.5),sp:null,luk:MLUK['일반'],k:0,i:0,spr:ACACHE[nm],_hf:1,...o};
  e.hp=e.maxhp=Math.round(refHP(lv)*(o&&o.hm||1.2));return e}
 function jqFight(en,sty,solo){SOLO=!!solo;try{startBattle({k:0,z:3},{en,o:{sty}})}finally{SOLO=false}}
 function jqPromote(clue){const j=hero.job,o=sto();stDlg([...clue,stNar(`<b>${CLS[j][0]}</b>${josa(CLS[j][0],'으로','로')} 전직했다! 모든 능력치 효과 +10% · 새 기술 「${SK[CLSK[j]].n}」`)],()=>{hero.cls=1;hero.lsk=hero.lsk||[];if(!hero.lsk.includes(CLSK[j]))hero.lsk.push(CLSK[j]);
@@ -4809,7 +4804,7 @@ for(let k=3;k<6;k++){const c=DGT[k];DGI[k]={fl:[0,1,2,3].map(v=>mk(16,16,g=>{P(g
  const a=artGet(DGB[k].n),b=dgBossSpr(k);DBOSSI[k]=mk(40,40,g=>{g.imageSmoothingEnabled=false;if(a)g.drawImage(a,4,8);else g.drawImage(b,0,0,40,40)})}
 {const _de=dgEnemy;dgEnemy=function(k,f,i,el){if(k<3)return _de.apply(this,arguments);const d=a2Row(DGM[k][i]),e=el?1.45:1;
  return{base:(el?'정예 ':'')+DGM[k][i],type:d[1],lv:d[2]+2*f+(el?2:0),hp:Math.round(d[3]*(1.2+.25*f)*e),maxhp:0,atk:Math.round(d[4]*(1.15+.12*f)*(el?1.25:1)),df:Math.round(d[5]*(1.1+.1*f)),agi:d[6]+f,
-  xp:Math.round(d[7]*(1.6+.4*f)*(el?2:1)),g:Math.round(d[8]*(1.5+.3*f)*(el?1.5:1)),sp:d[9],luk:MLUK[d[1]],k,i,spr:dgSpr(d[1],k,i,el),dg:1,notame:1}}}
+  xp:Math.round(d[7]*(1.6+.4*f)*(el?2:1)),g:Math.round(d[8]*(1.5+.3*f)*(el?1.5:1)),sp:d[9],luk:MLUK[d[1]],k,i,spr:dgSpr(d[1],k,i,el),dg:1}}}
 {const _ca=caveAct;caveAct=function(i){a2qs();const k=caveK(i);if(k<3||!hero)return _ca.apply(this,arguments);const rec=a2Row(DGM[k][2])[2]+4;
  qDialog(`<b>${DGN[k]}</b><br>어둠 속에서 서늘한 기운이 흘러나온다…<br><small>${dgInfo(k,rec)}</small>`,[['들어간다',()=>dgEnter(k)],['그만둔다',()=>{}]])}}
 
@@ -4975,7 +4970,7 @@ const JQ2T={war:'성기사단장 오스릭과 1:1 대련 (오스릭에게 말을
  pri:'하이포션 3개와 에테르 2개를 베넷에게 가져가자',thf:['밤(20시 이후)에 서고 경비 수도사에게 다가가 정화 기록부를 훔치자','정화 기록부를 렌에게 가져가자']};
 function jq2Line(){const o=s2(),j=jq2J();if(!j)return'먼저 하젤 항에서 1차 전직을 하자';if(o.jq2===0)return hero.lv<40?`Lv40까지 단련하자 (지금 Lv${hero.lv}) · 수도원의 스승이 2차 전직 시험을 준다`:`성 아우렐 수도원의 ${SPK[JQ2G[j]]}에게 2차 전직 시험을 받자`;
  if(j==='war')return o.jq2>=3?`${SPK.osric}에게 보고하자`:JQ2T.war;if(j==='pri')return JQ2T.pri;if(j==='mag')return o.jq2===1?`${JQ2T.mag[0]} (${o.jk2||0}/8)`:JQ2T.mag[o.jq2===2?1:2];return JQ2T.thf[o.jq2===1?0:1]}
-function mkFoe2(nm,lv,mul,o){const d=dexGen({n:nm,type:(o&&o.type)||'일반',lv}),e={base:nm,type:'일반',lv,hp:1,maxhp:1,atk:Math.round(d[4]*mul),df:Math.round(d[5]*mul),agi:d[6],xp:Math.round(d[7]*1.2),g:Math.round(d[8]*1.5),sp:d[9],luk:MLUK['일반'],k:4,i:0,spr:ACACHE[nm],notame:1,_hf:1,...o};
+function mkFoe2(nm,lv,mul,o){const d=dexGen({n:nm,type:(o&&o.type)||'일반',lv}),e={base:nm,type:'일반',lv,hp:1,maxhp:1,atk:Math.round(d[4]*mul),df:Math.round(d[5]*mul),agi:d[6],xp:Math.round(d[7]*1.2),g:Math.round(d[8]*1.5),sp:d[9],luk:MLUK['일반'],k:4,i:0,spr:ACACHE[nm],_hf:1,...o};
  e.hp=e.maxhp=Math.round(refHP(lv)*(o&&o.hm||1.2));return e}
 function jq2Fight(en,sty,solo){SOLO=!!solo;try{startBattle({k:4,z:3},{en,o:{sty}})}finally{SOLO=false}}
 const OSR=()=>[mkFoe2('성기사단장 오스릭',44,1.1,{hm:1.7})];
@@ -5026,7 +5021,7 @@ let A2B_=null;
  if(T_.sp!=null){const k=T_.sp,d=A2SP[k],e=dgEnemy(k,dg.f,d.i,true);e.base=d.n;e.maxhp=e.hp;en[0]=e;cu.o.sty='a2s'+k}
  else{const k=T_.b,lord=en[0],H=A2H[k];cu.o.sty='a2h'+k;if(k===5&&F.h6==='C'){lord.atk=Math.round(lord.atk*.85);lord.sp=null}
   if(k===3&&F.h4==='C')pre='주인을 잃은 숲의 신이 굶주린 채 울부짖는다!';
-  else{pre=H.pre;lord._intro=H.intro;const v={base:H.n,type:'일반',lv:lord.lv-3,hp:1,maxhp:1,atk:Math.round(lord.atk*.8),df:Math.round(lord.df*.8),agi:lord.agi,xp:Math.round(lord.xp*.3),g:Math.round(lord.g*.3),sp:null,luk:MLUK['일반'],k,i:0,spr:ACACHE[H.n],boss:1,dgb:1,notame:1,_hf:1};
+  else{pre=H.pre;lord._intro=H.intro;const v={base:H.n,type:'일반',lv:lord.lv-3,hp:1,maxhp:1,atk:Math.round(lord.atk*.8),df:Math.round(lord.df*.8),agi:lord.agi,xp:Math.round(lord.xp*.3),g:Math.round(lord.g*.3),sp:null,luk:MLUK['일반'],k,i:0,spr:ACACHE[H.n],boss:1,dgb:1,_hf:1};
    v.hp=v.maxhp=Math.round(refHP(v.lv)*2.5);en[0]=v;cu.o.ph2=()=>lord}
   if(k===5&&F.h6==='C')pre+=' …왕제가 기억을 빨아들이려 하지만, 낙인이 막아선다!'}}
  const r=_sb.apply(this,arguments);if(pre)try{blog(pre)}catch(e){}return r}}
@@ -5268,7 +5263,7 @@ let A3B_=null;
    if(k===7&&F.h8==='B'){lord.df=Math.round(lord.df*.75);lord.atk=Math.round(lord.atk*.9)}
    if((k===6&&F.h7==='B')||(k===7&&F.h8==='C'))pre+=k===6?'미궁의 주인이 흑광석 더미를 부수며 일어섰다! 바르토는 마을에 남아 금화를 세고 있을 것이다.':'석판에서 풀려난 염마 장군이 기다리고 있었다!';
    else{pre+=k===8&&F.h9==='B'?`옥좌의 왕비가 일어선다. 「${a3Nm()?a3Nm()+'… ':''}돌아왔구나, 내 아이야. 하지만 이 냉기는 이제 나도 멈출 수 없단다. 나를 쓰러뜨려 다오.」`:H.pre;lord._intro=H.intro;
-    const v={base:H.n,type:'일반',lv:lord.lv-3,hp:1,maxhp:1,atk:Math.round(lord.atk*.8),df:Math.round(lord.df*.8),agi:lord.agi,xp:Math.round(lord.xp*.3),g:Math.round(lord.g*.3),sp:null,luk:MLUK['일반'],k,i:0,spr:ACACHE[H.n],boss:1,dgb:1,notame:1,_hf:1};
+    const v={base:H.n,type:'일반',lv:lord.lv-3,hp:1,maxhp:1,atk:Math.round(lord.atk*.8),df:Math.round(lord.df*.8),agi:lord.agi,xp:Math.round(lord.xp*.3),g:Math.round(lord.g*.3),sp:null,luk:MLUK['일반'],k,i:0,spr:ACACHE[H.n],boss:1,dgb:1,_hf:1};
     v.hp=v.maxhp=Math.round(refHP(v.lv)*2.5);en[0]=v;cu.o.ph2=()=>lord}
    if(k===7&&F.h8==='B')pre+=' 레온이 석판의 문장을 거꾸로 외친다! 장군의 갑옷에 금이 갔다!'}}
  const r=_sb.apply(this,arguments);if(pre)try{blog(pre)}catch(e){}return r}}
@@ -5612,10 +5607,10 @@ function altPre(){const F=sto().f||{},n=a3Nm(),P=[stNar('제단 위에 왕관을
  if(F.h8==='C')P.push(stNar('가방 속 검은 해의 깃펜이 떨린다. 제단에 새겨진 마지막 줄 끝에, 누군가 「아직」이라고 적어 두었다.'));
  P.push(stSp('king','「영원은 가장 귀한 것을 바쳐야 얻는 법. 아이야, 아버지를 용서하지 마라.」'),stNar('왕의 몸이 갈라지며 거대한 용의 그림자가 일어선다…'));return P}
 function altFight(m){const F=sto().f||{},r=a2Row('원초의 용'),B0=DGB[9],lv1=96,rep=!!sto().fin;
- const base=(n,lv,hp,atk,df,x)=>Object.assign({base:n,type:'일반',lv,hp,maxhp:hp,atk,df,agi:r[6],xp:Math.round(r[7]*.5),g:Math.round(r[8]*3),sp:null,luk:MLUK['일반'],k:9,i:0,spr:ACACHE[n],boss:1,dgb:1,notame:1,_hf:1},x||{});
+ const base=(n,lv,hp,atk,df,x)=>Object.assign({base:n,type:'일반',lv,hp,maxhp:hp,atk,df,agi:r[6],xp:Math.round(r[7]*.5),g:Math.round(r[8]*3),sp:null,luk:MLUK['일반'],k:9,i:0,spr:ACACHE[n],boss:1,dgb:1,_hf:1},x||{});
  const k1=base('엘데라 3세',lv1,Math.round(refHP(lv1)*(F.h8==='C'?3:4.3)),Math.round(r[4]*.9*(F.h9==='A'?.9:1)),Math.round(r[5]*.85));
- const p2=()=>{B.ph2=p3;const e={...B0,noTame:rep?0:1,base:'원초의 용',spr:ACACHE['원초의 용'],k:9,i:0,boss:1,dgb:1,notame:1,luk:MLUK[B0.type]};e.maxhp=e.hp;if(F.h9==='B')e.df=Math.round(e.df*.8);if(F.h9==='A')e.atk=Math.round(e.atk*.9);e._intro='왕의 몸이 갈라지고, 영원의 대가로 얻은 원초의 용이 제단을 찢고 일어섰다!'+(F.h9==='B'?' 용의 가슴에 낙인과 같은 문양이 드러난다 — 약점이다!':'');return e};
- const p3=()=>{const e={...B0,base:'흑일의 불꽃',spr:ACACHE['흑일의 불꽃']||ACACHE['원초의 용'],k:9,i:0,boss:1,dgb:1,notame:1,luk:MLUK[B0.type],_hf:1};e.hp=e.maxhp=Math.round(B0.hp*.7);e.atk=Math.round(B0.atk*(F.h9==='A'?1.1:1.25));e.df=Math.round(B0.df*.9);e.xp=Math.round(B0.xp*.5);e.g=Math.round(B0.g*.5);e._intro='「끝나지 않는다… 끝나게 두지 않는다!」 용의 몸이 흑일의 불꽃으로 타오른다!';return e};
+ const p2=()=>{B.ph2=p3;const e={...B0,noTame:rep?0:1,base:'원초의 용',spr:ACACHE['원초의 용'],k:9,i:0,boss:1,dgb:1,luk:MLUK[B0.type]};e.maxhp=e.hp;if(F.h9==='B')e.df=Math.round(e.df*.8);if(F.h9==='A')e.atk=Math.round(e.atk*.9);e._intro='왕의 몸이 갈라지고, 영원의 대가로 얻은 원초의 용이 제단을 찢고 일어섰다!'+(F.h9==='B'?' 용의 가슴에 낙인과 같은 문양이 드러난다 — 약점이다!':'');return e};
+ const p3=()=>{const e={...B0,base:'흑일의 불꽃',spr:ACACHE['흑일의 불꽃']||ACACHE['원초의 용'],k:9,i:0,boss:1,dgb:1,luk:MLUK[B0.type],_hf:1};e.hp=e.maxhp=Math.round(B0.hp*.7);e.atk=Math.round(B0.atk*(F.h9==='A'?1.1:1.25));e.df=Math.round(B0.df*.9);e.xp=Math.round(B0.xp*.5);e.g=Math.round(B0.g*.5);e._intro='「끝나지 않는다… 끝나게 두지 않는다!」 용의 몸이 흑일의 불꽃으로 타오른다!';return e};
  dg.inv=Infinity;dg.fm=m;const go=()=>{startBattle({k:9,z:3},{en:[k1],o:{bg:dgBg(9),noflee:1,dgm:0,sty:'fin',ph2:p2}});
   try{blog((F.h8==='C'?'기록이 고쳐 쓰여 왕의 힘이 약해졌다. ':'')+(F.h9==='A'?'얼음의 군단이 용의 발톱을 막아 준다. ':''))}catch(e){}};
  if(rep)go();else stDlg(altPre(),go)}
@@ -5793,11 +5788,11 @@ function altReq(){return altPs().length}
 function altAll(){return altN()>=altReq()}
 // 적
 function altEn(k,t,rw,esc){const e0=dgEnemy(k,3,2,true),m=ALT.mon[t],ty=m[1],lv=e0.lv+t-1,f=1+.08*t,hp=Math.round(refHP(lv)*2*1.3*f),atk=Math.round(e0.atk*1.1*f);
- return{base:'정예 '+m[0],type:ty,lv,hp,maxhp:hp,atk,df:Math.round(e0.df*1.1),agi:e0.agi+2,xp:rw?Math.round(e0.xp*.6):0,g:rw?Math.round(e0.g*.6):0,sp:ty==='주술'?[Math.round(atk*.5),Math.round(atk*.75)]:null,luk:MLUK[ty],k:10,i:t,spr:DSPR[[ty,10,t,true].join()],dg:1,notame:1,_hf:1,_es:esc?1:0}}
+ return{base:'정예 '+m[0],type:ty,lv,hp,maxhp:hp,atk,df:Math.round(e0.df*1.1),agi:e0.agi+2,xp:rw?Math.round(e0.xp*.6):0,g:rw?Math.round(e0.g*.6):0,sp:ty==='주술'?[Math.round(atk*.5),Math.round(atk*.75)]:null,luk:MLUK[ty],k:10,i:t,spr:DSPR[[ty,10,t,true].join()],dg:1,_hf:1,_es:esc?1:0}}
 function altBoss(k,di){const D=ALT.D[di],b=DGB[k],lv=[40,60,80,90][di];
  // 악마 순서(세로스<므네<옵트<누밀)가 항상 유지되도록 절대값 표 사용 (시뮬: 파티 Lv=표기 Lv, 승률 약 50~90%)
  const hp=ALT_HP[di],atk=ALT_AT[di];
- return{base:D.n,type:D.ty,lv:MLV(lv),sl:lv,hp,maxhp:hp,atk,df:ALT_DF[di],agi:b.agi+10,xp:Math.round(b.xp*4),g:Math.round(b.g*4),sp:[Math.round(atk*.55),Math.round(atk*.85)],luk:MLUK[D.ty],k:10,i:0,spr:altDemonSpr[di],boss:1,dgb:1,notame:1,alt:1,_hf:1,_ls:1,_ml:1}}
+ return{base:D.n,type:D.ty,lv:MLV(lv),sl:lv,hp,maxhp:hp,atk,df:ALT_DF[di],agi:b.agi+10,xp:Math.round(b.xp*4),g:Math.round(b.g*4),sp:[Math.round(atk*.55),Math.round(atk*.85)],luk:MLUK[D.ty],k:10,i:0,spr:altDemonSpr[di],boss:1,dgb:1,alt:1,_hf:1,_ls:1,_ml:1}}
 // 던전 생성
 function altGenSh(p){const d=dgGen(10,1);let dn=-1;d.ob.forEach((o,i)=>{if(o.t==='dn')dn=i});
  for(const[i,o]of[...d.ob])if(o.t!=='up'&&(o.t!=='ch'||p.ch))d.ob.delete(i);
