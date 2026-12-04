@@ -757,7 +757,7 @@ await onWin();{const rate=(e,d)=>d.tame*Math.min(2,1+.05*Math.max(0,hero.lv-e.lv
 const offer=async(e,dx)=>{B.tone='ct';tameBanner(e.base);await say(`어라? ${e.base}${josa(e.base,'이','가')} 일어나 이쪽을 바라보고 있다…`);await say(`${e.base}${josa(e.base,'이','가')} 동료가 되고 싶어 한다!`);
 await new Promise(res=>btns('동료로 삼을까?',[['예',()=>{const p=newPet(dx.k,0,Math.min(e.lv,hero.lv),dx.no),c=DXB.card(dx);B.tone='ct';blog(`${dx.n}${josa(dx.n,'이','가')} 동료가 되었다!`+(pty.includes(p.uid)?' 함께 다닌다.':' 보관함으로 보냈다.')+(c.nc?` 📖 도감 No.${String(dx.no).padStart(3,'0')} 카드 획득!`:''));if(c.up)blog(c.up);if(c.nc&&window.SND)SND.play('discover');res()}],['아니오',()=>{B.tone='cs';blog(`${e.base}${josa(e.base,'은','는')} 쓸쓸히 떠나갔다.`);res()}]]));await wait(700)};
 // 보스는 마지막에 쓰러지지 않아도 교감 대상(이야기 전투 제외). 실패가 쌓이면 확률 상승
-const bs=!B.sty||B.sty==='fin'?DXB.boss(B.en):null,e=B.last,dx=e&&!e.noTame&&DXB.dexOf(e);let done=0;
+const bs=!B.sty||B.sty==='fin'?DXB.boss(B.en):null,e=B.last,dx=e&&!e.noTame&&!/^(h[123]|a[23]h\d+)$/.test(B.sty||'')&&DXB.dexOf(e);let done=0;
 if(bs){if(R()<DXB.rate(bs.d,rate(bs.e,bs.d))){done=1;await offer(bs.e,bs.d)}else{const t=DXB.fail(bs.d);if(t){B.tone='ct';await say(t)}}}
 if(!done&&dx&&!(bs&&bs.d===dx)&&R()<rate(e,dx))await offer(e,dx);
 if(bs||dx)food=1}
@@ -4288,7 +4288,7 @@ function stTalk(id){const o=sto(),s=o.s,F=o.f;
  if(id==='volk'){if(s[0]===4){stDlg([stSp('volk','흠, 묘지 아래까지 다녀왔다고? 그럼 다 봤겠군.'),
    stSp('volk','굶어 죽는 것보다는 나은 거래였네. 묘지의 \'그분\'께 사람을 보내면 항구에 고기가 돌아오지. 백 년 전 왕께서 가르쳐 주신 방식이야.'),
    {t:stSp('volk','자네도 조용히만 있어 준다면 섭섭지 않게 해 주지. 어떤가?'),c:[
-    ['광장에서 볼크를 고발한다',()=>stDlg([stNar('당신의 외침에 주민들이 몰려들었다. 굶주린 사람들의 눈에 불이 붙었다.'),stNar('성난 사람들이 볼크를 부두 끝으로 끌고 가 바다에 던졌다.'),stSp('volk','…바보들! 계약은 바다로도 끝나지 않아!'),stNar('배급이 끊기자 항구의 물가가 올랐다. (3일간 하젤 항 상점 가격 +20%)')],()=>{F.h1='A';s[0]=5;o.pu[0]=day+3;stGone('volk');stPrice();msg('잊힌 지하 묘지 가장 깊은 곳으로 가자.')})],
+    ['광장에서 볼크를 고발한다',()=>stDlg([stNar('당신의 외침에 주민들이 몰려들었다. 굶주린 사람들의 눈에 불이 붙었다.'),stNar('성난 사람들이 볼크를 부두 끝으로 끌고 가 바다에 던졌다.'),stSp('volk','…바보들! 계약은 바다로도 끝나지 않아!'),stNar('바다에 잠기는 볼크의 목에서 검은 인장이 번뜩였다. 부두 밑 물길이 묘지 쪽으로 천천히 끌려가기 시작했다.'),stNar('배급이 끊기자 항구의 물가가 올랐다. (3일간 하젤 항 상점 가격 +20%)')],()=>{F.h1='A';s[0]=5;o.pu[0]=day+3;stGone('volk');stPrice();msg('잊힌 지하 묘지 가장 깊은 곳으로 가자.')})],
     ['입을 다물고 거래한다',()=>stDlg([stSp('volk','현명하군. 자, 수고비와… 덤으로 이걸 주지. 늪지와 산호 해안 쪽 해도 조각이야.'),stNar('금화 600개와 해도 조각을 받았다. 리네의 모습은 그날 이후 보이지 않았다.'),stSp('volk','그분께서 오늘 밤 자네를 보고 싶어 하시는군. 묘지 깊은 곳에서 기다리지.')],()=>{F.h1='B';s[0]=5;add('gold',600);stChart();stGone('rine');msg('잊힌 지하 묘지 가장 깊은 곳으로 가자.')})],
     ['볼크를 묘지로 끌고 가 바친다',()=>stDlg([stNar('볼크를 묶어 잊힌 지하 묘지의 가장 깊은 곳에 밀어 넣었다.'),stSp('volk','그, 그만둬! 나는 계약자다! 그분께서…'),stNar('비명이 어둠 속에서 뚝 끊겼다. 그 아래에서 무언가가 배불리 숨을 내쉬었다.')],()=>{F.h1='C';s[0]=5;stGone('volk');msg('잊힌 지하 묘지 가장 깊은 곳으로 가자. (볼크는 이미 바쳐졌다)')})]]}])}
   else if(s[0]===5)stDlg([stSp('volk','묘지의 그분께서 기다리신다네.')]);
@@ -4347,7 +4347,7 @@ let STB=null;
    const nm=F.h1==='A'?'물에 불은 볼크':'항만장 볼크',v={base:nm,type:'일반',lv:13,hp:1,maxhp:1,atk:30,df:20,agi:14,xp:500,g:300,sp:null,luk:MLUK['일반'],k:0,i:0,spr:ACACHE[nm],boss:1,dgb:1,notame:1,_hf:1};
    v.hp=v.maxhp=Math.round(refHP(13)*2.5);en[0]=v;custom.o.ph2=()=>lord}}
  else if(T_.b===2)custom.o.sty='h3'}
- const r=_sb.apply(this,arguments);if(T_&&T_.b===0&&sto().f.h1!=='C')blog(sto().f.h1==='A'?'바다에 던져졌던 볼크가 묘지 깊은 곳에 서 있다. 젖은 옷에서 물이 뚝뚝 떨어진다…':'볼크가 제단 앞에서 기다리고 있었다.');return r}}
+ const r=_sb.apply(this,arguments);if(T_&&T_.b===0&&sto().f.h1!=='C')blog(sto().f.h1==='A'?'묘지 아래 물길은 바다와 맞닿아 있다. 계약의 인장에 끌려 흘러든 볼크가 물에 불은 몸으로 일어서 있다. 젖은 옷에서 물이 뚝뚝 떨어진다…':'볼크가 제단 앞에서 기다리고 있었다.');return r}}
 // 2페이즈: 1페이즈 적이 모두 쓰러지면 승리 대신 다음 적 등장
 {const _vic=victory;victory=async function(){const f=B&&B.ph2;if(!f)return _vic.apply(this,arguments);B.ph2=null;const e=f();await say(e._intro||'적이 모습을 바꾼다!');
  hpFix(e);e.name=e._nm||e.base;dexSee(e.base);B.en.push(e);if(BS){const img=artSpr(e)||e.spr,big=e.base==='스켈레톤 로드'?1.5:img.width<=40?2:1;e.el=document.createElement('div');e.el._e=e;e._u=BS.add({side:'E',img,big,name:e.name})}
