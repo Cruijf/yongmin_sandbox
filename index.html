@@ -624,9 +624,14 @@ async function say(t){blog(t);await wait(620)}
 async function sayS(t){await say(t);if(typeof B==='undefined'||!B)return;const bl=document.getElementById('blog');if(location.search.includes('autoadv'))return;
  await new Promise(res=>{let done=0;const fin=e=>{if(done)return;if(e&&e.type==='keydown'&&!/^( |Enter|Spacebar)$/.test(e.key))return;done=1;if(e){e.stopPropagation();e.preventDefault()}document.removeEventListener('click',fin,true);document.removeEventListener('keydown',fin,true);bl&&bl.classList.remove('wt');res()};
   bl&&bl.classList.add('wt');document.addEventListener('click',fin,true);document.addEventListener('keydown',fin,true)})}
-function renderBParty(){const el=$('bparty');if(el.children.length!==B.party.length){el.innerHTML='';B.party.forEach(()=>{const d=document.createElement('div');d.innerHTML='<div class="nm"></div><div class="s"></div><div class="hpb"><i></i></div>';el.appendChild(d)})}
-B.party.forEach((m,i)=>{const d=el.children[i];m.el=d;const keep=[...d.classList].filter(c=>c==='hurt'||c==='healfx');d.className=['pm',...keep,m.hp<=0?'dead':m.hp<m.maxhp/4?'low':'',B.cur===i?'act':''].join(' ');
-d.querySelector('.nm').textContent=m.name;d.querySelector('.s').innerHTML=`Lv${m.lv} HP ${Math.max(0,m.hp)}/${m.maxhp}<br>MP ${m.mp}/${m.maxmp}`;d.querySelector('.hpb i').style.width=Math.max(0,m.hp)/m.maxhp*100+'%'})}
+const hpCol=r=>{r=Math.max(0,Math.min(1,r));const h=Math.round(125*Math.pow(r,1.35));return[`hsl(${h},78%,48%)`,`hsl(${h},80%,30%)`]};
+function renderBParty(){const el=$('bparty');if(el.children.length!==B.party.length){el.innerHTML='';B.party.forEach(()=>{const d=document.createElement('div');d.innerHTML='<div class="lv"></div><div class="nm"></div><div class="gr h"><b>HP</b><span class="v"></span></div><div class="gb h"><u></u><i></i></div><div class="gr m"><b>MP</b><span class="v"></span></div><div class="gb m"><u></u><i></i></div>';el.appendChild(d)})}
+B.party.forEach((m,i)=>{const d=el.children[i];m.el=d;const keep=[...d.classList].filter(c=>c==='hurt'||c==='healfx');const hr=Math.max(0,m.hp)/m.maxhp;d.className=['pm',...keep,m.hp<=0?'dead':hr<.25?'low':hr<.5?'mid':'',B.cur===i?'act':''].join(' ');
+d.querySelector('.nm').textContent=m.name;d.querySelector('.lv').textContent='Lv'+m.lv;
+const hv=d.querySelector('.gr.h .v');hv.textContent=`${Math.max(0,m.hp)}/${m.maxhp}`;hv.style.color=hr<.5?hpCol(hr)[0]:'';
+const hf=d.querySelector('.gb.h i'),ht=d.querySelector('.gb.h u'),c=hpCol(hr);hf.style.width=hr*100+'%';hf.style.background=`linear-gradient(${c[0]},${c[1]})`;ht.style.width=hr*100+'%';
+const hasMp=m.maxmp>0,mr=hasMp?Math.max(0,m.mp)/m.maxmp:0;d.querySelectorAll('.m').forEach(x=>x.style.display=hasMp?'':'none');
+if(hasMp){d.querySelector('.gr.m .v').textContent=`${Math.max(0,m.mp)}/${m.maxmp}`;d.querySelector('.gb.m i').style.width=mr*100+'%';d.querySelector('.gb.m u').style.width=mr*100+'%'}})}
 // 사운드: audio.js(엔진·효과음) + music.js(BGM). 구 코드 호환용 tone/noise
 let AC=null;function tone(f,d,type,v,sl,dl){if(window.SND){AC=SND.ac();SND.tone(f,d,type,v,sl,dl)}}
 function noise(d,v){if(window.SND){AC=SND.ac();SND.noise(d,v)}}
@@ -5963,6 +5968,19 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #blog .lgc.new{animation:lgIn .2s ease-out}#blog .lgc.upd .lgn{animation:lgPop .25s}#blog .lgc.crit.new,#blog .lgc.crit.upd{animation:lgShake .35s}
 @keyframes lgIn{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:none}}@keyframes lgPop{0%{transform:scale(1.8)}100%{transform:none}}@keyframes lgShake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}100%{transform:none}}
 #blog.wt::after{content:'▼ 클릭 / Space';align-self:flex-end;font-size:.72em;color:#e8c860;animation:lgBl 1s infinite;margin-top:2px}@keyframes lgBl{50%{opacity:.25}}
+/* 전투 상태 카드: HP(잔량 비율에 따라 초록→노랑→주황→빨강)·MP 게이지 */
+#bparty .pm{line-height:1.35}.pm .nm{border-bottom:2px solid #fff;margin-bottom:3px;padding-right:2.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pm>.lv{position:absolute;right:8px;top:5px;font-size:.8em;color:#ffd84a;font-weight:bold}
+.pm .gr{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--fs-s);line-height:1.25}.pm .gr b{color:#9aa;letter-spacing:.5px}.pm .gr.m b{color:#7ab4ff}.pm .gr .v{font-variant-numeric:tabular-nums;color:#ddd}
+.pm .gb{position:relative;height:8px;margin:1px 0 3px;background:#0b0b14;border:1px solid #555;border-radius:3px;overflow:hidden;box-shadow:inset 0 1px 2px #000}
+.pm .gb u{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.75);transition:width .9s ease .35s}
+.pm .gb i{position:absolute;left:0;top:0;bottom:0;display:block;transition:width .3s;border-radius:2px 0 0 2px}
+.pm .gb i:after{content:'';position:absolute;left:0;right:0;top:0;height:40%;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.05))}
+.pm .gb:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),rgba(0,0,0,.55) calc(10% - 1px),rgba(0,0,0,.55) 10%)}
+.pm .gb.m{height:6px}.pm .gb.m i{background:linear-gradient(#58b4ff,#2058c8)}.pm .gb.m u{background:rgba(160,200,255,.6)}
+.pm.low,.pm.mid{color:inherit}.pm.low{border-color:#d03030}.pm.low.act{border-color:#ffd84a}.pm.low .gb.h{border-color:#d03030;animation:gbLow 1s ease-in-out infinite}
+@keyframes gbLow{50%{box-shadow:inset 0 1px 2px #000,0 0 6px 1px rgba(255,40,40,.8)}}
+.pm.dead .gb i,.pm.dead .gb u{width:0!important}.pm.dead .gr .v{color:#e04040}
+@media(max-width:600px){.pm .gb{height:7px}.pm .gb.m{height:5px}}
 @media(max-width:600px){#mbody .swg{grid-template-columns:1fr}}
 @media(pointer:coarse),(max-width:600px){#mbody .strow button{min-width:46px;min-height:40px}}
 </style>`);
