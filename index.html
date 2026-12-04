@@ -70,6 +70,7 @@ body.touch #btns{display:block;position:absolute;right:18px;bottom:90px;width:14
 #btns .b{left:0;bottom:0;width:54px;height:54px;font-size:var(--fs-m)}
 #btns .on{background:#3a3a8a}
 #btns .m{left:0;top:0;width:46px;height:46px;font-size:var(--fs-s)}
+#btns .v{right:10px;bottom:0;width:46px;height:46px;font-size:var(--fs-s);color:#7ad0ff}
 #menu{left:50%;top:50%;transform:translate(-50%,-50%);display:none;font-size:var(--fs-m);width:min(420px,88vw);max-height:84vh;overflow-y:auto;line-height:1.8}
 #mtabs{display:flex;gap:4px;margin-bottom:8px}#mtabs button,#mbody button,#joblist button,#bcmd button{background:#08082a;color:#fff;border:2px solid #fff;border-radius:4px;font:inherit;font-weight:bold;padding:4px 10px;cursor:pointer}
 #mtabs button.on{color:#ffd84a;border-color:#ffd84a}#mtabs #mclose{margin-left:auto}#mbody button:disabled,#bcmd button:disabled{opacity:.35}
@@ -210,7 +211,7 @@ body.touch #igrid{grid-template-columns:repeat(6,36px)!important}
 </div>
 <div id="qbtn" class="win">?</div>
 <div id="pad"><div class="u"></div><div class="d"></div><div class="l"></div><div class="r"></div><div class="c"></div></div>
-<div id="btns"><div class="a" id="abtn">A<br>사용</div><div class="b" id="bbtn">B<br>제작</div><div class="m" id="mbtn">메뉴</div></div>
+<div id="btns"><div class="a" id="abtn">A<br>사용</div><div class="b" id="bbtn">B<br>제작</div><div class="m" id="mbtn">메뉴</div><div class="v" id="vbtn" style="display:none">V<br>배</div></div>
 <div id="menu" class="win"><div id="mtabs"><button data-t="inv">가방</button><button data-t="eq">장비</button><button data-t="en">강화</button><button data-t="st">능력치</button><button data-t="pet">동료</button><button data-t="key">단축키</button><button data-t="sv">저장</button><button id="mclose">닫기</button></div><div id="mbody"></div></div>
 
 <div id="battle"><div id="bparty"></div><div id="bstage"></div><div id="bbottom"><div id="blog" class="bw"></div><div id="bcmd" class="bw"></div></div></div>
@@ -421,7 +422,7 @@ function act(tg){if(dg){dgAct(tg);return}
 const[tx,ty]=tg||target();if(!inb(tx,ty))return;const i=idx(tx,ty),o=obj[i],it=selIt();
 if(player.boat){if(it&&it.id==='rod'&&ground[i]===G.WATER&&!obj[i]){startFish(tx,ty);return}
 if(o===O.DRIFT){obj[i]=0;SFX.splash();lootDrift();return}
-if(ground[i]!==G.WATER&&!solid(tx,ty)){SFX.splash();obj[idx(Math.floor(player.x/T),Math.floor(player.y/T))]=O.BOAT;player.boat=false;player.x=tx*T+8;player.y=ty*T+12;msg('배에서 내렸다. 배는 물가에 묶어 두었다.')}
+if(ground[i]!==G.WATER&&!solid(tx,ty)){SFX.splash();obj[idx(Math.floor(player.x/T),Math.floor(player.y/T))]=O.BOAT;player.boat=false;player.x=tx*T+8;player.y=ty*T+12;msg('배에서 내렸다. 배는 물가에 묶어 두었다. (배 키 V: 회수)')}
 else msg('육지를 바라보고 사용하면 내린다.');return}
 if(o===O.CROP&&crops.get(i)===3){SFX.harvest();obj[i]=0;crops.delete(i);add('turnip',1);gemRoll(tx*T+8,ty*T+8,1,GEM_G);let s='';if(Math.random()<.6){add('seed',1);s=' 씨앗도 얻었다.'}msg('순무를 수확했다!'+s);return}
 if(o===O.BED){sleep(tx,ty);return}
@@ -487,6 +488,7 @@ let aT;const ab=$('abtn');
 ab.onpointerdown=e=>{e.preventDefault();ab.classList.add('on');tryAct();clearInterval(aT);aT=setInterval(tryAct,260)};
 ab.onpointerup=ab.onpointercancel=ab.onpointerleave=()=>{ab.classList.remove('on');clearInterval(aT)};
 $('bbtn').onpointerdown=e=>{e.preventDefault();if(!busy&&!uiOpen)craftOpen?closeCraft():openCraft()};
+$('vbtn').onpointerdown=e=>{e.preventDefault();if(!busy&&!uiOpen&&typeof boatKey==='function')boatKey()};
 $('mbtn').onpointerdown=e=>{e.preventDefault();if(!busy)uiOpen?($('menu').style.display==='block'&&closeMenu()):openMenu()};
 $('cclose').onclick=closeCraft;
 $('qbtn').onclick=()=>{const h=$('help');h.style.display=h.style.display==='none'?'block':'none'};
@@ -868,14 +870,14 @@ const benchReq=r=>r.p.length>2||r.p[0].length>2;
 function needs(r){const m={};r.p.flat().forEach(v=>{if(v)m[v]=(m[v]||0)+1});return m}
 const hasMats=r=>{const m=needs(r);return Object.keys(m).every(k=>countInv(k)>=m[k])};
 const PCH=['crys','ruby','dia','pstone','bstone'],pchN=id=>hero&&hero.pch&&hero.pch[id]||0; // 강화 재료: 가방 대신 hero.pch에 보관
-const canAdd=id=>{if(id==='gold'||PCH.includes(id))return true;if(ITEMS[id].tool)return false;const a=catOf(id)*CAPK;for(let k=a;k<a+NSLOT;k++){const x=inv[k];if(!x||(x.id===id&&!ITEMS[id].gear))return true}return false};
+const canAdd=id=>{if(id==='boat')return!(hero&&hero.bo);if(id==='gold'||PCH.includes(id))return true;if(ITEMS[id].tool)return false;const a=catOf(id)*CAPK;for(let k=a;k<a+NSLOT;k++){const x=inv[k];if(!x||(x.id===id&&!ITEMS[id].gear))return true}return false};
 function needTxt(r){const m=needs(r);return `${ITEMS[r.out].name}${r.n>1?' ×'+r.n:''} · `+Object.keys(m).map(k=>`${ITEMS[k].name} ${countInv(k)}/${m[k]}`).join(', ')+(benchReq(r)?` · 작업대 근처${big?' ✓':' 필요'}`:'')}
 function openCraft(){SFX.menu();craftOpen=true;big=nearBench();renderCraft();$('cinfo').textContent='밝은 아이콘을 누르면 제작';$('craft').style.display='block'}
 function renderCraft(){$('cmode').textContent=big?'(작업대 근처)':'(⚒ = 작업대 근처에서만)';const L=$('clist');L.innerHTML='';
 RECIPES.forEach(r=>{const ok=hasMats(r)&&(!benchReq(r)||big),d=slotEl({id:r.out,n:r.n});if(r.n<2){const s=d.querySelector('.n');if(s)s.remove()}
 if(!ok)d.classList.add('no');if(benchReq(r)){const b=document.createElement('span');b.className='bm';b.textContent='⚒';d.appendChild(b)}
 d.onmouseenter=()=>{$('cinfo').textContent=needTxt(r)};
-d.onclick=()=>{if(!(hasMats(r)&&(!benchReq(r)||big))){$('cinfo').textContent=needTxt(r);return}if(!canAdd(r.out)){msg(ITEMS[r.out].tool?'이미 가진 도구다.':'가방이 가득 찼다!');return}
+d.onclick=()=>{if(!(hasMats(r)&&(!benchReq(r)||big))){$('cinfo').textContent=needTxt(r);return}if(!canAdd(r.out)){msg(r.out==='boat'?'배는 한 척만 가질 수 있다.':ITEMS[r.out].tool?'이미 가진 도구다.':'가방이 가득 찼다!');return}
 const m=needs(r);for(const k in m)removeItem(k,m[k]);add(r.out,r.n);msg(`${ITEMS[r.out].name}${josa(ITEMS[r.out].name,'을','를')} 만들었다!`);renderCraft();$('cinfo').textContent=needTxt(r)};L.appendChild(d)})}
 function isNight(){return time>=1080||time<300}
 // 시간대 색감: 새벽(4~8시) · 정오(8~16시) · 석양(16~20시) · 밤(20~4시). 키프레임 사이를 선형 보간한 상하 그라데이션을 덮는다
@@ -893,17 +895,17 @@ function sleep(bx,by){SFX.sleep();transition(()=>{spawn=inb(bx,by+1)&&!solid(bx,
 const n=isNight();if(n){if(time>=360)newDay();time=360}fullHeal();toSpawn();grace=10;const sv=save();msg((n?'아침이 밝았다. ':'잠시 쉬었다. ')+(sv?'침대에 기록했다!':'(이 브라우저에서는 저장할 수 없다)'))})}
 
 // ---------- keybinds + equip tab ----------
-const KB_DEF={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',use:'Space',bag:'KeyI',stats:'KeyK',equip:'KeyE',menu:'KeyM',craft:'KeyC',map:'KeyN',help:'KeyH',next:'Tab',prev:'KeyQ',tool:'KeyR'};
-const KB_CAN={...KB_DEF,bag:'X_bag',stats:'X_stats',equip:'X_equip',tool:'X_tool'};
-const KB_N={up:'위로 이동',down:'아래로 이동',left:'왼쪽 이동',right:'오른쪽 이동',use:'사용',bag:'가방',stats:'능력치',equip:'장비',menu:'메뉴',craft:'제작',map:'지도',help:'도움말',next:'다음 칸',prev:'이전 칸',tool:'맨손으로 (선택 해제)'};
-let KB=Object.assign({},KB_DEF),kbWait=null;try{Object.assign(KB,JSON.parse(localStorage.getItem('sbx_keys')||'{}'))}catch(e){}
+const KB_DEF={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',use:'Space',bag:'KeyI',stats:'KeyK',equip:'KeyE',menu:'KeyM',craft:'KeyC',map:'KeyN',help:'KeyH',next:'Tab',prev:'KeyQ',tool:'KeyR',boat:'KeyV'};
+const KB_CAN={...KB_DEF,bag:'X_bag',stats:'X_stats',equip:'X_equip',tool:'X_tool',boat:'X_boat'};
+const KB_N={up:'위로 이동',down:'아래로 이동',left:'왼쪽 이동',right:'오른쪽 이동',use:'사용',bag:'가방',stats:'능력치',equip:'장비',menu:'메뉴',craft:'제작',map:'지도',help:'도움말',next:'다음 칸',prev:'이전 칸',tool:'맨손으로 (선택 해제)',boat:'배 호출·회수'};
+let KB=Object.assign({},KB_DEF),kbWait=null;try{Object.assign(KB,JSON.parse(localStorage.getItem('sbx_keys')||'{}'))}catch(e){}if(Object.keys(KB).some(k=>k!=='boat'&&KB[k]===KB.boat))KB.boat='KeyB';
 const KB_SW=new Set([...Object.values(KB_CAN),'KeyE']);
 const kName=c=>c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Space'})[c]||c;
 function kbSave(){try{localStorage.setItem('sbx_keys',JSON.stringify(KB))}catch(x){}kbHelp()}
 function kbHelp(){const k=a=>kName(KB[a]),s=$('help').querySelectorAll('.kb');if(!s.length)return;
-s[0].innerHTML=`<b>이동</b> ${k('up')}${k('left')}${k('down')}${k('right')} / 방향키 · <b>사용</b> ${k('use')}<br><b>가방</b> ${k('bag')} · <b>능력치</b> ${k('stats')} · <b>장비</b> ${k('equip')} · <b>메뉴</b> ${k('menu')} · <b>제작</b> ${k('craft')} · <b>맨손</b> ${k('tool')} · <b>지도</b> ${k('map')}<br><b>선택</b> 1–6 · ${k('next')} 다음 · ${k('prev')} 이전 · 휠 · 칸 클릭 · 소비 아이템은 같은 칸을 한 번 더 누르면 사용<br><b>전투</b> 방향키 고르기 · Space 결정 · Esc 뒤로<br><b>단축키 변경</b> 메뉴 → 단축키<br>`;
+s[0].innerHTML=`<b>이동</b> ${k('up')}${k('left')}${k('down')}${k('right')} / 방향키 · <b>사용</b> ${k('use')}<br><b>가방</b> ${k('bag')} · <b>능력치</b> ${k('stats')} · <b>장비</b> ${k('equip')} · <b>메뉴</b> ${k('menu')} · <b>제작</b> ${k('craft')} · <b>맨손</b> ${k('tool')} · <b>배</b> ${k('boat')} · <b>지도</b> ${k('map')}<br><b>선택</b> 1–6 · ${k('next')} 다음 · ${k('prev')} 이전 · 휠 · 칸 클릭 · 소비 아이템은 같은 칸을 한 번 더 누르면 사용<br><b>전투</b> 방향키 고르기 · Space 결정 · Esc 뒤로<br><b>단축키 변경</b> 메뉴 → 단축키<br>`;
 if(s[1])s[1].innerHTML=`${k('help')} / Esc: 닫기<br>`}
-function kbAction(a){if(busy||!hero||$('battle').style.display==='flex'||mapOpen)return;if(a==='tool'){if(!uiOpen)cycleTool();return}const t={bag:'inv',stats:'st',equip:'eq'}[a];
+function kbAction(a){if(busy||!hero||$('battle').style.display==='flex'||mapOpen)return;if(a==='tool'){if(!uiOpen)cycleTool();return}if(a==='boat'){if(!uiOpen)boatKey();return}const t={bag:'inv',stats:'st',equip:'eq'}[a];
 if($('menu').style.display==='block'){if(mtab===t)closeMenu();else{mtab=t;renderMenu()}return}if(uiOpen)return;mtab=t;openMenu()}
 function kbHandle(e){if(e._rm)return;if(enPreK&&!ENHB){e.preventDefault();e.stopImmediatePropagation();if(e.type==='keydown'&&!e.repeat)enPreK(e);return}if(ynOk){e.preventDefault();e.stopImmediatePropagation();if(e.type==='keydown'&&!e.repeat){if(e.code==='Enter'||e.code==='Space'||e.code==='KeyY')ynOk();else if(e.code==='Escape'||e.code==='KeyN')ynNo()}return}if(typeof ENHB!=='undefined'&&ENHB){e.preventDefault();e.stopImmediatePropagation();if(e.type==='keydown'&&!e.repeat)ENHB(e);return}const tg=e.target;if(tg&&(tg.tagName==='TEXTAREA'||tg.tagName==='INPUT'))return;
 if(kbWait){e.preventDefault();e.stopImmediatePropagation();if(e.type!=='keydown')return;if(e.code!=='Escape'){const a=kbWait,old=KB[a];for(const b in KB)if(b!==a&&KB[b]===e.code)KB[b]=old;KB[a]=e.code;kbSave()}kbWait=null;renderMenu();return}
@@ -1239,7 +1241,7 @@ function qtyBox(max){shopQty=Math.max(1,Math.min(shopQty,Math.max(1,max)));retur
 function renderNpc(){const{t,k}=npcOpen;if(t===7)return renderSmith(k);const camp=towns[k]&&towns[k].kind==='camp';
 let h=`<div class="t">${islands[k].name} ${camp&&t===0?'떠돌이 상인':NPCN[t]}<span class="gd">${ic('gold')}${gold()} G</span></div>`;let max=0,act=null;
 if(t===0){h+=`<div class="stabs"><button data-st="buy" class="${shopTab==='buy'?'on':''}">사기</button><button data-st="sell" class="${shopTab==='sell'?'on':''}">팔기</button>${towns[k].kind==='town'?`<button data-st="deco" class="${shopTab==='deco'?'on':''}">🪑 꾸미기</button>`:''}</div>`;
-if(shopTab==='buy'||shopTab==='deco'){const L=shopTab==='deco'?decoShop(k):SHOPS[k].filter(([id])=>!(isTool(id)&&tools.includes(id)));h+='<div class="cgrid">'+L.map(([id,p,lk],j)=>`<button class="it ${gold()<p||lk?'no':''} ${j===shopSel?'sel':''}" data-pick="${j}">${ic2(id)}<span>${lk?'🔒':''}${ITEMS[id].name}</span><span class="p">${p}G</span></button>`).join('')+'</div>';
+if(shopTab==='buy'||shopTab==='deco'){const L=shopTab==='deco'?decoShop(k):SHOPS[k].filter(([id])=>!(isTool(id)&&tools.includes(id))&&!(id==='boat'&&hero&&hero.bo));h+='<div class="cgrid">'+L.map(([id,p,lk],j)=>`<button class="it ${gold()<p||lk?'no':''} ${j===shopSel?'sel':''}" data-pick="${j}">${ic2(id)}<span>${lk?'🔒':''}${ITEMS[id].name}</span><span class="p">${p}G</span></button>`).join('')+'</div>';
 if(L[shopSel]){const[id,p,lk]=L[shopSel],single=ITEMS[id].tool||ITEMS[id].gear||id==='pack'||id==='reset'||id==='boat';max=single?1:Math.min(99,Math.floor(gold()/p));
 h+=`<div class="det"><div class="di">${ic2(id)}</div><div class="dm"><b>${ITEMS[id].name}</b> <span class="note">보유 ${countInv(id)}</span><small>${DESC[id]||''}</small>${single?'':qtyBox(max)}</div><div><div class="gd">${p*shopQty}G</div>${lk?'<small class="dn">마을 투자 2단계 필요</small>':''}<button class="big" data-act ${gold()<p*shopQty||lk?'disabled':''}>구입</button></div></div>`;
 act=()=>{const n=single?1:shopQty;if(gold()<p*n)return;if(!canAdd(id)){msg(ITEMS[id].tool?'이미 가진 도구다.':'가방이 가득 찼다!');return}removeItem('gold',p*n);add(id,n);SFX.coin();msg(`${ITEMS[id].name} ${n}개를 샀다! (-${p*n}G)`)}}
@@ -1533,7 +1535,7 @@ function removeItem(id,n){if(id==='gold'){money=Math.max(0,money-n);return}if(PC
 const QUESTI=['hglass','mfrag','pact'];
 function catOf(id){const I=ITEMS[id]||{};if(I.gear||I.ship)return 0;if(id==='seed'||I.place!==undefined||I.seed)return 2;if(QUESTI.includes(id))return 3;if(USABLE.includes(id)||String(id).startsWith('scr_'))return 1;return 3}
 const tabOf=k=>(k/CAPK)|0;
-function invPut(arr,id,n){if(arr===inv&&PCH.includes(id)&&hero){hero.pch=hero.pch||{};hero.pch[id]=(hero.pch[id]||0)+n;return true}const t=catOf(id),a=t*CAPK,b=a+NSLOT;if(!ITEMS[id].gear)for(let k=a;k<b;k++){const s=arr[k];if(s&&s.id===id){s.n+=n;return true}}for(let k=a;k<b;k++)if(!arr[k]){arr[k]={id,n};return true}return false}
+function invPut(arr,id,n){if(arr===inv&&id==='boat'&&hero){hero.bo=1;return true}if(arr===inv&&PCH.includes(id)&&hero){hero.pch=hero.pch||{};hero.pch[id]=(hero.pch[id]||0)+n;return true}const t=catOf(id),a=t*CAPK,b=a+NSLOT;if(!ITEMS[id].gear)for(let k=a;k<b;k++){const s=arr[k];if(s&&s.id===id){s.n+=n;return true}}for(let k=a;k<b;k++)if(!arr[k]){arr[k]={id,n};return true}return false}
 function reflowInv(){const old=(inv||[]).filter(Boolean),keep=Math.max(12,NSLOT||12);inv=Array(4*CAPK).fill(null);NSLOT=CAPK;for(const it of old){if(!ITEMS[it.id]||isTool(it.id))continue;if(it.id==='gold'){money+=it.n;continue}invPut(inv,it.id,it.n)}let mx=keep;for(let k=0;k<inv.length;k++)if(inv[k])mx=Math.max(mx,k%CAPK+1);NSLOT=Math.min(CAPK,mx)}
 function autoQK(){const r=[];for(const c of[2,1])for(let k=c*CAPK;k<c*CAPK+NSLOT&&r.length<6;k++){const it=inv[k];if(it&&!r.includes(it.id))r.push(it.id)}while(r.length<6)r.push(null);return r}
 function qIdx(j){const id=QK[j];if(!id)return -1;const a=catOf(id)*CAPK;for(let k=a;k<a+NSLOT;k++)if(inv[k]&&inv[k].id===id)return k;return -1}
@@ -1541,7 +1543,7 @@ const qUsable=id=>USABLE.includes(id)||ITEMS[id].gear||FOOD[id];
 function qSel(j){if(selQ===j&&sel>=0&&inv[sel]&&qUsable(inv[sel].id)){const k=sel,nm=ITEMS[inv[k].id].name;if(document.body.classList.contains('touch'))askYN(`${nm}${josa(nm,'을','를')} 사용하시겠습니까?`,()=>{if(inv[k]){useItem(k);renderBar()}});else{useItem(k);renderBar()}return}selQ=selQ===j?-1:j;sel=selQ<0?-1:qIdx(selQ);renderBar()}
 function qCyc(d){selQ=((selQ<0?(d>0?-1:0):selQ)+d+6)%6;sel=qIdx(selQ);renderBar()}
 function qSet(j,id){const o=QK.indexOf(id);if(o>=0&&o!==j)QK[o]=null;QK[j]=QK[j]===id?null:id;if(selQ>=0)sel=qIdx(selQ);renderBar()}
-function migInv(){const mv=a=>{if(!hero)return;for(let k=0;k<a.length;k++){const s=a[k];if(!s)continue;if(PCH.includes(s.id)){hero.pch=hero.pch||{};hero.pch[s.id]=(hero.pch[s.id]||0)+s.n;a[k]=null}else if(s.id==='pact')a[k]=null}};mv(inv);try{for(const a of stash.values())mv(a)}catch(e){}
+function migInv(){const mv=a=>{if(!hero)return;for(let k=0;k<a.length;k++){const s=a[k];if(!s)continue;if(PCH.includes(s.id)){hero.pch=hero.pch||{};hero.pch[s.id]=(hero.pch[s.id]||0)+s.n;a[k]=null}else if(s.id==='pact')a[k]=null;else if(s.id==='boat'){hero.bo=1;a[k]=null}}};mv(inv);try{for(const a of stash.values())mv(a)}catch(e){}try{migBoat()}catch(e){}
 for(let k=0;k<inv.length;k++){const s=inv[k];if(!s)continue;if(s.id==='gold'){money+=s.n;inv[k]=null}else if(isTool(s.id)){inv[k]=null}}
 curTool=null;if(sel>=0&&!inv[sel])sel=-1}
 const selIt=()=>sel<0?(curTool?{id:curTool,n:1}:null):inv[sel];
@@ -1897,7 +1899,7 @@ d.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hcat=+b.dataset.h;helpR
 (()=>{const h=$('help'),cl=$('hclose'),nw=$('newworld');h.innerHTML='<div class="t">도움말</div><div id="hbody"></div><div class="hft"></div>';h.querySelector('.hft').append(cl,nw);
 const ob=new MutationObserver(()=>{if(h.style.display==='block')helpRender($('hbody'))});ob.observe(h,{attributes:true,attributeFilter:['style']})})();
 // 조작 페이지: kbHelp가 .kb를 채움 (도움말 창·메뉴 둘 다)
-kbHelp=function(){const k=a=>kName(KB[a]);document.querySelectorAll('.hpg .kb').forEach(s=>s.innerHTML=`<b>이동</b> ${k('up')}${k('left')}${k('down')}${k('right')} / 방향키 · <b>사용</b> ${k('use')}<br><b>메뉴</b> ${k('menu')} · <b>가방</b> ${k('bag')} · <b>능력치</b> ${k('stats')} · <b>장비</b> ${k('equip')}<br><b>제작</b> ${k('craft')} · <b>지도</b> ${k('map')} · <b>맨손</b> ${k('tool')} · <b>도움말</b> ${k('help')}<br><b>단축칸</b> 1–6 · ${k('next')} 다음 · ${k('prev')} 이전 · 휠<br><b>닫기</b> Esc · 단축키 변경은 메뉴 → 설정`)};
+kbHelp=function(){const k=a=>kName(KB[a]);document.querySelectorAll('.hpg .kb').forEach(s=>s.innerHTML=`<b>이동</b> ${k('up')}${k('left')}${k('down')}${k('right')} / 방향키 · <b>사용</b> ${k('use')}<br><b>메뉴</b> ${k('menu')} · <b>가방</b> ${k('bag')} · <b>능력치</b> ${k('stats')} · <b>장비</b> ${k('equip')}<br><b>제작</b> ${k('craft')} · <b>지도</b> ${k('map')} · <b>맨손</b> ${k('tool')} · <b>배</b> ${k('boat')} · <b>도움말</b> ${k('help')}<br><b>단축칸</b> 1–6 · ${k('next')} 다음 · ${k('prev')} 이전 · 휠<br><b>닫기</b> Esc · 단축키 변경은 메뉴 → 설정`)};
 
 // 필드 HUD: 장소·시간 + 파티 상태
 const RLOC=()=>{try{if(!room)return'';const t=towns[room.k];return`${t?t.nm:''} · ${room.kind==='inn'?'여관':room.kind==='shop'?(SHOPNM[room.b]||'상점'):'민가'}`}catch(e){return''}};
@@ -2101,7 +2103,7 @@ RECIPES.push({out:'sail1',n:1,p:[['fiber','fiber','fiber'],['fiber','fiber','fib
 const shq=()=>hero?(hero.sq=hero.sq||{s:null,a:null,f:null}):{s:null,a:null,f:null};
 function shEq(k){let v=0;for(const id of Object.values(shq()))if(id&&SHE[id][2][k])v+=SHE[id][2][k];return v}
 const shipStorm=()=>Math.max(.1,1-.15*shipLv().h-shEq('storm')),shipDet=()=>Math.max(.2,1-.1*shipLv().h-shEq('det'));
-function hasBoat(){if(player&&player.boat)return'탑승 중';for(let i=0;i<obj.length;i++)if(obj[i]===O.BOAT)return'정박 중';return countInv('boat')?'가방에 있음':''}
+function hasBoat(){if(player&&player.boat)return'탑승 중';for(let i=0;i<obj.length;i++)if(obj[i]===O.BOAT)return'정박 중';return hero&&hero.bo?'보관 중':''}
 function nearPort(){const[px,py]=ptile();for(let dy=-10;dy<=10;dy++)for(let dx=-10;dx<=10;dx++)if(inb(px+dx,py+dy)&&obj[idx(px+dx,py+dy)]===O.PORT)return true;return false}
 function renderShip(el){const st=hasBoat(),q=shq(),L=shipLv(),port=!dg&&nearPort();
 let h=`<div class="t2">⛵ 내 배 <small class="note">${st||'아직 배가 없다. 작업대에서 만들자.'}</small></div>
@@ -3271,14 +3273,26 @@ const recallCost=d=>100+2*d;
 function portSpot(){const[px,py]=ptile();let pt=null,pd=1e9;for(let dy=-10;dy<=10;dy++)for(let dx=-10;dx<=10;dx++){const x=px+dx,y=py+dy;if(inb(x,y)&&obj[idx(x,y)]===O.PORT&&dx*dx+dy*dy<pd){pd=dx*dx+dy*dy;pt=[x,y]}}
  if(!pt)return-1;for(let r=1;r<=8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=pt[0]+dx,y=pt[1]+dy;if(!inb(x,y))continue;const i=idx(x,y);
   if(ground[i]===G.WATER&&!obj[i]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>inb(x+a,y+b)&&ground[idx(x+a,y+b)]!==G.WATER))return i}return-1}
-function recallBoat(i){const w=boatWhere(i),c=recallCost(w.d);if(gold()<c){msg(`금화가 모자라다! (${c}G 필요)`);return}
- askYN(`${w.near}에 묶어 둔 배를 이 항구로 가져올까?<br><small>거리 ${w.d}칸 · 비용 <b>${c}G</b> (기본 100G + 칸당 2G)</small>`,()=>{const t=portSpot();if(t<0){msg('배를 댈 자리가 없다.');return}
-  if(obj[i]!==O.BOAT)return;removeItem('gold',c);obj[i]=0;obj[t]=O.BOAT;SFX.win();msg(`뱃사람들이 배를 끌어 왔다! 부두 앞에 묶어 두었다. (-${c}G)`);save();renderBar();try{renderMenu()}catch(e){}})}
+const BOAT_NEAR=8;
+function stowBoat(i,c){if(obj[i]!==O.BOAT)return;if(c){if(gold()<c){msg(`금화가 모자라다! (${c}G 필요)`);return}removeItem('gold',c)}obj[i]=0;SFX.splash();msg(c?`뱃사람들이 배를 회수했다. (-${c}G) 배 키(V)로 원하는 물가에 띄울 수 있다.`:'배를 회수했다. 배 키(V)로 물가에서 다시 부를 수 있다.');save();renderBar();try{renderMenu()}catch(e){}}
+function recallBoat(i){if(obj[i]!==O.BOAT)return;const w=boatWhere(i);if(w.d<=BOAT_NEAR){stowBoat(i,0);return}const c=recallCost(w.d);
+ if(dg||!nearPort()){msg(`배가 멀리 있다. 마을 항구 근처에서 ${c}G를 내면 회수할 수 있다.`);return}if(gold()<c){msg(`금화가 모자라다! (${c}G 필요)`);return}
+ askYN(`${w.near}에 묶어 둔 배를 회수할까?<br><small>거리 ${w.d}칸 · 비용 <b>${c}G</b> (기본 100G + 칸당 2G)<br>회수한 배는 배 키(V)로 원하는 물가에 다시 띄울 수 있다.</small>`,()=>stowBoat(i,c))}
+// 배 키(V): 소유한 배 1척을 물가에 띄우거나(보관 중) 회수한다(정박 중). 탑승 중에는 먼저 내려야 한다.
+function boatKey(){if(!hero||dg||room)return;if(!hero.bo){msg('아직 배가 없다. 작업대에서 만들거나 상점에서 사자.');return}
+ if(player.boat){msg('배에서 먼저 내려야 한다. 육지를 보고 사용 키를 누르면 내린다.');return}
+ const L=boatList();if(L.length){recallBoat(L[0]);return}
+ const[tx,ty]=target();if(!inb(tx,ty)){return}const i=idx(tx,ty);
+ if(ground[i]===G.WATER&&!obj[i]){obj[i]=O.BOAT;SFX.splash();msg('배를 물에 띄웠다! 배를 보고 사용하면 탑승한다.');save();renderBar()}else msg('물가에서 물을 바라보고 눌러야 한다.')}
+function migBoat(){if(!hero||!obj)return;const L=boatList();if((player&&player.boat)||L.length)hero.bo=1;
+ if(player&&player.boat){L.forEach(i=>obj[i]=0);return}
+ if(L.length>1){const[px,py]=ptile();let best=L[0],bd=1e9;L.forEach(i=>{const d=Math.hypot(i%W-px,(i/W|0)-py);if(d<bd){bd=d;best=i}});L.forEach(i=>{if(i!==best)obj[i]=0})}}
+{const _rb=renderBar;renderBar=function(){_rb.apply(this,arguments);try{$('vbtn').style.display=hero&&hero.bo?'':'none'}catch(e){}}}
 {const _rs=renderShip;renderShip=function(el){_rs(el);const L=boatList(),port=!dg&&nearPort();let h='<div class="t2">📍 배 위치</div>';
  if(player&&player.boat)h+='<div class="note">지금 타고 있다.</div>';
- else if(!L.length)h+=`<div class="note">${countInv('boat')?'가방에 있다. 물가를 보고 쓰면 띄울 수 있다.':'물에 띄운 배가 없다.'}</div>`;
- L.forEach(i=>{const w=boatWhere(i),c=recallCost(w.d);h+=`<div class="prow"><span>⛵ ${w.near} <small class="note">(${w.dir})</small></span>${w.d>=3?(port?`<button data-rc="${i}" ${gold()<c?'disabled':''}>회수 ${c}G</button>`:'<small class="note">항구에서 회수 가능</small>'):''}</div>`});
- if(L.length&&!port)h+='<div class="note">마을 항구 근처에서 금화를 내면 배를 부두로 가져올 수 있다. (기본 100G + 칸당 2G)</div>';
+ else if(!L.length)h+=`<div class="note">${hero.bo?'보관 중이다. 물가에서 물을 바라보고 배 키(V)를 누르면 띄울 수 있다.':'아직 배가 없다. 작업대에서 만들거나 상점에서 살 수 있다. (한 척만 가질 수 있다)'}</div>`;
+ L.forEach(i=>{const w=boatWhere(i),c=recallCost(w.d);h+=`<div class="prow"><span>⛵ ${w.near} <small class="note">(${w.dir})</small></span>${w.d<=BOAT_NEAR?`<button data-rc="${i}">회수</button>`:(port?`<button data-rc="${i}" ${gold()<c?'disabled':''}>회수 ${c}G</button>`:'<small class="note">항구에서 회수 가능</small>')}</div>`});
+ if(L.length)h+=`<div class="note">${BOAT_NEAR}칸 안의 배는 배 키(V)로 무료 회수. 더 멀리 있으면 마을 항구 근처에서 비용(기본 100G + 칸당 2G)을 내고 회수한다.</div>`;
  const d=document.createElement('div');d.innerHTML=h;const first=el.querySelector('.sgrid');first?first.after(d):el.prepend(d);
  d.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>recallBoat(+b.dataset.rc))}}
 
@@ -6047,8 +6061,8 @@ if(window.STORY_FIELD){const SF=STORY_FIELD({P,lt});for(const t in SF){const{o,o
 resize();
 // ---- 배 튜토리얼: 1막 종료 후 마르타가 안내 → 제작 → 진수 → 승선 → 섬 발견. 항해 중이라 보상은 완료 즉시 지급 ----
 const BT=[null,['배 제작','작업대 근처에서 제작 메뉴 「항해」의 <b>배</b>(목재 5)를 만들자',[['wood',5]]],
- ['진수','물가를 바라보고 <b>배</b>를 선택해 사용 → 물에 띄우자',[['berry',3]]],
- ['승선','물에 띄운 배를 바라보고 사용 → <b>탑승</b>. 타고 바다로 나가 보자',[['potion',2]]],
+ ['진수','물가에서 물을 바라보고 <b>V키</b>(모바일은 <b>배</b> 버튼) → 배를 물에 띄우자',[['berry',3]]],
+ ['승선','물에 띄운 배를 바라보고 사용 → <b>탑승</b>. 타고 바다로 나가 보자. (내린 뒤 V키로 회수)',[['potion',2]]],
  ['첫 항해','배를 몰아 <b>새로운 섬</b>을 찾아 발견하자 (해도 M)',[['gold',150],['wing',1]]]];
 const btMsg=L=>L.map(([id,c])=>(ITEMS[id]?ITEMS[id].name:id)+' '+c).join(', ');
 function btDone(n){if(typeof dg!=='undefined'&&dg)return false;const b=n<=3?hasBoat():'';return n===1?!!b:n===2?(b==='정박 중'||b==='탑승 중'):n===3?!!(player&&player.boat):disc.length>1}
